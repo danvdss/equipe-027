@@ -1,0 +1,120 @@
+[
+  {
+    "width": 1440,
+    "base": {
+      "revision": "b97cb5ce837a1c5d79852e289e9cb8e2531121c2",
+      "browser": "158.0.8127.92",
+      "loginLcpMs": 664,
+      "loginTransferBytes": 201467,
+      "loginGzipBodyBytes": 195167,
+      "layoutShiftSum": 0,
+      "longTasks": 3,
+      "maxSampledInteractionMs": 32,
+      "routes": {
+        "home": 172,
+        "general": 75,
+        "renewal": 80,
+        "child": 194,
+        "cervical": 61,
+        "occupational": 199,
+        "has": 594,
+        "dm": 77,
+        "both": 98,
+        "prenatal": 83,
+        "implante": 99,
+        "diu": 112,
+        "lab": 112,
+        "rx": 231,
+        "controlados": 255,
+        "history": 70
+      }
+    },
+    "increment": {
+      "revision": "11e76b0167f71a5a6c0b7c7d3f4a5a52c18d4c38",
+      "browser": "158.0.8127.92",
+      "loginLcpMs": 748,
+      "loginTransferBytes": 201375,
+      "loginGzipBodyBytes": 195075,
+      "layoutShiftSum": 0,
+      "longTasks": 3,
+      "maxSampledInteractionMs": 32,
+      "routes": {
+        "home": 136,
+        "general": 90,
+        "renewal": 79,
+        "child": 176,
+        "cervical": 48,
+        "occupational": 181,
+        "has": 577,
+        "dm": 93,
+        "both": 83,
+        "prenatal": 97,
+        "implante": 113,
+        "diu": 81,
+        "lab": 113,
+        "rx": 234,
+        "controlados": 281,
+        "history": 73
+      }
+    }
+  },
+  {
+    "width": 390,
+    "base": {
+      "revision": "b97cb5ce837a1c5d79852e289e9cb8e2531121c2",
+      "browser": "158.0.8127.92",
+      "loginLcpMs": 176,
+      "loginTransferBytes": 201467,
+      "loginGzipBodyBytes": 195167,
+      "layoutShiftSum": 0,
+      "longTasks": 2,
+      "maxSampledInteractionMs": 40,
+      "routes": {
+        "home": 135,
+        "general": 88,
+        "renewal": 64,
+        "child": 100,
+        "cervical": 64,
+        "occupational": 196,
+        "has": 105,
+        "dm": 96,
+        "both": 81,
+        "prenatal": 111,
+        "implante": 81,
+        "diu": 99,
+        "lab": 112,
+        "rx": 230,
+        "controlados": 254,
+        "history": 70
+      }
+    },
+    "increment": {
+      "revision": "11e76b0167f71a5a6c0b7c7d3f4a5a52c18d4c38",
+      "browser": "158.0.8127.92",
+      "loginLcpMs": 176,
+      "loginTransferBytes": 201375,
+      "loginGzipBodyBytes": 195075,
+      "layoutShiftSum": 0,
+      "longTasks": 2,
+      "maxSampledInteractionMs": 40,
+      "routes": {
+        "home": 127,
+        "general": 90,
+        "renewal": 78,
+        "child": 98,
+        "cervical": 62,
+        "occupational": 191,
+        "has": 76,
+        "dm": 95,
+        "both": 82,
+        "prenatal": 87,
+        "implante": 97,
+        "diu": 98,
+        "lab": 112,
+        "rx": 229,
+        "controlados": 265,
+        "history": 73
+      }
+    }
+  }
+]
