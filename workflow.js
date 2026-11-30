@@ -490,9 +490,12 @@ const Flow = (() => {
       output.dataset.manual = String(output.value !== output.dataset.baseline);
       updateStatus();
     });
-    const sections = [...(page === "occupational" ? form.querySelectorAll("section.panel") : form.children)].filter((x) =>
-      x.matches("section,details"),
-    );
+    const sectionCandidates = page === "occupational"
+      ? form.querySelectorAll("section.panel")
+      : page === "lab"
+        ? form.querySelectorAll(":scope > section, :scope > details, #lab-request-fields > section, #lab-evaluation-fields > section, #lab-evaluation-fields > details")
+        : form.children;
+    const sections = [...sectionCandidates].filter(x => x.matches("section,details"));
     const toolbar = document.createElement("div");
     toolbar.className = "form-tools";
     toolbar.innerHTML =
@@ -511,7 +514,7 @@ const Flow = (() => {
       option.value = el.id;
       option.textContent = label;
       q("#section-picker").append(option);
-      if (el.tagName === "SECTION") {
+      if (el.tagName === "SECTION" && (page !== "lab" || el.parentElement === form)) {
         const body = document.createElement("div");
         body.className = "section-body";
         body.id = el.id + "-body";
@@ -548,7 +551,10 @@ const Flow = (() => {
             .querySelector(".section-toggle")
             .setAttribute("aria-expanded", "true");
         }
-        target.querySelector(".section-toggle, summary")?.focus({ preventScroll: true });
+        const heading = target.querySelector(".section-toggle, summary, h2");
+        const focusTarget = heading?.querySelector(".section-toggle") || heading;
+        if (focusTarget?.tagName === "H2") focusTarget.tabIndex = -1;
+        focusTarget?.focus({ preventScroll: true });
         target.scrollIntoView({ block: "start" });
       }
     };
@@ -609,7 +615,7 @@ const Flow = (() => {
       }
       for (const option of q("#section-picker").options) {
         if (option.value)
-          option.hidden = document.getElementById(option.value).hidden;
+          option.hidden = Boolean(document.getElementById(option.value)?.closest("[hidden]"));
       }
       summaries();
     }

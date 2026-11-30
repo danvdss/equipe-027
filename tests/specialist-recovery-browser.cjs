@@ -60,6 +60,36 @@ async function check(browser, width) {
       return host?.firstElementChild && !host.hasAttribute("aria-busy") && !host.querySelector(".ot-hub-unavailable");
     });
     assert.equal(toRequests, 3);
+    const embedded = project.locator(".projeto-to-host");
+    for (const [theme, label, background] of [
+      ["contrast","Alto contraste","#000"], ["dark","Escuro","#10171e"]
+    ]) {
+      await embedded.getByRole("button",{name:label,exact:true}).click();
+      await page.waitForFunction(expected => {
+        const host = document.querySelector(".projeto-to-host");
+        return host?.dataset.theme === expected;
+      },theme);
+      const tokens=await embedded.evaluate(el=>{
+        const css=getComputedStyle(el);
+        return Object.fromEntries(["bg","surface","card","text","muted","primary","primary-strong","input"].map(key=>[key,css.getPropertyValue("--"+key).trim()]));
+      });
+      assert.equal(tokens.bg,background);
+      const luminance=hex=>{
+        const full=hex.length===4 ? [...hex.slice(1)].map(c=>c+c).join("") : hex.slice(1);
+        const rgb=full.match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+        return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+      };
+      const contrast=(a,b)=>{const x=luminance(tokens[a]),y=luminance(tokens[b]);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+      for(const surface of ["bg","surface","card"]){
+        for(const ink of ["text","muted","primary"]) assert.ok(contrast(ink,surface)>=4.5,theme+" "+ink+"/"+surface);
+        assert.ok(contrast("input",surface)>=3,theme+" input/"+surface);
+      }
+      assert.ok(contrast("primary-strong","bg")>=4.5);
+      assert.equal(await embedded.getByRole("button",{name:label,exact:true}).getAttribute("aria-pressed"),"true");
+    }
+    await page.emulateMedia({media:"print"});
+    assert.equal(await embedded.evaluate(el=>getComputedStyle(el).getPropertyValue("--bg").trim()),"#080f0d");
+    await page.emulateMedia({media:"screen"});
     await page.locator('[data-ot-view="rapida"]').click();
     assert.equal(await page.locator('[name="otDemand"]').inputValue(), "Demanda fictícia.");
 

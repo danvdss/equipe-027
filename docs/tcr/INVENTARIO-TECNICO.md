@@ -113,3 +113,7 @@ Versão definida em package.json/Care e cache de HTML; validar check, test, veri
 - Sem verificação exaustiva do histórico Git, segredos arbitrários, configuração remota, fontes/instrumentos clínicos ou cadeia completa dos bundles. Não remover ativos por ausência de cobertura.
 
 - Complemento: GRAFO-DEPENDENCIAS.json, AUDITORIA-COMPLEMENTAR.md, scripts/dependency-graph.cjs e scripts/audit-history.cjs (evidência/instrumentação, não ativos publicados).
+
+## Complemento — 29/11/2026
+
+A auditoria de composição [COMPOSICAO-VERIFICADA.json](COMPOSICAO-VERIFICADA.json), executada por `node scripts/audit-composition.cjs ../projeto-to-source`, resolve 150 referências lexicais em 15 scripts e reproduz o bundle do Projeto-TO na origem af9088309a09, 923594 bytes e SHA-256 igual ao manifesto. Grupos de módulos renderizados: origem/virtuais, React, React DOM e Scheduler. Não é SBOM exaustiva nem prova de código morto. A instrumentação HTTP e a cobertura por navegação estão vinculadas ao ROADMAP.md; rede e dispositivos físicos continuam pendentes.
