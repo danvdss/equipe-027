@@ -34,7 +34,7 @@
         <div class="hero-art" aria-hidden="true"><div class="rx-symbol">Rx</div><span class="hero-orbit orbit-one"></span><span class="hero-orbit orbit-two"></span></div>
       </section>
 
-      <div class="summary-grid" aria-label="Visão geral do catálogo">
+      <div class="summary-grid" role="group" aria-label="Visão geral do catálogo">
         <div class="summary-card"><span class="summary-label">Registros nominais</span><strong id="totalCount">—</strong><small>Substâncias e itens indexados</small></div>
         <div class="summary-card"><span class="summary-label">Listas normativas</span><strong>16</strong><small>De A1 até F4</small></div>
         <div class="summary-card"><span class="summary-label">Fonte</span><strong class="summary-norm">RDC 1.036</strong><small>Atualização de julho/2026</small></div>
@@ -53,7 +53,7 @@
           <label class="field"><span>Tipo de controle</span><select id="typeFilter"><option value="">Todos os tipos</option></select></label>
         </div>
         <div class="result-toolbar"><p id="resultCount" aria-live="polite">Carregando o catálogo…</p><button class="clear" id="clearFilters" type="button">Limpar filtros</button></div>
-        <div id="results" aria-busy="true" class="results" aria-label="Resultados da busca"></div>
+        <div id="results" role="group" aria-busy="true" class="results" aria-label="Resultados da busca"></div>
         <div class="load-more-wrap"><button id="retryCatalog" class="load-more" type="button" hidden>Tentar novamente</button></div>
         <div class="load-more-wrap"><button id="loadMore" class="load-more" type="button" hidden>Mostrar mais resultados</button></div>
       </section>

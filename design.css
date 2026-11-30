@@ -41,7 +41,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 .nav-caption,.nav-bottom p{color:var(--muted)}
 .intro{padding:2rem;border:0;border-radius:26px;background:radial-gradient(ellipse at 95% 100%,#322553,transparent 55%),var(--card)}
 .intro h1{font-weight:600;font-size:clamp(2rem,3.4vw,3.5rem);letter-spacing:-.055em}
-.intro .eyebrow{color:#b9b9c7}.intro p{color:#bcbcc7}.intro-number{color:#ffffff16;font-weight:700}
+.intro .eyebrow{color:#b9b9c7}.intro p{color:#bcbcc7}.intro-number{color:var(--ui-control);font-weight:700}
 .heading{padding:1.6rem;border-radius:26px;background:linear-gradient(120deg,#222228,#18181c);margin-bottom:1.5rem}
 .panel,.lab-group,.quick-links,.review-dialog,.result .panel{background:var(--card);border-color:var(--line);border-radius:26px;box-shadow:0 1px 2px #0002}
 .form-tools,.form-shortcuts,.mobile-actions,.editor-toolbar,.growth-card{background:var(--card);border-color:var(--line)}
@@ -304,6 +304,10 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
     --tint: var(--ui-action);
   }
 }
+@media screen {
+  .reference-link {display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;padding-block:4px;overflow-wrap:anywhere}
+}
+
 /* Explicit host themes also protect against transformed shadow selector syntax. */
 @media screen {
   #ot-embedded-root > .projeto-to-host[data-theme="contrast"] {
