@@ -8,7 +8,7 @@
   else root.OccupationalPortal = api;
 })(typeof globalThis === "object" ? globalThis : this, function () {
   "use strict";
-  const MODULE_PATH = "./ot-embedded/projeto-to-embedded.js?v=af9088309a09";
+  const MODULE_PATH = "./ot-embedded/projeto-to-embedded.js?v=269ab946a937";
   let view = "projeto";
   let controller = null;
   let host = null;

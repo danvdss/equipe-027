@@ -49,7 +49,7 @@ button:disabled {opacity: 0.55; cursor: default;}
 
 button:active {transform: translateY(1px);}
 
-:focus-visible {outline: 3px solid var(--light); outline-offset: 3px;}
+:focus-visible {outline: 3px solid var(--light);}
 
 .primary {background: var(--brand); color: #fff; border-color: var(--brand);}
 
@@ -264,8 +264,6 @@ small,
 
 .skip-link:focus {top: 1rem;}
 
-[hidden] {display: none !important;}
-
 .error {color: #b12c35; font-size: 0.875rem;}
 
 .error:empty {display: none;}
@@ -466,9 +464,9 @@ textarea {touch-action: manipulation;}
 
 .medicine-row .remove-medicine {margin-top: 1rem;}
 
-.medicine-shortcuts {display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0;}
+.medicine-shortcuts {display: flex; flex-wrap: wrap; margin: 1rem 0;}
 
-.medicine-shortcuts button {min-height: 44px; text-align: left; padding: .55rem .8rem; font-size: .8rem;}
+.medicine-shortcuts button { text-align: left; padding: .55rem .8rem; font-size: .8rem;}
 
 @media (max-width: 600px) {.medicine-row .fields {grid-template-columns: minmax(0,1fr);}.medicine-row {padding: .8rem;}}
 
@@ -494,7 +492,7 @@ label.live-conflict {outline: 2px solid #b42332; outline-offset: 3px; border-rad
 
 @media (min-width:900px) {.result {max-height: calc(100svh - 2rem); overflow-y: auto;}}
 
-@media (max-width:899px) {.workspace[data-view="form"] > .result {display: block; grid-row: 2; position: sticky; top: 0; z-index: 15; background: white; border-bottom: 1px solid #cbd8eb;}.workspace[data-view="form"] > #clinical {grid-row: 3;}.workspace[data-view="form"] > .result > :not(.live-panel) {display: none;}.workspace[data-view="form"] .live-panel {margin: 0; padding: .65rem; max-height: 32svh; overflow: auto;}.workspace[data-view="form"] #live-preview {max-height: none;}.workspace[data-view="form"] .live-panel .privacy {font-size: .72rem;}.workspace[data-view="text"] > .result {max-height: none;}}
+@media (max-width:899px) {.workspace[data-view="form"] > .result { position: sticky; top: 0; z-index: 15; background: white; border-bottom: 1px solid #cbd8eb;}.workspace[data-view="form"] > #clinical {grid-row: 3;}.workspace[data-view="form"] > .result > :not(.live-panel) {display: none;}.workspace[data-view="form"] .live-panel {margin: 0; padding: .65rem; max-height: 32svh; overflow: auto;}.workspace[data-view="form"] #live-preview {max-height: none;}.workspace[data-view="form"] .live-panel .privacy {font-size: .72rem;}.workspace[data-view="text"] > .result {max-height: none;}}
 
 .ot-workspace [data-session] {min-width: 0;}
 
@@ -544,7 +542,6 @@ label.live-conflict {outline: 2px solid #b42332; outline-offset: 3px; border-rad
 
 @media (prefers-reduced-motion:reduce) {*, *::before, *::after {scroll-behavior: auto !important; transition: none !important; animation: none !important;}}
 
-@media (forced-colors:active) {.editor-stack #live-preview {display: none;}.result .editor-stack #output {color: CanvasText; -webkit-text-fill-color: CanvasText;}}
 
 body {color: var(--ink);}
 
@@ -877,7 +874,7 @@ label {font-size: .875rem;}
 /* Puericultura: a small live panel; expansion uses native, focus-trapped dialog. */
 #growth-dock{position:fixed;right:16px;bottom:16px;z-index:25;width:300px;max-width:calc(100vw - 24px);border:1px solid #385666;border-radius:16px;background:#112130;box-shadow:0 12px 40px #0007;color:#e6edf4;overflow:hidden}
 .growth-toolbar{display:flex;align-items:center;gap:5px;padding:7px 9px;background:#192c3b}
-.growth-toolbar strong{display:flex;align-items:center;gap:6px;flex:1;font-size:.8rem}
+.growth-toolbar strong{display:flex;align-items:center;gap:6px;font-size:.8rem}
 .growth-toolbar svg{width:19px;height:19px;fill:none;stroke:#5cd8bd;stroke-width:1.7}
 .growth-toolbar button{font-size:.8125rem;padding:6px 8px;min-height:44px;white-space:nowrap}
 .growth-mini-body{padding:8px 10px}.growth-mini-body select{width:100%;padding:5px 8px;font-size:.8rem;min-height:32px;margin-bottom:5px}

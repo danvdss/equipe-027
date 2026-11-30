@@ -11615,7 +11615,7 @@ var $e = ":root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:
 //#endregion
 //#region src/embedded.tsx
 function et(e) {
-	return e.replace(/:root\[data-theme="(light|contrast)"\]/g, ":host([data-theme=\"$1\"])").replace(/:root\b/g, ":host").replace(/\bbody\s*\{/g, ":host {");
+	return e.replace(/:root\[\s*data-theme\s*=\s*(["']?)(light|contrast)\1\s*\]/g, ":host([data-theme=\"$2\"])").replace(/:root\b/g, ":host").replace(/\bbody\s*\{/g, ":host {");
 }
 function tt(e, t = {}) {
 	if (e.childNodes.length !== 0) throw Error("O contêiner do Projeto-TO deve estar vazio.");

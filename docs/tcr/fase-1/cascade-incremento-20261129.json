@@ -1,0 +1,182 @@
+{
+  "method": "Exact selector, media ancestry, property and importance; no layers/keyframes or fallback removal",
+  "files": [
+    {
+      "file": "style.css",
+      "bytes": 53243,
+      "rules": 696,
+      "declarations": 1732,
+      "duplicates": [],
+      "overrides": [
+        {
+          "selector": ".workspace[data-view=\"form\"] > .result",
+          "media": [
+            "(max-width:899px)"
+          ],
+          "property": "position",
+          "important": false,
+          "earlier": 495,
+          "later": 539,
+          "value": "sticky",
+          "next": "static"
+        },
+        {
+          "selector": ".workspace[data-view=\"form\"] > .result",
+          "media": [
+            "(max-width:899px)"
+          ],
+          "property": "z-index",
+          "important": false,
+          "earlier": 495,
+          "later": 539,
+          "value": "15",
+          "next": "auto"
+        },
+        {
+          "selector": ".result",
+          "media": [
+            "(min-width:900px)"
+          ],
+          "property": "max-height",
+          "important": false,
+          "earlier": 493,
+          "later": 861,
+          "value": "calc(100svh - 2rem)",
+          "next": "calc(100dvh - 2rem)"
+        },
+        {
+          "selector": ".form-shortcuts button",
+          "media": [],
+          "property": "background",
+          "important": false,
+          "earlier": 252,
+          "later": 867,
+          "value": "#fff",
+          "next": "var(--surface)"
+        },
+        {
+          "selector": ".form-shortcuts button.selected",
+          "media": [],
+          "property": "background",
+          "important": false,
+          "earlier": 254,
+          "later": 868,
+          "value": "var(--navy)",
+          "next": "#244740"
+        },
+        {
+          "selector": ".form-shortcuts button.selected",
+          "media": [],
+          "property": "color",
+          "important": false,
+          "earlier": 254,
+          "later": 868,
+          "value": "#fff",
+          "next": "#a4f0df"
+        },
+        {
+          "selector": ".form-shortcuts button.selected",
+          "media": [],
+          "property": "border-color",
+          "important": false,
+          "earlier": 254,
+          "later": 868,
+          "value": "var(--navy)",
+          "next": "#48786e"
+        },
+        {
+          "selector": ".growth-mini-body .growth-chart-title",
+          "media": [],
+          "property": "font-size",
+          "important": false,
+          "earlier": 881,
+          "later": 919,
+          "value": ".72rem",
+          "next": ".8125rem"
+        },
+        {
+          "selector": ".growth-mini-status",
+          "media": [],
+          "property": "max-height",
+          "important": false,
+          "earlier": 882,
+          "later": 920,
+          "value": "2.8em",
+          "next": "none"
+        },
+        {
+          "selector": ".growth-mini-status",
+          "media": [],
+          "property": "overflow",
+          "important": false,
+          "earlier": 882,
+          "later": 920,
+          "value": "auto",
+          "next": "visible"
+        },
+        {
+          "selector": ":focus-visible",
+          "media": [],
+          "property": "outline",
+          "important": false,
+          "earlier": 52,
+          "later": 921,
+          "value": "3px solid var(--light)",
+          "next": "3px solid var(--focus)"
+        },
+        {
+          "selector": "#growth-dock",
+          "media": [
+            "(max-width:899px)"
+          ],
+          "property": "width",
+          "important": false,
+          "earlier": 893,
+          "later": 923,
+          "value": "236px",
+          "next": "260px"
+        }
+      ]
+    },
+    {
+      "file": "design.css",
+      "bytes": 19306,
+      "rules": 195,
+      "declarations": 485,
+      "duplicates": [],
+      "overrides": []
+    },
+    {
+      "file": "dashboard-cards.css",
+      "bytes": 7157,
+      "rules": 45,
+      "declarations": 165,
+      "duplicates": [],
+      "overrides": []
+    },
+    {
+      "file": "controlados.css",
+      "bytes": 12457,
+      "rules": 158,
+      "declarations": 494,
+      "duplicates": [],
+      "overrides": []
+    },
+    {
+      "file": "rx-workflow.css",
+      "bytes": 3739,
+      "rules": 41,
+      "declarations": 85,
+      "duplicates": [],
+      "overrides": []
+    },
+    {
+      "file": "theme.css",
+      "bytes": 1419,
+      "rules": 4,
+      "declarations": 36,
+      "duplicates": [],
+      "overrides": []
+    }
+  ]
+}

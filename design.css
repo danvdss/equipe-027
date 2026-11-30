@@ -307,22 +307,3 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 @media screen {
   .reference-link {display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;padding-block:4px;overflow-wrap:anywhere}
 }
-
-/* Explicit host themes also protect against transformed shadow selector syntax. */
-@media screen {
-  #ot-embedded-root > .projeto-to-host[data-theme="contrast"] {
-    color-scheme: dark;
-    --bg: #000;
-    --surface: #080808;
-    --card: #111;
-    --primary: #9affc4;
-    --primary-strong: #fff;
-    --text: #fff;
-    --muted: #d9e3dc;
-    --border: #8a9b90;
-    --input: #d2e0d6;
-    --danger: #ff9c9c;
-    --warning: #ffe1a3;
-    --tint: #07160c;
-  }
-}
