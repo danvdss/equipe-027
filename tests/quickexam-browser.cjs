@@ -92,17 +92,12 @@ async function compare(browser, mode) {
       await page.keyboard.type(alias + (inline ? " " + value : ""));
       await page.keyboard.press("Enter");
       if (!inline) {
-        if (alias === "eas") {
-          await page.keyboard.type(value);
+        await page.keyboard.type(value);
+        await page.keyboard.press("Enter");
+        if (alias === "hemograma") {
+          await page.keyboard.type("38");
           await page.keyboard.press("Enter");
-        } else {
-          await page.keyboard.type(value);
-          await page.keyboard.press("Enter");
-          if (alias === "hemograma") {
-            await page.keyboard.type("38");
-            await page.keyboard.press("Enter");
-            await page.keyboard.press("Escape");
-          }
+          await page.keyboard.press("Escape");
         }
       }
       assert.ok(
@@ -112,7 +107,12 @@ async function compare(browser, mode) {
     }
   }
   const ms = Math.round(performance.now() - start);
-  const narrative = await page.evaluate("composeBody(Flow.data(),'lab',false)");
+  const expectedText = await page.evaluate("compose(Flow.data(),'lab',false)");
+  await page.waitForFunction(
+    (text) => document.querySelector("#output").value === text,
+    expectedText,
+  );
+  const narrative = await page.locator("#output").inputValue();
   for (const [, key, value, unit] of cases) {
     const expected =
       key === "urineNotes"
