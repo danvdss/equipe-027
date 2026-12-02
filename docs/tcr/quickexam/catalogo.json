@@ -1,0 +1,946 @@
+{
+  "numeric": [
+    {
+      "id": "lab:Hb",
+      "category": "Hemograma",
+      "label": "Hemoglobina · Hb",
+      "unit": "g/dL",
+      "type": "text"
+    },
+    {
+      "id": "lab:Ht",
+      "category": "Hemograma",
+      "label": "Hematócrito · Ht",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Leuco",
+      "category": "Hemograma",
+      "label": "Leucócitos · Leuco",
+      "unit": "/mm3",
+      "type": "text"
+    },
+    {
+      "id": "lab:Neutro",
+      "category": "Hemograma",
+      "label": "Neutrófilos · Neutro",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Linf",
+      "category": "Hemograma",
+      "label": "Linfócitos · Linf",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Mono",
+      "category": "Hemograma",
+      "label": "Monócitos · Mono",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Eos",
+      "category": "Hemograma",
+      "label": "Eosinófilos · Eos",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Baso",
+      "category": "Hemograma",
+      "label": "Basófilos · Baso",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Plaq",
+      "category": "Hemograma",
+      "label": "Plaquetas · Plaq",
+      "unit": "/mm3",
+      "type": "text"
+    },
+    {
+      "id": "lab:VCM",
+      "category": "Hemograma",
+      "label": "Volume corpuscular médio · VCM",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:HCM",
+      "category": "Hemograma",
+      "label": "Hemoglobina corpuscular média · HCM",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:CHCM",
+      "category": "Hemograma",
+      "label": "Concentração de hemoglobina corpuscular média · CHCM",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:RDW",
+      "category": "Hemograma",
+      "label": "RDW",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Glic",
+      "category": "Glicemia",
+      "label": "Glicemia de jejum · Glic",
+      "unit": "mg/dL",
+      "type": "text"
+    },
+    {
+      "id": "lab:HbA1c",
+      "category": "Glicemia",
+      "label": "Hemoglobina glicada · HbA1c",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Cr",
+      "category": "Função renal",
+      "label": "Creatinina · Cr",
+      "unit": "mg/dL",
+      "type": "text"
+    },
+    {
+      "id": "lab:Ur",
+      "category": "Função renal",
+      "label": "Ureia · Ur",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TFG/eTFG",
+      "category": "Função renal",
+      "label": "Taxa de filtração glomerular estimada · TFG/eTFG",
+      "unit": "mL/min/1,73m2",
+      "type": "text"
+    },
+    {
+      "id": "lab:TGO",
+      "category": "Função hepática",
+      "label": "Aspartato aminotransferase (AST) · TGO",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TGP",
+      "category": "Função hepática",
+      "label": "Alanina aminotransferase (ALT) · TGP",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:GGT",
+      "category": "Função hepática",
+      "label": "GGT",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:FA",
+      "category": "Função hepática",
+      "label": "Fosfatase alcalina · FA",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:BT",
+      "category": "Função hepática",
+      "label": "Bilirrubina total · BT",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:BD",
+      "category": "Função hepática",
+      "label": "Bilirrubina direta · BD",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:BI",
+      "category": "Função hepática",
+      "label": "Bilirrubina indireta · BI",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Albumina",
+      "category": "Função hepática",
+      "label": "Albumina",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:CT",
+      "category": "Perfil lipídico",
+      "label": "Colesterol total · CT",
+      "unit": "mg/dL",
+      "type": "text"
+    },
+    {
+      "id": "lab:HDL",
+      "category": "Perfil lipídico",
+      "label": "Colesterol HDL · HDL",
+      "unit": "mg/dL",
+      "type": "text"
+    },
+    {
+      "id": "lab:LDL",
+      "category": "Perfil lipídico",
+      "label": "Colesterol LDL · LDL",
+      "unit": "mg/dL",
+      "type": "text"
+    },
+    {
+      "id": "lab:TG",
+      "category": "Perfil lipídico",
+      "label": "Triglicerídeos · TG",
+      "unit": "mg/dL",
+      "type": "text"
+    },
+    {
+      "id": "lab:VLDL",
+      "category": "Perfil lipídico",
+      "label": "VLDL",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Na",
+      "category": "Eletrólitos",
+      "label": "Sódio · Na",
+      "unit": "mmol/L",
+      "type": "text"
+    },
+    {
+      "id": "lab:K",
+      "category": "Eletrólitos",
+      "label": "Potássio · K",
+      "unit": "mmol/L",
+      "type": "text"
+    },
+    {
+      "id": "lab:Ca",
+      "category": "Eletrólitos",
+      "label": "Cálcio · Ca",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Mg",
+      "category": "Eletrólitos",
+      "label": "Magnésio · Mg",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Cl",
+      "category": "Eletrólitos",
+      "label": "Cloreto · Cl",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TSH",
+      "category": "Tireoide",
+      "label": "Hormônio tireoestimulante · TSH",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:T4L",
+      "category": "Tireoide",
+      "label": "Tiroxina livre · T4L",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:T3",
+      "category": "Tireoide",
+      "label": "T3",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Ferritina",
+      "category": "Metabolismo do ferro",
+      "label": "Ferritina",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Transferrina",
+      "category": "Metabolismo do ferro",
+      "label": "Transferrina",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Ferro sérico",
+      "category": "Metabolismo do ferro",
+      "label": "Ferro sérico",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Capacidade total de ligação do ferro (TIBC)",
+      "category": "Metabolismo do ferro",
+      "label": "Capacidade total de ligação do ferro (TIBC)",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Capacidade latente de ligação do ferro (UIBC)",
+      "category": "Metabolismo do ferro",
+      "label": "Capacidade latente de ligação do ferro (UIBC)",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Saturação da transferrina",
+      "category": "Metabolismo do ferro",
+      "label": "Saturação da transferrina",
+      "unit": "%",
+      "type": "text"
+    },
+    {
+      "id": "lab:Vitamina B12",
+      "category": "Vitaminas e nutrição",
+      "label": "Vitamina B12",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Vitamina D (25-OH)",
+      "category": "Vitaminas e nutrição",
+      "label": "Vitamina D (25-OH)",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Folato",
+      "category": "Vitaminas e nutrição",
+      "label": "Folato",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Vitamina B1",
+      "category": "Vitaminas e nutrição",
+      "label": "Vitamina B1",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Vitamina B6",
+      "category": "Vitaminas e nutrição",
+      "label": "Vitamina B6",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Zinco",
+      "category": "Vitaminas e nutrição",
+      "label": "Zinco",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TOTG 0 min",
+      "category": "Curva glicêmica (TOTG)",
+      "label": "TOTG 0 min",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TOTG 30 min",
+      "category": "Curva glicêmica (TOTG)",
+      "label": "TOTG 30 min",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TOTG 60 min",
+      "category": "Curva glicêmica (TOTG)",
+      "label": "TOTG 60 min",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TOTG 90 min",
+      "category": "Curva glicêmica (TOTG)",
+      "label": "TOTG 90 min",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TOTG 120 min",
+      "category": "Curva glicêmica (TOTG)",
+      "label": "TOTG 120 min",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TOTG 180 min",
+      "category": "Curva glicêmica (TOTG)",
+      "label": "TOTG 180 min",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Insulina basal",
+      "category": "Metabolismo glicídico",
+      "label": "Insulina basal",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Insulina 120 min",
+      "category": "Metabolismo glicídico",
+      "label": "Insulina 120 min",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Peptídeo C",
+      "category": "Metabolismo glicídico",
+      "label": "Peptídeo C",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Frutosamina",
+      "category": "Metabolismo glicídico",
+      "label": "Frutosamina",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:PCR",
+      "category": "Inflamação e coagulação",
+      "label": "Proteína C reativa · PCR",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:PCR ultrassensível",
+      "category": "Inflamação e coagulação",
+      "label": "PCR ultrassensível",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:VHS",
+      "category": "Inflamação e coagulação",
+      "label": "VHS",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TP/INR",
+      "category": "Inflamação e coagulação",
+      "label": "TP/INR",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:TTPa",
+      "category": "Inflamação e coagulação",
+      "label": "TTPa",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Fibrinogênio",
+      "category": "Inflamação e coagulação",
+      "label": "Fibrinogênio",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:D-dímero",
+      "category": "Inflamação e coagulação",
+      "label": "D-dímero",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:T4 total",
+      "category": "Outros hormônios",
+      "label": "T4 total",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:T3 livre",
+      "category": "Outros hormônios",
+      "label": "T3 livre",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Anti-TPO",
+      "category": "Outros hormônios",
+      "label": "Anti-TPO",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Anti-Tg",
+      "category": "Outros hormônios",
+      "label": "Anti-Tg",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:PTH",
+      "category": "Outros hormônios",
+      "label": "PTH",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Cortisol",
+      "category": "Outros hormônios",
+      "label": "Cortisol",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Prolactina",
+      "category": "Outros hormônios",
+      "label": "Prolactina",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:FSH",
+      "category": "Outros hormônios",
+      "label": "FSH",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:LH",
+      "category": "Outros hormônios",
+      "label": "LH",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Estradiol",
+      "category": "Outros hormônios",
+      "label": "Estradiol",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Progesterona",
+      "category": "Outros hormônios",
+      "label": "Progesterona",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Testosterona total",
+      "category": "Outros hormônios",
+      "label": "Testosterona total",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Testosterona livre",
+      "category": "Outros hormônios",
+      "label": "Testosterona livre",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Ácido úrico",
+      "category": "Outros exames bioquímicos",
+      "label": "Ácido úrico",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Fósforo",
+      "category": "Outros exames bioquímicos",
+      "label": "Fósforo",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Proteínas totais",
+      "category": "Outros exames bioquímicos",
+      "label": "Proteínas totais",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Globulinas",
+      "category": "Outros exames bioquímicos",
+      "label": "Globulinas",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Amilase",
+      "category": "Outros exames bioquímicos",
+      "label": "Amilase",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Lipase",
+      "category": "Outros exames bioquímicos",
+      "label": "Lipase",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:CK/CPK",
+      "category": "Outros exames bioquímicos",
+      "label": "CK/CPK",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:LDH",
+      "category": "Outros exames bioquímicos",
+      "label": "LDH",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Microalbuminúria",
+      "category": "Outros exames bioquímicos",
+      "label": "Microalbuminúria",
+      "unit": "",
+      "type": "text"
+    },
+    {
+      "id": "lab:Relação albumina/creatinina urinária",
+      "category": "Outros exames bioquímicos",
+      "label": "Relação albumina/creatinina urinária",
+      "unit": "",
+      "type": "text"
+    }
+  ],
+  "compounds": [
+    {
+      "id": "epfStatus",
+      "label": "Resultado do EPF",
+      "type": "select-one",
+      "choices": [
+        "Não encontrados na amostra examinada",
+        "Achados presentes",
+        "Inconclusivo"
+      ]
+    },
+    {
+      "id": "epfDate",
+      "label": "Data da coleta do EPF (se diferente)",
+      "type": "date",
+      "choices": []
+    },
+    {
+      "id": "epfMethod",
+      "label": "Método informado no laudo",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "epfSamples",
+      "label": "Amostra(s) examinada(s)",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "epf_giardia",
+      "label": "Giardia duodenalis (G. lamblia)",
+      "type": "select-one",
+      "choices": [
+        "Presente conforme laudo",
+        "Cistos",
+        "Trofozoítos",
+        "Cistos e trofozoítos"
+      ]
+    },
+    {
+      "id": "epf_histolytica",
+      "label": "Entamoeba histolytica/dispar",
+      "type": "select-one",
+      "choices": [
+        "Presente conforme laudo",
+        "Cistos",
+        "Trofozoítos",
+        "Cistos e trofozoítos"
+      ]
+    },
+    {
+      "id": "epf_coli",
+      "label": "Entamoeba coli",
+      "type": "select-one",
+      "choices": [
+        "Presente conforme laudo",
+        "Cistos",
+        "Trofozoítos",
+        "Cistos e trofozoítos"
+      ]
+    },
+    {
+      "id": "epf_nana",
+      "label": "Endolimax nana",
+      "type": "select-one",
+      "choices": [
+        "Presente conforme laudo",
+        "Cistos",
+        "Trofozoítos",
+        "Cistos e trofozoítos"
+      ]
+    },
+    {
+      "id": "epf_iodamoeba",
+      "label": "Iodamoeba bütschlii",
+      "type": "select-one",
+      "choices": [
+        "Presente conforme laudo",
+        "Cistos",
+        "Trofozoítos",
+        "Cistos e trofozoítos"
+      ]
+    },
+    {
+      "id": "epf_blastocystis",
+      "label": "Blastocystis spp.",
+      "type": "select-one",
+      "choices": [
+        "Presente conforme laudo",
+        "Cistos",
+        "Trofozoítos",
+        "Cistos e trofozoítos"
+      ]
+    },
+    {
+      "id": "epfOther",
+      "label": "Outros organismos / helmintos / formas / quantidade",
+      "type": "textarea",
+      "choices": []
+    },
+    {
+      "id": "epfNotes",
+      "label": "Observações do laudo",
+      "type": "textarea",
+      "choices": []
+    },
+    {
+      "id": "urineDate",
+      "label": "Data da coleta da urina (se diferente)",
+      "type": "date",
+      "choices": []
+    },
+    {
+      "id": "urineMethod",
+      "label": "Método / amostra informados no laudo",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "urine_color",
+      "label": "Cor",
+      "type": "text",
+      "choices": [
+        "Amarelo-claro",
+        "Amarelo",
+        "Amarelo-escuro"
+      ]
+    },
+    {
+      "id": "urine_appearance",
+      "label": "Aspecto",
+      "type": "text",
+      "choices": [
+        "Límpido",
+        "Ligeiramente turvo",
+        "Turvo"
+      ]
+    },
+    {
+      "id": "urine_density",
+      "label": "Densidade",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "urine_ph",
+      "label": "pH",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "urine_protein",
+      "label": "Proteínas",
+      "type": "text",
+      "choices": [
+        "Ausente",
+        "Traços",
+        "+",
+        "++",
+        "+++"
+      ]
+    },
+    {
+      "id": "urine_glucose",
+      "label": "Glicose",
+      "type": "text",
+      "choices": [
+        "Ausente",
+        "Traços",
+        "+",
+        "++",
+        "+++"
+      ]
+    },
+    {
+      "id": "urine_ketones",
+      "label": "Corpos cetônicos",
+      "type": "text",
+      "choices": [
+        "Ausente",
+        "Traços",
+        "+",
+        "++",
+        "+++"
+      ]
+    },
+    {
+      "id": "urine_blood",
+      "label": "Sangue / hemoglobina",
+      "type": "text",
+      "choices": [
+        "Ausente",
+        "Traços",
+        "+",
+        "++",
+        "+++"
+      ]
+    },
+    {
+      "id": "urine_nitrite",
+      "label": "Nitrito",
+      "type": "text",
+      "choices": [
+        "Negativo",
+        "Positivo"
+      ]
+    },
+    {
+      "id": "urine_esterase",
+      "label": "Esterase leucocitária",
+      "type": "text",
+      "choices": [
+        "Negativa",
+        "Traços",
+        "+",
+        "++",
+        "+++"
+      ]
+    },
+    {
+      "id": "urine_bilirubin",
+      "label": "Bilirrubina",
+      "type": "text",
+      "choices": [
+        "Ausente",
+        "Presente"
+      ]
+    },
+    {
+      "id": "urine_urobilinogen",
+      "label": "Urobilinogênio",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "urine_leukocytes",
+      "label": "Leucócitos / piócitos (valor e unidade)",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "urine_rbc",
+      "label": "Hemácias (valor e unidade)",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "urine_epithelial",
+      "label": "Células epiteliais",
+      "type": "text",
+      "choices": [
+        "Raras",
+        "Algumas",
+        "Numerosas"
+      ]
+    },
+    {
+      "id": "urine_bacteria",
+      "label": "Bactérias",
+      "type": "text",
+      "choices": [
+        "Ausentes",
+        "Raras",
+        "Algumas",
+        "Numerosas"
+      ]
+    },
+    {
+      "id": "urine_mucus",
+      "label": "Muco",
+      "type": "text",
+      "choices": [
+        "Ausente",
+        "Presente"
+      ]
+    },
+    {
+      "id": "urine_crystals",
+      "label": "Cristais (tipo e quantidade)",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "urine_casts",
+      "label": "Cilindros (tipo e quantidade)",
+      "type": "text",
+      "choices": []
+    },
+    {
+      "id": "urine_yeast",
+      "label": "Leveduras",
+      "type": "text",
+      "choices": [
+        "Ausentes",
+        "Presentes"
+      ]
+    },
+    {
+      "id": "urineNotes",
+      "label": "Outros achados / observações do sumário",
+      "type": "textarea",
+      "choices": []
+    }
+  ]
+}

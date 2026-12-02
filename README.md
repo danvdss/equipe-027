@@ -7,6 +7,7 @@
 Ferramenta estática para apoiar registros clínicos multiprofissionais, registros LAB e preencher o receituário de Lagarto/SE.
 
 ## Recursos
+- [QuickExam](docs/tcr/quickexam/README.md) para registrar exames pelo teclado e revisar a evolução.
 - Evolução geral, hipertensão, diabetes, HAS + DM e pré-natal.
 - Cálculo da idade gestacional por DUM ou USG.
 - Texto editável e cópia para o sistema oficial.

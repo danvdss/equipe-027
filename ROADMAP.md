@@ -70,6 +70,26 @@ Diagnóstico de código: paleta central em theme.css, múltiplas camadas sobrepo
 - [ ] Medir antes/depois com condições comparáveis: LCP, INP, CLS, tamanho transferido, tarefas longas e navegação/edição; metas orientativas LCP ≤2,5 s, INP ≤200 ms, CLS ≤0,1, a confirmar em campo; não inventar resultados.
 **Aceite:** fluxos principais sem regressão, visual consistente, sem cortes/rolagem horizontal indevida, sem perda de foco, evidências antes/depois e desempenho medido. Testar em Android/Chrome, iPhone/Safari e desktop reais quando disponíveis.
 
+### QuickExam — entrada de resultados pelo teclado
+
+P1 de experiência da Fase 1. A Fase 2 acompanha a fidelidade da evolução, unidades e separação entre solicitação e avaliação. A Fase 3 acompanha isolamento, privacidade e regressões como P0. Evidências reproduzíveis em [QuickExam](docs/tcr/quickexam/README.md).
+
+| ID | Critério de conclusão | Estado técnico |
+|---|---|---|
+| QE-01 | Inventariar os 91 campos, EAS, EPF, unidades, regras, estado, eventos, gerador e publicação. Executar a base anterior. | Validado |
+| QE-02 | Pesquisar as 91 chaves e verificar precedência, aliases, acentos, prefixos, categorias, empates e tolerância a erros. | Validado |
+| QE-03 | Navegar por setas, selecionar por Enter, fechar por Esc e exigir escolha em empate. | Validado |
+| QE-04 | Completar dez exames pelo teclado, com retorno do foco e zero submissões. | Validado |
+| QE-05 | Confirmar entradas com números no nome, zero, vírgula, ponto, comparador, unidade e texto. | Validado |
+| QE-06 | Registrar componentes opcionais do hemograma e laudos EAS/EPF, incluindo validação de conflito e coleta repetida. | Validado |
+| QE-07 | Editar, remover, desfazer e diferenciar datas sem substituir silenciosamente um resultado. | Validado |
+| QE-08 | Obter a mesma narrativa no cenário comparativo, preservar texto manual, rascunhos e separação de modalidades. | Validado |
+| QE-09 | Salvar favoritos, apresentar recentes/frequentes, usar grupos de chaves em sequência e limpar as preferências ao encerrar. | Validado com conjunto, frequência, recentes e reinício |
+| QE-10 | Validar alvos e semântica, três larguras, teclado virtual e leitura falada no dispositivo. | Validação parcial; aparelhos físicos pendentes |
+| QE-11 | Medir a atualização local das sugestões e verificar p95 abaixo de 50 ms no cenário documentado. | Validado em navegador automatizado |
+| QE-12 | Comparar três fluxos com dez exames fictícios, conferir texto, interações e regressão. | Validado em simulação técnica |
+| QE-13 | Publicar documentação, executar CI, integrar no repositório e conferir os recursos servidos pelo Pages. | Em integração |
+
 ## 6. Fase 2 — auditoria textual, coerência e fidelidade clínica
 Escopo: 100% dos textos visíveis e gerados: login, navegação, descrições, títulos, labels, placeholders, alertas, ajuda, validações, mensagens de rede, exportações, impressão, relatório e todos os modelos clínicos. Inventariar origem (arquivo/função), variante, condições, saída esperada, revisão técnica, revisão profissional e teste. Usar AUDITORIA-TEXTOS.md como evidência anterior, não como aprovação atual.
 - [ ] Catalogar textos por módulo e remover inconsistências terminológicas, ortografia, acentuação, concordância, pontuação, abreviações, redundâncias e rótulos técnicos indevidos.

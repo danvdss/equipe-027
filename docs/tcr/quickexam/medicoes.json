@@ -1,0 +1,104 @@
+[
+  {
+    "mode": "tradicional",
+    "ms": 1019,
+    "clicks": 17,
+    "keys": 60,
+    "submits": 0,
+    "pointerClicks": 17,
+    "exams": 10
+  },
+  {
+    "mode": "continuo",
+    "ms": 450,
+    "clicks": 0,
+    "keys": 110,
+    "submits": 0,
+    "pointerClicks": 0,
+    "exams": 10
+  },
+  {
+    "mode": "linha",
+    "ms": 384,
+    "clicks": 0,
+    "keys": 110,
+    "submits": 0,
+    "pointerClicks": 0,
+    "exams": 10
+  },
+  {
+    "mode": "continuo",
+    "ms": 384,
+    "clicks": 0,
+    "keys": 110,
+    "submits": 0,
+    "pointerClicks": 0,
+    "exams": 10
+  },
+  {
+    "mode": "linha",
+    "ms": 485,
+    "clicks": 0,
+    "keys": 110,
+    "submits": 0,
+    "pointerClicks": 0,
+    "exams": 10
+  },
+  {
+    "mode": "tradicional",
+    "ms": 848,
+    "clicks": 17,
+    "keys": 60,
+    "submits": 0,
+    "pointerClicks": 17,
+    "exams": 10
+  },
+  {
+    "mode": "linha",
+    "ms": 361,
+    "clicks": 0,
+    "keys": 110,
+    "submits": 0,
+    "pointerClicks": 0,
+    "exams": 10
+  },
+  {
+    "mode": "tradicional",
+    "ms": 833,
+    "clicks": 17,
+    "keys": 60,
+    "submits": 0,
+    "pointerClicks": 17,
+    "exams": 10
+  },
+  {
+    "mode": "continuo",
+    "ms": 458,
+    "clicks": 0,
+    "keys": 110,
+    "submits": 0,
+    "pointerClicks": 0,
+    "exams": 10
+  },
+  {
+    "width": 320,
+    "searchMs": {
+      "p95": 0.6000000000931323,
+      "max": 1.7999999998137355
+    }
+  },
+  {
+    "width": 390,
+    "searchMs": {
+      "p95": 0.6000000000931323,
+      "max": 2
+    }
+  },
+  {
+    "width": 1440,
+    "searchMs": {
+      "p95": 0.6000000000931323,
+      "max": 1.6999999999534339
+    }
+  }
+]
