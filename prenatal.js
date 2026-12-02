@@ -78,6 +78,8 @@ const Prenatal = (() => {
     "Atualização vacinal conforme avaliação",
     "Aleitamento materno",
     "Cuidados com a saúde bucal",
+    "Como obter e apresentar resultados de exames pendentes",
+    "Serviço de referência informado para continuidade do cuidado",
   ];
   const procedures = [
     "Consulta de enfermagem realizada",
@@ -355,6 +357,7 @@ const Prenatal = (() => {
         .filter(
           (v) =>
             v !== "Acompanhamento pré-natal mantido" &&
+            !(v === "Encaminhamento realizado" && present(d.referralDetails)) &&
             !(d.medicalRequested === "Sim" && v === "Avaliação médica solicitada"),
         )
         .map(sentence),

@@ -230,6 +230,10 @@ const Notes = (() => {
       parts.push("Mantido tratamento conforme prescrição.");
     if (!renewed && d.medicalRequested !== "Sim" && d.medicalDone !== "Sim" && acts.includes("Necessidade de avaliação médica sinalizada"))
       parts.push("Sinalizada necessidade de avaliação médica.");
+    if (["has","both"].includes(p) && acts.includes("Registro de pressão arterial apresentado e revisado"))
+      parts.push("Revisadas as medidas de pressão arterial apresentadas.");
+    if (["dm","both"].includes(p) && acts.includes("Registro de glicemias apresentado e revisado"))
+      parts.push("Revisados os registros de glicemia apresentados.");
     const exams = unique([
       ...values("exams"),
       ...(has("otherExams") ? [d.otherExams] : []),
@@ -258,7 +262,7 @@ const Notes = (() => {
     if (guides.includes("alimentação saudável"))
       guides = guides.filter((v) => v !== "alimentação");
     if (guides.length)
-      parts.push("Orientado: " + join(guides) + ".");
+      parts.push("Realizadas orientações sobre " + join(guides) + ".");
     else if (acts.includes("Orientações realizadas"))
       parts.push("Realizadas orientações.");
     if (has("otherActions")) parts.push(sentence(d.otherActions));
@@ -271,6 +275,7 @@ const Notes = (() => {
     if (!d.followStatus && all.includes("Retorno orientado")) parts.push("Orientado retorno.");
     if (all.includes("Acompanhamento mantido"))
       parts.push("Mantido acompanhamento com a equipe.");
+    if (has("carePlan")) parts.push(sentence("Plano pactuado: " + d.carePlan));
     if (!parts.length)
       throw Error(
         "Preencha ou selecione ao menos uma informação do atendimento.",

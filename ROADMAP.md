@@ -311,3 +311,7 @@ Em aberto: programa e normas do TCR, recorte, módulos avaliados, instrumentos/l
 - Medianas: transferência de login 201467 → 201375 bytes; LCP desktop 664 → 748 ms, móvel 176 → 176 ms. Abertura do TO 199 → 181 ms (desktop), 196 → 191 ms (móvel); dashboard 172 → 136 ms e 135 → 127 ms. Catálogo 255 → 281 ms e 254 → 265 ms. Soma de deslocamentos sem input zero; tarefas longas 3/2 em ambas as revisões; maior duração amostrada de interação 32/40 ms em ambas.
 - Resultados mistos: não demonstram ganho global de desempenho nem representam INP/CLS em campo; a amostra reduzida não autoriza inferência estatística. O critério de desempenho permanece EM VALIDAÇÃO; ainda falta aferição em dispositivos/rede reais e custo da animação de marca do TO fora de movimento reduzido. Nenhum critério foi flexibilizado.
 - Próxima tarefa: aprofundar auditoria de estados e cascata não idêntica, validar movimento normal, custo de interação e leitores de tela; preservar critérios clínicos e bloqueadores externos.
+
+### Fase 2 — revisão documental das condutas por contexto
+
+Revisados os fluxos de conduta dos editores clínicos do host. A [matriz por atendimento](docs/tcr/REVISAO-CONDUTAS.md) descreve as escolhas e os exemplos fictícios. Os testes em `quality.test.cjs` verificam que a troca de modalidade ou de etapa não atribui uma conduta incompatível à evolução. Seguimento pactuado, orientações realizadas e decisão médica mantêm significados distintos. A validação assistencial e a revisão interna do Projeto-TO incorporado permanecem abertas.

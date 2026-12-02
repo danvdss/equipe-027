@@ -40,15 +40,20 @@ const Cervical = (()=>{
  ['cxResultState','Disponibilidade do laudo',['Aguardando resultado','Resultado já disponível em atendimento posterior']],
  ['cxReturnDate','Data prevista para retorno','date'],['cxReturn','Prazo, local e forma de acesso ao resultado','text']]]
  ];
- const guidance=['Explicada a finalidade do exame','Orientada sobre como obter o resultado','Orientada a retornar para avaliação do laudo','Esclarecido que a coleta não informa o resultado','Orientada sobre possíveis desconfortos após a coleta','Orientada a procurar atendimento diante de sintomas persistentes ou intensos'];
+ const guidance=['Discutida a possibilidade de nova tentativa de coleta','Explicada a finalidade do exame','Orientada sobre como obter o resultado','Orientada a retornar para avaliação do laudo','Esclarecido que a coleta não informa o resultado','Orientada sobre possíveis desconfortos após a coleta','Orientada a procurar atendimento diante de sintomas persistentes ou intensos'];
  const val=(d,k)=>String(d[k]??'').trim();
  const sampled=d=>['Realizada','Interrompida com amostra obtida'].includes(d.cxStatus);
  function active(k,d){if(['cxEvent','cxEventDetails','cxAfter'].includes(k))return ['Realizada','Interrompida com amostra obtida','Interrompida sem amostra'].includes(d.cxStatus);if(k.startsWith('cxCyto'))return sampled(d)&&d.cxType==='Citopatológico do colo do útero';if(k==='cxMethod')return sampled(d)&&d.cxType==='DNA-HPV oncogênico';if(['cxCervix','cxAspect','cxSecretions','cxFindings'].includes(k))return d.cxExam==='Realizado';if(groups[3][1].some(x=>x[0]===k))return sampled(d);return true;}
  function field([k,label,type]){return `<label data-cx-field="${k}">${esc(label)}${Array.isArray(type)?`<select name="${k}"><option value="">Não informado</option>${type.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:type==='area'?`<textarea name="${k}" rows="2"></textarea>`:`<input name="${k}" type="${type}" autocomplete="off">`}</label>`;}
+ function guideActive(text,d){
+   if(text==='Discutida a possibilidade de nova tentativa de coleta')return ['Interrompida sem amostra','Não realizada'].includes(d.cxStatus);
+   if(text==='Orientada sobre possíveis desconfortos após a coleta')return sampled(d)||d.cxStatus==='Interrompida sem amostra';
+   return true;
+ }
  function form(){return `<div class="workspace"><form id="clinical">${groups.map(([title,fields],i)=>section(title,`<div class="fields two">${fields.map(field).join('')}</div>${i===4?'<p class="privacy">Selecione apenas orientações realizadas.</p>'+chips('cxGuides',guidance):''}`)).join('')}${section('Como o texto é gerado',`<p class="privacy">O início será “Paciente comparece à unidade para coleta de material para exame citopatológico do colo do útero” ou “... para teste de DNA-HPV oncogênico”, conforme a escolha. A realização só é afirmada quando registrada. Campos inativos ficam preservados no rascunho, mas não entram no texto.</p><p class="privacy">Modelo documental elaborado a partir de referências oficiais, não transcrição de uma evolução padronizada nacional. A adequabilidade da amostra e o resultado pertencem ao laudo laboratorial. O protocolo local e as instruções do kit orientam a coleta. Não há definição automática de elegibilidade, periodicidade ou encaminhamento.</p><p class="privacy"><a href="https://www.inca.gov.br/publicacoes/formularios/requisicao-de-exame-citopatologico-colo-do-utero" target="_blank" rel="noopener noreferrer">INCA · requisição citopatológica ↗</a><br><a href="https://linhasdecuidado.saude.gov.br/portal/cancer-do-colo-do-utero/unidade-de-atencao-primaria/vigilancia-em-saude/tecnica-exame-citopatologico" target="_blank" rel="noopener noreferrer">Ministério da Saúde · registro da coleta e acompanhamento ↗</a><br><a href="https://www.gov.br/saude/pt-br/assuntos/pcdt/r/rastreamento-cancer-do-colo-do-utero/view" target="_blank" rel="noopener noreferrer">Diretrizes brasileiras · DNA-HPV (2025) ↗</a></p>`)}</form>${outputPanel()}</div>`;}
  function compose(d){if(!Object.keys(d).some(k=>(k.startsWith('cx')||k==='c:cxGuides')&&(Array.isArray(d[k])?d[k].length:val(d,k))))return '';
  const intro=d.cxType==='DNA-HPV oncogênico'&&d.cxMethod==='Autocoleta recebida'&&sampled(d)?'Paciente comparece à unidade para entrega de material obtido por autocoleta para teste de DNA-HPV oncogênico.':d.cxType==='Citopatológico do colo do útero'?'Paciente comparece à unidade para coleta de material para exame citopatológico do colo do útero.':d.cxType==='DNA-HPV oncogênico'?'Paciente comparece à unidade para coleta de material para teste de DNA-HPV oncogênico.':'Paciente comparece à unidade para atendimento relacionado à coleta de exame do colo do útero.';
- const out=[intro];groups.forEach(([title,fields])=>{const parts=fields.filter(([k])=>k!=='cxType'&&active(k,d)&&val(d,k)).map(([k,label,type])=>Narrative.field(k,label,type==='date'?val(d,k).split('-').reverse().join('/'):val(d,k),d));if(title==='Orientações e retorno'&&(d['c:cxGuides']||[]).length)parts.unshift('Orientações realizadas: '+d['c:cxGuides'].join('; '));if(parts.length)out.push(title+': '+parts.map(sentence).join(' '));});return out.join('\n\n');}
+ const out=[intro];groups.forEach(([title,fields])=>{const parts=fields.filter(([k])=>k!=='cxType'&&active(k,d)&&val(d,k)).map(([k,label,type])=>Narrative.field(k,label,type==='date'?val(d,k).split('-').reverse().join('/'):val(d,k),d));if(title==='Orientações e retorno')parts.unshift(...(d['c:cxGuides']||[]).filter(text=>guideActive(text,d)));if(parts.length)out.push(title+': '+parts.map(sentence).join(' '));});return out.join('\n\n');}
  function issues(d){const a=[],add=(message,keys)=>a.push({message,keys,values:keys.map(k=>val(d,k)).filter(Boolean)});
  if(d.cxComplaintState==='Sem queixas relatadas'&&val(d,'cxComplaint'))add('Ausência de queixas e queixa descrita: revise o contexto ou a seleção.',['cxComplaintState','cxComplaint']);
  if(sampled(d)&&d.cxConsent==='Não deseja realizar neste momento')add('Coleta com amostra registrada e recusa: confira os momentos e a situação da coleta.',['cxStatus','cxConsent']);
@@ -61,7 +66,7 @@ const Cervical = (()=>{
  if(d.cxReturnDate&&d.recordDate&&d.cxReturnDate<d.recordDate)add('Retorno anterior ao atendimento.',['cxReturnDate','recordDate']);
  if(sampled(d)&&d.cxDispatchDate&&d.cxDate&&d.cxDispatchDate<d.cxDate)add('Encaminhamento anterior à coleta.',['cxDispatchDate','cxDate']);
  return a;}
- function mount(){const f=document.querySelector('#clinical');const update=()=>{const d=Object.fromEntries(new FormData(f));f.querySelectorAll('[data-cx-field]').forEach(el=>{el.hidden=!active(el.dataset.cxField,d);});};f.addEventListener('change',update);update();}
+ function mount(){const f=document.querySelector('#clinical');const update=()=>{const d=Object.fromEntries(new FormData(f));f.querySelectorAll('[name="c:cxGuides"]').forEach(el=>{el.closest('label').hidden=!guideActive(el.value,d);});f.querySelectorAll('[data-cx-field]').forEach(el=>{el.hidden=!active(el.dataset.cxField,d);});};f.addEventListener('change',update);update();}
  return {form,compose,issues,mount};
 })();
 
@@ -117,7 +122,7 @@ const ChildCare = (() => {
     ${section('Desenvolvimento e contexto',grid([area('pcDevReport','Aquisições / preocupações relatadas pelo responsável'),area('pcDevObserved','Habilidades e respostas observadas nesta consulta'),area('pcDevAssessment','Avaliação do desenvolvimento / instrumento e referência'),area('pcPlay','Brincar, interação e estímulos no cotidiano'),area('pcSupport','Rede de apoio / condições de cuidado')]))}
     ${motorForm()}
     ${section('Exame físico realizado',grid([area('pcGeneral','Estado geral e sinais vitais aferidos'),area('pcSkin','Pele, mucosas e hidratação'),area('pcHeadExam','Cabeça, fontanelas e perímetro: achados'),area('pcMouth','Olhos, ouvidos e cavidade oral: achados'),area('pcCardio','Exame cardiopulmonar'),area('pcAbdomen','Abdome e região umbilical'),area('pcGenitals','Genitais / região perineal, se examinados'),area('pcMotor','Tônus, movimentos, quadris e reflexos avaliados'),area('pcExamOther','Outros achados')])+'<p class="privacy">Campos vazios não geram achados normais nem negativas.</p>')}
-    ${section('Avaliação, conduta e retorno',grid([area('pcAssessment','Síntese da avaliação profissional'),area('pcConduct','Condutas efetivamente realizadas'),area('pcGuidance','Orientações realizadas ao responsável'),area('pcReferral','Avaliação compartilhada / encaminhamentos e motivo'),input('pcReturnDate','Data de retorno','date'),input('pcReturn','Prazo / finalidade do retorno')])+'<p class="privacy"><a class="reference-link" href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta" target="_blank" rel="noopener noreferrer">Referência: Caderneta da Criança · Ministério da Saúde ↗</a></p>')}
+    ${section('Avaliação, conduta e retorno',grid([area('pcAssessment','Síntese da avaliação profissional'),area('pcConduct','Condutas efetivamente realizadas'),area('pcGuidance','Orientações realizadas ao responsável'),area('pcReferral','Avaliação compartilhada / encaminhamentos e motivo'),input('pcReturnDate','Data de retorno','date'),input('pcReturn','Prazo / finalidade do retorno')])+chips('pcCare',['Caderneta da criança revisada com o responsável','Discutidas com o responsável as oportunidades de brincar na rotina','Combinado acompanhamento de uma preocupação sobre o desenvolvimento','Orientado o responsável sobre como obter o resultado da triagem'])+'<p class="privacy"><a class="reference-link" href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta" target="_blank" rel="noopener noreferrer">Referência: Caderneta da Criança · Ministério da Saúde ↗</a></p>')}
     </form>${outputPanel()}</div>`;}
   function issues(d){const a=[],add=(message,keys)=>a.push({message,keys,values:keys.map(k=>v(d,k)).filter(Boolean)});
     for(const k of ['recordDate','pcBirth','pcHeelDate','pcHeelReport','pcReturnDate'])if(v(d,k)&&!date(d[k]))add('Confira a data e o ano informado.',[k]);
@@ -135,7 +140,7 @@ const ChildCare = (() => {
     if(d.pcFeeding==='Aleitamento materno exclusivo'&&v(d,'pcFood'))add('Aleitamento exclusivo com outros alimentos ou líquidos descritos: confira o relato.',['pcFeeding','pcFood']);
     return a.concat(motorIssues(d));
   }
-  function compose(d){if(!Object.keys(d).some(k=>k.startsWith('pc')&&v(d,k)))return '';const out=['Paciente comparece à unidade para consulta de puericultura'+(d.pcReason?' — '+d.pcReason:'')+'.'];
+  function compose(d){if(!Object.keys(d).some(k=>k.startsWith('pc')&&v(d,k)) && !d['c:pcCare']?.length)return '';const out=['Paciente comparece à unidade para consulta de puericultura'+(d.pcReason?' — '+d.pcReason:'')+'.'];
     const block=(title,items)=>{const parts=items.filter(Boolean);if(parts.length)out.push(title+': '+parts.map(sentence).join(' '));};
     const f=(k,label)=>v(d,k)?Narrative.field(k,label,v(d,k),d):'';
     const dt=(k,label)=>v(d,k)?label+': '+fmt(d[k]):'';
@@ -150,7 +155,7 @@ const ChildCare = (() => {
     block('Desenvolvimento e contexto',[f('pcDevReport','Relato'),f('pcDevObserved','Observado nesta consulta'),f('pcDevAssessment','Avaliação'),f('pcPlay','Brincar / interação'),f('pcSupport','Rede de apoio')]);
     if(motorText(d))out.push(motorText(d));
     block('Exame físico',[...['pcGeneral','pcSkin','pcHeadExam','pcMouth','pcCardio','pcAbdomen','pcGenitals','pcMotor','pcExamOther'].map(k=>v(d,k))]);
-    block('Avaliação e conduta',[v(d,'pcAssessment'),v(d,'pcConduct'),f('pcGuidance','Orientações realizadas'),f('pcReferral','Avaliação compartilhada / encaminhamento')]);
+    block('Avaliação e conduta',[f('pcAssessment','Avaliação profissional'),f('pcConduct','Conduta realizada'),...(d['c:pcCare']||[]),f('pcGuidance','Orientações realizadas'),f('pcReferral','Avaliação compartilhada / encaminhamento')]);
     block('Retorno',[dt('pcReturnDate','Data'),v(d,'pcReturn')]);return out.join('\n\n');
   }
   function mount(){const f=document.querySelector('#clinical');const update=()=>{const d=Object.fromEntries(new FormData(f));document.querySelector('#pc-age-status').textContent=age(d)?'Idade cronológica calculada: '+age(d)+'.':'Preencha nascimento e atendimento para calcular a idade cronológica.';document.querySelector('#pc-bmi-status').textContent=bmi(d)?'IMC calculado: '+bmi(d)+' kg/m². A interpretação exige curva pediátrica apropriada.':'IMC calculado após peso e comprimento. Sem classificação automática.';};f.addEventListener('input',update);f.addEventListener('change',update);update();}
@@ -172,7 +177,7 @@ const Occupational = (() => {
   const modalities=['Avaliação inicial','Acompanhamento','Reavaliação','Orientação a familiar/cuidador','Atendimento compartilhado','Participação em grupo','Visita domiciliar','Alta/encerramento','Ausência ou atendimento não realizado'];
   const assistance=['Sem ajuda de outra pessoa','Preparação do ambiente/material','Supervisão','Pistas verbais','Pistas visuais','Pistas gestuais','Ajuda física parcial','Ajuda física total','Recurso adaptado/tecnologia assistiva'];
   const domains=['Autocuidado / AVD','AIVD','Gestão da saúde','Descanso e sono','Educação','Trabalho','Brincar','Lazer','Participação social'];
-  const interventions=['Análise e prática de atividade cotidiana','Adaptação de tarefa/ambiente','Organização da rotina','Estratégias externas de organização','Orientação a familiar/cuidador','Exploração de brincar/lazer','Promoção de participação social','Avaliação/treino de tecnologia assistiva','Articulação com escola/equipe/rede','Construção/revisão do projeto terapêutico'];
+  const interventions=['Análise e prática de atividade cotidiana','Adaptação de tarefa/ambiente','Organização da rotina','Estratégias externas de organização','Orientação a familiar/cuidador','Exploração de brincar/lazer','Promoção de participação social','Avaliação/treino de tecnologia assistiva','Articulação com escola/equipe/rede','Construção/revisão do projeto terapêutico','Treino de atividade escolhida pela pessoa atendida','Experimentação de estratégia para iniciar ou concluir uma tarefa'];
   const v=(d,k)=>String(d[k]??'').trim();
   const input=(k,l,type='text')=>`<label>${esc(l)}<input name="${k}" type="${type}" autocomplete="off" ${type==='number'?'step="any"':''}></label>`;
   const area=(k,l)=>`<label>${esc(l)}<textarea name="${k}" rows="2"></textarea></label>`;
@@ -183,7 +188,7 @@ const Occupational = (() => {
   function taskRow(id){const p=`otTask_${id}_`;return `<fieldset class="medicine-row" data-task="${id}"><legend>Tarefa observada ${id}</legend>${fields([input(p+'task','Ocupação / tarefa'),input(p+'context','Etapa, contexto e momento'),area(p+'performance','O que realizou / dificuldades'),input(p+'resource','Recurso ou adaptação')])}${chips(p+'help',assistance)}<p class="privacy">Seleções se referem à mesma etapa e momento. Para outro contexto, adicione outra tarefa.</p><button type="button" data-remove-row>Remover tarefa</button></fieldset>`;}
   function resultRow(id,n){const p=`otTest_${id}_r${n}_`;return `<fieldset class="medicine-row" data-result="${n}"><legend>Resultado ${n}</legend>${fields([input(p+'domain','Domínio / subteste'),input(p+'value','Resultado / valor'),select(p+'type','Tipo de escore',['Bruto','Padronizado','Percentil','Classificação do relatório','Descritivo']),input(p+'unit','Unidade / escala'),area(p+'note','Observação')])}<button type="button" data-remove-row>Remover resultado</button></fieldset>`;}
   function testRow(id,d={}){const p=`otTest_${id}_`;const nums=[...new Set(Object.keys(d).map(k=>k.match(new RegExp('^'+p+'r(\\d+)_'))?.[1]).filter(Boolean))];return `<fieldset class="medicine-row" data-test="${id}"><legend>Avaliação / instrumento ${id}</legend>${fields([select(p+'name','Instrumento',Object.keys(catalog)),input(p+'other','Nome de outro instrumento / método'),select(p+'origin','Origem',['Aplicação presencial nesta sessão','Resultado externo apresentado']),input(p+'version','Versão / edição'),input(p+'language','Idioma / adaptação'),input(p+'date','Data da aplicação','date'),input(p+'purpose','Finalidade'),input(p+'informant','Informante / fonte'),input(p+'examiner','Profissional aplicador'),select(p+'status','Estado da aplicação',['Completa','Parcial','Interrompida','Não aplicado']),area(p+'reason','Motivo de interrupção / parcialidade'),area(p+'conditions','Condições e limitações')])}<p class="privacy ot-license"></p><div class="ot-mchat" hidden>${fields([select(p+'algorithm','Referência conferida no documento',['M-CHAT-R/F · Português brasileiro · arquivo oficial 2018','Outra versão / não conferida']),input(p+'age','Idade na aplicação (meses)','number'),input(p+'initial','Escore inicial informado (0–20)','number'),select(p+'followState','Entrevista de seguimento',['Pendente','Em andamento','Concluída','Revisão necessária','Dispensada conforme algoritmo']),input(p+'follow','Escore informado após seguimento','number'),input(p+'followDate','Data do seguimento','date')])}<p class="privacy" role="status" data-mchat-status></p></div><details><summary>Procedimento e desempenho no teste</summary>${fields([area(p+'procedure','Procedimento realizado'),area(p+'task','Tarefa / domínio avaliado'),area(p+'response','Resposta / desempenho observado'),area(p+'support','Ajuda, pistas e adaptações'),input(p+'time','Tempo e unidade'),input(p+'attempts','Tentativas / acertos'),area(p+'difficulty','Dificuldades')])}</details><div data-results>${(nums.length?nums:[1]).map(n=>resultRow(id,n)).join('')}</div><button type="button" data-add-result>+ Resultado / domínio</button>${fields([area(p+'interpretation','Interpretação do profissional'),area(p+'impact','Repercussão ocupacional'),area(p+'plan','Conduta / reavaliação planejada')])}<button type="button" data-remove-row>Remover instrumento</button></fieldset>`;}
-  function form(){const d=drafts.occupational||{};return `<div class="workspace ot-workspace"><form id="clinical">${section('Atendimento de Terapia Ocupacional',fields([input('recordDate','Data do atendimento','date'),select('otMode','Modalidade',modalities),select('otPerson','Termo no texto',['Paciente','Usuário','Pessoa atendida']),select('otFormat','Formato',['Texto corrido','SOAP']),select('otLocation','Local',['Unidade','Domicílio','Escola','Território','Outro']),input('otLocationOther','Outro local'),input('otParticipants','Participantes / equipe'),select('otSource','Fonte do relato',['Pessoa atendida','Familiar/cuidador','Equipe','Documento','Outra fonte']),input('otSourceOther','Especificar fonte'),input('otProfessional','Profissional responsável'),input('otCrefito','CREFITO')]))}${section('Ausência / atendimento não realizado',`<div data-absence>${fields([area('otAbsentReason','Motivo conhecido'),area('otContact','Contato efetivamente realizado'),area('otAbsentPlan','Conduta')])}</div>`)}<div data-session>${section('Demanda do dia',fields([area('otDemand','Demanda / motivo'),area('otPriority','Prioridade da pessoa'),area('otReport','Relato desde o último atendimento')]))}${section('Atividade e desempenho',`${select('otObservation','Fonte do desempenho',['Observado nesta sessão','Relatado, não observado nesta sessão'])}<div id="ot-tasks">${(ids(d,'otTask').length?ids(d,'otTask'):[1]).map(taskRow).join('')}</div><button type="button" id="ot-add-task">+ Outra tarefa / contexto</button>`)}${section('Objetivo da sessão',fields([area('otGoal','Resultado funcional buscado'),area('otAgreement','Pactuação'),area('otIndicator','Indicador observável')]))}${section('Intervenção realizada',`<p class="privacy">Selecione apenas o que foi realizado. Descreva atividade, finalidade e resposta nos campos abaixo.</p>${chips('otInterventions',interventions)}${fields([area('otIntervention','O que foi feito e com qual atividade'),area('otPurpose','Finalidade ocupacional'),area('otAdaptation','Adaptação / estratégia / ajuda'),input('otDuration','Duração / dose de prática registrada')])}`)}${section('Resposta e análise profissional',fields([area('otResponse','Resposta durante a tarefa / evidência'),area('otAnalysis','Interpretação e repercussão ocupacional'),area('otEvents','Intercorrências, se registradas'),area('otComparison','Comparação e referência anterior')]))}${section('Orientações e plano',fields([area('otGuidance','Orientações efetivamente realizadas'),input('otRecipient','Destinatário'),area('otUnderstanding','Compreensão verificada'),area('otPlan','Próximos passos / continuidade'),area('otReferral','Articulação / encaminhamento realizado'),input('otReturn','Retorno / finalidade'),input('otReturnDate','Data do retorno','date'),select('otRegular','Sessões regulares do mesmo plano',['Mantidas','Encerradas']),area('otDischargeReason','Motivo da alta / explicação da continuidade')]))}${section('Perfil ocupacional ampliado',`<details id="ot-profile"><summary>Abrir perfil e domínios ocupacionais</summary>${fields([area('otHistory','História ocupacional'),area('otInterests','Interesses e atividades significativas'),area('otRoutine','Rotina e papéis'),area('otStrengths','Potencialidades e facilitadores'),area('otBarriers','Barreiras e contexto')])}${domains.map((x,i)=>`<details><summary>${esc(x)}</summary>${fields([input('otDomain'+i+'Task','Tarefa concreta'),input('otDomain'+i+'Context','Cenário / fonte'),area('otDomain'+i+'Impact','Impacto percebido / prioridades')])}</details>`).join('')}</details>`)}${section('Avaliações e instrumentos',`<p class="privacy">Registre avaliações presenciais ou relatórios externos. Formulários protegidos dependem de autorização digital e versão verificadas. Nenhum resultado é diagnóstico automático.</p><div id="ot-tests">${ids(d,'otTest').map(id=>testRow(id,d)).join('')}</div><button type="button" id="ot-add-test">+ Adicionar instrumento / teste</button>`)}</div></form>${outputPanel()}</div>`;}
+  function form(){const d=drafts.occupational||{};return `<div class="workspace ot-workspace"><form id="clinical">${section('Atendimento de Terapia Ocupacional',fields([input('recordDate','Data do atendimento','date'),select('otMode','Modalidade',modalities),select('otPerson','Termo no texto',['Paciente','Usuário','Pessoa atendida']),select('otFormat','Formato',['Texto corrido','SOAP']),select('otLocation','Local',['Unidade','Domicílio','Escola','Território','Outro']),input('otLocationOther','Outro local'),input('otParticipants','Participantes / equipe'),select('otSource','Fonte do relato',['Pessoa atendida','Familiar/cuidador','Equipe','Documento','Outra fonte']),input('otSourceOther','Especificar fonte'),input('otProfessional','Profissional responsável'),input('otCrefito','CREFITO')]))}${section('Ausência / atendimento não realizado',`<div data-absence>${fields([area('otAbsentReason','Motivo conhecido'),area('otContact','Contato efetivamente realizado'),area('otAbsentPlan','Seguimento previsto após o atendimento não realizado')])}</div>`)}<div data-session>${section('Demanda do dia',fields([area('otDemand','Demanda / motivo'),area('otPriority','Prioridade da pessoa'),area('otReport','Relato desde o último atendimento')]))}${section('Atividade e desempenho',`${select('otObservation','Fonte do desempenho',['Observado nesta sessão','Relatado, não observado nesta sessão'])}<div id="ot-tasks">${(ids(d,'otTask').length?ids(d,'otTask'):[1]).map(taskRow).join('')}</div><button type="button" id="ot-add-task">+ Outra tarefa / contexto</button>`)}${section('Objetivo da sessão',fields([area('otGoal','Resultado funcional buscado'),area('otAgreement','Pactuação'),area('otIndicator','Indicador observável')]))}${section('Intervenção realizada',`<p class="privacy">Selecione apenas o que foi realizado. Descreva atividade, finalidade e resposta nos campos abaixo.</p>${chips('otInterventions',interventions)}${fields([area('otIntervention','O que foi feito e com qual atividade'),area('otPurpose','Finalidade ocupacional'),area('otAdaptation','Adaptação / estratégia / ajuda'),input('otDuration','Duração / dose de prática registrada')])}`)}${section('Resposta e análise profissional',fields([area('otResponse','Resposta durante a tarefa / evidência'),area('otAnalysis','Interpretação e repercussão ocupacional'),area('otEvents','Intercorrências, se registradas'),area('otComparison','Comparação e referência anterior')]))}${section('Orientações e plano',fields([area('otGuidance','Orientações efetivamente realizadas'),input('otRecipient','Destinatário'),area('otUnderstanding','Compreensão verificada'),area('otPlan','Próximos passos / continuidade'),area('otReferral','Articulação / encaminhamento realizado'),input('otReturn','Retorno / finalidade'),input('otReturnDate','Data do retorno','date'),select('otRegular','Sessões regulares do mesmo plano',['Mantidas','Encerradas']),area('otDischargeReason','Motivo da alta / explicação da continuidade')]))}${section('Perfil ocupacional ampliado',`<details id="ot-profile"><summary>Abrir perfil e domínios ocupacionais</summary>${fields([area('otHistory','História ocupacional'),area('otInterests','Interesses e atividades significativas'),area('otRoutine','Rotina e papéis'),area('otStrengths','Potencialidades e facilitadores'),area('otBarriers','Barreiras e contexto')])}${domains.map((x,i)=>`<details><summary>${esc(x)}</summary>${fields([input('otDomain'+i+'Task','Tarefa concreta'),input('otDomain'+i+'Context','Cenário / fonte'),area('otDomain'+i+'Impact','Impacto percebido / prioridades')])}</details>`).join('')}</details>`)}${section('Avaliações e instrumentos',`<p class="privacy">Registre avaliações presenciais ou relatórios externos. Formulários protegidos dependem de autorização digital e versão verificadas. Nenhum resultado é diagnóstico automático.</p><div id="ot-tests">${ids(d,'otTest').map(id=>testRow(id,d)).join('')}</div><button type="button" id="ot-add-test">+ Adicionar instrumento / teste</button>`)}</div></form>${outputPanel()}</div>`;}
   function mchat(r){
     const out={errors:[],text:'',suggestion:''};const num=(s,max)=>s!==''&&/^\d+$/.test(s)&&+s<=max;
     if(r.initial&&!num(r.initial,20))out.errors.push(['initial','O escore inicial deve ser inteiro entre 0 e 20.']);
@@ -241,9 +246,9 @@ const Occupational = (() => {
         O.push(bits.filter(Boolean).map(sentence).join(' '));if(r.interpretation)A.push(sentence(name+' — interpretação profissional: '+r.interpretation));if(r.impact)A.push(sentence(name+' — repercussão ocupacional: '+r.impact));if(r.plan)P.push(sentence(name+' — plano registrado: '+r.plan));
       }
     }
-    const performed=P.filter(x=>/^(Intervenções registradas|Procedimento realizado|Finalidade|Estratégia \/ ajuda|Duração):/.test(x)), planned=P.filter(x=>!performed.includes(x));
+    const performed=P.filter(x=>/^(Intervenções registradas|Procedimento realizado|Finalidade|Estratégia \/ ajuda|Duração|Orientações realizadas|Destinatário|Compreensão verificada|Articulação \/ encaminhamento realizado|Contato realizado):/.test(x)), planned=P.filter(x=>!performed.includes(x));
     const response=O.filter(x=>/^(Resposta observada|Intercorrências registradas):/.test(x)), observed=O.filter(x=>!response.includes(x));
-    const blocks=d.otFormat==='SOAP'?[opening,...[['S',S],['O',O],['A',A],['P',P]].filter(([,x])=>x.length).map(([l,x])=>l+': '+x.join(' '))]:[opening,...[['Relato',S],['Atividade e avaliação',observed],['Intervenção',performed],['Resposta à intervenção',response],['Análise profissional',A],['Plano',planned]].filter(([,x])=>x.length).map(([l,x])=>l+': '+x.join(' '))];
+    const blocks=d.otFormat==='SOAP'?[opening,...[['S',S],['O',O],['A',A],['P',P]].filter(([,x])=>x.length).map(([l,x])=>l+': '+x.join(' '))]:[opening,...[['Relato',S],['Atividade e avaliação',observed],[absent?'Contato':'Intervenção',performed],['Resposta à intervenção',response],['Análise profissional',A],['Plano',planned]].filter(([,x])=>x.length).map(([l,x])=>l+': '+x.join(' '))];
     if(d.otProfessional||d.otCrefito)blocks.push(sentence(['Profissional: '+(d.otProfessional||'não informado'),d.otCrefito?'CREFITO '+d.otCrefito:''].filter(Boolean).join(' — ')));
     if(d.recordDate)blocks.push(sentence('Atendimento em '+date(d.recordDate)));
     return blocks.join('\n\n');
@@ -350,6 +355,8 @@ const evaluation = [
 ];
 const generalActions = [
   "Orientações realizadas",
+  "Orientação sobre o plano de cuidado pactuado",
+  "Orientação sobre como acessar o serviço de referência",
   "Medicação administrada",
   "Exames solicitados",
   "Encaminhamento realizado",
@@ -362,12 +369,14 @@ const generalActions = [
   "Orientação sobre sinais de alerta",
 ];
 const medsHas = [
+  "Registro de pressão arterial apresentado e revisado",
   "Uso regular das medicações orientado",
   "Uso correto das medicações orientado",
   "Adesão ao tratamento reforçada",
   "Necessidade de avaliação médica sinalizada",
 ];
 const medsDm = [
+  "Registro de glicemias apresentado e revisado",
   "Uso correto das medicações orientado",
   "Adesão ao tratamento reforçada",
   "Tratamento mantido conforme prescrição",
@@ -378,6 +387,8 @@ const guideHas = [
   "Alimentação saudável",
   "Atividade física",
   "Controle da pressão arterial",
+  "Técnica de aferição da pressão arterial em casa",
+  "Registro das medidas de pressão para a próxima avaliação",
   "Acompanhamento regular",
   "Sinais de alerta",
   "Não interromper medicação sem orientação profissional",
@@ -387,6 +398,8 @@ const guideDm = [
   "Controle glicêmico",
   "Atividade física",
   "Monitorização da glicemia",
+  "Uso do glicosímetro e registro das medidas",
+  "Dificuldades no uso dos insumos para monitorização",
   "Uso correto das medicações",
   "Cuidados com os pés",
   "Inspeção dos pés",
@@ -710,14 +723,14 @@ function clinical() {
     body += section("Condutas realizadas", chips("actions", generalActions));
   } else {
     body += section(
-      "Medicamentos",
+      "Condutas no acompanhamento",
       chips(
         "actions",
         unique([...(has ? medsHas : []), ...(dm ? medsDm : [])]),
       ),
     );
     body += section(
-      "Orientações",
+      "Orientações realizadas no atendimento",
       chips(
         "guides",
         unique([...(has ? guideHas : []), ...(dm ? guideDm : [])]),
@@ -730,15 +743,19 @@ function clinical() {
     );
     body += section("Retorno", chips("returns", returns));
   }
-  body += `<details class="panel compact-details"><summary>Outras condutas (opcional)</summary><label>Outras condutas<textarea name="otherActions" rows="2" placeholder="Inclua somente condutas realizadas"></textarea></label></details>`;
+  body += `<details class="panel compact-details"><summary>Outras condutas e plano de seguimento</summary><label>Outras condutas<textarea name="otherActions" rows="2" placeholder="Descreva a ação e, quando pertinente, a resposta observada"></textarea></label><label>Plano pactuado para o seguimento<textarea name="carePlan" rows="2" placeholder="Próxima ação, responsável e prazo, quando combinados"></textarea></label></details>`;
   return `<div class="workspace"><form id="clinical" autocomplete="off">${body}</form>${outputPanel()}</div>`;
 }
+const labModeGuidance = {
+  solicitacao: ["Esclarecido o fluxo para avaliação do pedido de exames", "Orientado sobre o agendamento da coleta", "Esclarecidas dúvidas sobre o preparo informado pelo serviço de coleta"],
+  avaliacao: ["Laudos apresentados discutidos com a pessoa atendida", "Combinada a apresentação dos laudos pendentes", "Orientado retorno para reavaliação dos achados discutidos"]
+};
 function labForm() {
   const choice = section("Tipo de atendimento", `<label>O que o paciente procura?<select name="labMode"><option value="">Selecione o atendimento</option><option value="avaliacao">Avaliação de exames</option><option value="solicitacao">Solicitação de exames</option></select></label>`);
   const reason = section("Motivo do atendimento", `<label>Motivo<select name="labReason"><option value="">Não informado</option><option value="Rotina">Rotina</option><option value="Outro motivo">Outro motivo</option></select></label>${field("labOtherReason", "Descreva outro motivo (se aplicável)", "Informe o motivo")}`);
   const request = `<div id="lab-request-fields" hidden>${section("Solicitação de exames", `<label>Exames mencionados pelo paciente<textarea name="labRequestedExams" rows="3" placeholder="Descreva os exames, se houver"></textarea></label><label>Exames efetivamente solicitados pelo profissional<textarea name="labOrdered" rows="2"></textarea></label><label>Solicitação de avaliação médica<select name="labMedicalAssessment"><option value="">Não informado</option><option value="Solicitada">Solicitada</option><option value="Não solicitada">Não solicitada</option></select></label>`)}</div>`;
   const evaluationStart = `<div id="lab-evaluation-fields"><input type="hidden" name="labRecordMeta">${section("Resultados apresentados", '<label>Achados documentados no laudo<textarea name="labFindings" rows="3"></textarea></label><label>Solicitação de avaliação médica<select name="labEvaluationReferral"><option value="">Não informado</option><option>Solicitada</option><option>Não solicitada</option></select></label>')}`;
-  return `<div class="workspace"><form id="clinical" autocomplete="off">${choice}${reason}${request}${evaluationStart}${section("Data da coleta", field("date", "Data dos exames", "", "date"))}${labs.map(([name, ls]) => `<details class="lab-group"><summary>${name}</summary><div class="fields">${ls.map((v) => field("lab:" + v, v + (percent.has(v) ? " · %" : ""))).join("")}</div></details>`).join("")}${LabDetails.form()}${section("Outros exames", `<div id="extras"></div><button type="button" id="addLab">+ ADICIONAR EXAME</button>`)}</div>${section("Conduta e orientações", `<div class="chips"><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado retorno à unidade para continuidade do cuidado">Orientado retorno à unidade para continuidade do cuidado</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado a apresentar os resultados dos exames na unidade">Orientado a apresentar os resultados dos exames na unidade</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado quanto ao acompanhamento conforme avaliação profissional">Orientado quanto ao acompanhamento conforme avaliação profissional</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado a procurar atendimento em caso de piora ou novos sintomas">Orientado a procurar atendimento em caso de piora ou novos sintomas</label></div><label>Outras condutas realizadas<textarea name="labConduct" rows="4" placeholder="Registre apenas orientações e condutas efetivamente realizadas"></textarea></label>`)}</form>${outputPanel()}</div>`;
+  return `<div class="workspace"><form id="clinical" autocomplete="off">${choice}${reason}${request}${evaluationStart}${section("Data da coleta", field("date", "Data dos exames", "", "date"))}${labs.map(([name, ls]) => `<details class="lab-group"><summary>${name}</summary><div class="fields">${ls.map((v) => field("lab:" + v, v + (percent.has(v) ? " · %" : ""))).join("")}</div></details>`).join("")}${LabDetails.form()}${section("Outros exames", `<div id="extras"></div><button type="button" id="addLab">+ ADICIONAR EXAME</button>`)}</div>${section("Conduta e orientações", `<div class="chips"><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado retorno à unidade para continuidade do cuidado">Orientado retorno à unidade para continuidade do cuidado</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado a apresentar os resultados dos exames na unidade">Orientado a apresentar os resultados dos exames na unidade</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado quanto ao acompanhamento conforme avaliação profissional">Orientado quanto ao acompanhamento conforme avaliação profissional</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado a procurar atendimento em caso de piora ou novos sintomas">Orientado a procurar atendimento em caso de piora ou novos sintomas</label></div>${Object.entries(labModeGuidance).map(([mode,options])=>`<div data-lab-guidance="${mode}">${chips("labGuides", options)}</div>`).join("")}<label>Outras condutas realizadas<textarea name="labConduct" rows="4" placeholder="Registre apenas orientações e condutas efetivamente realizadas"></textarea></label>`)}</form>${outputPanel()}</div>`;
 }
 function addLab(values = {}) {
   const id = values.id ?? extraCount++;
@@ -871,6 +888,10 @@ function render() {
         for(const el of shared){
           el.disabled=!mode.value;
           el.closest("section").hidden=!mode.value;
+        }
+        for(const group of form.querySelectorAll("[data-lab-guidance]")){
+          group.hidden=group.dataset.labGuidance!==mode.value;
+          group.querySelectorAll("input").forEach(input=>input.disabled=group.hidden);
         }
         form.elements.labOtherReason.closest("label").hidden=form.elements.labReason.value!=="Outro motivo";
         const picker=document.getElementById("section-picker");
@@ -1027,8 +1048,9 @@ function composeBody(d, p, partial = false) {
        : reason === "Rotina" ? `${opening} de rotina.` : opening+".";
     const guides = Array.isArray(d["c:labGuides"]) ? d["c:labGuides"] : [];
     const conduct = String(d.labConduct || "").trim();
-    const conductText = [...guides, ...(conduct ? [conduct] : [])];
-    const ending = conductText.length ? `\nConduta: ${conductText.join("; ")}.` : "";
+    const otherMode = requesting ? "avaliacao" : "solicitacao";
+    const conductText = [...guides.filter(text=>!labModeGuidance[otherMode].includes(text)), ...(conduct ? [conduct] : [])];
+    const ending = conductText.length ? `\nConduta: ${conductText.map(sentence).join(" ")}` : "";
     const referral=requesting?d.labMedicalAssessment:d.labEvaluationReferral;
     const medical=referral==="Solicitada"?"Avaliação médica solicitada.":referral==="Não solicitada"?"Avaliação médica não solicitada.":"";
     if (requesting) {

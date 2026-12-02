@@ -806,3 +806,46 @@ test("DIU form distinguishes visit purpose from a performed procedure", t => {
   run("LiveReview.update()");
   assert.match(out.value, /realizada inserção de DIU/i);
 });
+
+test("exames preservam orientações de cada modalidade e o rascunho ao navegar", t=>{
+  const {run,set,w}=setup(t);
+  run("navigate('lab')");set("labMode","solicitacao");
+  const request=w.document.querySelector('[data-lab-guidance=solicitacao] input');
+  const review=w.document.querySelector('[data-lab-guidance=avaliacao] input');
+  request.click();
+  assert.ok(run("compose(Flow.data(),'lab',true)").includes(request.value));
+  set("labMode","avaliacao");
+  assert.ok(request.disabled); assert.ok(!review.disabled);
+  assert.ok(!run("compose(Flow.data(),'lab',true)").includes(request.value));
+  review.click();run("navigate('general');navigate('lab')");
+  set("labMode","solicitacao");
+  const text=run("compose(Flow.data(),'lab',true)");
+  assert.ok(text.includes(request.value));assert.ok(!text.includes(review.value));
+});
+
+test("condutas de acompanhamento, puericultura e pré-natal dependem da seleção", t=>{
+  const {run}=setup(t);
+  const data={"c:actions":["Registro de pressão arterial apresentado e revisado","Registro de glicemias apresentado e revisado"],carePlan:"Conferir registros no retorno fictício"};
+  const compose=page=>run('compose('+JSON.stringify(data)+','+JSON.stringify(page)+',true)');
+  assert.match(compose("has"),/medidas de pressão arterial/);assert.doesNotMatch(compose("has"),/registros de glicemia/);
+  assert.match(compose("dm"),/registros de glicemia/);assert.doesNotMatch(compose("dm"),/medidas de pressão arterial/);
+  assert.match(compose("both"),/Plano pactuado: Conferir registros/);
+  assert.match(run("compose({'c:pcCare':['Caderneta da criança revisada com o responsável']},'child')"),/Caderneta da criança revisada/);
+  assert.equal(run("compose({},'child')"),"");
+  const text=run("Prenatal.compose({referralDetails:'Equipe de referência fictícia','c:pnProcedures':['Encaminhamento realizado']},true)");
+  assert.equal((text.match(/encaminhamento/gi)||[]).length,1);
+  assert.match(run("Care.renewalText({medicalDone:'Não',renewDone:'Não',medicalRequested:'Sim'})"),/aguardando avaliação médica/i);
+});
+
+test("orientações acompanham a situação da coleta e a etapa contraceptiva",t=>{
+  const {run}=setup(t);
+  const cx=status=>run("Cervical.compose("+JSON.stringify({cxStatus:status,"c:cxGuides":["Discutida a possibilidade de nova tentativa de coleta","Orientada sobre possíveis desconfortos após a coleta"]})+")");
+  assert.doesNotMatch(cx("Não realizada"),/desconfortos após/);
+  assert.match(cx("Não realizada"),/nova tentativa/);
+  assert.doesNotMatch(cx("Realizada"),/nova tentativa/);
+  const diu=outcome=>run("DIU.compose("+JSON.stringify({mode:"Inserção",outcome,"c:diuGuides":["afterInsertion","interrupted","requestFlow"]})+",true)");
+  assert.match(diu("Tentativa interrompida"),/próximos passos/);
+  assert.doesNotMatch(diu("Tentativa interrompida"),/seguimento após a inserção realizada|acompanhar a solicitação/);
+  assert.match(diu("Inserção concluída"),/seguimento após a inserção realizada/);
+  assert.doesNotMatch(run("Implante.compose({requestStatus:'Paciente optou por não prosseguir','c:implantActions':['pending']},true)"),/Esclarecido como acompanhar/);
+});

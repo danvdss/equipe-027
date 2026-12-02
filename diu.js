@@ -398,6 +398,9 @@ const DIU = (() => {
     ],
   ];
   const guides = {
+    requestFlow: "como acompanhar a solicitação de inserção",
+    afterInsertion: "seguimento após a inserção realizada",
+    interrupted: "próximos passos após a tentativa interrompida",
     options: "opções contraceptivas e escolha livre e informada",
     duration: "eficácia e duração de uso conforme o modelo de DIU escolhido",
     bleeding:
@@ -410,6 +413,12 @@ const DIU = (() => {
     removal: "possibilidade de retirada a pedido e retorno da fertilidade",
     followup: "acompanhamento e retorno conforme orientação do serviço",
   };
+  function guideActive(key,d) {
+    if(key==="requestFlow")return d.mode==="Avaliação/solicitação";
+    if(key==="afterInsertion")return completed(d);
+    if(key==="interrupted")return procedure(d) && d.outcome==="Tentativa interrompida";
+    return true;
+  }
   const fields = groups.flatMap((g) => g[1]);
   const active = (field, d) => !field.when || field.when(d);
   function clean(raw) {
@@ -457,6 +466,7 @@ const DIU = (() => {
       const d = {};
       for (const el of form.elements)
         if (el.name && !el.name.startsWith("c:")) d[el.name] = el.value;
+      form.querySelectorAll('[name="c:diuGuides"]').forEach(input=>input.closest("label").hidden=!guideActive(input.value,d));
       for (const x of fields) {
         const el = form.querySelector(`[data-diu-field="${x.key}"]`);
         const show = active(x, d);
@@ -659,7 +669,7 @@ const DIU = (() => {
       }
       if (i === groups.length - 1) {
         const gs = (d["c:diuGuides"] || [])
-          .filter((k) => guides[k])
+          .filter((k) => guides[k] && guideActive(k,d))
           .map((k) => guides[k]);
         if (gs.length)
           parts.unshift("Realizadas orientações sobre " + gs.join("; "));

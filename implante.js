@@ -48,6 +48,8 @@ const Implante = (() => {
       "fluxo local da solicitação, inserção por profissional habilitado e acompanhamento",
   };
   const actions = {
+    preference: "Registrada a preferência expressa pela pessoa após discussão das opções",
+    pending: "Esclarecido como acompanhar a solicitação do implante",
     assessment: "Realizada avaliação clínica para solicitação do implante",
     medical: "Solicitada avaliação médica",
     referral:
@@ -91,9 +93,16 @@ const Implante = (() => {
     <details class="panel compact-details"><summary>Referências e limites do questionário</summary><p>Registro de avaliação e solicitação, sem atestar inserção. Confirmar elegibilidade, interações e fluxo com profissional habilitado e protocolo local vigente.</p><p><a href="https://esppe.saude.pe.gov.br/pluginfile.php/279052/mod_folder/content/0/Manual%20para%20inser%C3%A7%C3%A3o%20do%20implante%20subd%C3%A9rmico.pdf?forcedownload=1" target="_blank" rel="noopener">Ministério da Saúde: manual de inserção, versão preliminar (2025)</a></p><p><a href="https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2025/nota-tecnica-no-419-2025-dgci-desco-saps-ms.pdf/view" target="_blank" rel="noopener">Nota Técnica Conjunta 419/2025 — Ministério da Saúde</a></p><p>Revisão das referências: 23/09/2026. O protocolo e o escore específico de Lagarto não foram verificados; informar o instrumento do serviço.</p></details>
     </form>${outputPanel()}</div>`;
   }
+  function activeAction(key,status) {
+    if(key!=="pending")return true;
+    return ["Cadastro preenchido; ainda não enviado","Solicitação enviada / inserida na regulação","Aguardando avaliação profissional","Aguardando agendamento","Inserção agendada","Solicitação adiada para investigação"].includes(status);
+  }
   function mount() {
     const form = document.getElementById("clinical");
     const refresh = () => {
+      form.querySelectorAll('[name="c:implantActions"]').forEach(input=>{
+        input.closest("label").hidden=!activeAction(input.value,form.elements.requestStatus.value);
+      });
       form.querySelectorAll("[data-implant-if]").forEach((el) => {
         const show = el.dataset.values
           .split("|")
@@ -381,7 +390,7 @@ const Implante = (() => {
     item(c, "understanding", "Compreensão");
     item(c, "questions", "Dúvidas e orientações adicionais");
     choices(d, "implantActions")
-      .filter((k) => actions[k])
+      .filter((k) => actions[k] && activeAction(k,d.requestStatus))
       .forEach((k) => c.push(actions[k]));
     item(c, "assessment", "Avaliação e justificativa da conduta");
     item(c, "consent", "Termo de consentimento");

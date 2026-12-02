@@ -209,8 +209,8 @@ const Care = (() => {
       );
     } else if (d.renewDone === "Não")
       parts.push("não houve renovação de medicamentos");
-    else if (d.medicalRequested === "Sim" && d.medicalDone === "Não")
-      parts.push("aguardando avaliação");
+    if (d.medicalDone === "Não")
+      parts.push(d.medicalRequested === "Sim" ? "aguardando avaliação médica" : "avaliação médica não realizada");
     return parts.length
       ? parts.map(sentence).join(" ")
       : "";
@@ -251,7 +251,7 @@ const Care = (() => {
           ".",
       );
     else if (d.followDetails)
-      tail.push("Orientação de retorno: " + d.followDetails + ".");
+      tail.push("Seguimento informado: " + d.followDetails + ".");
     if (d.recordProfessional)
       tail.push("Profissional responsável: " + d.recordProfessional + ".");
     return [result, ...tail.map(sentence), ...start].join("\n\n");
