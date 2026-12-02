@@ -176,6 +176,7 @@ function mountLab(form){
  let limit=8;
  function refresh(){
    const query=normalize(search.value);
+   const metadata=JSON.parse(form.elements.labRecordMeta?.value || "{}");
    let matches=0,filled=0,alerts=0;
    for(const item of rows){
      const {key,input,visual,unit,low,high,confirmed,track,marker,label,row,feedback}=item;
@@ -195,7 +196,8 @@ function mountLab(form){
      if(value){
        filled++;
        state="unverified";
-       if(!unit.value.trim()||!unitsBox.checked)description="Confira a unidade no laudo";
+       if(metadata[key]?.unit && metadata[key].unit!==unit.value)description="Unidade do resultado difere da unidade da faixa";
+       else if(!unit.value.trim()||!unitsBox.checked)description="Confira a unidade no laudo";
        else if(!confirmed.checked)description="Confira a faixa no laudo";
        else if(key==="Glic"&&!fastingBox.checked)description="Jejum sem confirmação";
        else {
@@ -243,6 +245,10 @@ function mountLab(form){
  form.addEventListener("input",handle);
  form.addEventListener("change",handle);
  refresh();active=panel;
+ if (container && typeof QuickExam !== "undefined") QuickExam.mount(form, rows.map(row => ({
+   key:row.key, title:definitions[row.key]?.label || examNames[row.key] || row.key,
+   group:row.group, field:row.input, unit:row.unit
+ })));
 }
 function mountAnam(form){
  const module=document.querySelector(".main-nav [aria-current=page]")?.dataset.nav||"general";

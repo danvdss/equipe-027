@@ -929,3 +929,12 @@ body:has(.workspace[data-view="text"]) #growth-dock{display:none}
 .e027-range[data-state="within"]{border-color:#78ad8a}
 .e027-range[hidden]{display:none}
 @media(max-width:420px){.e027-visual-grid{grid-template-columns:minmax(0,1fr)}.e027-range{padding:.85rem}}
+
+#quickexam { min-inline-size: 0; }
+#quickexam [hidden] { display: none; }
+#quickexam [role=listbox] { padding: 0; margin: .25rem 0; max-height: min(16rem, 30dvh); overflow-y: auto; }
+#quickexam [role=option] { display: block; width: 100%; text-align: left; min-height: 44px; }
+#quickexam [aria-selected=true] { outline: 2px solid var(--accent, currentColor); outline-offset: -2px; }
+#quickexam .qe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block: .4rem; }
+#quickexam .qe-record { padding-block: .4rem; border-bottom: 1px solid var(--border, currentColor); overflow-wrap: anywhere; }
+#quickexam input, #quickexam select { max-width: 100%; }

@@ -160,9 +160,9 @@ const Care = (() => {
   function labValue(v, unit = "") {
     v = String(v).trim();
     unit = String(unit).trim();
-    if (unit === "%" && /^[<>≤≥]?\s*\d+(?:[.,]\d+)?\s*%*$/.test(v))
+    if (unit === "%" && /^(?:[<>]=?|[≤≥])?\s*[+-]?\d+(?:[.,]\d+)?\s*%*$/.test(v))
       return v.replace(/\s*%*$/, "") + "%";
-    if (!unit || (unit === "%" && !/^[<>≤≥]?\s*\d+(?:[.,]\d+)?\s*%*$/.test(v)))
+    if (!unit || (unit === "%" && !/^(?:[<>]=?|[≤≥])?\s*[+-]?\d+(?:[.,]\d+)?\s*%*$/.test(v)))
       return v;
     if (v.toLowerCase().endsWith(unit.toLowerCase())) return v;
     return v + " " + unit;

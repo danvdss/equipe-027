@@ -619,6 +619,7 @@ function collect() {
     // Keep the inactive mode in the session draft, outside the clinical form data.
     const inactive = f.querySelectorAll("#lab-request-fields [name]:disabled, #lab-evaluation-fields [name]:disabled");
     d.labModeDrafts = f.labModeDrafts;
+    if (f.quickDraft) d.quickDraft = f.quickDraft();
     d.inactiveLabFields = Object.fromEntries(Array.from(inactive, el => [el.name, el.value]));
   }
   d.output = $("#output")?.value ?? "";
@@ -736,17 +737,20 @@ function labForm() {
   const choice = section("Tipo de atendimento", `<label>O que o paciente procura?<select name="labMode"><option value="">Selecione o atendimento</option><option value="avaliacao">Avaliação de exames</option><option value="solicitacao">Solicitação de exames</option></select></label>`);
   const reason = section("Motivo do atendimento", `<label>Motivo<select name="labReason"><option value="">Não informado</option><option value="Rotina">Rotina</option><option value="Outro motivo">Outro motivo</option></select></label>${field("labOtherReason", "Descreva outro motivo (se aplicável)", "Informe o motivo")}`);
   const request = `<div id="lab-request-fields" hidden>${section("Solicitação de exames", `<label>Exames mencionados pelo paciente<textarea name="labRequestedExams" rows="3" placeholder="Descreva os exames, se houver"></textarea></label><label>Exames efetivamente solicitados pelo profissional<textarea name="labOrdered" rows="2"></textarea></label><label>Solicitação de avaliação médica<select name="labMedicalAssessment"><option value="">Não informado</option><option value="Solicitada">Solicitada</option><option value="Não solicitada">Não solicitada</option></select></label>`)}</div>`;
-  const evaluationStart = `<div id="lab-evaluation-fields">${section("Resultados apresentados", '<label>Achados documentados no laudo<textarea name="labFindings" rows="3"></textarea></label><label>Solicitação de avaliação médica<select name="labEvaluationReferral"><option value="">Não informado</option><option>Solicitada</option><option>Não solicitada</option></select></label>')}`;
+  const evaluationStart = `<div id="lab-evaluation-fields"><input type="hidden" name="labRecordMeta">${section("Resultados apresentados", '<label>Achados documentados no laudo<textarea name="labFindings" rows="3"></textarea></label><label>Solicitação de avaliação médica<select name="labEvaluationReferral"><option value="">Não informado</option><option>Solicitada</option><option>Não solicitada</option></select></label>')}`;
   return `<div class="workspace"><form id="clinical" autocomplete="off">${choice}${reason}${request}${evaluationStart}${section("Data da coleta", field("date", "Data dos exames", "", "date"))}${labs.map(([name, ls]) => `<details class="lab-group"><summary>${name}</summary><div class="fields">${ls.map((v) => field("lab:" + v, v + (percent.has(v) ? " · %" : ""))).join("")}</div></details>`).join("")}${LabDetails.form()}${section("Outros exames", `<div id="extras"></div><button type="button" id="addLab">+ ADICIONAR EXAME</button>`)}</div>${section("Conduta e orientações", `<div class="chips"><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado retorno à unidade para continuidade do cuidado">Orientado retorno à unidade para continuidade do cuidado</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado a apresentar os resultados dos exames na unidade">Orientado a apresentar os resultados dos exames na unidade</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado quanto ao acompanhamento conforme avaliação profissional">Orientado quanto ao acompanhamento conforme avaliação profissional</label><label class="chip"><input type="checkbox" name="c:labGuides" value="Orientado a procurar atendimento em caso de piora ou novos sintomas">Orientado a procurar atendimento em caso de piora ou novos sintomas</label></div><label>Outras condutas realizadas<textarea name="labConduct" rows="4" placeholder="Registre apenas orientações e condutas efetivamente realizadas"></textarea></label>`)}</form>${outputPanel()}</div>`;
 }
 function addLab(values = {}) {
-  const id = extraCount++;
+  const id = values.id ?? extraCount++;
+  extraCount = Math.max(extraCount, Number(id) + 1);
   const row = document.createElement("div");
   row.className = "lab-row";
   row.innerHTML =
     field("extraName:" + id, "Sigla/nome") +
     field("extraValue:" + id, "Valor") +
     field("extraUnit:" + id, "Unidade") +
+    field("extraDate:" + id, "Data da coleta", "", "date") +
+    field("extraNote:" + id, "Observação") +
     '<button type="button" aria-label="Remover exame">×</button>';
   row.querySelector("button").onclick = () => {
     row.remove();
@@ -754,10 +758,11 @@ function addLab(values = {}) {
   };
   row.querySelectorAll("input").forEach((x, i) => {
     x.removeAttribute("inputmode");
-    x.value = [values.name, values.value, values.unit][i] ?? "";
+    x.value = [values.name, values.value, values.unit, values.date, values.note][i] ?? "";
   });
   $("#extras").append(row);
   if (!Object.keys(values).length) Flow.changed();
+  return row;
 }
 function dashboard() {
   const cards = [
@@ -930,6 +935,7 @@ function restore() {
       .forEach((k) => {
         const id = k.split(":")[1];
         addLab({
+          id, date:d["extraDate:" + id], note:d["extraNote:" + id],
           name: d[k],
           value: d["extraValue:" + id],
           unit: d["extraUnit:" + id],
@@ -1074,22 +1080,48 @@ function composeBody(d, p, partial = false) {
       "T3",
     ];
     order.push(...expandedLabs.flatMap(([, fields]) => fields));
+    const meta = d.labRecordMeta ? JSON.parse(d.labRecordMeta) : {};
+    const describe = (result, date, note) => [result, date && "coleta " + date.split("-").reverse().join("/"), note && "observação: " + note].filter(Boolean).join(" · ");
+    function labResult(key) {
+      const value=d["lab:"+key];
+      const unit=meta[key]?.unit;
+      // The traditional field can also hold the full transcription, including its unit.
+      if(unit && /^(?:[<>]=?|[≤≥])?\s*[+-]?\d+(?:[.,]\d+)?$/.test(value.trim()))
+        return Care.labValue(value,unit);
+      return Care.labValue(value,percent.has(key) ? "%" : "");
+    }
     const items = order
       .filter((k) => has("lab:" + k))
       .map(
         (k) =>
-          k + " " + Care.labValue(d["lab:" + k], percent.has(k) ? "%" : ""),
+          describe(k + " " + labResult(k), meta[k]?.date, meta[k]?.note),
       );
+    const collectionDates = new Map();
+    for (const key of order.filter(key => has("lab:" + key))) {
+      collectionDates.set(key, new Set([meta[key]?.date || d.date]));
+    }
+    for (const [key,prefix] of [["EAS","urine"],["EPF","epf"]]) {
+      if (Object.keys(d).some(field => field.startsWith(prefix) && has(field)))
+        collectionDates.set(key, new Set([d[prefix+"Date"] || d.date]));
+    }
     Object.keys(d)
       .filter((k) => k.startsWith("extraName:"))
       .forEach((k) => {
         const id = k.split(":")[1],
           v = "extraValue:" + id,
           u = "extraUnit:" + id;
-        if (has(k) !== has(v) || (has(u) && !has(k)))
+        if (has(k) !== has(v) || ((has(u) || has("extraDate:"+id) || has("extraNote:"+id)) && !has(k)))
           { if(!partial) throw Error("Complete o nome e o valor dos exames adicionais."); items.push([d[k]||"Exame sem nome informado",d[v]||"resultado não informado",d[u]].filter(Boolean).join(": ")); return; }
+        if (has(k) && has(v) && !partial) {
+          const dates=collectionDates.get(d[k]) || new Set();
+          const specimenDate=d["extraDate:"+id] || d.date;
+          if(meta[k] && (!specimenDate || dates.has(specimenDate)))
+            Care.error("extraDate:"+id, "Confira as datas das coletas repetidas de " + d[k] + ".");
+          dates.add(specimenDate);
+          collectionDates.set(d[k],dates);
+        }
         if (has(k) && has(v))
-          items.push(d[k] + " " + Care.labValue(d[v], has(u) ? d[u] : ""));
+          items.push(describe(d[k] + " " + Care.labValue(d[v], has(u) ? d[u] : ""), d["extraDate:"+id], d["extraNote:"+id]));
       });
     items.push(...LabDetails.compose(d,partial));
     if(items.length && !partial && !has("date"))throw Error("Informe a data dos exames.");

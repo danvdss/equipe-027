@@ -543,7 +543,8 @@ const Flow = (() => {
       const target = document.getElementById(e.target.value);
       if (target) {
         view("form");
-        if (target.tagName === "DETAILS") target.open = true;
+        for (let parent=target;parent && parent!==form;parent=parent.parentElement)
+          if (parent.tagName === "DETAILS") parent.open = true;
         const b = target.querySelector(".section-body");
         if (b) {
           b.hidden = false;
