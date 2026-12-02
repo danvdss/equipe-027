@@ -13,6 +13,25 @@ const Access = (() => {
     logged = false; drafts = {}; history = []; extraCount = 0; page = "home";
     Flow.reset(); destroyReceituario();
   }
+  // Browser connectivity is advisory, not proof of backend availability or session validity.
+  function syncConnectionStatus(reconnected = false) {
+    const status = document.getElementById("connection-status");
+    if (!status) return;
+    if (!navigator.onLine) {
+      status.dataset.state = "offline";
+      status.textContent = document.getElementById("login")
+        ? "Sem conexão detectada pelo navegador. Restabeleça a conexão para entrar ou recuperar o acesso."
+        : "Sem conexão detectada pelo navegador. Não recarregue nem feche esta aba: o preenchimento é temporário. Serviços online podem estar indisponíveis.";
+    } else if (reconnected) {
+      status.dataset.state = "online";
+      status.textContent = "Conexão restabelecida segundo o navegador. Se necessário, tente novamente.";
+    } else {
+      delete status.dataset.state;
+      status.textContent = "";
+    }
+  }
+  window.addEventListener("offline", () => syncConnectionStatus());
+  window.addEventListener("online", () => syncConnectionStatus(true));
   function message(text) {
     const el = document.querySelector("#error");
     if (el) el.textContent = text;
@@ -22,7 +41,8 @@ const Access = (() => {
     destroyReceituario();
     const passwordMode = mode === "password";
     const recoveryMode = mode === "recovery";
-    app.innerHTML = `<main class="login modern-login"><div class="login-dots" aria-hidden="true"></div><section class="login-access" aria-labelledby="login-title"><form class="login-card" id="login"><div class="login-emblem" aria-hidden="true">027</div><span class="eyebrow">EQUIPE 027</span><h1 id="login-title">${passwordMode ? "Defina sua senha" : recoveryMode ? "Recupere seu acesso" : "Entre na sua conta"}</h1><p class="muted">${passwordMode ? "Escolha uma senha exclusiva, com pelo menos 12 caracteres." : recoveryMode ? "Receba um link no seu e-mail cadastrado." : "Seu espaço de cuidado, em um só lugar."}</p>${passwordMode ? "" : recoveryMode ? '<label>E-mail de recuperação<input name="email" type="email" autocomplete="email" required autofocus></label>' : '<label>Usuário<input name="username" autocomplete="username" placeholder="Seu usuário" required autofocus></label>'}${recoveryMode ? "" : `<label>${passwordMode ? "Nova senha" : "Senha"}<input name="password" type="password" autocomplete="${passwordMode ? "new-password" : "current-password"}" ${passwordMode ? 'minlength="12"' : ""} required></label>`}${passwordMode ? '<label>Confirme a senha<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label>' : ""}<p id="error" class="error" role="status" aria-live="polite"></p><button class="primary" type="submit">${passwordMode ? "Salvar senha" : recoveryMode ? "Enviar link" : "Entrar"}</button><button id="access-secondary" type="button">${passwordMode ? "Cancelar e sair" : recoveryMode ? "Voltar ao login" : "Esqueci minha senha"}</button><p class="login-note">Acesso por convite. Sessão e rascunhos temporários: recarregar ou fechar esta página apaga o preenchimento. Não usamos este banco para guardar dados de pacientes.</p></form><p class="login-signature">Mais cuidado. Mais clareza.</p></section></main>`;
+    app.innerHTML = `<main class="login modern-login"><div class="login-dots" aria-hidden="true"></div><section class="login-access" aria-labelledby="login-title"><form class="login-card" id="login"><div class="login-emblem" aria-hidden="true">027</div><span class="eyebrow">EQUIPE 027</span><h1 id="login-title">${passwordMode ? "Defina sua senha" : recoveryMode ? "Recupere seu acesso" : "Entre na sua conta"}</h1><p class="muted">${passwordMode ? "Escolha uma senha exclusiva, com pelo menos 12 caracteres." : recoveryMode ? "Receba um link no seu e-mail cadastrado." : "Seu espaço de cuidado, em um só lugar."}</p>${passwordMode ? "" : recoveryMode ? '<label>E-mail de recuperação<input name="email" type="email" autocomplete="email" required autofocus></label>' : '<label>Usuário<input name="username" autocomplete="username" placeholder="Seu usuário" required autofocus></label>'}${recoveryMode ? "" : `<label>${passwordMode ? "Nova senha" : "Senha"}<input name="password" type="password" autocomplete="${passwordMode ? "new-password" : "current-password"}" ${passwordMode ? 'minlength="12"' : ""} required></label>`}${passwordMode ? '<label>Confirme a senha<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label>' : ""}<p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p><p id="error" class="error" role="status" aria-live="polite"></p><button class="primary" type="submit">${passwordMode ? "Salvar senha" : recoveryMode ? "Enviar link" : "Entrar"}</button><button id="access-secondary" type="button">${passwordMode ? "Cancelar e sair" : recoveryMode ? "Voltar ao login" : "Esqueci minha senha"}</button><p class="login-note">Acesso por convite. Sessão e rascunhos temporários: recarregar ou fechar esta página apaga o preenchimento. Não usamos este banco para guardar dados de pacientes.</p></form><p class="login-signature">Mais cuidado. Mais clareza.</p></section></main>`;
+    syncConnectionStatus();
     message(notice);
     document.querySelector("#access-secondary").onclick = () => {
       if (busy) return;
@@ -139,5 +159,5 @@ const Access = (() => {
       return null;
     }
   }
-  return {start, screen, signOut, verifiedBridgeIdentity};
+  return {start, screen, signOut, verifiedBridgeIdentity, syncConnectionStatus};
 })();

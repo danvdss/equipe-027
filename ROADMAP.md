@@ -320,3 +320,10 @@ Em aberto: programa e normas do TCR, recorte, módulos avaliados, instrumentos/l
 - **Acessibilidade:** botão de crescimento utiliza texto visível Mostrar/Recolher coerente com nome acessível e estado expandido. [axe revalidado](docs/tcr/fase-1/axe-98c96dc-revalidated-20261201.jsonl): 38 varreduras, zero violações automatizadas; contraste não resolvido pelo axe continua sujeito à revisão, além de leitores de tela/dispositivos reais.
 - Base 662a258 inclui QuickExam e preservação dos bytes do bundle em Windows, trabalho anterior preservado. Regressão integrada: check, verify:to, 139/139 testes, mobile (8 × 16), shared-design, to-shadow-theme, specialist-recovery, to-motion, axe estrito e composição aprovados. Nenhum dado real.
 - Origem TO revalidada na branch isolada: TypeScript, lint e 325/325 testes em 43 arquivos aprovados com dois workers.
+
+
+### Fase 1 — indicação de conexão, 01/12/2026
+
+- **EM VALIDAÇÃO — padronização de estados:** aviso acessível com texto e cores semânticas no login e workspace, atualizado pelos eventos online/offline do navegador, sem alterar a sessão, autenticação, foco, conteúdo ou navegação. A reconexão sinalizada pelo navegador não comprova disponibilidade do servidor; não há promessa de acesso offline integral, sincronização ou armazenamento de rascunhos. Aviso de não recarregar/fechar a aba; oculto na impressão.
+- [Teste](tests/connection-states-browser.cjs) com bloqueio de rede e dados fictícios confirma login, recuperação do aviso, edição e navegação com rascunho preservado, foco, ausência de persistência e impressão em 320/390/1440 px. [Evidência](docs/tcr/fase-1/connection-states-20261201.jsonl).
+- Regressão: check, verify:to, 139/139 testes, mobile 8 × 16, theme, shared-design, session, editor-zoom, specialist-recovery, catalog-states, release e [axe estrito](docs/tcr/fase-1/axe-connection-20261201.jsonl) (38 varreduras) aprovados. CI de 4d40246 aprovado (46785530583). A revisão abrangente dos componentes e estados continua aberta.

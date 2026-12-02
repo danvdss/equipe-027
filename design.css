@@ -315,3 +315,12 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
   .mobile-actions {backdrop-filter:none;}
   .review-dialog::backdrop,.growth-dialog::backdrop {background:#060d14b8;backdrop-filter:none;}
 }
+
+/* Connection is advisory: no forced navigation, focus change or automatic retry. */
+@media screen {
+  .connection-status {font-size:.875rem;line-height:1.5;text-align:left;overflow-wrap:anywhere;}
+  .connection-status:empty {margin:0;padding:0;border:0;}
+  .connection-status:not(:empty) {margin:0 0 var(--ui-space-3);padding:var(--ui-space-3);border:1px solid var(--ui-control);border-radius:var(--ui-radius-md);background:var(--ui-action);color:var(--ui-brand);}
+  .connection-status[data-state="offline"] {background:var(--ui-warning-bg);color:var(--ui-warning);border-color:var(--ui-warning);}
+}
+@media print {.connection-status {display:none !important;}}
