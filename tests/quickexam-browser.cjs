@@ -217,18 +217,50 @@ async function exercise(browser, width) {
     "0,9",
   );
   await page.locator("#qe-entry input").first().press("Enter");
+  await enter("ldl");
+  await page
+    .locator("#qe-entry")
+    .getByText("Favoritar", { exact: true })
+    .click();
+  await page.keyboard.press("Escape");
   const shortcuts = page.locator("#quickexam details");
   await shortcuts.locator("summary").click();
   await shortcuts
     .getByLabel("Nome do conjunto de favoritos")
     .fill("Conjunto fictício");
   await shortcuts.getByText("Salvar conjunto").click();
-  await shortcuts.getByRole("button", { name: "Conjunto fictício" }).click();
+  await shortcuts
+    .getByRole("button", { name: "Conjunto fictício", exact: true })
+    .click();
   assert.match(
     await page.locator("#quickexam [role=status]").innerText(),
     /já registrado/,
   );
-  await page.keyboard.press("Escape");
+  await page
+    .locator("#qe-entry")
+    .getByRole("button", { name: "Pular", exact: true })
+    .click();
+  await page.locator("#qe-entry input").first().fill("99");
+  await page.locator("#qe-entry input").first().press("Enter");
+  assert.equal(await page.locator('[name="lab:LDL"]').inputValue(), "99");
+  assert.equal(
+    await shortcuts
+      .locator(".qe-actions")
+      .filter({ hasText: "Recentes" })
+      .locator("button")
+      .first()
+      .innerText(),
+    "LDL",
+  );
+  assert.equal(
+    await shortcuts
+      .locator(".qe-actions")
+      .filter({ hasText: "Frequentes" })
+      .locator("button")
+      .first()
+      .innerText(),
+    "HbA1c",
+  );
   await shortcuts.locator("summary").click();
   await enter("epf");
   await page
