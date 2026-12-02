@@ -214,9 +214,9 @@ const Implante = (() => {
       else if (d[k] === "Não sabe informar") a.push(unknown);
     };
     const intro = [
-      "Paciente" +
-        (v(d, "age") ? ", " + d.age + " anos," : "") +
-        " comparece à unidade para atendimento relacionado ao implante contraceptivo subdérmico de etonogestrel (Implanon)",
+      Care.locationOpening(d, "Paciente" + (v(d, "age") ? ", " + d.age + " anos," : "")) +
+        (d.recordSetting === "Na unidade" ? " para atendimento" : "") +
+        " relacionado ao implante contraceptivo subdérmico de etonogestrel (Implanon)",
     ];
     date(intro, "visitDate", "Atendimento");
     item(intro, "unit", "Unidade/equipe");

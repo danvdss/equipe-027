@@ -93,7 +93,7 @@ const Renewal = (() => {
     }
     const list = a => a.length < 2 ? (a[0] || '') : a.slice(0,-1).join(', ')+' e '+a[a.length-1];
     const requestedText=req.map(r=>describe(r)+(r.useType==='Contínuo'?' (de uso contínuo)':r.useType==='Não contínuo'?' (de uso não contínuo)':''));
-    const p=['Paciente comparece à unidade para solicitar renovação de receituário.'];
+    const p=[Care.locationOpening(d)+' para solicitar renovação de receituário.'];
     if(req.length)p.push(sentence('Medicamentos solicitados: '+requestedText.join('; '))); 
     if(d.renewReason)p.push(sentence('Motivo informado: '+d.renewReason));
     if(muc.length)p.push(sentence('MUC: '+muc.map(describe).join('; ')));

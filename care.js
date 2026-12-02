@@ -215,24 +215,20 @@ const Care = (() => {
       ? parts.map(sentence).join(" ")
       : "";
   }
+  function locationOpening(d, subject = "Paciente") {
+    switch (d.recordSetting) {
+      case "Na unidade": return subject + " comparece à unidade";
+      case "No domicílio": return subject + " recebe atendimento no domicílio";
+      case "À beira do leito": return subject + " recebe atendimento à beira do leito";
+      default: return subject + " recebe atendimento";
+    }
+  }
   function decorate(text, d, p) {
     if (p === "lab") return text;
-    let result = text;
-    if (d.recordSetting === "No domicílio")
-      result = result.replace(
-        /Paciente(, [^,]+,)? comparece à unidade/,
-        "Paciente$1 recebe atendimento no domicílio",
-      );
-    if (d.recordSetting === "À beira do leito")
-      result = result.replace(
-        /Paciente(, [^,]+,)? comparece à unidade/,
-        "Paciente$1 recebe atendimento à beira do leito",
-      );
-    if (d.recordSetting === "Sem especificar o local")
-      result = result.replace(
-        /Paciente(, [^,]+,)? comparece à unidade para/,
-        "Paciente$1 recebe atendimento para",
-      );
+    // Legacy opening only: never rewrite a location inside the user-entered narrative.
+    const result = ["renewal", "diu", "implante"].includes(p)
+      ? text.replace(/^Paciente(, [^,]+,)? comparece à unidade(?= para)/, (_, age) => locationOpening(d, "Paciente" + (age || "")))
+      : text;
     const start = [];
     if (d.recordDate)
       start.push(
@@ -279,6 +275,7 @@ const Care = (() => {
     textState,
     error,
     renewalText,
+    locationOpening,
     decorate,
   };
 })();

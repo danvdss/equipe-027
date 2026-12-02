@@ -576,7 +576,7 @@ const DIU = (() => {
       paragraphs = [];
     const date = (v) => v.split("-").reverse().join("/");
     const sentence = (s) => s.replace(/[.\s]+$/, "") + ".";
-    paragraphs.push("Paciente comparece à unidade para atendimento relacionado ao dispositivo intrauterino (DIU).");
+    paragraphs.push(Care.locationOpening(d)+(d.recordSetting==="Na unidade"?" para atendimento":"")+" relacionado ao dispositivo intrauterino (DIU).");
     groups.forEach(([title, fs, when], i) => {
       if (when && !when(d)) return;
       let parts = [];

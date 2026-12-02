@@ -806,3 +806,49 @@ test("DIU form distinguishes visit purpose from a performed procedure", t => {
   run("LiveReview.update()");
   assert.match(out.value, /realizada inserção de DIU/i);
 });
+
+test("phase 2: specialized narrative locations require explicit selection and preserve free text", t => {
+ const {run}=setup(t);
+ const cases=[
+  ["lab",{labMode:"solicitacao",labRequestedExams:"Hemograma"}],
+  ["lab",{labMode:"avaliacao","lab:Hb":"0",date:"2026-01-02"}],
+  ["child",{pcComplaint:"Relato FICTÍCIO",pcHeelReport:"2026-01-02"}],
+  ["cervical",{cxType:"DNA-HPV oncogênico",cxStatus:"Realizada",cxMethod:"Autocoleta recebida"}],
+  ["renewal",{req_1_name:"Medicamento fictício"}],
+  ["diu",{mode:"Avaliação/solicitação"}],
+  ["implante",{age:"25"}]
+ ];
+ for(const [module,data] of cases){
+  const render=(setting)=>run(`compose(${JSON.stringify({...data,recordSetting:setting})},${JSON.stringify(module)},true)`);
+  assert.doesNotMatch(render(""),/comparece à unidade|no domicílio|à beira do leito/,module);
+  assert.doesNotMatch(render("Sem especificar o local"),/comparece à unidade|no domicílio|à beira do leito/,module);
+  assert.match(render("Na unidade"),/^Paciente(?:, 25 anos,)? comparece à unidade/,module);
+  assert.match(render("No domicílio"),/^Paciente(?:, 25 anos,)? recebe atendimento no domicílio/,module);
+  assert.match(render("À beira do leito"),/^Paciente(?:, 25 anos,)? recebe atendimento à beira do leito/,module);
+ }
+ const data={complaint:"Paciente comparece à unidade para atendimento anterior.",encounterSetting:"home",recordSetting:"No domicílio"};
+ assert.match(run(`compose(${JSON.stringify(data)},"general",true)`),/Paciente comparece à unidade para atendimento anterior/);
+ const child=run('compose({pcHeelReport:"2026-01-02"},"child",true)');
+ assert.match(child,/Data do resultado: 02\/01\/2026/);
+});
+test("phase 2: location selectors begin blank and survive navigation", t => {
+ const {run,w,set}=setup(t);
+ for(const id of ["lab","child","cervical","renewal","diu","implante"]){
+  run(`navigate("${id}")`);
+  const field=w.document.querySelector('[name="recordSetting"]');
+  assert.ok(field,id);assert.equal(field.value,"",id);
+  assert.equal(field.options[0].textContent,"Não informado",id);
+  set("recordSetting","No domicílio");
+  run(`navigate("home");navigate("${id}")`);
+  assert.equal(w.document.querySelector('[name="recordSetting"]').value,"No domicílio",id);
+ }
+});
+
+for (const scenario of JSON.parse(fs.readFileSync("docs/tcr/fase-2/corpus-inicial.json","utf8").replace(/^\uFEFF/,""))) {
+ test("golden documentary preview "+scenario.id, t=>{
+  const {run}=setup(t);
+  const actual=run(`compose(${JSON.stringify(scenario.data)},${JSON.stringify(scenario.module)},true)`);
+  assert.equal(actual,scenario.expected);
+  for(const forbidden of scenario.forbidden) assert.ok(!actual.toLocaleLowerCase("pt-BR").includes(forbidden.toLocaleLowerCase("pt-BR")),scenario.id+": "+forbidden);
+ });
+}

@@ -324,3 +324,12 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
   .connection-status[data-state="offline"] {background:var(--ui-warning-bg);color:var(--ui-warning);border-color:var(--ui-warning);}
 }
 @media print {.connection-status {display:none !important;}}
+
+/* Authentication feedback distinguishes progress, success, errors and warnings with text. */
+@media screen {
+  .modern-login #error[data-state] {padding:var(--ui-space-3);border:1px solid var(--ui-control);border-radius:var(--ui-radius-md);line-height:1.5;overflow-wrap:anywhere;}
+  .modern-login #error[data-state="loading"] {background:var(--ui-surface);color:var(--ui-text);}
+  .modern-login #error[data-state="success"] {background:var(--ui-action);color:var(--ui-brand);}
+  .modern-login #error[data-state="error"] {background:var(--ui-error-bg);color:var(--ui-error);border-color:var(--ui-error);}
+  .modern-login #error[data-state="warning"] {background:var(--ui-warning-bg);color:var(--ui-warning);border-color:var(--ui-warning);}
+}

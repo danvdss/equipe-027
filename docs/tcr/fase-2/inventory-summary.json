@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "sourceTO": "98c96dc40a86cff871cb896d0c7df8231b5dd635",
+  "sourceFiles": 83,
+  "candidates": 13012,
+  "hostCandidates": 9663,
+  "toCandidates": 3349,
+  "categories": {
+    "interface-candidate": 634,
+    "unclassified-literal": 8500,
+    "narrative-candidate": 1474,
+    "feedback-candidate": 523,
+    "structured-text-candidate": 1881
+  },
+  "sources": [
+    {
+      "file": "host/index.html",
+      "kind": "html",
+      "normalizedSha256": "6542eac9446e2049bb194678282dd8301e2a189fe7159eda8d2c5be92215ecaa",
+      "bytesNormalized": 2235,
+      "candidates": 1
+    },
+    {
+      "file": "host/receituario.html",
+      "kind": "html",
+      "normalizedSha256": "db8bd18ad84df5dc33afaf94f12ed134f2b1027705efff723239cc913a8d8d1e",
+      "bytesNormalized": 268378,
+      "candidates": 195
+    },
+    {
+      "file": "host/controlados.html",
+      "kind": "html",
+      "normalizedSha256": "2f6de6ee5a8c0f27d18dfa0d5aacb82a06654b5cc2bb125447c0fcb5b7498ee7",
+      "bytesNormalized": 5805,
+      "candidates": 51
+    },
+    {
+      "file": "host/app.js",
+      "kind": "script",
+      "normalizedSha256": "b7ff2ab68fa3d2030cc4a5b4f7f5a5eda7b0d5205bc9ff1d04ffaecdac9596d7",
+      "bytesNormalized": 106247,
+      "candidates": 2522
+    },
+    {
+      "file": "host/auth.js",
+      "kind": "script",
+      "normalizedSha256": "04d872136fbc0d8cabf0b506f6de8fe3f13544b54dff264902872f147f8c7630",
+      "bytesNormalized": 10715,
+      "candidates": 114
+    },
+    {
+      "file": "host/care.js",
+      "kind": "script",
+      "normalizedSha256": "00551ad26a6103c600b80a5541540e07a8f17f242f9b7d9c1ed84c21d68b5a40",
+      "bytesNormalized": 11534,
+      "candidates": 210
+    },
+    {
+      "file": "host/controlados.js",
+      "kind": "script",
+      "normalizedSha256": "1f41e5abb80c499b9105606c91b1c2a8fd84030e41b2c056461f241ad64901af",
+      "bytesNormalized": 14183,
+      "candidates": 266
+    },
+    {
+      "file": "host/diu.js",
+      "kind": "script",
+      "normalizedSha256": "36f2ec6a4da7adf7dbe94c4cabfacda14abe674afc06774d862d6e54c837e8b0",
+      "bytesNormalized": 24717,
+      "candidates": 501
+    },
+    {
+      "file": "host/enhancements.js",
+      "kind": "script",
+      "normalizedSha256": "a02602ebbb0584ab8bdb6fb353a357a398f933c226ca3e1f9faf6e6909e9041a",
+      "bytesNormalized": 21479,
+      "candidates": 428
+    },
+    {
+      "file": "host/growth-data.js",
+      "kind": "script",
+      "normalizedSha256": "24173998ca05a5d742151f77e541892e3be72330bf5df4b6dbc5ad91a446a4c3",
+      "bytesNormalized": 32466,
+      "candidates": 18
+    },
+    {
+      "file": "host/growth.js",
+      "kind": "script",
+      "normalizedSha256": "72e4e059f644fe4af279d972ff14a9f329e244043d6cf17f783a1caeb2d32cdb",
+      "bytesNormalized": 12422,
+      "candidates": 205
+    },
+    {
+      "file": "host/implante.js",
+      "kind": "script",
+      "normalizedSha256": "7541933edc47de7c074ae0c8fffcaf2791fa75955c90d342fbc1377fa05694db",
+      "bytesNormalized": 27219,
+      "candidates": 648
+    },
+    {
+      "file": "host/lab-details.js",
+      "kind": "script",
+      "normalizedSha256": "03d9e5d854228262bea177122157cf90d72b01c618a80084330415fb600b0077",
+      "bytesNormalized": 6797,
+      "candidates": 176
+    },
+    {
+      "file": "host/notes.js",
+      "kind": "script",
+      "normalizedSha256": "eff0d535f80d392e55a3a9d783eb17266072e7b5b047792a76c14fc732bfac08",
+      "bytesNormalized": 15077,
+      "candidates": 268
+    },
+    {
+      "file": "host/occupational-portal.js",
+      "kind": "script",
+      "normalizedSha256": "6d7b436d318c0e6158dcaf5722c0fee9440e17b814f0b91de7375f9e5277d468",
+      "bytesNormalized": 5664,
+      "candidates": 48
+    },
+    {
+      "file": "host/prenatal.js",
+      "kind": "script",
+      "normalizedSha256": "e3c6851bc4bd0ea260f769e8d3cb4994c26c13d7f91560bafc7e7daab7c58f37",
+      "bytesNormalized": 30588,
+      "candidates": 705
+    },
+    {
+      "file": "host/quickexam-search.js",
+      "kind": "script",
+      "normalizedSha256": "a1317649f7fbc7f8df78a0b52994f37aad84885826378d0d34ce89e1cb3b5894",
+      "bytesNormalized": 3597,
+      "candidates": 21
+    },
+    {
+      "file": "host/quickexam.js",
+      "kind": "script",
+      "normalizedSha256": "caf6a6cc1beac8674670d7ca5bdeb5d7aa5bbfa69b8ec630abb5f7b285d021c8",
+      "bytesNormalized": 30461,
+      "candidates": 171
+    },
+    {
+      "file": "host/renewal.js",
+      "kind": "script",
+      "normalizedSha256": "8bbb9a29ac2cc2f2c6aa7ce908267be23df24e1f63bb37f5add693c9ac31f8cd",
+      "bytesNormalized": 18132,
+      "candidates": 363
+    },
+    {
+      "file": "host/rx-workflow.js",
+      "kind": "script",
+      "normalizedSha256": "23fa85433dcc4e939fdd5d65de200397d9ba86c8b9c6c60dbeb9d55db6de147f",
+      "bytesNormalized": 13441,
+      "candidates": 178
+    },
+    {
+      "file": "host/shortcuts.js",
+      "kind": "script",
+      "normalizedSha256": "4a6d9099a8935c82f1fa99835dbad3b963b60500d652791969e72fc69e0b3423",
+      "bytesNormalized": 2308,
+      "candidates": 38
+    },
+    {
+      "file": "host/workflow.js",
+      "kind": "script",
+      "normalizedSha256": "61313cf0f16da5087bb364f438bb608108303a3b95248187be735de750825e39",
+      "bytesNormalized": 47885,
+      "candidates": 655
+    },
+    {
+      "file": "host/controlados-dados.json",
+      "kind": "data",
+      "normalizedSha256": "fab3a0bf71ea90da461130afbc28aac48016e0c7bb21046072ff142c3ca6221a",
+      "bytesNormalized": 113748,
+      "candidates": 1827
+    },
+    {
+      "file": "host/growth-sources.json",
+      "kind": "data",
+      "normalizedSha256": "62b1cd1efdce4ceef2d02342b69e2a3312a56ee5cba176dd750cb773dd4ad2fe",
+      "bytesNormalized": 6266,
+      "candidates": 54
+    }
+  ],
+  "limitations": [
+    "Static overinclusive candidates, not verified visible text; runtime interpolation, CSS content, accessibility names, dynamic values, rendered conditions and external content require separate review.",
+    "Private-source literal contents are deliberately omitted; no instrument reproduction or credential values.",
+    "JSON locations are keys, not source line numbers; TO source includes tracked src files regardless of reachability in the embedded build.",
+    "No clinical approval or completeness claim; expected output and test links remain pending until each variant is reviewed."
+  ],
+  "fullIndexSha256": "b38bb909068b65b6328931e3613ccd0fc87e058cd67e4f57c3b826562268a130",
+  "hostIndexSha256": "154be3bf57d3218aa249804371f3068b332bb36901548e196651186c723daff0",
+  "privateSourceFileCount": 59
+}

@@ -1,0 +1,50 @@
+{
+  "base": "8bade08 (working tree with initial textual adjustments)",
+  "tree": {
+    "scanned": 140,
+    "findings": [],
+    "supabaseVendorByteIdentical": false,
+    "supabaseVendorNormalizedEqual": true,
+    "limitations": "Heuristic screening of tracked text in current tree only; not history, arbitrary secrets, remote configuration or exhaustive SCA."
+  },
+  "history": {
+    "commits": 108,
+    "uniqueBlobs": 656,
+    "scannedText": 622,
+    "binary": 34,
+    "oversize": 0,
+    "matchingBlobsByCategory": {
+      "privateKey": 0,
+      "githubToken": 0,
+      "awsAccessId": 0,
+      "supabaseSecret": 0,
+      "serviceRoleJwt": 0
+    },
+    "limitations": "Heuristic only; main reachable history, max 5 MiB per blob, no arbitrary passwords or remote configuration."
+  },
+  "npm": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 10,
+      "dev": 39,
+      "optional": 0,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 48
+    }
+  },
+  "graph": {
+    "files": 73,
+    "edges": 37,
+    "missing": [],
+    "limitations": "Static candidates, not resolved lexical scope or dynamic dispatch; excludes vendor/private bundle internals, template HTML and computed paths. Cross-check runtime inventory; do not delete on absence."
+  },
+  "limitations": "Read-only local screening and npm advisory response; not an authorization, infrastructure audit, licensing verification or proof of absence of other risks."
+}

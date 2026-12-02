@@ -104,3 +104,28 @@ test('rendering an auth screen also prevents a pending portal mount from reappea
  assert.equal(cleanup,1);
  assert.match(s.w.document.querySelector('#error').textContent,/expirada/);
 });
+
+test('login feedback distinguishes progress, private recovery success, failure and logout warning', async t => {
+ const s=await setup(t);
+ const notice=()=>s.w.document.querySelector('#error');
+ assert.equal(notice().dataset.state,undefined);
+ s.w.document.querySelector('#access-secondary').click();
+ s.fill('email','synthetic@example.test');
+ let release;
+ s.auth.resetPasswordForEmail=()=>new Promise(resolve=>{release=resolve});
+ const done=s.submit();
+ assert.equal(notice().dataset.state,'loading');
+ assert.match(notice().textContent,/Processando/);
+ assert.equal(s.w.document.querySelector('button[type=submit]').disabled,true);
+ release({error:null});await done;
+ assert.equal(notice().dataset.state,'success');
+ assert.match(notice().textContent,/Se houver uma conta/);
+ s.auth.resetPasswordForEmail=async()=>({error:{status:429}});
+ await s.submit();
+ assert.equal(notice().dataset.state,'error');
+ s.auth.signOut=async()=>({error:{status:503}});
+ await s.run('Access.signOut()');
+ assert.equal(notice().dataset.state,'warning');
+ assert.match(notice().textContent,/feche esta aba/);
+ assert.equal(notice().getAttribute('role'),'status');
+});

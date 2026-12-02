@@ -1,0 +1,93 @@
+[
+  {
+    "id": "GER-001",
+    "module": "general",
+    "data": {"complaint": "dor fictícia no ombro."},
+    "expected": "Paciente em consulta.\n\nRefere dor fictícia no ombro.",
+    "forbidden": ["comparece à unidade", "Sem queixas", "Orientações realizadas"]
+  },
+  {
+    "id": "HAS-001",
+    "module": "has",
+    "data": {"complaint": "cefaleia fictícia.", "pa": "120/80"},
+    "expected": "Paciente em consulta para acompanhamento da hipertensão arterial.\n\nRefere cefaleia fictícia. Sinais vitais: PA 120/80 mmHg.",
+    "forbidden": ["comparece à unidade", "pressão arterial controlada"]
+  },
+  {
+    "id": "DM-001",
+    "module": "dm",
+    "data": {"complaint": "tontura fictícia.", "glic": "0"},
+    "expected": "Paciente em consulta para acompanhamento do diabetes.\n\nRefere tontura fictícia. Glicemia 0 mg/dL.",
+    "forbidden": ["comparece à unidade", "hipoglicemia confirmada", "normal"]
+  },
+  {
+    "id": "HASDM-001",
+    "module": "both",
+    "data": {"complaint": "mal-estar fictício.", "pa": "120/80", "glic": "90"},
+    "expected": "Paciente em consulta para acompanhamento da hipertensão arterial e do diabetes.\n\nRefere mal-estar fictício. Sinais vitais: PA 120/80 mmHg. Glicemia 90 mg/dL.",
+    "forbidden": ["comparece à unidade", "controlado", "Orientações realizadas"]
+  },
+  {
+    "id": "LAB-SOL-001",
+    "module": "lab",
+    "data": {"labMode": "solicitacao", "labRequestedExams": "Hemograma", "recordSetting": "No domicílio"},
+    "expected": "Paciente recebe atendimento no domicílio para solicitar exames.\nExames mencionados: Hemograma.",
+    "forbidden": ["Exames solicitados:", "LAB (", "Avaliação médica solicitada"]
+  },
+  {
+    "id": "LAB-AVA-001",
+    "module": "lab",
+    "data": {"labMode": "avaliacao", "lab:Hb": "0", "date": "2026-01-02"},
+    "expected": "Paciente recebe atendimento para solicitar avaliação de exames.\nLAB (02/01/2026): Hb 0.",
+    "forbidden": ["comparece à unidade", "anemia", "normal", "Avaliação médica realizada"]
+  },
+  {
+    "id": "REN-001",
+    "module": "renewal",
+    "data": {"req_1_name": "Medicamento fictício"},
+    "expected": "Paciente recebe atendimento para solicitar renovação de receituário.\n\nMedicamentos solicitados: Medicamento fictício.",
+    "forbidden": ["comparece à unidade", "Avaliação médica realizada", "médico renova", "Prescrição renovada"]
+  },
+  {
+    "id": "PRE-001",
+    "module": "prenatal",
+    "data": {"pnComplaint": "Náuseas relatadas."},
+    "expected": "Gestante em consulta de pré-natal.\n\nGestante refere: Náuseas relatadas.",
+    "forbidden": ["comparece à unidade", "Idade gestacional de", "sem queixas"]
+  },
+  {
+    "id": "PUE-001",
+    "module": "child",
+    "data": {"pcComplaint": "Relato fictício do responsável.", "pcHeelReport": "2026-01-02"},
+    "expected": "Paciente recebe atendimento para consulta de puericultura.\n\nRelato: Queixa relatada: Relato fictício do responsável.\n\nTriagens: Data do resultado: 02/01/2026.",
+    "forbidden": ["comparece à unidade", "Dentro da normalidade", "Teste do pezinho coletado"]
+  },
+  {
+    "id": "CX-001",
+    "module": "cervical",
+    "data": {"cxType": "DNA-HPV oncogênico", "cxStatus": "Realizada", "cxMethod": "Autocoleta recebida"},
+    "expected": "Paciente recebe atendimento para entrega de material obtido por autocoleta para teste de DNA-HPV oncogênico.\n\nDecisão e exame realizado: Recebida amostra de autocoleta para DNA-HPV oncogênico.\n\nAmostra e procedimento: Forma de coleta DNA-HPV: Autocoleta recebida.",
+    "forbidden": ["comparece à unidade", "Realizada coleta para", "Consentimento obtido"]
+  },
+  {
+    "id": "DIU-001",
+    "module": "diu",
+    "data": {"mode": "Avaliação/solicitação"},
+    "expected": "Paciente recebe atendimento relacionado ao dispositivo intrauterino (DIU).",
+    "forbidden": ["comparece à unidade", "Realizada inserção", "apta"]
+  },
+  {
+    "id": "IMP-001",
+    "module": "implante",
+    "data": {"age": "25"},
+    "expected": "Paciente, 25 anos, recebe atendimento relacionado ao implante contraceptivo subdérmico de etonogestrel (Implanon).",
+    "forbidden": ["comparece à unidade", "Realizada inserção", "consentimento"]
+  },
+  {
+    "id": "TO-RAP-001",
+    "module": "occupational",
+    "data": {"otDemand": "Atividade fictícia", "otIntervention": "Treino fictício", "otResponse": "Resposta fictícia"},
+    "expected": "Paciente recebe atendimento de Terapia Ocupacional.\n\nRelato: Demanda: Atividade fictícia.\n\nIntervenção: Procedimento realizado: Treino fictício.\n\nResposta à intervenção: Resposta observada: Resposta fictícia.",
+    "forbidden": ["comparece à unidade", "sessão domiciliar", "Alta"]
+  }
+]

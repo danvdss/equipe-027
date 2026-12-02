@@ -422,7 +422,7 @@ const Flow = (() => {
         ? ""
         : `<label>Profissional responsável / registro<input name="recordProfessional" autocomplete="off"></label>`) +
       (!form.elements.encounterSetting
-        ? `<label>Local do atendimento<select name="recordSetting"><option value="">Na unidade</option><option>No domicílio</option><option>À beira do leito</option><option>Sem especificar o local</option></select></label>`
+        ? `<label>Local do atendimento<select name="recordSetting"><option value="">Não informado</option><option>Na unidade</option><option>No domicílio</option><option>À beira do leito</option><option>Sem especificar o local</option></select></label>`
         : "") +
       "</div>";
     if (page !== "lab") form.prepend(group);
