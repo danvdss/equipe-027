@@ -354,3 +354,9 @@ Revisados os fluxos de conduta dos editores clínicos do host. A [matriz por ate
 - ZORD, Windows, Node 24.22.3, revisao 4d095cbd467b2ac507d851324d898793946494ad; copia principal limpa e alinhada ao GitHub antes dos testes.
 - `npm run check`: aprovado, 37 arquivos proprios verificados. `npm test`: 173/173 aprovados, zero falhas, ignorados ou cancelados; 39,3 s. `npm run verify:to`: aprovado, fonte privada 98c96dc40a86 e 923659 bytes de cliente publico. Todos os comandos retornaram codigo 0. Arvore limpa apos os testes.
 - Nenhum criterio adicional encerrado: navegadores e aparelhos fisicos nao foram reavaliados nesta sessao; permanecem pendentes a revisao profissional, corpus interno do TO e os demais criterios abertos das fases 0–2. Nenhum dado real de paciente utilizado.
+
+### Fase 1 — cobertura responsiva em Brave, 03/12/2026
+
+- Ampliados os roteiros `connection-states-browser.cjs` e `phase1-components-browser.cjs` para as seis larguras previstas: 320, 360, 390, 768, 1024 e 1440 px. Ambos aprovados em todas as larguras, com dados exclusivamente ficticios e requisicoes externas bloqueadas.
+- Revalidado `editor-zoom-browser.cjs` em zoom real de 200%: duas janelas, larguras CSS observadas de 712 e 392 px, edicao e aplicacao por teclado, Escape, descricao acessivel e previa aprovados.
+- Incremento de cobertura automatizada, sem alteracao funcional. Nenhum criterio adicional encerrado: leitores de tela reais, aparelhos fisicos e demais verificacoes previstas permanecem pendentes.

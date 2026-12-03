@@ -5,7 +5,7 @@ const path=require("node:path");
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.E027_BROWSER});
  try{
-  for(const width of [320,390,1440]){
+  for(const width of [320,360,390,768,1024,1440]){
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
    const page=await context.newPage();
    const errors=[];

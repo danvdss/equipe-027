@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),path=require('node:path');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.E027_BROWSER});
-try{for(const width of [1440,390,320]){
+try{for(const width of [320,360,390,768,1024,1440]){
 const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
 await page.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname==='equipe.test'?r.fulfill({path:path.join(process.cwd(),u.pathname.slice(1)||'index.html')}):r.abort();});
 await page.goto('http://equipe.test');await page.evaluate('logged=true;render()');
