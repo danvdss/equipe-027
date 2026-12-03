@@ -1214,7 +1214,7 @@ function syncReceituario() {
     const frame = document.createElement("iframe");
     frame.id = "rx-frame";
     frame.title = "Receituário da Secretaria Municipal da Saúde de Lagarto";
-    const source = "receituario.html?v=" + Care.version + "-recovery";
+    const source = "receituario.html?v=" + Care.version + "-vias2";
     function loadPrescription() {
       if (frame.getAttribute("aria-busy") === "true") return;
       status.hidden = false;

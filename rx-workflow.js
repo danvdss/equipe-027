@@ -99,6 +99,10 @@ const RxFlow = (() => {
     if (!sheet.width) return ["Não foi possível medir a pré-visualização."];
     const issues = [];
     for (const side of ["left", "right"]) {
+      const via = side === "left" ? "esquerda" : "direita";
+      const middle = sheet.left + sheet.width / 2;
+      const leftEdge = side === "left" ? sheet.left : middle;
+      const rightEdge = side === "left" ? middle : sheet.right;
       const all = order
         .map((k) => ({
           key: k,
@@ -109,40 +113,27 @@ const RxFlow = (() => {
             ? $(x.key).value.trim()
             : $("f_" + x.key + "_nome").value.trim() ||
               $("f_" + x.key + "_pos").value.trim(),
-        );
-      for (const item of all) {
-        const r = item.el.getBoundingClientRect();
-        const limit = sheet.left + sheet.width * (side === "left" ? 0.5 : 1);
+        )
+        .map((item) => ({ ...item, rect: item.el.getBoundingClientRect() }));
+      for (const [index, item] of all.entries()) {
+        const r = item.rect;
         if (
-          r.right > limit + 1 ||
+          r.left < leftEdge - 1 ||
+          r.right > rightEdge + 1 ||
           r.bottom > sheet.bottom - 12 ||
           item.el.scrollWidth > item.el.clientWidth + 2
         )
-          issues.push(
-            fields[item.key].label +
-              " ultrapassa o espaço da via " +
-              (side === "left" ? "esquerda" : "direita") +
-              ".",
-          );
-        for (const next of all) {
-          if (next === item) continue;
-          const n = next.el.getBoundingClientRect();
-          if (
-            r.top < n.top &&
-            r.bottom > n.top + 1 &&
-            r.left < n.right &&
-            r.right > n.left
-          )
-            issues.push(
-              fields[item.key].label +
-                " sobrepõe " +
-                fields[next.key].label +
-                ".",
-            );
+          issues.push(fields[item.key].label + " ultrapassa o espaço da via " + via + ".");
+        for (const next of all.slice(index + 1)) {
+          const n = next.rect;
+          const overlapX = Math.min(r.right, n.right) - Math.max(r.left, n.left);
+          const overlapY = Math.min(r.bottom, n.bottom) - Math.max(r.top, n.top);
+          if (overlapX > 1 && overlapY > 1)
+            issues.push(fields[item.key].label + " sobrepõe " + fields[next.key].label + " na via " + via + ".");
         }
       }
     }
-    return [...new Set(issues)];
+    return issues;
   }
   async function output(kind) {
     if (working) return;

@@ -7,7 +7,7 @@
 ## Pré-requisitos
 
 - Checkouts dos dois projetos no computador, com Node.js e npm instalados.
-- Projeto-TO na branch privada de rework sem pacientes.
+- Checkout privado do Projeto-TO fora da árvore do Equipe-027, com as dependências instaladas e a revisão da integração em um commit limpo.
 - Equipe-027 na branch de integração.
 - Git disponível no PATH ou pelo GitHub Desktop.
 - Usar exclusivamente dados fictícios de testes.
@@ -20,7 +20,7 @@ Dentro da pasta do Equipe-027:
 npm ci
 npm run check
 npm run stage:to
-npm test
+npm run verify:to
 ```
 
 A rotina `stage:to` busca por padrão um checkout privado irmão chamado `projeto-to-integration`. Se o projeto estiver em outro local, aponte o diretório:
@@ -32,7 +32,9 @@ npm run stage:to
 
 Para usar outro executável Git local, opcionalmente defina `E027_GIT_BIN`.
 
-O comando executa o build do Projeto-TO com suas validações, rejeita pacotes com globais Node ou indicadores do antigo backend clínico, confere que `ot-embedded/` está ignorada e **não rastreada pelo Git** e copia apenas `projeto-to-embedded.js` para essa pasta local. Nunca executa `git add`, `commit`, `push` ou deploy.
+O comando compila a origem privada, verifica o cliente estático e grava dois arquivos em `ot-embedded/`. O manifesto `bundle-manifest.json` identifica o commit de origem e registra o tamanho e o SHA-256 de `projeto-to-embedded.js`. O Git permite rastrear esses dois arquivos na pasta. A rotina rejeita outros arquivos rastreados ali.
+
+Ao integrar uma revisão nova, atualize a versão da URL do módulo em `occupational-portal.js` com os primeiros 12 caracteres do commit registrado no manifesto. Atualize o sufixo de cache desse carregador em `index.html`, preservando a versão numérica do projeto. Execute `npm test` para conferir também a correspondência entre o carregador e o manifesto. O fluxo de publicação está descrito em [Publicação no GitHub Pages](PUBLICACAO-GITHUB-PAGES.md).
 
 ### Verificação sem copiar
 
@@ -56,7 +58,7 @@ A conexão a uma conta real não foi validada neste ciclo. Não use credenciais 
 
 ## Guardas de segurança
 
-1. **Jamais adicionar à força `ot-embedded/` ao Git**, criar commits do pacote privado no repositório público ou liberar a rota em hospedagem pública sem autorização.
+1. Restrinja o conteúdo distribuído de `ot-embedded/` ao JavaScript compilado e ao manifesto verificado. O código-fonte, os mapas de origem e as credenciais pertencem ao ambiente privado. O cliente distribuído no Pages é publicamente legível.
 2. **Não compartilhar a pasta de desenvolvimento em rede pública**; usar `127.0.0.1`.
 3. O Projeto-TO não recebe o cliente Supabase nem tokens do E027; o shell confirma apenas a conta profissional. O texto da evolução permanece na memória do componente.
 4. O histórico de pacientes do backend antigo não é alterado por este comando. A retenção e desativação desse serviço exigem avaliação separada.

@@ -1,0 +1,58 @@
+{
+  "ambulatorial": {
+    "demanda": "Relata dificuldade para organizar a mochila.",
+    "intervencao": "Organização dos materiais por ordem de uso.",
+    "plano": "Retomar a organização no próximo encontro.",
+    "narrativa": "Modalidade registrada: Acompanhamento\nContexto: Ambulatorial\n\nRelato registrado: Relata dificuldade para organizar a mochila.\n\nIntervenções registradas: Organização dos materiais por ordem de uso.\n\nPlanejamento registrado: Retomar a organização no próximo encontro.",
+    "soap": "Modalidade registrada: Acompanhamento\nContexto: Ambulatorial\n\nS: Relato registrado: Relata dificuldade para organizar a mochila.\n\nO: Intervenções registradas: Organização dos materiais por ordem de uso.\n\nP: Planejamento registrado: Retomar a organização no próximo encontro.",
+    "edicao": "A ordem dos materiais foi escolhida durante a atividade.",
+    "soapEditado": "Modalidade registrada: Acompanhamento\nContexto: Ambulatorial\n\nS: Relato registrado: Relata dificuldade para organizar a mochila.\n\nO: A ordem dos materiais foi escolhida durante a atividade.\n\nP: Planejamento registrado: Retomar a organização no próximo encontro."
+  },
+  "uti": {
+    "rass": "0",
+    "temperaturaAntes": "36,4",
+    "temperaturaDepois": "36,5",
+    "continuidade": "Reavaliar a tolerância à atividade.",
+    "narrativa": "Modalidade registrada: Acompanhamento\nContexto: Hospitalar\n\nEVOLUÇÃO DE TERAPIA OCUPACIONAL — CONTEXTO HOSPITALAR\n\nSetor: UTI\n\nESTADO GERAL DO PACIENTE:\nRASS informado: 0.\n\nSINAIS VITAIS — ANTES DA INTERVENÇÃO\nSSVV: Temperatura: 36,4 °C.\n\nSINAIS VITAIS — APÓS A INTERVENÇÃO\nSSVV: Temperatura: 36,5 °C.\n\nEVOLUÇÃO E CONTINUIDADE DO CUIDADO:\nReavaliar a tolerância à atividade."
+  },
+  "ausencia": {
+    "data": "2026-12-03",
+    "ocorrencia": "Familiar solicitou remarcação. Aguarda definição da data.",
+    "cabecalho": "Modalidade registrada: Ausência / não atendimento\nData informada: 03/12/2026\nContexto: Hospitalar",
+    "registro": "Modalidade registrada: Ausência / não atendimento\nData informada: 03/12/2026\nContexto: Hospitalar\n\nOcorrência registrada: Familiar solicitou remarcação. Aguarda definição da data."
+  },
+  "outrosSetores": [
+    {
+      "setor": "Eixo Crítico (Unidade Amarela)",
+      "campos": {
+        "Comunicação / discurso": "Respondeu por gestos.",
+        "Encerramento / intercorrências": "Atividade interrompida a pedido da pessoa."
+      },
+      "narrativa": "Modalidade registrada: Acompanhamento\nContexto: Hospitalar\n\nEVOLUÇÃO DE TERAPIA OCUPACIONAL — CONTEXTO HOSPITALAR\n\nSetor: Eixo Crítico (Unidade Amarela)\n\nESTADO INICIAL DO PACIENTE:\nComunicação: Respondeu por gestos.\n\nEVOLUÇÃO E CONTINUIDADE DO CUIDADO:\nAtividade interrompida a pedido da pessoa."
+    },
+    {
+      "setor": "Pediatria",
+      "campos": {
+        "Perfil ocupacional": "Familiar relata interesse por desenho.",
+        "Desempenho ocupacional — intervenções": "Escolheu as cores e desenhou com apoio para segurar a folha."
+      },
+      "narrativa": "Modalidade registrada: Acompanhamento\nContexto: Hospitalar\n\nEVOLUÇÃO DE TERAPIA OCUPACIONAL — CONTEXTO HOSPITALAR\n\nSetor: Pediatria\n\nPERFIL OCUPACIONAL:\nFamiliar relata interesse por desenho.\n\nDESEMPENHO OCUPACIONAL:\nEscolheu as cores e desenhou com apoio para segurar a folha."
+    },
+    {
+      "setor": "Clínica Cirúrgica",
+      "campos": {
+        "Meta terapêutica": "Retomar o vestir quando possível.",
+        "Continuidade do cuidado": "Reavaliar a tarefa no próximo encontro."
+      },
+      "narrativa": "Modalidade registrada: Acompanhamento\nContexto: Hospitalar\n\nEVOLUÇÃO DE TERAPIA OCUPACIONAL — CONTEXTO HOSPITALAR\n\nSetor: Clínica Cirúrgica\n\nPLANO DE TRATAMENTO:\nComo meta terapêutica, busca-se retomar o vestir quando possível.\n\nEVOLUÇÃO E CONTINUIDADE DO CUIDADO:\nReavaliar a tarefa no próximo encontro."
+    },
+    {
+      "setor": "Clínica Médica",
+      "campos": {
+        "Desempenho ocupacional — intervenções": "Organizou os itens de higiene com uma pista verbal.",
+        "Encerramento / intercorrências": "Pediu pausa após a organização."
+      },
+      "narrativa": "Modalidade registrada: Acompanhamento\nContexto: Hospitalar\n\nEVOLUÇÃO DE TERAPIA OCUPACIONAL — CONTEXTO HOSPITALAR\n\nSetor: Clínica Médica\n\nDESEMPENHO OCUPACIONAL:\nOrganizou os itens de higiene com uma pista verbal.\n\nEVOLUÇÃO E CONTINUIDADE DO CUIDADO:\nPediu pausa após a organização."
+    }
+  ]
+}

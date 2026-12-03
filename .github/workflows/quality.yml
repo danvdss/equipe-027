@@ -21,13 +21,15 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
-      - name: Validar QuickExam no navegador com dados fictícios
+      - name: Validar QuickExam e fidelidade dos documentos no navegador
         run: |
           npm install --prefix "$RUNNER_TEMP/quickexam" --no-save playwright-core@1.57.0 axe-core@4.14.1
           export NODE_PATH="$RUNNER_TEMP/quickexam/node_modules"
           export E027_BROWSER="$(command -v google-chrome)"
           export E027_AXE="$NODE_PATH/axe-core/axe.min.js"
           node tests/quickexam-browser.cjs
+          command -v pdftotext || sudo apt-get install -y poppler-utils
+          node tests/document-fidelity-browser.cjs
       - name: Verificar pacote estático do Projeto-TO (sem banco de pacientes)
         run: npm run verify:to
       - name: Preparar arquivos públicos
