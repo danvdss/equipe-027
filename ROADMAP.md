@@ -360,3 +360,10 @@ Revisados os fluxos de conduta dos editores clínicos do host. A [matriz por ate
 - Ampliados os roteiros `connection-states-browser.cjs` e `phase1-components-browser.cjs` para as seis larguras previstas: 320, 360, 390, 768, 1024 e 1440 px. Ambos aprovados em todas as larguras, com dados exclusivamente ficticios e requisicoes externas bloqueadas.
 - Revalidado `editor-zoom-browser.cjs` em zoom real de 200%: duas janelas, larguras CSS observadas de 712 e 392 px, edicao e aplicacao por teclado, Escape, descricao acessivel e previa aprovados.
 - Incremento de cobertura automatizada, sem alteracao funcional. Nenhum criterio adicional encerrado: leitores de tela reais, aparelhos fisicos e demais verificacoes previstas permanecem pendentes.
+
+
+### Fase 2 — separação sistemática das condutas, 03/12/2026
+
+- **EM VALIDAÇÃO:** [revisão por módulo](docs/tcr/fase-2/CONDUTAS-20261203.md). HAS, DM, HAS+DM, renovação, pré-natal, puericultura, DIU e Implanon passam a distinguir ações realizadas, solicitações e encaminhamentos, decisão médica, orientações e plano/retorno. Campos explícitos de estado, sem inferir renovação, agendamento ou procedimento. Prévia incompleta preserva as informações e identifica etapas médicas a conferir. Nenhuma nova recomendação de tratamento.
+- 181/181 testes aprovados; seis novos testes específicos e preservação dos 13 cenários iniciais. Check, verify:to, mobile 128 combinações, contracepção, componentes (seis larguras), QuickExam e zoom 200% aprovados. [Axe](docs/tcr/fase-2/axe-condutas-20261203.jsonl): 38 varreduras, zero violações detectadas, 16 ocorrências incompletas. Ensaios locais com agrupamentos CSS preexistentes não publicados neste incremento.
+- A revisão textual, testes de variantes, dispositivos físicos e homologação profissional permanecem abertos; nenhum critério integral adicional marcado como concluído.

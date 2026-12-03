@@ -122,7 +122,7 @@ const ChildCare = (() => {
     ${section('Desenvolvimento e contexto',grid([area('pcDevReport','Aquisições / preocupações relatadas pelo responsável'),area('pcDevObserved','Habilidades e respostas observadas nesta consulta'),area('pcDevAssessment','Avaliação do desenvolvimento / instrumento e referência'),area('pcPlay','Brincar, interação e estímulos no cotidiano'),area('pcSupport','Rede de apoio / condições de cuidado')]))}
     ${motorForm()}
     ${section('Exame físico realizado',grid([area('pcGeneral','Estado geral e sinais vitais aferidos'),area('pcSkin','Pele, mucosas e hidratação'),area('pcHeadExam','Cabeça, fontanelas e perímetro: achados'),area('pcMouth','Olhos, ouvidos e cavidade oral: achados'),area('pcCardio','Exame cardiopulmonar'),area('pcAbdomen','Abdome e região umbilical'),area('pcGenitals','Genitais / região perineal, se examinados'),area('pcMotor','Tônus, movimentos, quadris e reflexos avaliados'),area('pcExamOther','Outros achados')])+'<p class="privacy">Campos vazios não geram achados normais nem negativas.</p>')}
-    ${section('Avaliação, conduta e retorno',grid([area('pcAssessment','Síntese da avaliação profissional'),area('pcConduct','Condutas efetivamente realizadas'),area('pcGuidance','Orientações realizadas ao responsável'),area('pcReferral','Avaliação compartilhada / encaminhamentos e motivo'),input('pcReturnDate','Data de retorno','date'),input('pcReturn','Prazo / finalidade do retorno')])+chips('pcCare',['Caderneta da criança revisada com o responsável','Discutidas com o responsável as oportunidades de brincar na rotina','Combinado acompanhamento de uma preocupação sobre o desenvolvimento','Orientado o responsável sobre como obter o resultado da triagem'])+'<p class="privacy"><a class="reference-link" href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta" target="_blank" rel="noopener noreferrer">Referência: Caderneta da Criança · Ministério da Saúde ↗</a></p>')}
+    ${section('Avaliação, conduta e retorno',grid([area('pcAssessment','Síntese da avaliação profissional'),area('pcConduct','Condutas efetivamente realizadas'),area('pcGuidance','Orientações realizadas ao responsável'),area('pcRequests','Exames ou avaliações efetivamente solicitados'),select('pcReferralStatus','Situação do encaminhamento',['Realizado','Solicitado','Planejado','Não realizado']),area('pcReferral','Destino / motivo do encaminhamento'),area('pcMedicalDecision','Avaliação / decisão médica registrada (se informada)'),area('pcCarePlan','Plano de acompanhamento pactuado'),select('pcReturnStatus','Situação do retorno',['Orientado','Agendado']),input('pcReturnDate','Data de retorno','date'),input('pcReturn','Prazo / finalidade do retorno')])+chips('pcCare',['Caderneta da criança revisada com o responsável','Discutidas com o responsável as oportunidades de brincar na rotina','Combinado acompanhamento de uma preocupação sobre o desenvolvimento','Orientado o responsável sobre como obter o resultado da triagem'])+'<p class="privacy"><a class="reference-link" href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/caderneta" target="_blank" rel="noopener noreferrer">Referência: Caderneta da Criança · Ministério da Saúde ↗</a></p>')}
     </form>${outputPanel()}</div>`;}
   function issues(d){const a=[],add=(message,keys)=>a.push({message,keys,values:keys.map(k=>v(d,k)).filter(Boolean)});
     for(const k of ['recordDate','pcBirth','pcHeelDate','pcHeelReport','pcReturnDate'])if(v(d,k)&&!date(d[k]))add('Confira a data e o ano informado.',[k]);
@@ -130,6 +130,7 @@ const ChildCare = (() => {
     for(const k of ['pcHeelDate','pcHeelReport'])if(date(d[k])&&date(d.pcBirth)&&d[k]<d.pcBirth)add('Data de triagem anterior ao nascimento.',['pcBirth',k]);
     if(date(d.pcHeelReport)&&date(d.pcHeelDate)&&d.pcHeelReport<d.pcHeelDate)add('Resultado anterior à coleta. Confira as datas.',['pcHeelDate','pcHeelReport']);
     for(const k of ['pcHeelDate','pcHeelReport'])if(date(d[k])&&date(d.recordDate)&&d[k]>d.recordDate)add('Triagem com data posterior ao atendimento. Confira o registro.',['recordDate',k]);
+    if(d.pcReturnStatus==='Agendado'&&!v(d,'pcReturnDate'))add('Informe a data do retorno agendado.',['pcReturnStatus','pcReturnDate']);
     if(date(d.pcReturnDate)&&date(d.recordDate)&&d.pcReturnDate<d.recordDate)add('Retorno anterior ao atendimento.',['pcReturnDate','recordDate']);
     for(const k of ['pcWeight','pcLength','pcHead','pcChest','pcBirthWeight','pcBirthLength'])if(v(d,k)&&!(num(d[k])>0))add('A medida deve ser um número maior que zero. Confira a unidade.',[k]);
     for(const k of ['pcApgar1','pcApgar5','pcGestDays','pcGestWeeks','pcPrenatalVisits'])if(v(d,k)&&(!Number.isInteger(num(d[k]))||num(d[k])<0||(['pcApgar1','pcApgar5'].includes(k)&&num(d[k])>10)||(k==='pcGestDays'&&num(d[k])>6)||(k==='pcGestWeeks'&&(num(d[k])<1||num(d[k])>45))))add('Confira o valor inteiro e a faixa indicada no campo.',[k]);
@@ -155,8 +156,17 @@ const ChildCare = (() => {
     block('Desenvolvimento e contexto',[f('pcDevReport','Relato'),f('pcDevObserved','Observado nesta consulta'),f('pcDevAssessment','Avaliação'),f('pcPlay','Brincar / interação'),f('pcSupport','Rede de apoio')]);
     if(motorText(d))out.push(motorText(d));
     block('Exame físico',[...['pcGeneral','pcSkin','pcHeadExam','pcMouth','pcCardio','pcAbdomen','pcGenitals','pcMotor','pcExamOther'].map(k=>v(d,k))]);
-    block('Avaliação e conduta',[f('pcAssessment','Avaliação profissional'),f('pcConduct','Conduta realizada'),...(d['c:pcCare']||[]),f('pcGuidance','Orientações realizadas'),f('pcReferral','Avaliação compartilhada / encaminhamento')]);
-    block('Retorno',[dt('pcReturnDate','Data'),v(d,'pcReturn')]);return out.join('\n\n');
+    block('Avaliação profissional',[v(d,'pcAssessment')]);
+    const selected=d['c:pcCare']||[],performed=[v(d,'pcConduct')],requests=[v(d,'pcRequests')],medical=[v(d,'pcMedicalDecision')],guidance=[v(d,'pcGuidance')],followup=[v(d,'pcCarePlan')];
+    for(const item of selected){
+      if(item==='Caderneta da criança revisada com o responsável')performed.push(item);
+      else if(item==='Combinado acompanhamento de uma preocupação sobre o desenvolvimento')followup.push(item);
+      else if(['Discutidas com o responsável as oportunidades de brincar na rotina','Orientado o responsável sobre como obter o resultado da triagem'].includes(item))guidance.push(item);
+    }
+    const referral=Care.referralText({referralStatus:d.pcReferralStatus,referralDetails:d.pcReferral});
+    if(referral)(d.pcReferralStatus==='Planejado'?followup:requests).push(referral);
+    if(d.pcReturnStatus||d.pcReturnDate||d.pcReturn)followup.push([d.pcReturnStatus?'Retorno '+d.pcReturnStatus.toLowerCase():'Retorno informado (situação não especificada)',d.pcReturnDate?'data: '+fmt(d.pcReturnDate):'',v(d,'pcReturn')].filter(Boolean).join('; '));
+    out.push(...Care.conductBlocks({performed,requests,medical,guidance,followup}));return out.join('\n\n');
   }
   function mount(){const f=document.querySelector('#clinical');const update=()=>{const d=Object.fromEntries(new FormData(f));document.querySelector('#pc-age-status').textContent=age(d)?'Idade cronológica calculada: '+age(d)+'.':'Preencha nascimento e atendimento para calcular a idade cronológica.';document.querySelector('#pc-bmi-status').textContent=bmi(d)?'IMC calculado: '+bmi(d)+' kg/m². A interpretação exige curva pediátrica apropriada.':'IMC calculado após peso e comprimento. Sem classificação automática.';};f.addEventListener('input',update);f.addEventListener('change',update);update();}
   return {form,mount,compose,issues,age,bmi};
@@ -370,6 +380,7 @@ const generalActions = [
   "Orientação sobre sinais de alerta",
 ];
 const medsHas = [
+  "Aferição de pressão arterial realizada",
   "Registro de pressão arterial apresentado e revisado",
   "Uso regular das medicações orientado",
   "Uso correto das medicações orientado",
@@ -377,6 +388,8 @@ const medsHas = [
   "Necessidade de avaliação médica sinalizada",
 ];
 const medsDm = [
+  "Glicemia capilar aferida",
+  "Avaliação dos pés realizada",
   "Registro de glicemias apresentado e revisado",
   "Uso correto das medicações orientado",
   "Adesão ao tratamento reforçada",
@@ -724,7 +737,7 @@ function clinical() {
     body += section("Condutas realizadas", chips("actions", generalActions));
   } else {
     body += section(
-      "Condutas no acompanhamento",
+      "Ações e avaliação no acompanhamento",
       chips(
         "actions",
         unique([...(has ? medsHas : []), ...(dm ? medsDm : [])]),
@@ -744,7 +757,7 @@ function clinical() {
     );
     body += section("Retorno", chips("returns", returns));
   }
-  body += `<details class="panel compact-details"><summary>Outras condutas e plano de seguimento</summary><label>Outras condutas<textarea name="otherActions" rows="2" placeholder="Descreva a ação e, quando pertinente, a resposta observada"></textarea></label><label>Plano pactuado para o seguimento<textarea name="carePlan" rows="2" placeholder="Próxima ação, responsável e prazo, quando combinados"></textarea></label></details>`;
+  body += `<details class="panel compact-details"><summary>Outras condutas e plano de seguimento</summary><label>Outras condutas<textarea name="otherActions" rows="2" placeholder="Identifique se foi realizado, solicitado, orientado ou planejado"></textarea></label><label>Plano pactuado para o seguimento<textarea name="carePlan" rows="2" placeholder="Próxima ação, responsável e prazo, quando combinados"></textarea></label></details>`;
   return `<div class="workspace"><form id="clinical" autocomplete="off">${body}</form>${outputPanel()}</div>`;
 }
 const labModeGuidance = {
@@ -1135,7 +1148,7 @@ function composeBody(d, p, partial = false) {
         if (has(k) && has(v) && !partial) {
           const dates=collectionDates.get(d[k]) || new Set();
           const specimenDate=d["extraDate:"+id] || d.date;
-          if(meta[k] && (!specimenDate || dates.has(specimenDate)))
+          if(dates.size && (!specimenDate || dates.has(specimenDate)))
             Care.error("extraDate:"+id, "Confira as datas das coletas repetidas de " + d[k] + ".");
           dates.add(specimenDate);
           collectionDates.set(d[k],dates);

@@ -240,6 +240,7 @@ const DIU = (() => {
           "Paciente não consentiu",
         ]),
         area("assessment", "Avaliação profissional e fundamentação da conduta"),
+        area("medicalDecision", "Avaliação / decisão médica registrada (se informada)"),
         sel("plan", "Situação do planejamento", [
           "Solicitação preenchida",
           "Solicitação encaminhada",
@@ -258,6 +259,7 @@ const DIU = (() => {
           [],
           (d) => d.plan === "Inserção programada",
         ),
+        sel("referralStatus","Situação do encaminhamento",["Realizado","Solicitado","Planejado","Não realizado"]),
         area("referral", "Serviço de referência / encaminhamento"),
         area("bridge", "Plano contraceptivo até a inserção"),
       ],
@@ -374,7 +376,7 @@ const DIU = (() => {
         area("otherGuidance", "Outras orientações efetivamente realizadas"),
         area(
           "conduct",
-          "Outras condutas / exames solicitados / encaminhamentos realizados",
+          "Outras condutas (informar se realizadas, solicitadas ou planejadas)",
         ),
         sel("renewal", "Renovação de medicamentos", [
           "Não houve",
@@ -388,6 +390,8 @@ const DIU = (() => {
             d.renewal ===
             "Avaliação médica solicitada e realizada; renovação conforme orientação médica",
         ),
+        area("requestedExams","Exames efetivamente solicitados"),
+        sel("contraceptiveReturnStatus","Situação do retorno",["Orientado","Agendado"]),
         f("returnDate", "Data do retorno", "date"),
         f("returnPlace", "Horário / local / finalidade do retorno"),
         area(
@@ -539,6 +543,7 @@ const DIU = (() => {
         throw Error(
           "Datas de antecedentes, exames e procedimento não podem ser posteriores ao atendimento.",
         );
+    if(d.contraceptiveReturnStatus==="Agendado"&&!val(d,"returnDate"))Care.error("returnDate","Informe a data do retorno agendado.");
     for (const k of ["returnDate", "scheduledDate"])
       if (val(d, k) && val(d, "visitDate") && d[k] < d.visitDate)
         throw Error(
@@ -587,6 +592,7 @@ const DIU = (() => {
     const date = (v) => v.split("-").reverse().join("/");
     const sentence = (s) => s.replace(/[.\s]+$/, "") + ".";
     paragraphs.push(Care.locationOpening(d)+(d.recordSetting==="Na unidade"?" para atendimento":"")+" relacionado ao dispositivo intrauterino (DIU).");
+    const conduct={procedureStatus:[],performed:[],requests:[],medical:[],guidance:[],followup:[],record:[]};
     groups.forEach(([title, fs, when], i) => {
       if (when && !when(d)) return;
       let parts = [];
@@ -607,8 +613,27 @@ const DIU = (() => {
         let v = val(d, x.key),
           label = x.label;
         if (x.type === "date") v = date(v);
+        if(["medicalDecision","referralStatus","referral","plan","planReason","scheduledDate","bridge","otherGuidance","conduct","renewal","renewed","requestedExams","contraceptiveReturnStatus","returnDate","returnPlace","returnInstructions"].includes(x.key)){
+          if(x.key==="medicalDecision")conduct.medical.push("Decisão médica registrada: "+v);
+          if(x.key==="plan"){
+            const bucket=["Solicitação preenchida","Solicitação encaminhada","Encaminhada para outro serviço"].includes(v)?"requests":"followup";
+            conduct[bucket].push("Situação: "+v);
+          }
+          if(x.key==="planReason")conduct.followup.push("Justificativa do planejamento: "+v);
+          if(x.key==="scheduledDate")conduct.followup.push("Data da inserção programada: "+v);
+          if(x.key==="bridge")conduct.followup.push("Plano contraceptivo até a inserção: "+v);
+          if(x.key==="otherGuidance"||x.key==="returnInstructions")conduct.guidance.push(v);
+          if(x.key==="conduct")conduct.record.push(v);
+          if(x.key==="requestedExams")conduct.requests.push("Exames solicitados: "+v);
+          if(x.key==="renewal"){
+            if(v==="Avaliação médica solicitada; aguardando definição")conduct.requests.push("Solicitada avaliação médica para renovação; aguardando definição");
+            else if(v==="Avaliação médica solicitada e realizada; renovação conforme orientação médica"){conduct.requests.push("Solicitada avaliação médica");conduct.medical.push("Avaliação médica realizada; medicamentos renovados conforme orientação médica"+(val(d,"renewed")?": "+val(d,"renewed"):""));}
+            else if(v==="Não houve")conduct.medical.push("Não houve renovação de medicamentos");
+          }
+          continue;
+        }
         if (x.key === "outcome") {
-          parts.push(
+          conduct.procedureStatus.push(
             v === "Inserção concluída"
               ? "Realizada inserção de DIU"
               : v === "Tentativa interrompida"
@@ -672,10 +697,17 @@ const DIU = (() => {
           .filter((k) => guides[k] && guideActive(k,d))
           .map((k) => guides[k]);
         if (gs.length)
-          parts.unshift("Realizadas orientações sobre " + gs.join("; "));
+          conduct.guidance.push("Realizadas orientações sobre " + gs.join("; "));
       }
-      if (parts.length) paragraphs.push(parts.map(sentence).join(" "));
+      if (parts.length) {
+        if(title==="Registro da inserção"||title==="Após o procedimento")(attempted(d)?conduct.performed:conduct.procedureStatus).push(...parts);
+        else paragraphs.push(parts.map(sentence).join(" "));
+      }
     });
+    const referral=Care.referralText({referralStatus:d.referralStatus,referralDetails:d.referral});
+    if(referral)(d.referralStatus==="Planejado"?conduct.followup:conduct.requests).push(referral);
+    if(d.contraceptiveReturnStatus||d.returnDate||d.returnPlace)conduct.followup.push([d.contraceptiveReturnStatus?"Retorno "+d.contraceptiveReturnStatus.toLowerCase():"Retorno informado (situação não especificada)",d.returnDate?"data: "+date(d.returnDate):"",val(d,"returnPlace")].filter(Boolean).join("; "));
+    paragraphs.push(...Care.conductBlocks(conduct));
     return paragraphs.join("\n\n");
   }
   return { form, mount, compose, validate, clean };

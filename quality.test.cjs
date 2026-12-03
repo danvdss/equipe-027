@@ -372,7 +372,7 @@ test('renewal keeps request, MUC and medical decision separate without defaults'
   w.document.querySelector('#renew-all').click();
   [...w.document.querySelectorAll('dialog button')].find(b=>b.textContent==='Confirmar estes medicamentos').click();await wait();
   result=run("collect();compose(drafts.renewal,'renewal')");
-  assert.match(result,/Após avaliação, médico renova Clonazepam/);
+  assert.match(result,/Prescrição renovada sem alteração do esquema informado: Clonazepam/);
   assert.doesNotMatch(result,/renovada a prescrição de Sinvastatina/);
 });
 test('renewal rejects unsupported decisions, missing dose units and unspecified insulin', t => {
@@ -472,7 +472,7 @@ test('renewal follows MUC and Conduta template with explicit use and physician t
   const text=run('Renewal.compose('+JSON.stringify(d)+')');
   assert.match(text,/Medicamentos solicitados: Medicamento A \(de uso contínuo\)/);
   assert.match(text,/MUC: Medicamento B/);
-  assert.match(text,/Conduta: Solicitada avaliação de médico de outra equipe devido à ausência do médico da equipe/);
+  assert.match(text,/Solicitações e encaminhamentos: Solicitada avaliação de médico de outra equipe devido à ausência do médico da equipe/);
   assert.match(text,/Realizadas orientações sobre uso conforme prescrição médica/);
   assert.doesNotMatch(text,/médico renova/);
 });
@@ -886,7 +886,7 @@ test("condutas de acompanhamento, puericultura e pré-natal dependem da seleçã
   assert.match(run("compose({'c:pcCare':['Caderneta da criança revisada com o responsável']},'child')"),/Caderneta da criança revisada/);
   assert.equal(run("compose({},'child')"),"");
   const text=run("Prenatal.compose({referralDetails:'Equipe de referência fictícia','c:pnProcedures':['Encaminhamento realizado']},true)");
-  assert.equal((text.match(/encaminhamento/gi)||[]).length,1);
+  assert.equal((text.match(/Encaminhamento realizado:/g)||[]).length,1);
   assert.match(run("Care.renewalText({medicalDone:'Não',renewDone:'Não',medicalRequested:'Sim'})"),/aguardando avaliação médica/i);
 });
 
@@ -923,4 +923,117 @@ test("seletor de seção acompanha a mudança de modalidade de DIU", t=>{
  assert.equal(picker.value,"");
  set("mode","Inserção");
  assert.equal(option.hidden,false);
+});
+
+test("laboratory repeated results require distinct documented dates without erasing preview", t=>{
+  const {run}=setup(t);
+  const data={labMode:"avaliacao",date:"2026-01-02","lab:Hb":"12","extraName:0":"Hb","extraValue:0":"13"};
+  const composeCase=(d,partial=false)=>run("compose("+JSON.stringify(d)+",'lab',"+partial+")");
+  assert.throws(()=>composeCase(data),/datas das coletas repetidas/);
+  assert.match(composeCase(data,true),/Hb 12.*Hb 13/);
+  const different={...data,"extraDate:0":"2026-01-03"};
+  assert.match(composeCase(different),/Hb 12.*Hb 13/);
+  assert.throws(()=>composeCase({...different,"extraName:1":"Hb","extraValue:1":"14","extraDate:1":"2026-01-03"}),/datas das coletas repetidas/);
+  assert.match(composeCase({...different,"extraName:1":"Hb","extraValue:1":"14","extraDate:1":"2026-01-04"}),/Hb 12.*Hb 13.*Hb 14/);
+});
+test("punctuation-only custom encounter reason is not a documentary opening",t=>{
+  const {run}=setup(t);
+  for(const reason of ["..."," . . "])assert.throws(()=>run("Notes.opening("+JSON.stringify({encounterReason:"custom",encounterCustom:reason})+",'general')"),/Informe o motivo/);
+  assert.match(run("Notes.opening({encounterReason:'custom',encounterCustom:'acompanhamento.'},'general')"),/para acompanhamento\.$/);
+});
+
+test("condutas HAS/DM/HAS+DM: aferição, revisão, pedido, decisão, orientação e plano são independentes",t=>{
+ const {run}=setup(t);
+ const data={"c:actions":["Aferição de pressão arterial realizada","Registro de pressão arterial apresentado e revisado","Glicemia capilar aferida","Avaliação dos pés realizada"],"c:exams":["HbA1c"],medicalRequested:"Sim",medicalDone:"Não",referralStatus:"Planejado",referralDetails:"Serviço fictício", "c:guides":["Uso correto das medicações"],carePlan:"Conferir registros na próxima consulta"};
+ const compose=(m,d=data,partial=false)=>run("compose("+JSON.stringify(d)+","+JSON.stringify(m)+","+partial+")");
+ for(const m of ["has","dm","both"]){
+  const out=compose(m);
+  assert.match(out,/Solicitações e encaminhamentos: Solicitada avaliação médica.*Solicitados exames: HbA1c/);
+  assert.match(out,/Avaliação e decisão médica: Aguardando avaliação médica/);
+  assert.match(out,/Orientações realizadas: Realizadas orientações sobre uso correto/);
+  assert.match(out,/Planejamento e acompanhamento: Encaminhamento planejado: Serviço fictício.*Plano pactuado/);
+  assert.doesNotMatch(out,/Encaminhamento realizado|Medicamentos renovados/);
+  if(m!=="dm")assert.match(out,/Realizada aferição de pressão arterial/);else assert.doesNotMatch(out,/aferição de pressão arterial/);
+  if(m!=="has")assert.match(out,/Realizada avaliação dos pés/);else assert.doesNotMatch(out,/avaliação dos pés|aferição de glicemia capilar/);
+ }
+ const contradictory={...data,renewDone:"Sim",renewedDetails:"Esquema fictício"};
+ assert.throws(()=>compose("both",contradictory),/Confirme a avaliação médica/);
+ const preview=compose("both",contradictory,true);
+ assert.match(preview,/etapas médicas a conferir.*Esquema fictício/);
+ assert.doesNotMatch(preview,/Medicamentos renovados conforme/);
+ const conflict={...data,"c:returns":["Encaminhamento realizado"]};
+ assert.throws(()=>compose("has",conflict),/situações incompatíveis/);
+ assert.match(compose("has",conflict,true),/situações divergentes a conferir/);
+});
+test("pré-natal: não confunde medicamento considerado, exame solicitado, consulta e acompanhamento",t=>{
+ const {run}=setup(t);
+ const data={"c:pnProcedures":["Caderneta da gestante atualizada","Acompanhamento pré-natal mantido"],"c:pnExams":["1º trimestre"],"c:pnRenew":["Medicamento A"],medicalRequested:"Sim",medicalDone:"Não","c:pnGuides":["Alimentação e hidratação"],returnStatus:"advised",pnCarePlan:"Conferir laudos no retorno"};
+ const compose=d=>run("compose("+JSON.stringify(d)+",'prenatal')");
+ const text=compose(data);
+ assert.match(text,/Procedimentos e ações realizados: Caderneta da gestante atualizada/);
+ assert.match(text,/Solicitações e encaminhamentos: Solicitados exames referentes ao 1º trimestre.*Medicamentos considerados para renovação: Medicamento A/);
+ assert.match(text,/Avaliação e decisão médica: Aguardando avaliação médica/);
+ assert.match(text,/Orientações realizadas: .*Orientado agendamento/);
+ assert.match(text,/Planejamento e acompanhamento: Mantido acompanhamento pré-natal.*Conferir laudos/);
+ assert.doesNotMatch(text,/Medicamentos renovados conforme|Próxima consulta agendada|Resultados de exames avaliados/);
+ const confirmed=compose({...data,medicalDone:"Sim",renewDone:"Sim",renewedDetails:"Medicamento B"});
+ assert.match(confirmed,/Medicamentos considerados para renovação: Medicamento A/);
+ assert.match(confirmed,/Medicamentos renovados conforme orientação médica: Medicamento B/);
+ assert.doesNotMatch(confirmed,/Medicamentos renovados conforme orientação médica: Medicamento A/);
+});
+test("renovação: resultado individual incompleto ou não confirmado não equivale a prescrição renovada",t=>{
+ const {run}=setup(t);
+ const data={req_1_name:"Medicamento A",req_1_result:"Renovado com alteração",req_1_newRegimen:"Esquema transcrito",req_2_name:"Medicamento B",req_2_result:"Aguardando avaliação",medicalRequested:"Sim",medicalDone:"Não",renewCarePlan:"Conferir decisão no retorno"};
+ const compose=(d,partial=false)=>run("compose("+JSON.stringify(d)+",'renewal',"+partial+")");
+ assert.throws(()=>compose(data),/Confirme a solicitação/);
+ const preview=compose(data,true);
+ assert.match(preview,/Resultado de renovação assinalado para Medicamento A.*Realização da avaliação médica não confirmada.*Esquema transcrito/);
+ assert.match(preview,/Solicitação de Medicamento B aguardando avaliação médica/);
+ assert.doesNotMatch(preview,/Renovada a prescrição de Medicamento A/);
+ const final=compose({...data,medicalDone:"Sim"});
+ assert.match(final,/Avaliação e decisão médica: Avaliação médica realizada.*Renovada a prescrição de Medicamento A com alteração: Esquema transcrito/);
+ assert.doesNotMatch(final,/Renovada a prescrição de Medicamento B/);
+ assert.match(final,/Planejamento e acompanhamento: Plano pactuado/);
+ const incomplete=compose({...data,medicalDone:"Sim",req_1_newRegimen:""},true);
+ assert.match(incomplete,/esquema da prescrição incompleto/);
+ assert.doesNotMatch(incomplete,/Renovada a prescrição de Medicamento A/);
+});
+test("puericultura: orientação, pedido, decisão registrada e retorno não são procedimentos",t=>{
+ const {run}=setup(t);
+ const d={pcRequests:"Exame fictício",pcReferralStatus:"Solicitado",pcReferral:"Equipe fictícia",pcMedicalDecision:"Decisão transcrita",pcReturnStatus:"Orientado",pcReturn:"Trazer registro",pcCarePlan:"Rever desenvolvimento","c:pcCare":["Caderneta da criança revisada com o responsável","Discutidas com o responsável as oportunidades de brincar na rotina","Combinado acompanhamento de uma preocupação sobre o desenvolvimento"]};
+ const text=run("compose("+JSON.stringify(d)+",'child')");
+ assert.match(text,/Procedimentos e ações realizados: Caderneta da criança revisada/);
+ assert.match(text,/Solicitações e encaminhamentos: Exame fictício.*Encaminhamento solicitado/);
+ assert.match(text,/Avaliação e decisão médica: Decisão transcrita/);
+ assert.match(text,/Orientações realizadas: Discutidas com o responsável/);
+ assert.match(text,/Planejamento e acompanhamento: Rever desenvolvimento.*Retorno orientado/);
+ assert.doesNotMatch(text,/Retorno agendado|Encaminhamento realizado|vacina administrada/i);
+ assert.match(run("compose({pcReturnDate:'2026-12-04'},'child')"),/situação não especificada/);
+});
+test("contracepção: DIU sem realização e Implanon em regulação não equivalem a inserção",t=>{
+ const {run}=setup(t);
+ const diu={mode:"Inserção",outcome:"Não realizada",plan:"Inserção adiada",referralStatus:"Planejado",referral:"Serviço fictício",medicalDecision:"Avaliação transcrita",requestedExams:"Exame fictício",contraceptiveReturnStatus:"Orientado","c:diuGuides":["afterInsertion","alerts"]};
+ const text=run("DIU.compose("+JSON.stringify(diu)+",true)");
+ assert.match(text,/Situação do procedimento: Inserção de DIU não realizada/);
+ assert.match(text,/Solicitações e encaminhamentos: Exames solicitados: Exame fictício/);
+ assert.match(text,/Avaliação e decisão médica: Decisão médica registrada: Avaliação transcrita/);
+ assert.match(text,/Planejamento e acompanhamento: Situação: Inserção adiada.*Encaminhamento planejado.*Retorno orientado/);
+ assert.doesNotMatch(text,/Realizada inserção|seguimento após a inserção realizada|Procedimentos e ações realizados:/);
+ const imp={requestStatus:"Cadastro preenchido; ainda não enviado","c:implantActions":["assessment","medical","pending"],requestedExams:"Exame fictício",bridgePlan:"Plano informado",contraceptiveReturnStatus:"Orientado"};
+ const record=run("Implante.compose("+JSON.stringify(imp)+",true)");
+ assert.match(record,/Procedimentos e ações realizados: Realizada avaliação clínica para solicitação do implante/);
+ assert.match(record,/Solicitações e encaminhamentos: Solicitada avaliação médica.*Cadastro preenchido; ainda não enviado/);
+ assert.match(record,/Orientações realizadas: Esclarecido como acompanhar/);
+ assert.match(record,/Planejamento e acompanhamento: Plano contraceptivo até avaliação\/inserção: Plano informado.*Retorno orientado/);
+ assert.doesNotMatch(record,/Realizada inserção|Avaliação médica realizada|Lido, esclarecido e assinado/);
+});
+test("novos campos de conduta preservam rascunho e iniciam sem decisões pré-selecionadas",t=>{
+ const {run,w,set}=setup(t);
+ for(const [module,key,value] of [["has","referralStatus","Planejado"],["dm","referralStatus","Solicitado"],["both","referralStatus","Realizado"],["renewal","renewCarePlan","Plano fictício"],["prenatal","pnCarePlan","Plano fictício"],["child","pcReturnStatus","Orientado"],["diu","contraceptiveReturnStatus","Orientado"],["implante","contraceptiveReturnStatus","Agendado"]]){
+  run("navigate("+JSON.stringify(module)+")");
+  const el=w.document.querySelector('[name="'+key+'"]');
+  assert.ok(el,module);assert.equal(el.value,"",module);
+  set(key,value);run("navigate('home');navigate("+JSON.stringify(module)+")");
+  assert.equal(w.document.querySelector('[name="'+key+'"]').value,value,module);
+ }
 });

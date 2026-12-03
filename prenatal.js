@@ -184,9 +184,9 @@ const Prenatal = (() => {
         `${select("medicineUse", "Em uso de medicamentos?", [
           ["yes", "Sim"],
           ["no", "Nega uso"],
-        ])}<div data-if="medicineUse:yes" class="section-extra">${chips("pnUsing", medicines)}<div class="section-extra">${text("medicineOther", "Outros medicamentos / dose e posologia", "Somente o uso informado ou conferido")}</div></div><h3 class="section-extra">Medicamentos considerados para renovação</h3><p class="privacy">Selecione os medicamentos. Confirme as etapas da avaliação e da renovação no detalhamento da conduta.</p>${chips("pnRenew", medicines)}<details class="compact-details"><summary>Outros medicamentos renovados</summary>${text("renewOther", "Outros medicamentos considerados para renovação")}</details>`,
+        ])}<div data-if="medicineUse:yes" class="section-extra">${chips("pnUsing", medicines)}<div class="section-extra">${text("medicineOther", "Outros medicamentos / dose e posologia", "Somente o uso informado ou conferido")}</div></div><h3 class="section-extra">Medicamentos considerados para renovação</h3><p class="privacy">Selecione os medicamentos. Confirme as etapas da avaliação e da renovação no detalhamento da conduta.</p>${chips("pnRenew", medicines)}<details class="compact-details"><summary>Outros medicamentos considerados para renovação</summary>${text("renewOther", "Outros medicamentos considerados para renovação")}</details>`,
       )}
-      ${section("Condutas e orientações", `${chips("pnProcedures", procedures)}<h3 class="section-extra">Orientações realizadas</h3>${chips("pnGuides", orientations)}<details class="compact-details"><summary>Outras condutas / detalhes</summary>${text("pnOther", "O que foi realizado")}</details>`)}
+      ${section("Condutas e orientações", `${chips("pnProcedures", procedures)}<h3 class="section-extra">Orientações realizadas</h3>${chips("pnGuides", orientations)}<details class="compact-details"><summary>Outras condutas / detalhes</summary>${text("pnOther", "O que foi realizado, solicitado ou orientado")}${text("pnCarePlan", "Plano de acompanhamento pactuado")}</details>`)}
       ${section(
         "Próxima consulta",
         `<div class="fields">${select("returnStatus", "Retorno", [
@@ -339,38 +339,26 @@ const Prenatal = (() => {
     }
     const examText = PrenatalExams.compose(d);
     if (examText) p.push(examText);
-    const renewed = [
-      ...list(d, "pnRenew"),
-      ...(present(d.renewOther) ? [d.renewOther] : []),
-    ];
-    const exams = list(d, "pnExams");
-    if (exams.length)
-      p.push("Solicitados exames referentes ao " + join(exams) + ".");
-    if (present(d.pnExamOther))
-      p.push(sentence("Exames solicitados: " + d.pnExamOther));
-    const renewalText = Care.renewalText(d, renewed);
-    if (renewalText) p.push(renewalText);
-    if (d.referralDetails)
-      p.push(sentence("Encaminhamento: " + d.referralDetails));
-    p.push(
-      ...list(d, "pnProcedures")
-        .filter(
-          (v) =>
-            v !== "Acompanhamento pré-natal mantido" &&
-            !(v === "Encaminhamento realizado" && present(d.referralDetails)) &&
-            !(d.medicalRequested === "Sim" && v === "Avaliação médica solicitada"),
-        )
-        .map(sentence),
-    );
-    const guides = list(d, "pnGuides");
-    if (guides.length)
-      p.push(
-        sentence(
-          "Realizadas orientações sobre " +
-            join(guides.map((v) => v.toLowerCase())),
-        ),
-      );
-    if (present(d.pnOther)) p.push(sentence(d.pnOther));
+    const performed=[],requests=[],medical=[],guidance=[],followup=[],record=[];
+    const renewed=[...list(d,"pnRenew"),...(present(d.renewOther)?[d.renewOther]:[])];
+    const exams=list(d,"pnExams");
+    if(exams.length)requests.push("Solicitados exames referentes ao "+join(exams));
+    if(present(d.pnExamOther))requests.push("Exames solicitados: "+d.pnExamOther);
+    const renewal=Care.renewalParts(d,renewed);
+    requests.push(...renewal.requests);medical.push(...renewal.medical);
+    const selected=list(d,"pnProcedures");
+    const referral=Care.referralText(d,selected.includes("Encaminhamento realizado"));
+    if(referral)(d.referralStatus==="Planejado"?followup:requests).push(referral);
+    if(d.referralStatus && d.referralStatus!=="Realizado" && selected.includes("Encaminhamento realizado"))record.push("Encaminhamento também assinalado como realizado; situações divergentes a conferir");
+    for(const item of selected){
+      if(["Consulta de enfermagem realizada","Caderneta da gestante atualizada","Resultados de exames avaliados"].includes(item))performed.push(item);
+      else if(item==="Acompanhamento pré-natal mantido")followup.push("Mantido acompanhamento pré-natal");
+      else if(item==="Avaliação médica solicitada"&&d.medicalRequested!=="Sim")requests.push(item);
+    }
+    const guides=list(d,"pnGuides");
+    if(guides.length)guidance.push("Realizadas orientações sobre "+join(guides.map(v=>v.toLowerCase())));
+    if(present(d.pnOther))record.push(d.pnOther);
+    if(present(d.pnCarePlan))followup.push("Plano pactuado: "+d.pnCarePlan);
     if (d.returnStatus === "scheduled") {
       if (!partial && present(d.returnTime) && !present(d.returnDate))
         throw Error("Informe a data da próxima consulta junto ao horário.");
@@ -382,7 +370,7 @@ const Prenatal = (() => {
         )
           throw Error("O retorno não pode ser anterior à consulta.");
       }
-      p.push(
+      followup.push(
         "Próxima consulta agendada" +
           (present(d.returnDate) ? " para " + fmt(d.returnDate) : "") +
           (present(d.returnTime) ? " às " + d.returnTime : "") +
@@ -390,16 +378,9 @@ const Prenatal = (() => {
           ".",
       );
     } else if (d.returnStatus === "advised")
-      p.push("Orientado agendamento da próxima consulta de pré-natal.");
-    if (
-      !p.length &&
-      !list(d, "pnProcedures").includes("Acompanhamento pré-natal mantido")
-    )
-      throw Error(
-        "Preencha ou selecione ao menos uma informação do pré-natal.",
-      );
-    if (list(d, "pnProcedures").includes("Acompanhamento pré-natal mantido"))
-      p.push("Mantido acompanhamento pré-natal.");
+      guidance.push("Orientado agendamento da próxima consulta de pré-natal.");
+    p.push(...Care.conductBlocks({performed,requests,medical,guidance,followup,record}));
+    if(!p.length)throw Error("Preencha ou selecione ao menos uma informação do pré-natal.");
     return [Notes.opening(d, "prenatal"), ...p].join("\n\n");
   }
   return { form, mount, compose, age, renewal };

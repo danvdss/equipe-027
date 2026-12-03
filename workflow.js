@@ -19,6 +19,8 @@ const LiveReview = (() => {
     if(d.pregnancyTest==='Positivo' && d.pregnancyAssessment==='Razoável certeza de ausência de gestação')add('Teste positivo e conclusão de ausência de gestação: revise os dois registros.', ['pregnancyTest','pregnancyAssessment']);
     if(d.renewDone==='Sim' && d.medicalDone!=='Sim')add('A renovação está confirmada sem avaliação médica realizada. Confira a avaliação ou altere a situação da renovação.', ['renewDone','medicalDone']);
     if(d.medicalRequested==='Não' && d.medicalDone==='Sim')add('A solicitação e a realização da avaliação médica estão incompatíveis. Revise essas etapas.', ['medicalRequested','medicalDone']);
+    if(d.referralStatus && d.referralStatus!=="Realizado" && [...(d['c:actions']||[]),...(d['c:returns']||[]),...(d['c:pnProcedures']||[])].includes("Encaminhamento realizado"))
+      add("Encaminhamento marcado como realizado e com situação diferente: confira as duas seleções.",["referralStatus","c:actions","c:returns","c:pnProcedures"]);
     if(d.g && ((d.p && +d.p>+d.g)||(d.a && +d.a>+d.g)||(d.p&&d.a&&+d.p + +d.a > +d.g)))add('G/P/A incompatíveis: confira os números de gestações, partos e abortamentos.', ['g','p','a']);
     if(d.outcome==='Inserção concluída') {
       if(['Inserção adiada','Paciente optou por não prosseguir'].includes(d.plan))add('A inserção concluída contradiz o planejamento informado. Revise o resultado ou o planejamento.', ['outcome','plan']);
@@ -430,7 +432,7 @@ const Flow = (() => {
       const panel = document.createElement("section");
       panel.className = "panel";
       panel.innerHTML =
-        '<h2>Detalhamento da conduta</h2><div class="fields two">' +
+        '<h2>Avaliação médica, renovação e encaminhamento</h2><div class="fields two">' +
         [
           ["medicalRequested", "Avaliação médica solicitada"],
           ["medicalDone", "Avaliação médica realizada"],
@@ -445,7 +447,7 @@ const Flow = (() => {
         (["has", "dm", "both"].includes(page)
           ? '<label class="wide">Barreiras à adesão relatadas<textarea name="adherenceBarriers" rows="2"></textarea></label>'
           : "") +
-        '<label class="wide">Destino e motivo do encaminhamento<textarea name="referralDetails" rows="2"></textarea></label></div>';
+        '<label>Situação do encaminhamento<select name="referralStatus"><option value="">Não informado</option><option>Realizado</option><option>Solicitado</option><option>Planejado</option><option>Não realizado</option></select></label><label class="wide">Destino e motivo do encaminhamento<textarea name="referralDetails" rows="2"></textarea></label></div>';
       form.append(panel);
       if (page === "general") {
         panel.insertAdjacentHTML(
