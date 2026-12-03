@@ -494,7 +494,7 @@ const DIU = (() => {
       throw Error("Selecione avaliação/solicitação ou inserção.");
     if (
       !fields.some((x) => x.key !== "mode" && active(x, d) && val(d, x.key)) &&
-      !(d["c:diuGuides"] || []).length
+      !(d["c:diuGuides"] || []).some(key=>guides[key] && guideActive(key,d))
     )
       throw Error("Preencha ao menos uma informação do atendimento.");
     for (const x of fields) {

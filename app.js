@@ -222,7 +222,7 @@ const Occupational = (() => {
     }return a;
   }
   function compose(d){
-    const contentKeys=Object.keys(d).filter(k=>(k.startsWith('ot')||k.startsWith('c:ot'))&&!['otMode','otPerson','otFormat','otLocation','otProfessional','otCrefito','otObservation','otSource'].includes(k));
+    const contentKeys=Object.keys(d).filter(k=>(k.startsWith('ot')||k.startsWith('c:ot'))&&!['otMode','otPerson','otFormat','otLocation','otProfessional','otCrefito','otObservation','otSource','otAbsentReason','otContact','otAbsentPlan'].includes(k));
     if(!contentKeys.some(k=>Array.isArray(d[k])?d[k].length:v(d,k)) && d.otMode!==modalities[8])return '';
     const who=d.otPerson||'Paciente', mode=d.otMode, absent=mode===modalities[8], S=[],O=[],A=[],P=[];
     const put=(arr,k,label)=>{if(v(d,k))arr.push(sentence((label?label+': ':'')+v(d,k)));};
@@ -246,6 +246,7 @@ const Occupational = (() => {
         O.push(bits.filter(Boolean).map(sentence).join(' '));if(r.interpretation)A.push(sentence(name+' — interpretação profissional: '+r.interpretation));if(r.impact)A.push(sentence(name+' — repercussão ocupacional: '+r.impact));if(r.plan)P.push(sentence(name+' — plano registrado: '+r.plan));
       }
     }
+    if (!absent && ![S,O,A,P].some(items=>items.length)) return "";
     const performed=P.filter(x=>/^(Intervenções registradas|Procedimento realizado|Finalidade|Estratégia \/ ajuda|Duração|Orientações realizadas|Destinatário|Compreensão verificada|Articulação \/ encaminhamento realizado|Contato realizado):/.test(x)), planned=P.filter(x=>!performed.includes(x));
     const response=O.filter(x=>/^(Resposta observada|Intercorrências registradas):/.test(x)), observed=O.filter(x=>!response.includes(x));
     const blocks=d.otFormat==='SOAP'?[opening,...[['S',S],['O',O],['A',A],['P',P]].filter(([,x])=>x.length).map(([l,x])=>l+': '+x.join(' '))]:[opening,...[['Relato',S],['Atividade e avaliação',observed],[absent?'Contato':'Intervenção',performed],['Resposta à intervenção',response],['Análise profissional',A],['Plano',planned]].filter(([,x])=>x.length).map(([l,x])=>l+': '+x.join(' '))];

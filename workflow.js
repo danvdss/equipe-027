@@ -614,10 +614,12 @@ const Flow = (() => {
           el.closest("label").hidden = !enable;
         }
       }
-      for (const option of q("#section-picker").options) {
+      const picker = q("#section-picker");
+      for (const option of picker.options) {
         if (option.value)
           option.hidden = Boolean(document.getElementById(option.value)?.closest("[hidden]"));
       }
+      if (picker.selectedOptions[0]?.hidden) picker.value = "";
       summaries();
     }
     form.addEventListener("input", changed);

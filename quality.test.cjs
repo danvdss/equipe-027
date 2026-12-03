@@ -851,6 +851,13 @@ for (const scenario of JSON.parse(fs.readFileSync("docs/tcr/fase-2/corpus-inicia
   assert.equal(actual,scenario.expected);
   for(const forbidden of scenario.forbidden) assert.ok(!actual.toLocaleLowerCase("pt-BR").includes(forbidden.toLocaleLowerCase("pt-BR")),scenario.id+": "+forbidden);
  });
+ test("golden documentary final "+scenario.id, t=>{
+  const {run}=setup(t);
+  const generate=()=>run(`compose(${JSON.stringify(scenario.data)},${JSON.stringify(scenario.module)})`);
+  if(scenario.finalError) assert.throws(generate,{message:scenario.finalError});
+  else assert.equal(generate(),scenario.expected);
+ });
+
 }
 
 test("exames preservam orientações de cada modalidade e o rascunho ao navegar", t=>{
@@ -894,4 +901,26 @@ test("orientações acompanham a situação da coleta e a etapa contraceptiva",t
   assert.doesNotMatch(diu("Tentativa interrompida"),/seguimento após a inserção realizada|acompanhar a solicitação/);
   assert.match(diu("Inserção concluída"),/seguimento após a inserção realizada/);
   assert.doesNotMatch(run("Implante.compose({requestStatus:'Paciente optou por não prosseguir','c:implantActions':['pending']},true)"),/Esclarecido como acompanhar/);
+});
+
+test("dados inativos não bastam para documentar atendimento realizado", t=>{
+ const {run}=setup(t);
+ assert.equal(run("compose({otMode:'Acompanhamento', otContact:'Tentativa de contato anterior'}, 'occupational')"),"");
+ assert.throws(()=>run("compose({mode:'Avaliação/solicitação','c:diuGuides':['afterInsertion']},'diu')"),/Preencha ao menos uma informação/);
+ assert.match(run("compose({otMode:'Ausência ou atendimento não realizado',otContact:'Tentativa de contato anterior'},'occupational')"),/Contato realizado: Tentativa de contato anterior/);
+});
+
+test("seletor de seção acompanha a mudança de modalidade de DIU", t=>{
+ const {run,set,w}=setup(t);
+ run("navigate('diu')");
+ const picker=w.document.querySelector("#section-picker");
+ set("mode","Inserção");
+ const option=[...picker.options].find(el=>el.textContent==="Registro da inserção");
+ assert.ok(option && !option.hidden);
+ picker.value=option.value;
+ set("mode","Avaliação/solicitação");
+ assert.ok(option.hidden);
+ assert.equal(picker.value,"");
+ set("mode","Inserção");
+ assert.equal(option.hidden,false);
 });

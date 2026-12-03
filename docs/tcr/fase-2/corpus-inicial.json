@@ -71,6 +71,7 @@
   },
   {
     "id": "DIU-001",
+    "finalError": "Preencha ao menos uma informação do atendimento.",
     "module": "diu",
     "data": {"mode": "Avaliação/solicitação"},
     "expected": "Paciente recebe atendimento relacionado ao dispositivo intrauterino (DIU).",

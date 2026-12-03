@@ -32,6 +32,6 @@ Reprodução a partir da raiz: definir E027_GIT e E027_TS (caminhos para Git e T
 
 ## Corpus inicial
 
-corpus-inicial.json contém 13 cenários fictícios de prévia documental, com entradas, saídas esperadas exatas e afirmações proibidas. quality.test.cjs executa cada cenário em DOM isolado, no modo de composição parcial; isso não declara validação clínica nem cobre todos os modos de geração estrita. Valores zero foram usados deliberadamente como casos-limite documentais, não como achados reais ou recomendações. Não congelar a redação como definitiva: alterações futuras devem revisar o gabarito explicitamente, com justificativa e teste.
+corpus-inicial.json contém 13 cenários fictícios de prévia documental, com entradas, saídas esperadas exatas e afirmações proibidas. quality.test.cjs executa cada cenário em DOM isolado, tanto na prévia quanto na composição final. Para DIU-001, informar somente a modalidade gera uma abertura na prévia e uma mensagem de preenchimento obrigatório na composição final. Nos outros 12 casos, a saída final deve coincidir integralmente com o texto esperado. A cobertura é técnica e limitada aos cenários listados. Valores zero foram usados deliberadamente como casos-limite documentais, não como achados reais ou recomendações. Não congelar a redação como definitiva: alterações futuras devem revisar o gabarito explicitamente, com justificativa e teste.
 
 O GUIA-REDACAO.md é a primeira referência editorial técnica. A conclusão do catálogo textual, revisão por módulo, corpus integral e validação profissional continuam pendentes.

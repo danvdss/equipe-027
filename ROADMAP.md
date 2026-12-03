@@ -88,7 +88,7 @@ P1 de experiência da Fase 1. A Fase 2 acompanha a fidelidade da evolução, uni
 | QE-10 | Validar alvos e semântica, três larguras, teclado virtual e leitura falada no dispositivo. | Validação parcial; aparelhos físicos pendentes |
 | QE-11 | Medir a atualização local das sugestões e verificar p95 abaixo de 50 ms no cenário documentado. | Validado em navegador automatizado |
 | QE-12 | Comparar três fluxos com dez exames fictícios, conferir texto, interações e regressão. | Validado em simulação técnica |
-| QE-13 | Publicar documentação, executar CI, integrar no repositório e conferir os recursos servidos pelo Pages. | Em integração |
+| QE-13 | Publicar documentação, executar CI, integrar no repositório e conferir os recursos servidos pelo Pages. | Validado em 02/12/2026: CI 46782065412 e 22 recursos publicados conferidos na revisão 8deaa3d |
 
 ## 6. Fase 2 — auditoria textual, coerência e fidelidade clínica
 Escopo: 100% dos textos visíveis e gerados: login, navegação, descrições, títulos, labels, placeholders, alertas, ajuda, validações, mensagens de rede, exportações, impressão, relatório e todos os modelos clínicos. Inventariar origem (arquivo/função), variante, condições, saída esperada, revisão técnica, revisão profissional e teste. Usar AUDITORIA-TEXTOS.md como evidência anterior, não como aprovação atual.
@@ -341,3 +341,10 @@ Em aberto: programa e normas do TCR, recorte, módulos avaliados, instrumentos/l
 ### Fase 2 — revisão documental das condutas por contexto
 
 Revisados os fluxos de conduta dos editores clínicos do host. A [matriz por atendimento](docs/tcr/REVISAO-CONDUTAS.md) descreve as escolhas e os exemplos fictícios. Os testes em `quality.test.cjs` verificam que a troca de modalidade ou de etapa não atribui uma conduta incompatível à evolução. Seguimento pactuado, orientações realizadas e decisão médica mantêm significados distintos. A validação assistencial e a revisão interna do Projeto-TO incorporado permanecem abertas.
+
+### Fases 0–2 — integração de condutas e composição final, 02/12/2026
+
+- Fase 0. A triagem local de 151 arquivos de texto rastreados encontrou zero ocorrências nos padrões configurados. O SDK Supabase distribuído corresponde byte a byte à cópia instalada. A auditoria npm das dependências de produção retornou zero alertas. Permanecem abertas as verificações externas listadas na Fase 0.
+- Fase 1. QE-13 conferido com a execução [46782065412](https://github.com/danvdss/equipe-027/actions/runs/46782065412) e verificação do Pages contra a árvore publicada 8deaa3d, já contendo QuickExam. Os 22 recursos da entrada retornaram HTTP 200 e corresponderam aos hashes calculados pelo smoke test. Para o DIU, o seletor de seções agora limpa a seleção quando a modalidade oculta a seção corrente. QE-10 continua em validação física.
+- Fase 2. Integradas a revisão 88377cc e a correção de local de atendimento da main. Os 13 cenários fictícios do corpus inicial verificam prévia e geração final: 12 aceites com texto exato e uma rejeição esperada por ausência de dados. Campos de ausência em TO ou orientações exclusivas de pós-inserção do DIU não bastam para documentar um atendimento em outra modalidade.
+- Regressão integrada. 173 testes de pacote aprovados, check e verify:to aprovados. Oito roteiros de navegador aprovados: QuickExam, contracepção, laboratório, componentes, conexão, navegação móvel, exportação e axe. As 38 varreduras do axe registraram zero violações automatizadas. A revisão profissional, o corpus do TO incorporado e a avaliação em aparelhos físicos seguem abertos.
