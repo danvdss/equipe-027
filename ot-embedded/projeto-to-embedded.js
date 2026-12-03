@@ -9655,13 +9655,11 @@ function _e(e) {
 		let t = w(e.mood);
 		a.push(/^(com\s+)?humor\b/iu.test(t) ? /^com\s/iu.test(t) ? t : "com " + t : "com humor " + t);
 	}
-	if (w(e.communication)) {
-		let t = w(e.communication);
-		a.push(/^com\s/iu.test(t) ? t : /^(discurso|fala|comunicação)\b/iu.test(t) ? "com " + t : "com comunicação " + t);
-	}
-	a.length && t.push("Apresenta-se " + le(a) + "."), w(e.rass) && t.push("RASS informado: " + w(e.rass) + ".");
-	let o = [];
-	return w(e.vasoactive) && o.push("uso de drogas vasoativas (" + w(e.vasoactive) + ")"), w(e.sedation) && o.push("sedoanalgesia (" + w(e.sedation) + ")"), o.length && t.push("Quanto ao suporte clínico, " + (o.length > 1 ? "constam " : "consta ") + le(o) + "."), w(e.motor) && t.push("Quanto aos componentes motores do desempenho ocupacional, " + E(e.motor) + "."), w(e.processual) && t.push("Em relação aos componentes processuais, " + E(e.processual) + "."), w(e.social) && t.push("No componente de interação social, " + E(e.social) + "."), t;
+	a.length && t.push("Apresenta-se " + le(a) + ".");
+	let o = ce(e.communication);
+	o && t.push(T("Comunicação: " + o)), w(e.rass) && t.push("RASS informado: " + w(e.rass) + ".");
+	let s = [];
+	return w(e.vasoactive) && s.push("uso de drogas vasoativas (" + w(e.vasoactive) + ")"), w(e.sedation) && s.push("sedoanalgesia (" + w(e.sedation) + ")"), s.length && t.push("Quanto ao suporte clínico, " + (s.length > 1 ? "constam " : "consta ") + le(s) + "."), w(e.motor) && t.push("Quanto aos componentes motores do desempenho ocupacional, " + E(e.motor) + "."), w(e.processual) && t.push("Em relação aos componentes processuais, " + E(e.processual) + "."), w(e.social) && t.push("No componente de interação social, " + E(e.social) + "."), t;
 }
 function ve(e, t) {
 	let n = t === "Before" ? [
