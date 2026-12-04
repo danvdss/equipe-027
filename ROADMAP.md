@@ -349,6 +349,25 @@ Revisados os fluxos de conduta dos editores clínicos do host. A [matriz por ate
 - Fase 2. Integradas a revisão 88377cc e a correção de local de atendimento da main. Os 13 cenários fictícios do corpus inicial verificam prévia e geração final: 12 aceites com texto exato e uma rejeição esperada por ausência de dados. Campos de ausência em TO ou orientações exclusivas de pós-inserção do DIU não bastam para documentar um atendimento em outra modalidade.
 - Regressão integrada. 173 testes de pacote aprovados, check e verify:to aprovados. Oito roteiros de navegador aprovados: QuickExam, contracepção, laboratório, componentes, conexão, navegação móvel, exportação e axe. As 38 varreduras do axe registraram zero violações automatizadas. A revisão profissional, o corpus do TO incorporado e a avaliação em aparelhos físicos seguem abertos.
 
+### Revalidacao de estabilidade — 03/12/2026, 11h08 BRT
+
+- ZORD, Windows, Node 24.22.3, revisao 4d095cbd467b2ac507d851324d898793946494ad; copia principal limpa e alinhada ao GitHub antes dos testes.
+- `npm run check`: aprovado, 37 arquivos proprios verificados. `npm test`: 173/173 aprovados, zero falhas, ignorados ou cancelados; 39,3 s. `npm run verify:to`: aprovado, fonte privada 98c96dc40a86 e 923659 bytes de cliente publico. Todos os comandos retornaram codigo 0. Arvore limpa apos os testes.
+- Nenhum criterio adicional encerrado: navegadores e aparelhos fisicos nao foram reavaliados nesta sessao; permanecem pendentes a revisao profissional, corpus interno do TO e os demais criterios abertos das fases 0–2. Nenhum dado real de paciente utilizado.
+
+### Fase 1 — cobertura responsiva em Brave, 03/12/2026
+
+- Ampliados os roteiros `connection-states-browser.cjs` e `phase1-components-browser.cjs` para as seis larguras previstas: 320, 360, 390, 768, 1024 e 1440 px. Ambos aprovados em todas as larguras, com dados exclusivamente ficticios e requisicoes externas bloqueadas.
+- Revalidado `editor-zoom-browser.cjs` em zoom real de 200%: duas janelas, larguras CSS observadas de 712 e 392 px, edicao e aplicacao por teclado, Escape, descricao acessivel e previa aprovados.
+- Incremento de cobertura automatizada, sem alteracao funcional. Nenhum criterio adicional encerrado: leitores de tela reais, aparelhos fisicos e demais verificacoes previstas permanecem pendentes.
+
+
+### Fase 2 — separação sistemática das condutas, 03/12/2026
+
+- **EM VALIDAÇÃO:** [revisão por módulo](docs/tcr/fase-2/CONDUTAS-20261203.md). HAS, DM, HAS+DM, renovação, pré-natal, puericultura, DIU e Implanon passam a distinguir ações realizadas, solicitações e encaminhamentos, decisão médica, orientações e plano/retorno. Campos explícitos de estado, sem inferir renovação, agendamento ou procedimento. Prévia incompleta preserva as informações e identifica etapas médicas a conferir. Nenhuma nova recomendação de tratamento.
+- 181/181 testes aprovados; seis novos testes específicos e preservação dos 13 cenários iniciais. Check, verify:to, mobile 128 combinações, contracepção, componentes (seis larguras), QuickExam e zoom 200% aprovados. [Axe](docs/tcr/fase-2/axe-condutas-20261203.jsonl): 38 varreduras, zero violações detectadas, 16 ocorrências incompletas. Ensaios locais com agrupamentos CSS preexistentes não publicados neste incremento.
+- A revisão textual, testes de variantes, dispositivos físicos e homologação profissional permanecem abertos; nenhum critério integral adicional marcado como concluído.
+
 ### Fases 0–2 — fidelidade dos documentos, 03/12/2026
 
 - **Fase 0.** O [guia de montagem](docs/GUIA-STAGING-LOCAL-TO.md) passou a refletir a validação e a distribuição do cliente compilado e de seu manifesto. O verificador da publicação inclui os recursos do receituário e confere o pacote de TO pelo tamanho e pelo SHA-256 dos bytes.

@@ -59,6 +59,7 @@ const Notes = (() => {
           : reasons[key];
     if (!reason) throw Error("Informe o motivo do atendimento.");
     reason = reason.replace(/[.\s]+$/, "");
+    if (!reason) throw Error("Informe o motivo do atendimento.");
     const subject = p === "prenatal" ? "Gestante" : "Paciente";
     const setting = d.encounterSetting || "neutral";
     const start = {
@@ -203,84 +204,49 @@ const Notes = (() => {
     }
     if (ev.length) parts.push(sentence(join(ev.map((v) => v.toLowerCase()))));
     if (has("observations")) parts.push(sentence(d.observations));
-    const clinicalEnd = parts.length;
-    const acts = values("actions"),
-      all = unique([...acts, ...values("returns")]);
+    const performed=[],requests=[],medical=[],guidance=[],followup=[],record=[];
+    const acts=values("actions"),all=unique([...acts,...values("returns")]);
     if (acts.includes("Medicação administrada"))
-      parts.push(
-        sentence(
-          "Medicação administrada" +
-            (d.adminDrug ? ": " + d.adminDrug : "") +
-            (d.adminDose ? ", dose " + d.adminDose : "") +
-            (d.adminRoute ? ", via " + d.adminRoute : "") +
-            (d.adminTime ? ", às " + d.adminTime : "") +
-            (d.adminNotes ? ". " + d.adminNotes : ""),
-        ),
-      );
-    if (d.adherenceBarriers)
-      parts.push(
-        sentence("Barreiras à adesão relatadas: " + d.adherenceBarriers),
-      );
-    const renewed = acts.some((v) =>
-      ["Medicamentos renovados", "Medicação renovada"].includes(v),
-    );
-    const renewalText = Care.renewalText(d);
-    if (renewalText) parts.push(renewalText);
-    if (acts.includes("Tratamento mantido conforme prescrição"))
-      parts.push("Mantido tratamento conforme prescrição.");
-    if (!renewed && d.medicalRequested !== "Sim" && d.medicalDone !== "Sim" && acts.includes("Necessidade de avaliação médica sinalizada"))
-      parts.push("Sinalizada necessidade de avaliação médica.");
-    if (["has","both"].includes(p) && acts.includes("Registro de pressão arterial apresentado e revisado"))
-      parts.push("Revisadas as medidas de pressão arterial apresentadas.");
-    if (["dm","both"].includes(p) && acts.includes("Registro de glicemias apresentado e revisado"))
-      parts.push("Revisados os registros de glicemia apresentados.");
-    const exams = unique([
-      ...values("exams"),
-      ...(has("otherExams") ? [d.otherExams] : []),
-    ]);
-    if (exams.length)
-      parts.push(sentence("Solicitados exames: " + join(exams)));
-    else if (values("examFlag").length || acts.includes("Exames solicitados"))
-      parts.push(
-        values("examFlag").length
-          ? "Solicitados exames laboratoriais."
-          : "Solicitados exames.",
-      );
-    let guides = values("guides").map((v) => v.toLowerCase());
-    const orient = {
-      "Uso correto das medicações orientado": "uso correto das medicações",
-      "Uso regular das medicações orientado": "uso regular das medicações",
-      "Adesão ao tratamento reforçada": "adesão ao tratamento",
-      "Adesão ao tratamento orientada": "adesão ao tratamento",
-    };
-    for (const x of acts) {
-      if (orient[x]) guides.push(orient[x]);
-      else if (x.startsWith("Orientação sobre "))
-        guides.push(x.slice("Orientação sobre ".length).toLowerCase());
+      performed.push("Medicação administrada"+(d.adminDrug?": "+d.adminDrug:"")+(d.adminDose?", dose "+d.adminDose:"")+(d.adminRoute?", via "+d.adminRoute:"")+(d.adminTime?", às "+d.adminTime:"")+(d.adminNotes?". "+d.adminNotes:""));
+    if(d.adherenceBarriers)parts.push(sentence("Barreiras à adesão relatadas: "+d.adherenceBarriers));
+    if(acts.includes("Tratamento mantido conforme prescrição"))performed.push("Mantido tratamento conforme prescrição");
+    if(["has","both"].includes(p)) {
+      if(acts.includes("Registro de pressão arterial apresentado e revisado"))performed.push("Revisadas as medidas de pressão arterial apresentadas");
+      if(acts.includes("Aferição de pressão arterial realizada"))performed.push("Realizada aferição de pressão arterial");
     }
-    guides = unique(guides);
-    if (guides.includes("alimentação saudável"))
-      guides = guides.filter((v) => v !== "alimentação");
-    if (guides.length)
-      parts.push("Realizadas orientações sobre " + join(guides) + ".");
-    else if (acts.includes("Orientações realizadas"))
-      parts.push("Realizadas orientações.");
-    if (has("otherActions")) parts.push(sentence(d.otherActions));
-    if (d.referralDetails)
-      parts.push(sentence("Encaminhamento: " + d.referralDetails));
-    else if (all.includes("Encaminhamento realizado"))
-      parts.push("Realizado encaminhamento.");
-    if (all.includes("Reavaliação orientada"))
-      parts.push("Orientada reavaliação.");
-    if (!d.followStatus && all.includes("Retorno orientado")) parts.push("Orientado retorno.");
-    if (all.includes("Acompanhamento mantido"))
-      parts.push("Mantido acompanhamento com a equipe.");
-    if (has("carePlan")) parts.push(sentence("Plano pactuado: " + d.carePlan));
+    if(["dm","both"].includes(p)) {
+      if(acts.includes("Registro de glicemias apresentado e revisado"))performed.push("Revisados os registros de glicemia apresentados");
+      if(acts.includes("Glicemia capilar aferida"))performed.push("Realizada aferição de glicemia capilar");
+      if(acts.includes("Avaliação dos pés realizada"))performed.push("Realizada avaliação dos pés");
+    }
+    const renewal=Care.renewalParts(d);requests.push(...renewal.requests);medical.push(...renewal.medical);
+    if(acts.includes("Necessidade de avaliação médica sinalizada")&&d.medicalRequested!=="Sim"&&d.medicalDone!=="Sim")requests.push("Sinalizada necessidade de avaliação médica");
+    const exams=unique([...values("exams"),...(has("otherExams")?[d.otherExams]:[])]);
+    if(exams.length)requests.push("Solicitados exames: "+join(exams));
+    else if(values("examFlag").length||acts.includes("Exames solicitados"))requests.push(values("examFlag").length?"Solicitados exames laboratoriais":"Solicitados exames");
+    const referral=Care.referralText(d,all.includes("Encaminhamento realizado"));
+    if(referral) (d.referralStatus==="Planejado"?followup:requests).push(referral);
+    if(d.referralStatus && d.referralStatus!=="Realizado" && all.includes("Encaminhamento realizado"))record.push("Encaminhamento também assinalado como realizado; situações divergentes a conferir");
+    let guides=values("guides").map(v=>v.toLowerCase());
+    const orient={"Uso correto das medicações orientado":"uso correto das medicações","Uso regular das medicações orientado":"uso regular das medicações","Adesão ao tratamento reforçada":"adesão ao tratamento","Adesão ao tratamento orientada":"adesão ao tratamento"};
+    for(const x of acts){if(orient[x])guides.push(orient[x]);else if(x.startsWith("Orientação sobre "))guides.push(x.slice("Orientação sobre ".length).toLowerCase());}
+    guides=unique(guides);
+    if(guides.includes("alimentação saudável"))guides=guides.filter(v=>v!=="alimentação");
+    if(guides.length)guidance.push("Realizadas orientações sobre "+join(guides));
+    else if(acts.includes("Orientações realizadas"))guidance.push("Realizadas orientações");
+    if(all.includes("Reavaliação orientada"))guidance.push("Orientada reavaliação");
+    if(!d.followStatus&&all.includes("Retorno orientado"))guidance.push("Orientado retorno");
+    if(all.includes("Acompanhamento mantido"))followup.push("Mantido acompanhamento com a equipe");
+    if(has("carePlan"))followup.push("Plano pactuado: "+d.carePlan);
+    if(has("otherActions"))record.push(d.otherActions);
+    const clinical=parts.join(" ");
+    const blocks=Care.conductBlocks({performed,requests,medical,guidance,followup,record});
+    if(blocks.length)parts.push(...blocks);
     if (!parts.length)
       throw Error(
         "Preencha ou selecione ao menos uma informação do atendimento.",
       );
-    return [opening(d, p), parts.slice(0,clinicalEnd).join(" "), parts.length>clinicalEnd?"Conduta: "+parts.slice(clinicalEnd).join(" "):""].filter(Boolean).join("\n\n");
+    return [opening(d,p),clinical,...blocks].filter(Boolean).join("\n\n");
   }
   return { form, opening, mount, compose };
 })();

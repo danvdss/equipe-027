@@ -89,7 +89,7 @@ const Implante = (() => {
     ${section("Antecedentes e medicamentos", `${grid(triage.map(([k, l]) => select(k, l + "?", ["Nega", "Refere atual", "Refere antecedente", "Não sabe informar"])).join(""))}${area("healthDetails", "Detalhes: diagnóstico, época, tratamento e situação atual")}${area("familyHistory", "Histórico familiar relevante (separado do histórico pessoal)")}${area("otherConditions", "Outras condições clínicas / cirurgias / alergias")}${grid(select("meds", "Está em uso de medicamentos ou fitoterápicos?", yesNo) + select("interactions", "Interações medicamentosas foram revisadas?", ["Ainda não avaliadas", "Revisadas; sem interação identificada pelo profissional", "Possível interação; requer avaliação"]))}${when("meds", ["Sim"], area("medList", "Quais medicamentos, fitoterápicos e doses em uso?"))}${area("interactionNotes", "Detalhes da revisão de interações / encaminhamento")}<p class="privacy">Distinguir doença atual, antecedente pessoal e familiar. Registrar possíveis interações, especialmente com indutores enzimáticos, para avaliação profissional. Nenhuma resposta isolada gera autorização ou recusa do método.</p>`)}
     ${section("IST, rastreamento e exame físico", `${grid(select("stiHistory", "Histórico de IST?", ["Nega", "Refere", "Não sabe informar"]) + input("cytologyDate", "Data do último citopatológico", "date"))}${when("stiHistory", ["Refere"], area("stiDetails", "Qual IST, tratamento e seguimento?"))}${grid(select("cytologyStatus", "Situação do citopatológico", ["Nunca realizado", "Não sabe informar", "Realizado; resultado indisponível", "Resultado disponível", "Coleta solicitada"]) + input("cytologyResult", "Resultado / seguimento, conforme laudo"))}<p class="privacy">Registre rastreamento e testes quando disponíveis. Citopatológico e testes de IST não são exigidos por este formulário para gerar a solicitação.</p>${tests.map(([k, l]) => `<div class="section-extra">${grid(select(k, "Teste rápido: " + l, ["Não realizado", "Recusado", "Solicitado", "Aguardando resultado", "Não reagente", "Reagente", "Inválido / inconclusivo"]) + input(k + "Date", "Data do teste: " + l, "date"))}</div>`).join("")}${area("testNotes", "Observações dos testes / condutas diante dos resultados")}${grid(input("pa", "PA (mmHg)") + input("weight", "Peso (kg)", "number", 'min="0" step="0.1"'))}${area("physical", "Exame físico realizado: achados relevantes")}`)}
     ${section("Orientações e decisão compartilhada", `<p class="privacy">Marque somente as orientações efetivamente realizadas.</p>${checks("implantGuides", guides)}${grid(select("decision", "Qual a decisão expressa pela paciente?", ["Deseja o implante após aconselhamento", "Deseja mais tempo para decidir", "Prefere outro método", "Não deseja prosseguir no momento"]) + select("understanding", "Compreensão das informações", ["Compreensão confirmada pelo profissional", "Persistem dúvidas; necessita novo esclarecimento"]))}${area("questions", "Dúvidas, preferências e outras orientações")}`)}
-    ${section("Conduta e cadastro da solicitação", `${checks("implantActions", actions)}${area("assessment", "Avaliação profissional e justificativa da conduta")}${grid(select("consent", "Situação do termo de consentimento", ["Não abordado", "Orientado / entregue para leitura", "Preenchido; assinatura pendente", "Lido, esclarecido e assinado", "Paciente não consentiu neste momento"]) + select("scoreStatus", "Avaliação / escore de vulnerabilidade", ["Não realizado", "Pendente", "Realizado conforme protocolo local", "Não se aplica ao fluxo local"]))}${when("scoreStatus", ["Realizado conforme protocolo local"], grid(input("scoreProtocol", "Nome e versão do instrumento / protocolo") + input("scoreValue", "Pontuação obtida (transcrição)")) + area("scoreNotes", "Resultado / necessidades de apoio identificadas"))}<p class="privacy">Transcreva o instrumento adotado pelo serviço. Não há cálculo automático, ponto de corte ou priorização presumida.</p>${grid(select("requestStatus", "Situação da solicitação", ["Cadastro preenchido; ainda não enviado", "Solicitação enviada / inserida na regulação", "Aguardando avaliação profissional", "Aguardando agendamento", "Inserção agendada", "Solicitação adiada para investigação", "Paciente optou por não prosseguir"]) + input("reference", "Número do protocolo / serviço de referência"))}${area("bridgePlan", "Método / orientação contraceptiva até a avaliação ou inserção")}${grid(select("renewal", "Houve renovação de medicamento?", ["Não", "Avaliação médica solicitada; aguardando definição", "Avaliação médica solicitada e realizada; renovação conforme orientação médica"]))}${when("renewal", ["Avaliação médica solicitada e realizada; renovação conforme orientação médica"], area("renewedMeds", "Quais medicamentos foram renovados?"))}${area("conduct", "Outras condutas realizadas / exames solicitados / encaminhamentos")}${grid(input("returnDate", "Data do retorno / agendamento", "date") + input("returnPlace", "Finalidade, horário e local do retorno"))}${grid(input("contact", "Contato informado pela paciente (opcional)", "tel") + input("contactPreference", "Canal e horário seguros para contato (opcional)"))}${area("professional", "Profissional responsável / registro (opcional)")}`)}
+    ${section("Conduta e cadastro da solicitação", `${checks("implantActions", actions)}${area("assessment", "Avaliação profissional e justificativa da conduta")}${grid(select("consent", "Situação do termo de consentimento", ["Não abordado", "Orientado / entregue para leitura", "Preenchido; assinatura pendente", "Lido, esclarecido e assinado", "Paciente não consentiu neste momento"]) + select("scoreStatus", "Avaliação / escore de vulnerabilidade", ["Não realizado", "Pendente", "Realizado conforme protocolo local", "Não se aplica ao fluxo local"]))}${when("scoreStatus", ["Realizado conforme protocolo local"], grid(input("scoreProtocol", "Nome e versão do instrumento / protocolo") + input("scoreValue", "Pontuação obtida (transcrição)")) + area("scoreNotes", "Resultado / necessidades de apoio identificadas"))}<p class="privacy">Transcreva o instrumento adotado pelo serviço. Não há cálculo automático, ponto de corte ou priorização presumida.</p>${grid(select("requestStatus", "Situação da solicitação", ["Cadastro preenchido; ainda não enviado", "Solicitação enviada / inserida na regulação", "Aguardando avaliação profissional", "Aguardando agendamento", "Inserção agendada", "Solicitação adiada para investigação", "Paciente optou por não prosseguir"]) + input("reference", "Número do protocolo / serviço de referência"))}${area("bridgePlan", "Método / orientação contraceptiva até a avaliação ou inserção")}${grid(select("renewal", "Houve renovação de medicamento?", ["Não", "Avaliação médica solicitada; aguardando definição", "Avaliação médica solicitada e realizada; renovação conforme orientação médica"]))}${when("renewal", ["Avaliação médica solicitada e realizada; renovação conforme orientação médica"], area("renewedMeds", "Quais medicamentos foram renovados?"))}${area("requestedExams","Exames efetivamente solicitados")+area("medicalDecision","Avaliação / decisão médica registrada (se informada)")+area("conduct", "Outras condutas (informar se realizadas, solicitadas ou planejadas)")}${grid(select("contraceptiveReturnStatus","Situação do retorno",["Orientado","Agendado"])+input("returnDate", "Data do retorno / agendamento", "date") + input("returnPlace", "Finalidade, horário e local do retorno"))}${grid(input("contact", "Contato informado pela paciente (opcional)", "tel") + input("contactPreference", "Canal e horário seguros para contato (opcional)"))}${area("professional", "Profissional responsável / registro (opcional)")}`)}
     <details class="panel compact-details"><summary>Referências e limites do questionário</summary><p>Registro de avaliação e solicitação, sem atestar inserção. Confirmar elegibilidade, interações e fluxo com profissional habilitado e protocolo local vigente.</p><p><a href="https://esppe.saude.pe.gov.br/pluginfile.php/279052/mod_folder/content/0/Manual%20para%20inser%C3%A7%C3%A3o%20do%20implante%20subd%C3%A9rmico.pdf?forcedownload=1" target="_blank" rel="noopener">Ministério da Saúde: manual de inserção, versão preliminar (2025)</a></p><p><a href="https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2025/nota-tecnica-no-419-2025-dgci-desco-saps-ms.pdf/view" target="_blank" rel="noopener">Nota Técnica Conjunta 419/2025 — Ministério da Saúde</a></p><p>Revisão das referências: 23/09/2026. O protocolo e o escore específico de Lagarto não foram verificados; informar o instrumento do serviço.</p></details>
     </form>${outputPanel()}</div>`;
   }
@@ -191,6 +191,7 @@ const Implante = (() => {
       throw Error(
         "Informe o instrumento / protocolo associado à pontuação de vulnerabilidade.",
       );
+    if(d.contraceptiveReturnStatus==="Agendado"&&!v(d,"returnDate"))Care.error("returnDate","Informe a data do retorno agendado.");
     if (d.requestStatus === "Inserção agendada" && !v(d, "returnDate"))
       throw Error("Informe a data da inserção agendada.");
     if (
@@ -382,45 +383,38 @@ const Implante = (() => {
     item(e, "physical", "Exame físico");
     push(e);
     const c = [];
-    const gs = choices(d, "implantGuides")
-      .filter((k) => guides[k])
-      .map((k) => guides[k]);
-    if (gs.length) c.push("Realizadas orientações sobre " + gs.join("; "));
-    item(c, "decision", "Decisão da paciente");
-    item(c, "understanding", "Compreensão");
-    item(c, "questions", "Dúvidas e orientações adicionais");
-    choices(d, "implantActions")
-      .filter((k) => actions[k] && activeAction(k,d.requestStatus))
-      .forEach((k) => c.push(actions[k]));
-    item(c, "assessment", "Avaliação e justificativa da conduta");
-    item(c, "consent", "Termo de consentimento");
-    item(c, "scoreStatus", "Avaliação de vulnerabilidade");
-    if (d.scoreStatus === "Realizado conforme protocolo local") {
-      item(c, "scoreProtocol", "Instrumento/protocolo");
-      item(c, "scoreValue", "Pontuação transcrita");
-      item(c, "scoreNotes", "Resultado e necessidades de apoio");
+    const conduct={performed:[],requests:[],medical:[],guidance:[],followup:[],record:[]};
+    const gs=choices(d,"implantGuides").filter(k=>guides[k]).map(k=>guides[k]);
+    if(gs.length)conduct.guidance.push("Realizadas orientações sobre "+gs.join("; "));
+    item(c,"decision","Decisão da paciente");
+    item(c,"understanding","Compreensão");
+    item(c,"questions","Dúvidas e orientações adicionais");
+    item(c,"assessment","Avaliação e justificativa da conduta");
+    item(c,"consent","Termo de consentimento");
+    item(c,"scoreStatus","Avaliação de vulnerabilidade");
+    if(d.scoreStatus==="Realizado conforme protocolo local"){
+      item(c,"scoreProtocol","Instrumento/protocolo");item(c,"scoreValue","Pontuação transcrita");item(c,"scoreNotes","Resultado e necessidades de apoio");
     }
-    item(c, "requestStatus", "Situação da solicitação");
-    item(c, "reference", "Protocolo/serviço de referência");
-    item(c, "bridgePlan", "Plano contraceptivo até avaliação/inserção");
-    if (d.renewal === "Avaliação médica solicitada; aguardando definição")
-      c.push(
-        "Solicitada avaliação médica para renovação de medicamentos; aguardando definição",
-      );
-    else if (
-      d.renewal ===
-      "Avaliação médica solicitada e realizada; renovação conforme orientação médica"
-    )
-      c.push(
-        "Solicitada e realizada avaliação médica; medicamentos renovados conforme orientação médica" +
-          (v(d, "renewedMeds") ? ": " + v(d, "renewedMeds") : ""),
-      );
-    else if (d.renewal === "Não")
-      c.push("Não houve renovação de medicamentos neste atendimento");
-    item(c, "conduct", "Outras condutas");
-    date(c, "returnDate", "Retorno/agendamento");
-    item(c, "returnPlace", "Finalidade/local/horário do retorno");
     push(c);
+    const kinds={preference:"performed",pending:"guidance",assessment:"performed",medical:"requests",referral:"requests",exams:"requests",counsel:"guidance",support:"performed"};
+    choices(d,"implantActions").filter(k=>actions[k]&&activeAction(k,d.requestStatus)).forEach(k=>conduct[kinds[k]].push(actions[k]));
+    if(d.requestStatus){
+      const key=["Cadastro preenchido; ainda não enviado","Solicitação enviada / inserida na regulação"].includes(d.requestStatus)?"requests":"followup";
+      conduct[key].push("Situação da solicitação: "+d.requestStatus);
+    }
+    if(v(d,"reference"))conduct.requests.push("Protocolo/serviço de referência: "+d.reference);
+    if(v(d,"requestedExams"))conduct.requests.push("Exames solicitados: "+d.requestedExams);
+    if(v(d,"bridgePlan"))conduct.followup.push("Plano contraceptivo até avaliação/inserção: "+d.bridgePlan);
+    if(d.renewal==="Avaliação médica solicitada; aguardando definição"&&!choices(d,"implantActions").includes("medical"))conduct.requests.push("Solicitada avaliação médica para renovação de medicamentos; aguardando definição");
+    else if(d.renewal==="Avaliação médica solicitada; aguardando definição")conduct.requests.push("Renovação de medicamentos aguardando definição");
+    else if(d.renewal==="Avaliação médica solicitada e realizada; renovação conforme orientação médica"){
+      conduct.requests.push("Solicitada avaliação médica");
+      conduct.medical.push("Avaliação médica realizada; medicamentos renovados conforme orientação médica"+(v(d,"renewedMeds")?": "+d.renewedMeds:""));
+    }else if(d.renewal==="Não")conduct.medical.push("Não houve renovação de medicamentos neste atendimento");
+    if(v(d,"medicalDecision"))conduct.medical.push("Decisão médica registrada: "+d.medicalDecision);
+    if(v(d,"conduct"))conduct.record.push(d.conduct);
+    if(d.contraceptiveReturnStatus||d.returnDate||d.returnPlace)conduct.followup.push([d.contraceptiveReturnStatus?"Retorno "+d.contraceptiveReturnStatus.toLowerCase():d.requestStatus==="Inserção agendada"?"Data informada para inserção agendada":"Retorno informado (situação não especificada)",d.returnDate?fmt(d.returnDate):"",v(d,"returnPlace")].filter(Boolean).join("; "));
+    groups.push(...Care.conductBlocks(conduct));
     const end = [];
     item(end, "contact", "Contato informado pela paciente");
     item(end, "contactPreference", "Preferência segura de contato");

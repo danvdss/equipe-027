@@ -89,6 +89,8 @@ const Care = (() => {
       error("followStatus", "Informe se o retorno foi orientado ou agendado.");
     if (d.followDate && d.recordDate && d.followDate < d.recordDate)
       error("followDate", "O retorno não pode ser anterior ao atendimento.");
+    if (d.referralStatus && d.referralStatus!=="Realizado" && [...(d["c:actions"]||[]),...(d["c:returns"]||[]),...(d["c:pnProcedures"]||[])].includes("Encaminhamento realizado"))
+      error("referralStatus","Confira as situações incompatíveis do encaminhamento.");
     if (d.adminDrug && !d.adminDose)
       error("adminDose", "Registre a dose da medicação administrada.");
     if (d.renewDone === "Sim" && d.medicalDone !== "Sim")
@@ -196,24 +198,40 @@ const Care = (() => {
           ? "Editado manualmente"
           : "Atualizado";
   }
-  function renewalText(d, names = []) {
-    const parts = [];
-    if (d.medicalRequested === "Sim") parts.push("Solicitada avaliação médica");
-    else if(d.medicalRequested === "Não") parts.push("Avaliação médica não solicitada neste atendimento");
-    if (d.medicalDone === "Sim") parts.push("realizada avaliação médica");
-    if (d.renewDone === "Sim") {
-      const list = value(d, "renewedDetails") || names.join(", ");
-      parts.push(
-        "medicamentos renovados conforme orientação médica" +
-          (list ? ": " + list : ""),
-      );
-    } else if (d.renewDone === "Não")
-      parts.push("não houve renovação de medicamentos");
-    if (d.medicalDone === "Não")
-      parts.push(d.medicalRequested === "Sim" ? "aguardando avaliação médica" : "avaliação médica não realizada");
-    return parts.length
-      ? parts.map(sentence).join(" ")
-      : "";
+  function conductBlocks(groups) {
+    const titles = {procedureStatus:"Situação do procedimento",performed:"Procedimentos e ações realizados",requests:"Solicitações e encaminhamentos",medical:"Avaliação e decisão médica",guidance:"Orientações realizadas",followup:"Planejamento e acompanhamento",record:"Informações complementares"};
+    return Object.entries(titles).flatMap(([key,title])=>{
+      const values=[...new Set((groups[key]||[]).map(v=>sentence(String(v??""))).filter(Boolean))];
+      return values.length ? [title+": "+values.join(" ")] : [];
+    });
+  }
+  function renewalParts(d, names = []) {
+    const requests=[],medical=[];
+    if (d.medicalRequested === "Sim") requests.push("Solicitada avaliação médica");
+    else if(d.medicalRequested === "Não") requests.push("Avaliação médica não solicitada neste atendimento");
+    if (d.medicalDone === "Sim") medical.push("Realizada avaliação médica");
+    if (d.medicalDone === "Não") medical.push(d.medicalRequested === "Sim" ? "Aguardando avaliação médica" : "Avaliação médica não realizada");
+    const detail=value(d,"renewedDetails");
+    const confirmed=d.renewDone==="Sim" && d.medicalDone==="Sim" && d.medicalRequested!=="Não";
+    if (confirmed) {
+      const list=detail;
+      medical.push("Medicamentos renovados conforme orientação médica"+(list?": "+list:""));
+    } else if(d.renewDone==="Sim") {
+      medical.push("Renovação assinalada como efetivada; etapas médicas a conferir antes de confirmar a renovação"+(detail?": "+detail:""));
+    } else if(d.renewDone==="Não") medical.push("Não houve renovação de medicamentos");
+    if(names.length)requests.push("Medicamentos considerados para renovação: "+names.join(", "));
+    return {requests,medical};
+  }
+  function renewalText(d,names=[]) {
+    const parts=renewalParts(d,names);
+    return [...parts.requests,...parts.medical].map(sentence).join(" ");
+  }
+  function referralText(d,performed=false) {
+    const status=d.referralStatus;
+    const detail=value(d,"referralDetails");
+    const labels={"Realizado":"Encaminhamento realizado","Solicitado":"Encaminhamento solicitado","Planejado":"Encaminhamento planejado","Não realizado":"Encaminhamento não realizado"};
+    const label=labels[status]||(performed?"Encaminhamento realizado":"Encaminhamento informado (situação não especificada)");
+    return status||performed||detail ? label+(detail?": "+detail:""):"";
   }
   function locationOpening(d, subject = "Paciente") {
     switch (d.recordSetting) {
@@ -275,6 +293,9 @@ const Care = (() => {
     textState,
     error,
     renewalText,
+    renewalParts,
+    conductBlocks,
+    referralText,
     locationOpening,
     decorate,
   };
