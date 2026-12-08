@@ -844,7 +844,7 @@ function render() {
   otPortal?.leave(true);
   document.body.style.overflow='';
   if (!logged) return login();
-  app.innerHTML = `<a class="skip-link" href="#workspace-main">Ir ao conteúdo</a><header class="top"><div class="logo"><span class="mark">+</span>EQUIPE 027</div><div class="session"><span>Ferramentas da equipe</span><button id="logout">Sair</button></div></header><nav class="main-nav" aria-label="Navegação principal"><span class="nav-caption">Área de trabalho</span>${modules.map(([p, t]) => `<button data-nav="${p}" class="${page === p ? "active" : ""}" ${page === p ? 'aria-current="page"' : ""}>${uiIcon(p)}<span>${t}</span></button>`).join("")}<div class="nav-bottom"><button data-nav="history" class="${page === "history" ? "active" : ""}">${uiIcon("history")}<span>Histórico da sessão</span></button><p>Dados temporários.<br>Apagados ao encerrar.</p></div></nav><main id="workspace-main" tabindex="-1"><p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p>${page === "home" ? dashboard() : `<div class="heading"><div><div class="eyebrow">EQUIPE 027 / ${page === "lab" ? "Resultados" : "Área de trabalho"}</div><h1 style="margin-top:10px">${titles[page]}</h1><p>${page === "rx" ? "Preencha as duas vias, revise e imprima." : page === "controlados" ? "Consulta normativa de substâncias, sem alterar o atendimento." : page === "history" ? "Textos gerados nesta sessão." : "Preencha apenas o que foi avaliado ou realizado."}</p></div><button data-nav="home">Início</button></div>` + (page === "rx" ? `<p class="privacy rx-privacy">Os dados do receituário ficam apenas nesta sessão. Sair ou recarregar apaga o preenchimento.</p>` : page === "controlados" ? `<iframe id="controlados-frame" title="Catálogo de medicamentos controlados" src="controlados.html?embedded=1" style="display:block;width:100%;height:80dvh;min-height:320px;border:0"></iframe>` : page === "history" ? historyView() : page === "lab" ? labForm() : page === "prenatal" ? Prenatal.form() : page === "implante" ? Implante.form() : page === "diu" ? DIU.form() : page === "cervical" ? Cervical.form() : page === "child" ? ChildCare.form() : page === "renewal" ? Renewal.form() : page === "occupational" ? (otPortal ? otPortal.form(() => Occupational.form()) : Occupational.form()) : clinical())}</main>`;
+  app.innerHTML = `<a class="skip-link" href="#workspace-main">Ir ao conteúdo</a><header class="top"><div class="logo"><span class="mark">+</span>EQUIPE 027</div><div class="session"><span>Ferramentas da equipe</span><button id="logout">Sair</button></div></header><nav class="main-nav" aria-label="Navegação principal"><span class="nav-caption">Área de trabalho</span>${modules.map(([p, t]) => `<button data-nav="${p}" class="${page === p ? "active" : ""}" ${page === p ? 'aria-current="page"' : ""}>${uiIcon(p)}<span>${t}</span></button>`).join("")}<div class="nav-bottom"><button data-nav="history" class="${page === "history" ? "active" : ""}" ${page === "history" ? 'aria-current="page"' : ""}>${uiIcon("history")}<span>Histórico da sessão</span></button><p>Dados temporários.<br>Apagados ao encerrar.</p></div></nav><main id="workspace-main" tabindex="-1"><p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p>${page === "home" ? dashboard() : `<div class="heading"><div><div class="eyebrow">EQUIPE 027 / ${page === "lab" ? "Resultados" : "Área de trabalho"}</div><h1 style="margin-top:10px">${titles[page]}</h1><p>${page === "rx" ? "Preencha as duas vias, revise e imprima." : page === "controlados" ? "Consulta normativa de substâncias, sem alterar o atendimento." : page === "history" ? "Textos gerados nesta sessão." : "Preencha apenas o que foi avaliado ou realizado."}</p></div><button data-nav="home">Início</button></div>` + (page === "rx" ? `<p class="privacy rx-privacy">Os dados do receituário ficam apenas nesta sessão. Sair ou recarregar apaga o preenchimento.</p>` : page === "controlados" ? `<iframe id="controlados-frame" title="Catálogo de medicamentos controlados" src="controlados.html?embedded=1" style="display:block;width:100%;height:80dvh;min-height:320px;border:0"></iframe>` : page === "history" ? historyView() : page === "lab" ? labForm() : page === "prenatal" ? Prenatal.form() : page === "implante" ? Implante.form() : page === "diu" ? DIU.form() : page === "cervical" ? Cervical.form() : page === "child" ? ChildCare.form() : page === "renewal" ? Renewal.form() : page === "occupational" ? (otPortal ? otPortal.form(() => Occupational.form()) : Occupational.form()) : clinical())}</main>`;
   if (typeof Access !== "undefined") Access.syncConnectionStatus();
   syncReceituario();
   mountMobileNavigation();
@@ -1280,6 +1280,30 @@ document.addEventListener('keydown',event=>{
 function favoriteModules() {
   try { const v=JSON.parse(localStorage.getItem('equipe027.ui.favorites')||'[]'); return Array.isArray(v)?v.filter(id=>modules.some(([m])=>m===id)):[]; } catch { return []; }
 }
+let sidebarCompact=false;
+function mountSidebar(nav) {
+  nav.id='workspace-navigation';
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='sidebar-toggle';
+  toggle.setAttribute('aria-controls',nav.id);
+  toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m7-11-3 3 3 3"/></svg><span>Recolher menu</span>';
+  for(const button of nav.querySelectorAll('[data-nav], .module-search-button')){
+    const label=button.querySelector('span')?.textContent;
+    if(label){button.setAttribute('aria-label',label);button.title=label;}
+  }
+  function apply(){
+    app.classList.toggle('sidebar-compact',sidebarCompact);
+    const label=sidebarCompact?'Expandir menu':'Recolher menu';
+    toggle.setAttribute('aria-expanded',String(!sidebarCompact));
+    toggle.setAttribute('aria-label',label);
+    toggle.title=label;
+    toggle.querySelector('span').textContent=label;
+  }
+  toggle.addEventListener('click',()=>{sidebarCompact=!sidebarCompact;apply();});
+  nav.prepend(toggle);
+  apply();
+}
 function mountMobileNavigation() {
   const nav=document.querySelector('.main-nav'); if(!nav)return;
   const wrap=document.createElement('div');wrap.className='mobile-nav';
@@ -1361,10 +1385,11 @@ function mountMobileNavigation() {
   });
   wrap.querySelector('button').onclick=open;
   const desktop=document.createElement('button');desktop.type='button';desktop.className='module-search-button';
-  desktop.innerHTML='<span>Buscar módulos / favoritos</span><kbd aria-hidden="true">Ctrl K</kbd>';
+  desktop.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Buscar módulos / favoritos</span><kbd aria-hidden="true">Ctrl K</kbd>';
   desktop.setAttribute('aria-haspopup','dialog');
   desktop.setAttribute('aria-keyshortcuts','Control+K Meta+K');
   desktop.onclick=open;nav.prepend(desktop);
+  mountSidebar(nav);
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();search.oninput=list;
   function refreshFavorites(){let bar=document.querySelector('.favorite-modules');if(page!=='home')return;if(!bar){bar=document.createElement('section');bar.className='favorite-modules';document.querySelector('.cards')?.before(bar);}bar.innerHTML='<div class="row-title"><h2>Seus favoritos</h2><button type="button" data-organize>Organizar</button></div><div class="chips">'+(favorites.length?favorites.map(id=>`<button type="button" data-fav-nav="${id}">${uiIcon(id)} ${esc(modules.find(([m])=>m===id)?.[1]||id)}</button>`).join(''):'<p class="privacy">Marque os módulos que você mais usa para acessá-los aqui.</p>')+'</div>';bar.querySelector('[data-organize]').onclick=open;bar.querySelectorAll('[data-fav-nav]').forEach(b=>b.onclick=()=>navigate(b.dataset.favNav));}
   refreshFavorites();
