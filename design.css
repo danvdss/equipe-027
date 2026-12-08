@@ -362,3 +362,28 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
     transition: none !important;
   }
 }
+
+/* RB-motion-02: command palette, native dialog and real keyboard focus. */
+@media screen {
+  .module-dialog {padding:clamp(12px,3vw,24px);max-height:85dvh;border-color:var(--ui-line);border-radius:var(--ui-radius-lg);}
+  .module-dialog .row-title {gap:var(--ui-space-2);align-items:center;}
+  .module-dialog #module-search {min-height:48px;font-size:1rem;}
+  .module-dialog .palette-status,.module-dialog .palette-hint {font-size:.78rem;color:var(--ui-muted);margin:.45rem 0;}
+  .module-dialog .palette-hint {overflow-wrap:anywhere;}
+  .module-choice > button {min-height:44px;}
+  .module-choice > button:first-child:focus-visible {background:var(--ui-action);color:var(--ui-text);border-color:var(--ui-brand);}
+  .module-search-button,.dashboard-search {display:flex;align-items:center;justify-content:space-between;gap:.5rem;text-align:left;}
+  .module-search-button kbd,.dashboard-search kbd {flex:none;font:inherit;font-size:.7rem;padding:2px 5px;border:1px solid var(--ui-control);border-radius:5px;color:var(--ui-muted);}
+  .dashboard-search {width:100%;}
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .module-dialog[open] {animation:palette-enter var(--ui-motion-panel) var(--ui-motion-enter);}
+  .module-choice > button {transition:background-color var(--ui-motion),border-color var(--ui-motion);}
+  @keyframes palette-enter {from{opacity:.85;transform:translateY(5px);}to{opacity:1;transform:none;}}
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  .module-dialog[open],.module-choice > button {animation:none!important;transition:none!important;}
+}
+@media screen and (max-width:600px) {
+  .dashboard-search kbd {display:none;}
+}

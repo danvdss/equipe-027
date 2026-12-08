@@ -1265,6 +1265,18 @@ function destroyReceituario() {
   document.body.classList.remove("rx-open");
 }
 
+// One global shortcut; the current rendered dialog owns its own event handlers.
+document.addEventListener('keydown',event=>{
+  if(!logged || event.defaultPrevented || event.isComposing || event.repeat ||
+     !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey ||
+     event.key.toLowerCase()!=='k')return;
+  const dialog=document.querySelector('.module-dialog');
+  if(!dialog || [...document.querySelectorAll('dialog[open]')].some(d=>d!==dialog))return;
+  const trigger=document.querySelector('.module-search-button');
+  if(!trigger)return;
+  event.preventDefault();
+  trigger.click();
+});
 function favoriteModules() {
   try { const v=JSON.parse(localStorage.getItem('equipe027.ui.favorites')||'[]'); return Array.isArray(v)?v.filter(id=>modules.some(([m])=>m===id)):[]; } catch { return []; }
 }
@@ -1286,21 +1298,81 @@ function mountMobileNavigation() {
     cervical:"papanicolau citologia coleta HPV",diu:"contracepção dispositivo intrauterino",
     implante:"contracepção implante subdérmico implanon",history:"histórico desta sessão"
   };
-  function list(){const term=dialog.querySelector('input').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const all=[...modules,['history','Histórico da sessão']].filter(([id,t])=>(t+' '+(keywords[id]||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term));all.sort((a,b)=>Number(favorites.includes(b[0]))-Number(favorites.includes(a[0])));
+  const search=dialog.querySelector('input');
+  const resultStatus=document.createElement('p');
+  resultStatus.className='palette-status';
+  resultStatus.setAttribute('role','status');
+  resultStatus.setAttribute('aria-live','polite');
+  dialog.querySelector('.module-list').before(resultStatus);
+  const hint=document.createElement('p');
+  hint.className='palette-hint';
+  hint.textContent='↑ ↓ Navegar  ·  Enter Abrir  ·  Esc Fechar';
+  search.id='module-search';
+  hint.id='palette-keyboard-hint';
+  search.setAttribute('aria-describedby',hint.id);
+  resultStatus.before(hint);
+  const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  function list(){
+    const term=normalize(search.value);
+    const tokens=term.split(/\s+/).filter(Boolean);
+    const all=[...modules,['history','Histórico da sessão']].filter(([id,t])=>{
+      const haystack=normalize(t+' '+(keywords[id]||''));
+      return tokens.every(token=>haystack.includes(token));
+    });
+    function rank([id,t]){
+      const title=normalize(t);
+      const match=term?(title===term?4:title.startsWith(term)?3:tokens.every(token=>title.includes(token))?2:1):0;
+      return match*2+Number(favorites.includes(id));
+    }
+    all.sort((a,b)=>rank(b)-rank(a));
     const target=dialog.querySelector('.module-list');target.innerHTML=all.length?all.map(([id,t])=>`<div class="module-choice"><button type="button" data-module="${id}" ${id===page?'aria-current="page"':''}>${uiIcon(id)}<span>${esc(t)}</span></button>${id!=='home'&&id!=='history'?`<button type="button" class="favorite-toggle" data-favorite="${id}" aria-label="Favoritar ${esc(t)}" aria-pressed="${favorites.includes(id)}">${favorites.includes(id)?'★':'☆'}</button>`:''}</div>`).join(''):'<p class="privacy">Nenhum módulo encontrado.</p>';
+    resultStatus.textContent=all.length===1?'1 resultado':all.length+' resultados';
     target.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{dialog.close();navigate(b.dataset.module);});
     target.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>{const id=b.dataset.favorite;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];try{localStorage.setItem('equipe027.ui.favorites',JSON.stringify(favorites));}catch{}list();refreshFavorites();dialog.querySelector(`[data-favorite="${id}"]`)?.focus();});
   }
-  const open=()=>{list();dialog.showModal();dialog.querySelector('input').focus();};
+  let previousFocus=null;
+  const open=()=>{
+    if(dialog.open){search.focus();return;}
+    previousFocus=document.activeElement;
+    search.value='';
+    list();
+    dialog.showModal();
+    search.focus();
+  };
+  dialog.addEventListener('close',()=>{
+    if(dialog.isConnected && previousFocus?.isConnected && !dialog.open)previousFocus.focus();
+    previousFocus=null;
+  });
+  dialog.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !event.isComposing){event.preventDefault();dialog.close();return;}
+    if(event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)return;
+    const buttons=[...dialog.querySelectorAll('[data-module]')];
+    const index=buttons.indexOf(document.activeElement);
+    if(document.activeElement!==search && index<0)return;
+    if(event.key==='ArrowDown' || event.key==='ArrowUp'){
+      if(!buttons.length)return;
+      event.preventDefault();
+      const next=index<0?(event.key==='ArrowDown'?0:buttons.length-1):index+(event.key==='ArrowDown'?1:-1);
+      if(next<0 || next>=buttons.length)search.focus();else buttons[next].focus();
+    }else if(event.key==='Enter' && document.activeElement===search){
+      event.preventDefault();
+      buttons[0]?.click();
+    }
+  });
   wrap.querySelector('button').onclick=open;
-  const desktop=document.createElement('button');desktop.type='button';desktop.className='module-search-button';desktop.textContent='Buscar módulos / favoritos';desktop.onclick=open;nav.prepend(desktop);
-  dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.querySelector('input').oninput=list;
+  const desktop=document.createElement('button');desktop.type='button';desktop.className='module-search-button';
+  desktop.innerHTML='<span>Buscar módulos / favoritos</span><kbd aria-hidden="true">Ctrl K</kbd>';
+  desktop.setAttribute('aria-haspopup','dialog');
+  desktop.setAttribute('aria-keyshortcuts','Control+K Meta+K');
+  desktop.onclick=open;nav.prepend(desktop);
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close();search.oninput=list;
   function refreshFavorites(){let bar=document.querySelector('.favorite-modules');if(page!=='home')return;if(!bar){bar=document.createElement('section');bar.className='favorite-modules';document.querySelector('.cards')?.before(bar);}bar.innerHTML='<div class="row-title"><h2>Seus favoritos</h2><button type="button" data-organize>Organizar</button></div><div class="chips">'+(favorites.length?favorites.map(id=>`<button type="button" data-fav-nav="${id}">${uiIcon(id)} ${esc(modules.find(([m])=>m===id)?.[1]||id)}</button>`).join(''):'<p class="privacy">Marque os módulos que você mais usa para acessá-los aqui.</p>')+'</div>';bar.querySelector('[data-organize]').onclick=open;bar.querySelectorAll('[data-fav-nav]').forEach(b=>b.onclick=()=>navigate(b.dataset.favNav));}
   refreshFavorites();
   if(page==="home"){
     const trigger=document.createElement("button");
     trigger.type="button";trigger.className="dashboard-search";trigger.textContent="Pesquisar módulos e funcionalidades";
-    trigger.setAttribute("aria-haspopup","dialog");trigger.onclick=open;
+    trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-keyshortcuts","Control+K Meta+K");
+    const keyHint=document.createElement("kbd");keyHint.textContent="Ctrl K";keyHint.setAttribute("aria-hidden","true");trigger.append(keyHint);trigger.onclick=open;
     document.querySelector("#workspace-main .intro")?.after(trigger);
   }
 }
