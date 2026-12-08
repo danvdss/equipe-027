@@ -678,10 +678,17 @@ function collect() {
 function navigate(p) {
   if (page === "occupational" && otPortal?.currentView() === "projeto" && !otPortal.leave()) return;
   if (page !== "occupational" && p === "occupational") otPortal?.resetView();
+  const changingModule = p !== page;
   collect();
   page = p;
   render();
-  $("#workspace-main")?.focus({ preventScroll: true });
+  const main = $("#workspace-main");
+  if (changingModule && p !== "home") {
+    const heading = main?.querySelector(".heading");
+    heading?.classList.add("module-enter");
+    heading?.addEventListener("animationend", () => heading.classList.remove("module-enter"), {once:true});
+  }
+  main?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 function field(name, label, placeholder = "", type = "text") {

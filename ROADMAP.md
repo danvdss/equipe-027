@@ -111,6 +111,8 @@ Incremento RB-motion-04 em 08/12/2026 (base 1770824): entrada escalonada dos 14 
 
 Incremento transversal Fase 1/2 em 08/12/2026 (base 2874a64): evolução geral separa as 13 opções de conduta existentes em procedimentos realizados, solicitações/encaminhamentos, orientações e acompanhamento. Detalhes da administração e retorno acompanham seus respectivos grupos; chaves, opções, narrativa e rascunho preservados, sem inferência de atos clínicos. Novo teste específico aprovado; npm test 182/182, check, verify:to, phase1-components em seis larguras, editor-zoom 200% e rb-sidebar-browser aprovados com dados fictícios. Validação profissional e revisão integral continuam pendentes.
 
+Incremento RB-motion-05 em 08/12/2026 (base 6d4c58f): transição de rota mediante acento decorativo de 300 ms no cabeçalho, sem alterar opacidade, posição ou disponibilidade dos campos clínicos; sem repetição ao renderizar a mesma rota. Movimento reduzido e cores forçadas desativam o efeito. rb-module-motion-browser (390/1440 px, quatro configurações), check, verify:to e 182/182 testes aprovados com dados fictícios. Primeiro ensaio corrigido para expandir a seção recolhida antes da digitação. RB-13 parcial; medição comparativa e avaliação física pendentes.
+
 ### QuickExam — entrada de resultados pelo teclado
 
 P1 de experiência da Fase 1. A Fase 2 acompanha a fidelidade da evolução, unidades e separação entre solicitação e avaliação. A Fase 3 acompanha isolamento, privacidade e regressões como P0. Evidências reproduzíveis em [QuickExam](docs/tcr/quickexam/README.md).

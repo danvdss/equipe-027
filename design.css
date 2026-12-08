@@ -411,3 +411,16 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
 @media screen and (min-width:1101px) and (prefers-reduced-motion:reduce) {
   .main-nav,#workspace-main,#rx-host,.sidebar-toggle svg {transition:none!important;}
 }
+
+/* RB-motion-05: animate only the decorative heading accent, not clinical content. */
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  #workspace-main > .heading.module-enter {position:relative;}
+  #workspace-main > .heading.module-enter::after {
+    content:"";position:absolute;pointer-events:none;
+    inset-inline-start:16px;inset-block-end:0;width:clamp(32px,12%,96px);height:2px;
+    background:var(--ui-brand);border-radius:2px;
+    transform-origin:left center;
+    animation:module-heading-enter var(--ui-motion-view) var(--ui-motion-enter);
+  }
+  @keyframes module-heading-enter {from{transform:scaleX(.15);opacity:.9;}to{transform:scaleX(1);opacity:0;}}
+}
