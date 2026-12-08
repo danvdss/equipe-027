@@ -364,20 +364,40 @@ const evaluation = [
   "Refere queixas",
   "Apresenta queixa",
 ];
-const generalActions = [
-  "Orientações realizadas",
-  "Orientação sobre o plano de cuidado pactuado",
-  "Orientação sobre como acessar o serviço de referência",
-  "Medicação administrada",
-  "Exames solicitados",
-  "Encaminhamento realizado",
-  "Retorno orientado",
-  "Acompanhamento mantido",
-  "Adesão ao tratamento orientada",
-  "Orientação sobre alimentação",
-  "Orientação sobre atividade física",
-  "Orientação sobre uso correto das medicações",
-  "Orientação sobre sinais de alerta",
+const generalActionGroups = [
+  [
+    "Procedimentos e ações realizados",
+    [
+      "Medicação administrada"
+    ]
+  ],
+  [
+    "Solicitações e encaminhamentos",
+    [
+      "Exames solicitados",
+      "Encaminhamento realizado"
+    ]
+  ],
+  [
+    "Orientações realizadas",
+    [
+      "Orientações realizadas",
+      "Orientação sobre o plano de cuidado pactuado",
+      "Orientação sobre como acessar o serviço de referência",
+      "Adesão ao tratamento orientada",
+      "Orientação sobre alimentação",
+      "Orientação sobre atividade física",
+      "Orientação sobre uso correto das medicações",
+      "Orientação sobre sinais de alerta"
+    ]
+  ],
+  [
+    "Planejamento e acompanhamento",
+    [
+      "Retorno orientado",
+      "Acompanhamento mantido"
+    ]
+  ]
 ];
 const medsHas = [
   "Aferição de pressão arterial realizada",
@@ -734,7 +754,7 @@ function clinical() {
       chips("evaluation", evaluation) +
         `<label class="section-extra">Observações adicionais<textarea name="observations" rows="2"></textarea></label>`,
     );
-    body += section("Condutas realizadas", chips("actions", generalActions));
+    body += generalActionGroups.map(([title, actions]) => section(title, chips("actions", actions))).join("");
   } else {
     body += section(
       "Ações e avaliação no acompanhamento",

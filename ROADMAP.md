@@ -109,6 +109,8 @@ Incremento RB-motion-03 em 08/12/2026 (base 811eeeb): sidebar desktop retratil c
 
 Incremento RB-motion-04 em 08/12/2026 (base 1770824): entrada escalonada dos 14 cards do dashboard somente ao acessar a rota, sem repetir ao renderizar a mesma tela. Opacidade discreta (sem deslocar alvo clicavel), duracao de 220 ms e atraso limitado a 84 ms, sem animacao persistente, desativada em movimento reduzido e cores forcadas. Corrigida regressao de hover observada no primeiro ensaio; teste aguarda o estado visual real em vez de um atraso fixo. rb-dashboard-entry-browser (390/1440 px, quatro configuracoes), rb-motion-browser, npm run check, npm run verify:to e npm test (181/181) aprovados com dados ficticios. RB-13 parcial; desempenho comparativo, revisao visual em dispositivos e identidade definitiva pendentes.
 
+Incremento transversal Fase 1/2 em 08/12/2026 (base 2874a64): evolução geral separa as 13 opções de conduta existentes em procedimentos realizados, solicitações/encaminhamentos, orientações e acompanhamento. Detalhes da administração e retorno acompanham seus respectivos grupos; chaves, opções, narrativa e rascunho preservados, sem inferência de atos clínicos. Novo teste específico aprovado; npm test 182/182, check, verify:to, phase1-components em seis larguras, editor-zoom 200% e rb-sidebar-browser aprovados com dados fictícios. Validação profissional e revisão integral continuam pendentes.
+
 ### QuickExam — entrada de resultados pelo teclado
 
 P1 de experiência da Fase 1. A Fase 2 acompanha a fidelidade da evolução, unidades e separação entre solicitação e avaliação. A Fase 3 acompanha isolamento, privacidade e regressões como P0. Evidências reproduzíveis em [QuickExam](docs/tcr/quickexam/README.md).

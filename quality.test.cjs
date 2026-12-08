@@ -1037,3 +1037,32 @@ test("novos campos de conduta preservam rascunho e iniciam sem decisões pré-se
   assert.equal(w.document.querySelector('[name="'+key+'"]').value,value,module);
  }
 });
+
+test("general encounter groups distinguish procedures, requests, guidance and follow-up without changing documentary state", (t) => {
+  const {w,run,set}=setup(t);
+  run("navigate('general')");
+  const form=w.document.querySelector("#clinical");
+  const actions=[...form.querySelectorAll('[name="c:actions"]')];
+  assert.equal(actions.length,13);
+  assert.equal(new Set(actions.map(e=>e.value)).size,13);
+  assert.ok(actions.every(e=>!e.checked));
+  const choose=value=>{const el=actions.find(e=>e.value===value);assert.ok(el);el.click();return el;};
+  const medication=choose("Medicação administrada");
+  assert.equal(form.querySelector("#admin-fields").closest("section"),medication.closest("section"));
+  assert.equal(form.querySelector("#admin-fields").hidden,false);
+  set("adminDrug","Medicamento ficticio");set("adminDose","1 unidade ficticia");
+  const exam=choose("Exames solicitados");
+  const guidance=choose("Orientação sobre alimentação");
+  const follow=choose("Retorno orientado");
+  assert.equal(new Set([medication,exam,guidance,follow].map(el=>el.closest("section"))).size,4);
+  assert.equal(form.elements.followStatus.closest("section"),follow.closest("section"));
+  const text=run("collect();compose(drafts.general,'general')");
+  assert.match(text,/Procedimentos e ações realizados: Medicação administrada/);
+  assert.match(text,/Solicitações e encaminhamentos: Solicitados exames/);
+  assert.match(text,/Orientações realizadas:/);
+  assert.match(text,/Orientado retorno/);
+  assert.doesNotMatch(text,/Realizada avaliação médica/);
+  run("navigate('home');navigate('general')");
+  assert.equal(w.document.querySelector('[name="adminDrug"]').value,"Medicamento ficticio");
+  assert.equal(w.document.querySelectorAll('[name="c:actions"]:checked').length,4);
+});

@@ -450,7 +450,8 @@ const Flow = (() => {
         '<label>Situação do encaminhamento<select name="referralStatus"><option value="">Não informado</option><option>Realizado</option><option>Solicitado</option><option>Planejado</option><option>Não realizado</option></select></label><label class="wide">Destino e motivo do encaminhamento<textarea name="referralDetails" rows="2"></textarea></label></div>';
       form.append(panel);
       if (page === "general") {
-        panel.insertAdjacentHTML(
+        const administrationPanel = form.querySelector('[name="c:actions"][value="Medicação administrada"]')?.closest("section") || panel;
+        administrationPanel.insertAdjacentHTML(
           "beforeend",
           '<div id="admin-fields" class="fields two section-extra" hidden>' +
             [
@@ -468,7 +469,8 @@ const Flow = (() => {
         );
       }
       if (page !== "prenatal") {
-        panel.insertAdjacentHTML(
+        const followupPanel = page === "general" ? form.querySelector('[name="c:actions"][value="Retorno orientado"]')?.closest("section") || panel : panel;
+        followupPanel.insertAdjacentHTML(
           "beforeend",
           '<div class="fields two section-extra"><label>Retorno<select name="followStatus"><option value="">Não informado</option><option>Orientado</option><option>Agendado</option></select></label><label>Data do retorno<input type="date" name="followDate"></label><label class="wide">Finalidade / horário / local<input name="followDetails" autocomplete="off"></label></div>',
         );
