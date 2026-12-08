@@ -310,3 +310,15 @@
     outline-color: Highlight;
   }
 }
+
+/* RB-motion-04: short stagger on route entry only; no fill mode or layout shifts. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .cards.dashboard-enter .card.module-card[data-nav]:not(:focus-visible) {
+    animation: dashboard-tile-enter var(--ui-motion-panel) var(--ui-motion-enter);
+    animation-delay: min(calc(var(--tile-order,0) * 12ms), 84ms);
+  }
+  @keyframes dashboard-tile-enter {
+    from { opacity: .88; }
+    to { opacity: 1; }
+  }
+}
