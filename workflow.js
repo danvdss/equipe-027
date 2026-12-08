@@ -98,7 +98,13 @@ const LiveReview = (() => {
     const terms=issues.flatMap(i=>i.values?.length?i.values:rows.filter(r=>i.keys.includes(r.key)).map(r=>r.value));
     box.innerHTML=painted(out.value,manual?[]:terms,manualIssues.flatMap(i=>i.ranges||[]))+'\n';
     box.scrollTop=out.scrollTop;box.scrollLeft=out.scrollLeft;
-    q('#editor-mode').textContent=manual?'Edição manual':'Automático';
+    const mode=q('#editor-mode'), status=q('#live-status');
+    const stale=out.dataset.stale==='true';
+    const editorState=manual?(stale?'stale':'manual'):partial&&meaningful?'partial':'auto';
+    const modeText=manual?'Edição manual':'Automático';
+    if(mode.textContent!==modeText)mode.textContent=modeText;
+    mode.dataset.state=editorState;
+    status.dataset.state=editorState;
     q('#live-heading').textContent=issues.length ? issues.length+' ponto(s) para revisar — opcional' : 'Nenhum conflito identificado pelas regras disponíveis';
     q('#review-details').hidden=!issues.length;
     q('#live-issues').replaceChildren();
@@ -115,7 +121,9 @@ const LiveReview = (() => {
       for(const r of candidates){const b=document.createElement('button');b.type='button';b.textContent='Desmarcar “'+r.value+'”';b.onclick=()=>{r.el.checked=false;r.el.dispatchEvent(new Event('change',{bubbles:true}));update();const undo=document.createElement('button');undo.type='button';undo.textContent='Desfazer: '+r.value;undo.onclick=()=>{if(r.el.isConnected){r.el.checked=true;r.el.dispatchEvent(new Event('change',{bubbles:true}));update();}undo.remove();};q('#live-status').after(undo);};item.append(b);}
       q('#live-issues').append(item);
     }
-    q('#live-status').textContent=manual ? (out.dataset.stale==='true'?'Formulário alterado. Sua edição foi preservada; use Retomar automático se desejar.':'Sua edição está preservada.') : partial?'Texto parcial: confira os campos indicados. Você pode continuar e copiar.':'Atualizado · revise antes de copiar.';
+    const message=manual ? (stale?'Formulário alterado. Sua edição foi preservada; use Retomar automático se desejar.':'Sua edição está preservada.') : editorState==='partial'?'Texto parcial: confira os campos indicados. Você pode continuar e copiar.':out.value.trim()?'Atualizado · revise antes de copiar.':'Preencha o formulário ou escreva no texto.';
+    // Do not reannounce an unchanged status on every keystroke.
+    if(status.textContent!==message)status.textContent=message;
     EditorTools.sync(out);
     Flow.updateStatus();
     return {issues,manualIssues,text,partial};
@@ -253,8 +261,11 @@ const Flow = (() => {
   }
   function updateStatus() {
     const s = q("#output-status");
-    if (s)
-      s.textContent = q("#output").value.length + " caracteres";
+    if (s) {
+      const count=q("#output").value.length;
+      const text=count===1?"1 caractere":count+" caracteres";
+      if(s.textContent!==text)s.textContent=text;
+    }
   }
   function showError(e) {
     clearError();
@@ -487,9 +498,9 @@ const Flow = (() => {
     output.dataset.baseline = drafts[page]?.baseline || output.value;
     const status = document.createElement("p");
     status.id = "output-status";
-    status.setAttribute("role", "status");
-    status.className = "privacy";
-    output.after(status);
+    // The count is descriptive, not a live announcement for each keystroke.
+    status.className = "privacy editor-count";
+    output.closest(".editor-stack").after(status);
     output.addEventListener("input", () => {
       output.dataset.manual = String(output.value !== output.dataset.baseline);
       updateStatus();

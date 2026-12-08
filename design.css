@@ -449,3 +449,29 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
   #quickexam [role=option][aria-selected=true] {outline-color:Highlight;}
   #quickexam [role=status]:not(:empty) {border-color:CanvasText;}
 }
+
+/* RB-motion-07: document-focused editor, without changing text geometry. */
+@media screen {
+  .result .editor-panel {border-color:var(--ui-control);background:var(--ui-card);}
+  .editor-panel > .row-title {gap:var(--ui-space-2);flex-wrap:wrap;}
+  .editor-panel #editor-mode {display:inline-flex;align-items:center;gap:6px;white-space:normal;padding:6px 10px;border:1px solid var(--ui-control);border-radius:var(--ui-radius-sm);background:var(--ui-surface);color:var(--ui-text);font-weight:600;}
+  .editor-panel #editor-mode::before {content:"";flex:0 0 7px;height:7px;border-radius:50%;background:currentColor;}
+  .editor-panel #editor-mode[data-state=auto] {color:var(--ui-brand);background:var(--ui-action);border-color:var(--ui-brand);}
+  .editor-panel #editor-mode[data-state=stale],.editor-panel #editor-mode[data-state=partial] {color:var(--ui-warning);border-color:var(--ui-warning);background:var(--ui-warning-bg);}
+  .editor-panel #expand-editor {width:100%;min-height:44px;margin-block:var(--ui-space-2) var(--ui-space-3);border-color:var(--ui-control);text-align:center;}
+  .editor-panel .editor-stack {border-radius:var(--ui-radius-md);}
+  .editor-panel .editor-stack:focus-within {outline:2px solid var(--ui-focus);outline-offset:2px;}
+  .editor-panel #output-status.editor-count {margin:var(--ui-space-2) 0 var(--ui-space-3);text-align:end;font-variant-numeric:tabular-nums;color:var(--ui-muted);}
+  .editor-panel #live-status {padding:var(--ui-space-3);border-inline-start:3px solid var(--ui-control);border-radius:var(--ui-radius-sm);background:var(--ui-page);color:var(--ui-text);overflow-wrap:anywhere;}
+  .editor-panel #live-status[data-state=stale],.editor-panel #live-status[data-state=partial] {border-color:var(--ui-warning);background:var(--ui-warning-bg);color:var(--ui-warning);}
+  .editor-panel .editor-options,.editor-panel #review-details {border-top:1px solid var(--ui-line);}
+  .editor-panel .editor-tools {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:var(--ui-space-2);}
+  .editor-panel .editor-tools button {min-width:0;overflow-wrap:anywhere;}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .editor-panel #editor-mode,.editor-panel #expand-editor {transition:background-color var(--ui-motion),border-color var(--ui-motion),color var(--ui-motion);}
+}
+@media screen and (forced-colors:active) {
+  .editor-panel #editor-mode,.editor-panel #live-status {border-color:CanvasText;color:CanvasText;}
+  .editor-panel .editor-stack:focus-within {outline-color:Highlight;}
+}
