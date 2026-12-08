@@ -65,8 +65,10 @@ const QuickExam = (() => {
     const writeMeta = () => {
       metaField.value = Object.keys(meta).length ? JSON.stringify(meta) : "";
     };
-    const say = (text) => {
+    const say = (text, state = "info") => {
       status.textContent = text;
+      if(text) status.dataset.state = state;
+      else delete status.dataset.state;
     };
     let touchAction = false;
     root.addEventListener("pointerdown", (e) => {
@@ -349,7 +351,7 @@ const QuickExam = (() => {
       queue = [];
       reset();
       focusSearch();
-      say("Entrada cancelada.");
+      say("Entrada cancelada.", "info");
     }
     function choose(index) {
       const entry = hits[index]?.entry,
@@ -366,7 +368,7 @@ const QuickExam = (() => {
         commit();
     }
     function fail(el, text) {
-      say(text);
+      say(text, "error");
       el.focus();
       return false;
     }
@@ -558,16 +560,23 @@ const QuickExam = (() => {
       renderRecords();
       shortcuts();
       advance();
-      if (!selected) say(entry.title + " registrado.");
+      if (!selected) say(entry.title + " registrado.", "success");
     }
     function recordLine(id, text, edit, remove) {
       const row = document.createElement("div");
       row.className = "qe-record";
       row.dataset.order = meta[id]?.order || 0;
+      const description = document.createElement("div");
+      description.className = "qe-record-text";
+      description.id = "qe-record-" + encodeURIComponent(id);
+      description.textContent = text;
       const actions = document.createElement("div");
       actions.className = "qe-actions";
-      actions.append(button("Editar", edit), button("Remover", remove));
-      row.append(text, actions);
+      for (const action of [button("Editar", edit), button("Remover", remove)]) {
+        action.setAttribute("aria-describedby", description.id);
+        actions.append(action);
+      }
+      row.append(description, actions);
       return row;
     }
     function renderRecords() {

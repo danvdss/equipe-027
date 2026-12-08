@@ -113,6 +113,8 @@ Incremento transversal Fase 1/2 em 08/12/2026 (base 2874a64): evolução geral s
 
 Incremento RB-motion-05 em 08/12/2026 (base 6d4c58f): transição de rota mediante acento decorativo de 300 ms no cabeçalho, sem alterar opacidade, posição ou disponibilidade dos campos clínicos; sem repetição ao renderizar a mesma rota. Movimento reduzido e cores forçadas desativam o efeito. rb-module-motion-browser (390/1440 px, quatro configurações), check, verify:to e 182/182 testes aprovados com dados fictícios. Primeiro ensaio corrigido para expandir a seção recolhida antes da digitação. RB-13 parcial; medição comparativa e avaliação física pendentes.
 
+Incremento RB-motion-06 em 08/12/2026 (base 937376d): refinamento visual do QuickExam com seleção destacada, feedback semântico de sucesso/erro, controles de 44 px, descrição acessível dos registros e estados de movimento reduzido/cores forçadas. Algoritmo, unidades, resultados e regras de coletas preservados. rb-quickexam-browser (320/390/1440 px, quatro configurações), quickexam-browser com axe, phase1-components em seis larguras, check, verify:to e npm test 182/182 aprovados. Dois fluxos de dez exames com narrativa idêntica, zero cliques e submissões; p95 de busca local síncrona 2,0/1,6/1,7 ms em 320/390/1440 px (não INP). Axe instalado somente em pasta temporária, após caminho inicial inexistente. Validação em aparelhos físicos e leitores de tela pendente. RB-13 parcial.
+
 ### QuickExam — entrada de resultados pelo teclado
 
 P1 de experiência da Fase 1. A Fase 2 acompanha a fidelidade da evolução, unidades e separação entre solicitação e avaliação. A Fase 3 acompanha isolamento, privacidade e regressões como P0. Evidências reproduzíveis em [QuickExam](docs/tcr/quickexam/README.md).

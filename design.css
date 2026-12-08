@@ -424,3 +424,28 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
   }
   @keyframes module-heading-enter {from{transform:scaleX(.15);opacity:.9;}to{transform:scaleX(1);opacity:0;}}
 }
+
+/* RB-motion-06: keyboard-first result entry, nonblocking semantic feedback. */
+@media screen {
+  #quickexam {border-color:var(--ui-control);}
+  #quickexam #qe-search {min-height:48px;border-color:var(--ui-control);font-size:1rem;}
+  #quickexam #qe-options:not([hidden]) {position:relative;display:grid;gap:4px;padding:6px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);background:var(--ui-page);overscroll-behavior:contain;}
+  #quickexam [role=option] {min-height:44px;border:1px solid transparent;border-radius:var(--ui-radius-sm);background:var(--ui-card);text-align:left;white-space:normal;overflow-wrap:anywhere;}
+  #quickexam [role=option][aria-selected=true] {background:var(--ui-action);color:var(--ui-text);outline:2px solid var(--ui-focus);outline-offset:-2px;}
+  #quickexam #qe-entry:not([hidden]) {display:grid;gap:var(--ui-space-2);padding:var(--ui-space-3);border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);background:var(--ui-page);}
+  #quickexam [role=status]:empty {margin:0;padding:0;border:0;}
+  #quickexam [role=status]:not(:empty) {padding:var(--ui-space-2) var(--ui-space-3);border-inline-start:3px solid var(--ui-control);border-radius:var(--ui-radius-sm);color:var(--ui-text);background:var(--ui-page);overflow-wrap:anywhere;}
+  #quickexam [role=status][data-state=success] {border-color:var(--ui-brand);color:var(--ui-brand);}
+  #quickexam [role=status][data-state=error] {border-color:var(--ui-error);color:var(--ui-error);background:var(--ui-error-bg);}
+  #quickexam .qe-record {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--ui-space-2);padding:var(--ui-space-3);margin-block:var(--ui-space-2);border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);background:var(--ui-page);}
+  #quickexam .qe-record-text {flex:1 1 12rem;min-width:0;overflow-wrap:anywhere;}
+  #quickexam .qe-record .qe-actions {margin:0;}
+  #quickexam button {min-height:44px;}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  #quickexam button {transition:background-color var(--ui-motion),border-color var(--ui-motion);}
+}
+@media screen and (forced-colors:active) {
+  #quickexam [role=option][aria-selected=true] {outline-color:Highlight;}
+  #quickexam [role=status]:not(:empty) {border-color:CanvasText;}
+}
