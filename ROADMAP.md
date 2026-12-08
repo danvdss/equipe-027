@@ -70,6 +70,39 @@ Diagnóstico de código: paleta central em theme.css, múltiplas camadas sobrepo
 - [ ] Medir antes/depois com condições comparáveis: LCP, INP, CLS, tamanho transferido, tarefas longas e navegação/edição; metas orientativas LCP ≤2,5 s, INP ≤200 ms, CLS ≤0,1, a confirmar em campo; não inventar resultados.
 **Aceite:** fluxos principais sem regressão, visual consistente, sem cortes/rolagem horizontal indevida, sem perda de foco, evidências antes/depois e desempenho medido. Testar em Android/Chrome, iPhone/Safari e desktop reais quando disponíveis.
 
+### Rebranding — identidade, experiência e motion design (P1)
+
+Objetivo: elevar a identidade da plataforma de documentação clínica multiprofissional com estética contemporânea, precisão visual e interações fluidas. Manter Equipe 027 como identidade de origem até decisão expressa sobre nome comercial. Não alterar escopo clínico ou científico; P0 prevalece.
+
+- [ ] RB-01 — Inventariar marca, textos, logotipo, ícones, assets, metadados, páginas e dependências; mapear usos em impressão, exportação, autenticação e pesquisa.
+- [ ] RB-02 — Propor nomes, posicionamento, conceito, logotipo e linguagem visual; avaliar distinção, legibilidade, licenças e disponibilidade antes da aprovação do nome e da marca por Dan.
+- [ ] RB-03 — Prototipar login, dashboard, editor clínico, QuickExam, navegação, catálogo e TO em desktop/mobile, com temas claro/escuro e estados vazios, erro, offline e carregamento.
+- [ ] RB-04 — Centralizar identidade e tokens semânticos de cor, tipografia, espaço, raio, elevação, foco, iconografia e motion; preservar estilos de impressão e interfaces do bundle privado.
+- [ ] RB-05 — Criar motion system funcional: feedback imediato (80–120 ms), microinterações (120–180 ms), transições de painéis (180–240 ms), transições de navegação (220–320 ms); ajustar por testes, sem bloquear entrada, foco ou leitura.
+- [ ] RB-06 — Prototipar continuidade espacial, entrada escalonada discreta, indicadores animados de seleção, expansão de seções, transições de busca e feedback de cópia/salvamento; feedback somente de operações efetivamente realizadas.
+- [ ] RB-07 — Priorizar CSS transform/opacity, animar apenas o necessário, evitar loops decorativos em atendimento, evitar layout thrashing e dependências pesadas; avaliar APIs adicionais somente após comparação técnica e compatibilidade.
+- [ ] RB-08 — Respeitar prefers-reduced-motion, oferecer movimento reduzido sem perda de funcionalidade, preservar navegação por teclado, contraste, leitores de tela, foco, rascunhos, edição manual e impressão.
+- [ ] RB-09 — Migrar incrementalmente os componentes e remover CSS duplicado apenas após auditoria; não renomear repositório, rotas, chaves, armazenamento ou autenticação sem plano específico aprovado.
+- [ ] RB-10 — Comparar evidências antes/depois em condições equivalentes; executar testes unitários, regressão clínica, navegação, dispositivos físicos, desempenho e acessibilidade. Não declarar aprovação sem evidência.
+
+**Aceite:** identidade aprovada por Dan; protótipos e tokens documentados; todos os módulos preservados; microinterações consistentes e não bloqueantes; modo de movimento reduzido; nenhuma regressão de segurança, fidelidade clínica, edição ou impressão; desempenho medido e comparação registrada. Não marcar concluído por proposta ou geração de código.
+
+#### Execução remota e fila de integração
+
+- [ ] OP-01 — Preparar alterações em ciclos horários, inclusive fora do horário comercial, usando GitHub autorizado e ROADMAP.md como fonte única; priorizar P0/P1/P2 e dependências.
+- [ ] OP-02 — Manter branch isolada, commits verificáveis e PR em rascunho quando permitidos; se a escrita estiver bloqueada, gerar patches cumulativos com SHA base, caminhos, evidências e instruções. Não alterar main nem produção automaticamente.
+- [ ] OP-03 — Registrar testes executados e pendentes, riscos, alterações e ordem de integração. Não duplicar trabalho ativo nem depender do ZORD para tarefas independentes.
+- [ ] OP-04 — Integrar localmente somente após aviso/autorização expressa de Dan e verificação de conexão, git status, alterações locais, backup e compatibilidade; testar e corrigir de forma reversível. Não desligar a máquina automaticamente. Preservar dados e utilizar apenas casos fictícios.
+
+#### Curadoria de referências e critérios de adaptação
+
+- [ ] RB-11 — Curar [21st.dev](https://21st.dev) para composição, login, sidebar retrátil e command palette; [Designeer](https://designeer.xyz) para referências de identidade e interfaces (acesso e conteúdo a confirmar); [React Bits](https://reactbits.dev) para Spotlight Card, Blur Text e Animated Content; [Magic UI](https://magicui.design) para Bento Grid, Blur Fade, Animated List, Border Beam e Magic Card; [Uiverse](https://uiverse.io) para controles HTML/CSS, botões, switches, campos e loaders. Registrar URL específica, autor, licença, versão, dependências, finalidade e alternativa nativa antes de reutilizar código. Sem migração automática para React/Tailwind/Motion.
+- [ ] RB-12 — Criar command palette com Ctrl+K (e Cmd+K quando apropriado), pesquisa por módulo/ação e atalhos; integrar QuickExam sem sequestrar atalhos, bloquear Enter, mudar foco indevidamente ou perder rascunhos. Incluir descoberta por toque e navegação acessível.
+- [ ] RB-13 — Desenvolver identidade visual premium com modo claro/escuro, tipografia refinada, logotipo animado de apresentação, login atmosférico, dashboard bento, spotlight sutil, navegação e editor com continuidade visual, expansão de campos, microinterações, feedback e skeletons somente durante espera real. Não introduzir efeitos contínuos em atendimento; respeitar contraste, reduced motion, toque, teclado, leitores de tela e impressão. Nome, símbolo e estética definitiva dependem de aprovação de Dan.
+- [ ] RB-14 — Validar cada incremento com dados fictícios, regressão clínica e autenticação, preservação de rascunhos, testes de movimento normal/reduzido, cores forçadas, zoom, dispositivos físicos, LCP/INP/CLS e tarefas longas. Registrar baseline e evidência; não alegar homologação.
+
+Incremento RB-motion-01 preparado remotamente em 08/12/2026: tokens de movimento, spotlight estático acionado por hover/foco e feedback direcional dos cards; atmosfera estática no login e transições de controles. Implementação original em CSS, sem copiar código de terceiros e sem novas dependências. Integração local em 08/12/2026, branch prep/rebranding-motion-20261208, base ac30a76: git diff --check, npm run check (37 arquivos), npm test (181/181 após adequar a asserção do media query), npm run verify:to, phase1-components-browser (320, 360, 390, 768, 1024 e 1440 px) e tests/rb-motion-browser.cjs (Brave; Spotlight, hover, seta, reduced motion, forced colors e Enter) aprovados. CI remoto, desempenho comparativo, dispositivos físicos e avaliação profissional pendentes. A entrada animada escalonada permanece planejada para implementação que não se repita em cada render. Nenhum critério marcado como concluído.
+
 ### QuickExam — entrada de resultados pelo teclado
 
 P1 de experiência da Fase 1. A Fase 2 acompanha a fidelidade da evolução, unidades e separação entre solicitação e avaliação. A Fase 3 acompanha isolamento, privacidade e regressões como P0. Evidências reproduzíveis em [QuickExam](docs/tcr/quickexam/README.md).

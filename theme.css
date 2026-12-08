@@ -30,7 +30,14 @@
     --ui-space-4: 16px;
     --ui-space-6: 24px;
     --ui-shadow: 0 4px 16px #060d1429;
-    --ui-motion: 160ms ease;
+    /* Motion tokens: short feedback, controlled spatial transitions. */
+    --ui-motion-fast: 100ms;
+    --ui-motion-standard: 160ms;
+    --ui-motion-panel: 220ms;
+    --ui-motion-view: 300ms;
+    --ui-motion-ease: cubic-bezier(.2,.75,.25,1);
+    --ui-motion-enter: cubic-bezier(.16,1,.3,1);
+    --ui-motion: var(--ui-motion-standard) var(--ui-motion-ease);
   }
 
   :root :is(button, a, input, select, summary, textarea, [tabindex]):focus-visible {

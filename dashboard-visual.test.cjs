@@ -75,7 +75,7 @@ test("dashboard motion, focus and mobile styles are accessible and published", (
   const html = fs.readFileSync("index.html", "utf8");
   const workflow = fs.readFileSync(".github/workflows/quality.yml", "utf8");
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
-  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*no-preference\)/);
+  assert.match(css, /@media\s+(?:screen\s+and\s+)?\(prefers-reduced-motion:\s*no-preference\)/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /@media\s*\(forced-colors:\s*active\)/);
   assert.match(css, /@media\s*\(max-width:\s*600px\)/);

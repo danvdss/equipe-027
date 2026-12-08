@@ -333,3 +333,32 @@ input::placeholder,textarea::placeholder{color:var(--muted)}
   .modern-login #error[data-state="error"] {background:var(--ui-error-bg);color:var(--ui-error);border-color:var(--ui-error);}
   .modern-login #error[data-state="warning"] {background:var(--ui-warning-bg);color:var(--ui-warning);border-color:var(--ui-warning);}
 }
+
+/* Rebranding foundation: static atmosphere; motion follows user input only. */
+@media screen and (forced-colors: none) {
+  .modern-login {
+    background: radial-gradient(ellipse at 50% 0%,
+      color-mix(in srgb, var(--ui-brand) 9%, var(--ui-page)), var(--ui-page) 65%);
+  }
+  .modern-login .login-card {
+    border-color: var(--ui-line);
+    background: var(--ui-card);
+    box-shadow: 0 18px 54px #060d143d, 0 1px 0 #ffffff0d inset;
+  }
+  .modern-login .login-emblem {
+    border-radius: var(--ui-radius-md);
+    border-color: var(--ui-control);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .modern-login .login-card { animation: none; }
+  .modern-login :is(input, button), .main-nav button {
+    transition: background-color var(--ui-motion), border-color var(--ui-motion), box-shadow var(--ui-motion);
+  }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  .modern-login .login-card, .modern-login :is(input, button), .main-nav button {
+    animation: none !important;
+    transition: none !important;
+  }
+}

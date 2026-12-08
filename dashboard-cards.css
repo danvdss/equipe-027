@@ -152,6 +152,27 @@
 .cards .card.module-card[data-nav="lab"] { --tile-accent: #c3edff; }
 .cards .card.module-card[data-nav="rx"] { --tile-accent: #ffe1cd; }
 
+/* Original CSS adaptation of the spotlight/interactive-card design pattern.
+   No pointer tracking, runtime dependencies or new focus targets. */
+@media screen and (forced-colors: none) {
+  .cards .card.module-card[data-nav]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at 85% 10%,
+      color-mix(in srgb, var(--tile-accent) 12%, transparent), transparent 65%);
+    opacity: 0;
+  }
+  .cards .card.module-card[data-nav]:focus-visible::before { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .cards .card.module-card[data-nav]:hover::before { opacity: 1; }
+    .cards .card.module-card[data-nav]:hover .tile-art { opacity: .13; }
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .cards .card.module-card[data-nav]:hover {
     transform: translateY(-2px);
@@ -171,10 +192,29 @@
   background-color: var(--ui-action);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .cards .card.module-card[data-nav] {
+    /* Cancel legacy entrance animation: a filled transform masks hover. */
+    animation: none;
     transition: transform var(--ui-motion), border-color var(--ui-motion), background-color var(--ui-motion);
   }
+  .cards .card.module-card[data-nav]::before,
+  .cards .card.module-card .tile-art {
+    transition: opacity var(--ui-motion-panel, 220ms) var(--ui-motion-enter, ease-out);
+  }
+  .cards .card.module-card .arrow {
+    transition: transform var(--ui-motion);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cards .card.module-card[data-nav]:hover .arrow { transform: translate(2px,-2px); }
+    .cards .card.module-card[data-nav]:active { transform: translateY(0); }
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  .cards .card.module-card[data-nav]::before,
+  .cards .card.module-card .arrow { transition: none !important; }
+  .cards .card.module-card[data-nav]:hover .arrow { transform: none !important; }
 }
 
 @media (max-width: 1100px) {
