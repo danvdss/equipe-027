@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Equipe 027</title>
+  <rect width="64" height="64" rx="15" fill="#163e3e"/>
+  <g fill="none" stroke="#a4e5d9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 43V29a17 17 0 0 1 17-17h14"/>
+    <path d="M22 48V31a9 9 0 0 1 9-9h17"/>
+    <path d="M33 51V37a4 4 0 0 1 4-4h14"/>
+  </g>
+</svg>
