@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Equipe 027 • Confluência — estudo interativo</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f3f6fa;--card:white;--ink:#12254a;--soft:#4a6076;--line:#ccd6e1;--action:#234dd8;--tint:#e6edff;--mint:#006955;--wash:#d8f6ec;--accent:#6039af;--violet:#eee8ff;--ring:#a43c00;--rule:#768499;--r:18px;--fast:140ms;--enter:240ms;--show:560ms;--ease:cubic-bezier(.16,1,.3,1)}
+.dark{color-scheme:dark;--paper:#091527;--card:#13253b;--ink:#f1f6ff;--soft:#bed0e4;--line:#38516a;--action:#a9c6ff;--tint:#233e6b;--mint:#77edcf;--wash:#12443b;--accent:#d3c2ff;--violet:#382d61;--ring:#ffca75;--rule:#94a9c0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+button,textarea,input,select{font:inherit;color:inherit;border:0;background:transparent;min-width:0;max-width:100%}
+button,select{cursor:pointer;min-height:44px;border-radius:12px;padding:8px 14px;font-weight:600;transition:background var(--fast),color var(--fast)}
+button:hover,button[aria-pressed=true]{color:var(--action);background:var(--tint)}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+header,nav,.row,.brand,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 5%;justify-content:space-between}
+.brand{font-weight:750;font-size:21px;letter-spacing:-.05em}
+.brand svg{width:42px;height:42px;animation:arrive var(--show) var(--ease)}
+nav,.tools{font-size:14px;gap:4px}
+.tools{justify-content:center;padding:12px;color:var(--soft)}
+select{border:1px solid var(--rule);background:var(--card)}
+main{width:min(1180px,91%);margin:24px auto 64px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,4vw,56px);letter-spacing:-.055em;line-height:1.08;font-weight:650}
+h2{font-size:24px;letter-spacing:-.04em;line-height:1.2}
+p{color:var(--soft);margin:8px 0 20px}
+small{display:block;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--soft);margin-bottom:14px}
+.grid,.duo{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:18px;margin:24px 0 32px}
+.duo{grid-template-columns:1fr 1fr;align-items:start}
+.box,.tile{padding:28px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);min-width:0}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;gap:28px;font-size:22px;letter-spacing:-.035em;line-height:1.2;animation:arrive var(--enter) var(--ease) backwards}
+.tile:nth-child(2){animation-delay:36ms}
+.tile:nth-child(3){animation-delay:72ms}
+.tile:hover{box-shadow:0 6px 24px #162e5014}
+.glyph{width:52px;height:52px;display:grid;place-items:center;background:var(--wash);color:var(--mint);border-radius:16px}
+.tile:last-child .glyph{color:var(--accent);background:var(--violet)}
+.tile span:last-child,.row{display:flex;justify-content:space-between;width:100%;gap:12px}
+.tile span:last-child:after{content:'→';transition:transform var(--fast)}
+.tile:is(:hover,:focus-visible) span:last-child:after{transform:translateX(4px)}
+.hero,.hero:hover,.land{position:relative;overflow:hidden;background:#153cbc;color:white;isolation:isolate;border:none}
+.hero span:last-child:after{background:#142879;border-radius:50%;min-width:32px;text-align:center}.hero .glyph{background:white;color:#1944ce}
+.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero:before,.land:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0c206500 25%,#0c206599 53%,transparent 80%)}.hero:before{background:linear-gradient(90deg,#122982 25%,#122982bc 58%,transparent 95%)}.art{z-index:-2}.art g{animation:arrive var(--show) var(--ease)}
+.land{display:flex;flex-direction:column;justify-content:space-between;padding:8%;min-height:570px}
+.land h1{font-size:clamp(44px,5.3vw,78px);letter-spacing:-.065em}
+.land small{color:white}
+.login{display:grid;grid-template-columns:1.17fr 1fr;background:var(--card);border-radius:26px;overflow:hidden;border:1px solid var(--line)}
+.access{align-self:center;padding:10%}
+input,textarea,.field{display:block;padding:13px 15px;border-radius:10px;border:1px solid var(--rule);background:var(--card);width:100%;margin:6px 0 18px;color:var(--ink);font-weight:400}
+.field{color:var(--soft);text-align:left}
+label{font-weight:600;font-size:14px}
+input,textarea{font-size:16px}
+textarea{min-height:190px;resize:vertical}
+.primary,.primary:hover{background:var(--action);color:var(--card);width:100%;padding:14px}
+.primary:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.list{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px;margin-top:12px}
+.list button,.option{border-radius:0;text-align:left;border-bottom:1px solid var(--line);padding:16px 4px}
+.option{padding:12px;cursor:pointer}
+.option[aria-selected=true]{background:var(--tint);color:var(--action);box-shadow:inset 4px 0 var(--action)}
+.option[aria-selected=true]:after{content:' ↵'}
+#status{color:var(--mint);margin-top:12px}
+#status:empty{display:none}
+#query{margin-bottom:4px}
+#choices{margin-bottom:18px}
+.muted,footer{color:var(--soft);font-size:14px}
+footer{text-align:center;padding:20px}
+@keyframes arrive{from{opacity:.78;transform:translateY(5px)}}
+@media(max-width:920px){.grid,.duo,.login{grid-template-columns:1fr}.list{grid-template-columns:1fr 1fr}.land{min-height:240px}.tile{flex-direction:row;align-items:center;gap:16px;padding:20px}.glyph{flex:none}.access{padding:7%}main{margin:12px auto}.tools{justify-content:flex-start;padding-left:5%}}
+@media(max-width:580px){.list{grid-template-columns:1fr}.box{padding:18px}.tile{font-size:19px}nav button,.tools button{padding:8px}.grid{gap:10px}.tools{font-size:13px}.land{min-height:185px}.land h1{font-size:37px}.land small{font-size:10px}header{gap:4px}.row{align-items:start}header nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;order:3}header nav button{font-size:13px;padding:4px}}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){*,*:after{animation:none!important;transition:none!important;transform:none!important}.art{display:none}}
+.reduce *,.reduce *:after{animation:none!important;transition:none!important;transform:none!important}
+@media(forced-colors:active){button,.field,.option[aria-selected=true]{border:2px solid ButtonText}.option[aria-selected=true]{outline:3px solid Highlight}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#163cc0" rx="15"/><path d="M9 16Q24 16 24 31M9 25Q17 25 17 34M24 31Q24 17 38 17" stroke="#85f7d6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="25" cy="10" r="4" fill="#ffcc70"/></svg>Equipe 027</div><nav aria-label="Telas do estudo"></nav><button id="theme">Tema escuro</button></header>
+<div role="region" aria-label="Preferências do protótipo" class="tools"><strong>Protótipo · Dados fictícios</strong><button id="motion" aria-pressed="false">Reduzir movimento</button></div>
+<main tabindex="-1"></main><footer>Estudo de interface • Sem autenticação, gravação ou uso assistencial</footer>
+<script>
+const $=s=>document.querySelector(s),main=$('main')
+const art='<svg aria-hidden="true" class="art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 600 560"><defs><linearGradient id="sea" x2=".8" y2="1"><stop stop-color="#101e65"/><stop offset="1" stop-color="#2852e9"/></linearGradient><linearGradient id="leaf" x2="1" y2=".4"><stop stop-color="#275aff"/><stop offset="1" stop-color="#58f4c6"/></linearGradient></defs><path fill="url(#sea)" d="M0 0h600v560H0z"/><g><circle cx="412" cy="179" r="56" fill="#ffd172"/>'+Array.from({length:34},(_,i)=>'<path d="M'+(22+i*5)+' -20 Q'+(335+i*2)+' 8 324 '+(250+i*6)+' Q365 '+(36+i*9)+' 672 '+(25+i*6)+'" stroke="url(#leaf)" stroke-width="3" fill="none"/>').join('')+'</g></svg>'
+const names=['Painel','Acesso','Exames','Evolução','Catálogo','TO']
+const modules=['Evolução geral','Exames','Terapia Ocupacional','Hipertensão','Diabetes','HAS + DM','Renovação','Pré-natal','Puericultura','Citopatológico / DNA-HPV','DIU','Implanon','Receituário','Medicamentos controlados']
+const icons=['M5 3h10l4 4v14H5z M9 10h6M9 14h6M9 18h3','M7 3h10M9 3v7l-5 9q0 2 2 2h12q2 0 2-2l-5-9V3M7 14h10','M3 20v-6q0-4 4-4h10q4 0 4 4v6M12 10v10M15 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0']
+let draft='',term='',selected='',screen=0
+function btn(label,n,cls=''){return '<button class="'+cls+'" data-page="'+n+'">'+label+'</button>'}
+$('nav').innerHTML=names.map((x,i)=>btn(x,i)).join('')
+function show(n,focus=true){
+screen=n
+document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+if(n===0){
+main.innerHTML='<small>Área de trabalho</small><div class="row"><h1>Iniciar atendimento</h1><label>Buscar módulos <input id="find" type="search" placeholder="Nome do módulo"></label></div><div class="grid">'+icons.map((d,i)=>btn((i?'':art)+'<span class="glyph"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="'+d+'"/></svg></span><span>'+modules[i]+'</span>',[3,2,5][i],'tile'+(i?'':' hero'))).join('')+'</div><h2>Todos os módulos</h2><div class="list"></div><p role="status" id="hint"></p>'
+function filter(){let list=modules.map((x,i)=>norm(x).includes(norm($('#find').value))?btn(x,[3,2,5][i]??(i===13?4:10+i)):'').join('');$('.list').innerHTML=list;$('#hint').textContent=list?'':'Nenhum módulo encontrado. Revise a busca.'}
+$('#find').oninput=filter;filter()
+$('#find').onkeydown=e=>{if(e.key==='Enter')$('.list button')?.click()}
+}else if(n===1){
+main.innerHTML='<div class="login"><div class="land">'+art+'<small>Equipe 027</small><h1>Evoluções<br>clínicas.</h1></div><div class="access"><h2>Entre na sua conta</h2><p>Acesso por convite.</p><label>Usuário</label><div class="field">Conta de demonstração</div><label>Senha</label><div class="field">••••••••</div>'+btn('Explorar o painel',0,'primary')+'<button id="recover">Esqueci minha senha</button><p class="muted" role="status">Os rascunhos são temporários. Recarregar ou fechar a página apaga o preenchimento.</p></div></div>'
+$('#recover').onclick=()=>$('.muted').textContent='Na plataforma, a recuperação usa o e-mail cadastrado. Nenhum link será enviado neste estudo.'
+}else if(n===2){
+main.innerHTML='<small>Exames / Avaliação</small><h1>Exames laboratoriais</h1><div class="duo"><section class="box"><label for="query">Buscar exame</label><input id="query" role="combobox" aria-expanded="false" aria-controls="choices" aria-autocomplete="list" aria-describedby="help" placeholder="Digite glicada" autocomplete="off"><div id="choices" role="listbox" aria-label="Sugestões"></div><p id="help">Use as setas para navegar, Enter para escolher e Esc para fechar.</p></section><section class="box"><small>Seleção de demonstração</small><h2 id="chosen"></h2><p>Nenhum resultado clínico será gerado.</p><button id="clear">Limpar seleção</button></section></div>'
+const q=$('#query'),l=$('#choices'),c=$('#chosen'); c.setAttribute("aria-live","polite");c.textContent=selected||'Nenhum exame selecionado'
+let idx=0,items=[]
+function close(){l.replaceChildren();q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant');items=[]}
+function pick(i){selected=c.textContent=items[i];q.value=term='';close();q.focus()}
+function paint(){l.replaceChildren();items.forEach((x,i)=>{let b=document.createElement('div');b.className='option';b.id='opt'+i;b.setAttribute('role','option');b.setAttribute('aria-selected',i===idx);b.textContent=x;b.onclick=()=>pick(i);l.append(b)});q.setAttribute('aria-expanded',!!items.length);if(items.length)q.setAttribute('aria-activedescendant','opt'+idx);else{q.removeAttribute('aria-activedescendant');if(term)l.textContent='Sem correspondência nesta amostra.'}}
+q.value=term;q.oninput=()=>{term=q.value;idx=0;items=term?['Hemoglobina glicada','Hemograma','Glicemia de jejum'].filter(x=>norm(x).includes(norm(term))):[];paint()};q.oninput()
+q.onkeydown=e=>{if(e.key==='Escape')close();if(!items.length)return;if(e.key==='Enter')pick(idx);else if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();idx=(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;paint()}}
+$('#clear').onclick=()=>{selected='';c.textContent='Nenhum exame selecionado';close();q.value=term='';q.focus()}
+}else if(n===3){
+main.innerHTML='<small>Atendimento / Evolução geral</small><h1>Revisar evolução</h1><div class="duo"><section class="box"><h2>Condutas</h2><p>Agrupamento do formulário</p>'+['Procedimentos realizados','Solicitações e encaminhamentos','Orientações','Acompanhamento'].map(x=>'<details><summary>'+x+'</summary><p>Nenhum item informado.</p></details>').join('')+'</section><section class="box"><label for="draft">Edição manual · Somente texto fictício</label><textarea id="draft" placeholder="Escreva um exemplo e volte ao painel"></textarea><div id="status" role="status"></div></section></div>'
+$('#draft').value=draft;$('#draft').oninput=()=>{draft=$('#draft').value;$('#status').textContent=draft?'Rascunho temporário nesta aba':'Sem texto'};$('#draft').oninput()
+}else{
+const title=n===4?'Medicamentos controlados':n===5?'Terapia Ocupacional':modules[n-10]
+main.innerHTML='<small>Prévia de composição</small><h1>'+title+'</h1><div class="duo"><section class="box"><h2>'+(n===4?'Consulta ao catálogo':n===5?'Evolução rápida':'Atendimento')+'</h2><p>'+(n===4?'Nenhum resultado. Revise o termo ou remova o filtro.':n===5?'Nenhuma evolução iniciada.':'O formulário original será preservado.')+'</p>'+btn('Voltar ao painel',0)+'</section><section class="box"><small>Simular estado</small><select aria-label="Estado"><option>Sem conexão</option><option>Carregando</option><option>Falha</option></select><p role="status" id="hint"></p></section></div>'
+$('select').onchange=()=>$('#hint').textContent=['Sem conexão. Mantenha a aba aberta para preservar o rascunho.','Carregando módulo…','Não foi possível abrir o módulo. Tente novamente.'][$('select').selectedIndex];$('select').onchange()
+}
+if(focus)(n===2?$('#query'):main).focus()
+}
+function norm(x){return x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+document.onclick=e=>{let b=e.target.closest('[data-page]');if(b)show(+b.dataset.page)}
+$('#theme').onclick=e=>e.target.textContent=document.body.classList.toggle('dark')?'Tema claro':'Tema escuro'
+$('#motion').onclick=e=>e.target.setAttribute('aria-pressed',document.body.classList.toggle('reduce'))
+show(0,false)
+</script></html>

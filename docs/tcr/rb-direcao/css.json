@@ -1,0 +1,207 @@
+{
+  "method": "Exact selector, media ancestry, property and importance; no layers/keyframes or fallback removal",
+  "files": [
+    {
+      "file": "style.css",
+      "bytes": 52801,
+      "rules": 701,
+      "declarations": 1748,
+      "duplicates": [],
+      "overrides": [
+        {
+          "selector": ".workspace[data-view=\"form\"] > .result",
+          "media": [
+            "(max-width:899px)"
+          ],
+          "property": "position",
+          "important": false,
+          "earlier": 487,
+          "later": 531,
+          "value": "sticky",
+          "next": "static"
+        },
+        {
+          "selector": ".workspace[data-view=\"form\"] > .result",
+          "media": [
+            "(max-width:899px)"
+          ],
+          "property": "z-index",
+          "important": false,
+          "earlier": 487,
+          "later": 531,
+          "value": "15",
+          "next": "auto"
+        },
+        {
+          "selector": ".result",
+          "media": [
+            "(min-width:900px)"
+          ],
+          "property": "max-height",
+          "important": false,
+          "earlier": 485,
+          "later": 853,
+          "value": "calc(100svh - 2rem)",
+          "next": "calc(100dvh - 2rem)"
+        },
+        {
+          "selector": ".form-shortcuts button",
+          "media": [],
+          "property": "background",
+          "important": false,
+          "earlier": 252,
+          "later": 859,
+          "value": "#fff",
+          "next": "var(--surface)"
+        },
+        {
+          "selector": ".form-shortcuts button.selected",
+          "media": [],
+          "property": "background",
+          "important": false,
+          "earlier": 254,
+          "later": 860,
+          "value": "var(--navy)",
+          "next": "#244740"
+        },
+        {
+          "selector": ".form-shortcuts button.selected",
+          "media": [],
+          "property": "color",
+          "important": false,
+          "earlier": 254,
+          "later": 860,
+          "value": "#fff",
+          "next": "#a4f0df"
+        },
+        {
+          "selector": ".form-shortcuts button.selected",
+          "media": [],
+          "property": "border-color",
+          "important": false,
+          "earlier": 254,
+          "later": 860,
+          "value": "var(--navy)",
+          "next": "#48786e"
+        },
+        {
+          "selector": ".growth-mini-body .growth-chart-title",
+          "media": [],
+          "property": "font-size",
+          "important": false,
+          "earlier": 873,
+          "later": 911,
+          "value": ".72rem",
+          "next": ".8125rem"
+        },
+        {
+          "selector": ".growth-mini-status",
+          "media": [],
+          "property": "max-height",
+          "important": false,
+          "earlier": 874,
+          "later": 912,
+          "value": "2.8em",
+          "next": "none"
+        },
+        {
+          "selector": ".growth-mini-status",
+          "media": [],
+          "property": "overflow",
+          "important": false,
+          "earlier": 874,
+          "later": 912,
+          "value": "auto",
+          "next": "visible"
+        },
+        {
+          "selector": ":focus-visible",
+          "media": [],
+          "property": "outline",
+          "important": false,
+          "earlier": 52,
+          "later": 913,
+          "value": "3px solid var(--light)",
+          "next": "3px solid var(--focus)"
+        },
+        {
+          "selector": "#growth-dock",
+          "media": [
+            "(max-width:899px)"
+          ],
+          "property": "width",
+          "important": false,
+          "earlier": 885,
+          "later": 915,
+          "value": "236px",
+          "next": "260px"
+        }
+      ]
+    },
+    {
+      "file": "design.css",
+      "bytes": 32791,
+      "rules": 302,
+      "declarations": 778,
+      "duplicates": [],
+      "overrides": [
+        {
+          "selector": ".modern-login .login-card",
+          "media": [
+            "screen"
+          ],
+          "property": "border-radius",
+          "important": false,
+          "earlier": 234,
+          "later": 535,
+          "value": "var(--ui-radius-lg)",
+          "next": "0"
+        },
+        {
+          "selector": ".modern-login .login-card",
+          "media": [
+            "screen"
+          ],
+          "property": "box-shadow",
+          "important": false,
+          "earlier": 234,
+          "later": 536,
+          "value": "var(--ui-shadow)",
+          "next": "none"
+        }
+      ]
+    },
+    {
+      "file": "dashboard-cards.css",
+      "bytes": 8996,
+      "rules": 58,
+      "declarations": 187,
+      "duplicates": [],
+      "overrides": []
+    },
+    {
+      "file": "controlados.css",
+      "bytes": 12457,
+      "rules": 158,
+      "declarations": 494,
+      "duplicates": [],
+      "overrides": []
+    },
+    {
+      "file": "rx-workflow.css",
+      "bytes": 3613,
+      "rules": 41,
+      "declarations": 85,
+      "duplicates": [],
+      "overrides": []
+    },
+    {
+      "file": "theme.css",
+      "bytes": 1708,
+      "rules": 4,
+      "declarations": 42,
+      "duplicates": [],
+      "overrides": []
+    }
+  ]
+}
