@@ -1,0 +1,8 @@
+@media screen {
+:root:not(.v-night){
+  --amber:#804300;--blue:#185590;--b2:#4538a4;--paper:#2c495b;--special:#6c2a95;
+  --green:#006451;--gray:#525e70;--red:#a21235;
+}
+:root:not(.v-night) :is(.notice-panel p,.notice-panel h2,.notice-links a){color:var(--ui-warning)}
+:root:not(.v-night) :is(.clear,.card-details summary,.details-body strong,.empty-state strong,.empty-state){color:var(--ui-brand)}
+}
