@@ -632,8 +632,8 @@ function login() {
 }
 const iconPaths = {
   cervical: "M4 20h16 M9 20v-4 M7 11l5-6 4 4-5 6z M13 5l2-2 M14 17a5 5 0 0 0 5-5 M5 20h8",
-  child: "M12 3a9 9 0 1 0 9 9 M12 3c4 0 6 2 6 4s-3 3-4 1 M8 11h.01 M16 11h.01 M8 15q4 4 8 0",
-  occupational: "M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M5 12l7 2 7-2 M12 14v4 M12 18l-4 4 M12 18l4 4",
+  child: "M3 21h18 M6 17V8 M3 10l3-4 3 4 M16 17V4h5v13z M16 8h2 M16 12h2",
+  occupational: "M3 20C3 7 9 4 21 3c0 14-7 19-16 15M4 19l10-9",
   arrow: "M7 17L17 7 M7 7h10v10",
   renewal: "M4 8a8 8 0 0113-3l3 3 M20 3v5h-5 M20 16a8 8 0 01-13 3l-3-3 M4 21v-5h5",
   diu: "M5 5h14 M12 5v13 M9 21c0-3 3-3 3-3s3 0 3 3",
@@ -686,7 +686,9 @@ function navigate(p) {
   if (changingModule && p !== "home") {
     const heading = main?.querySelector(".heading");
     heading?.classList.add("module-enter");
-    heading?.addEventListener("animationend", () => heading.classList.remove("module-enter"), {once:true});
+    heading?.addEventListener("animationend", (event) => {
+      if (event.target === heading && event.animationName === "module-heading-enter") heading.classList.remove("module-enter");
+    });
   }
   main?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -872,7 +874,7 @@ function render() {
   document.body.style.overflow='';
   if (!logged) return login();
   const enteringDashboard=page==="home" && !app.querySelector("#workspace-main .cards .module-card");
-  app.innerHTML = `<a class="skip-link" href="#workspace-main">Ir ao conteúdo</a><header class="top"><div class="logo"><span class="mark">+</span>EQUIPE 027</div><div class="session"><span>Ferramentas da equipe</span><button id="logout">Sair</button></div></header><nav class="main-nav" aria-label="Navegação principal"><span class="nav-caption">Área de trabalho</span>${modules.map(([p, t]) => `<button data-nav="${p}" class="${page === p ? "active" : ""}" ${page === p ? 'aria-current="page"' : ""}>${uiIcon(p)}<span>${t}</span></button>`).join("")}<div class="nav-bottom"><button data-nav="history" class="${page === "history" ? "active" : ""}" ${page === "history" ? 'aria-current="page"' : ""}>${uiIcon("history")}<span>Histórico da sessão</span></button><p>Dados temporários.<br>Apagados ao encerrar.</p></div></nav><main id="workspace-main" tabindex="-1"><p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p>${page === "home" ? dashboard() : `<div class="heading"><div><div class="eyebrow">EQUIPE 027 / ${page === "lab" ? "Resultados" : "Área de trabalho"}</div><h1 style="margin-top:10px">${titles[page]}</h1><p>${page === "rx" ? "Preencha as duas vias, revise e imprima." : page === "controlados" ? "Consulta normativa de substâncias, sem alterar o atendimento." : page === "history" ? "Textos gerados nesta sessão." : "Preencha apenas o que foi avaliado ou realizado."}</p></div><button data-nav="home">Início</button></div>` + (page === "rx" ? `<p class="privacy rx-privacy">Os dados do receituário ficam apenas nesta sessão. Sair ou recarregar apaga o preenchimento.</p>` : page === "controlados" ? `<iframe id="controlados-frame" title="Catálogo de medicamentos controlados" src="controlados.html?embedded=1" style="display:block;width:100%;height:80dvh;min-height:320px;border:0"></iframe>` : page === "history" ? historyView() : page === "lab" ? labForm() : page === "prenatal" ? Prenatal.form() : page === "implante" ? Implante.form() : page === "diu" ? DIU.form() : page === "cervical" ? Cervical.form() : page === "child" ? ChildCare.form() : page === "renewal" ? Renewal.form() : page === "occupational" ? (otPortal ? otPortal.form(() => Occupational.form()) : Occupational.form()) : clinical())}</main>`;
+  app.innerHTML = `<a class="skip-link" href="#workspace-main">Ir ao conteúdo</a><header class="top"><div class="logo"><span class="mark">+</span>EQUIPE 027</div><div class="session"><span>Ferramentas da equipe</span><button id="logout">Sair</button></div></header><nav class="main-nav" aria-label="Navegação principal"><span class="nav-caption">Área de trabalho</span>${modules.map(([p, t]) => `<button data-nav="${p}" class="${page === p ? "active" : ""}" ${page === p ? 'aria-current="page"' : ""}>${uiIcon(p)}<span>${t}</span></button>`).join("")}<div class="nav-bottom"><button data-nav="history" class="${page === "history" ? "active" : ""}" ${page === "history" ? 'aria-current="page"' : ""}>${uiIcon("history")}<span>Histórico da sessão</span></button><p>Dados temporários.<br>Apagados ao encerrar.</p></div></nav><main id="workspace-main" tabindex="-1"><p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p>${page === "home" ? dashboard() : `<div class="heading"><div><div class="eyebrow">EQUIPE 027 / ${page === "lab" ? "Resultados" : "Área de trabalho"}</div><h1 style="margin-top:10px">${titles[page]}</h1><p>${page === "rx" ? "Preencha as duas vias, revise e imprima." : page === "controlados" ? "Consulta normativa de substâncias, sem alterar o atendimento." : page === "history" ? "Textos gerados nesta sessão." : "Preencha apenas o que foi avaliado ou realizado."}</p></div><button data-nav="home">Início</button></div>` + (page === "rx" ? `<p class="privacy rx-privacy">Os dados do receituário ficam apenas nesta sessão. Sair ou recarregar apaga o preenchimento.</p>` : page === "controlados" ? `<iframe id="controlados-frame" title="Catálogo de medicamentos controlados" src="controlados.html?embedded=1&v=viva" style="display:block;width:100%;height:80dvh;min-height:320px;border:0"></iframe>` : page === "history" ? historyView() : page === "lab" ? labForm() : page === "prenatal" ? Prenatal.form() : page === "implante" ? Implante.form() : page === "diu" ? DIU.form() : page === "cervical" ? Cervical.form() : page === "child" ? ChildCare.form() : page === "renewal" ? Renewal.form() : page === "occupational" ? (otPortal ? otPortal.form(() => Occupational.form()) : Occupational.form()) : clinical())}</main>`;
   if (typeof Access !== "undefined") Access.syncConnectionStatus();
   if (enteringDashboard) {
     const cards=app.querySelector(".cards");
@@ -883,6 +885,7 @@ function render() {
   mountMobileNavigation();
   Flow.shell();
   Shortcuts.mount();
+  if (typeof Viva !== "undefined") Viva.mount(enteringDashboard);
   app
     .querySelectorAll("[data-nav]")
     .forEach((b) => (b.onclick = () => navigate(b.dataset.nav)));
@@ -1260,7 +1263,7 @@ function syncReceituario() {
     const frame = document.createElement("iframe");
     frame.id = "rx-frame";
     frame.title = "Receituário da Secretaria Municipal da Saúde de Lagarto";
-    const source = "receituario.html?v=" + Care.version + "-vias2";
+    const source = "receituario.html?v=" + Care.version + "-viva";
     function loadPrescription() {
       if (frame.getAttribute("aria-busy") === "true") return;
       status.hidden = false;
@@ -1418,7 +1421,7 @@ function mountMobileNavigation() {
   });
   wrap.querySelector('button').onclick=open;
   const desktop=document.createElement('button');desktop.type='button';desktop.className='module-search-button';
-  desktop.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Buscar módulos / favoritos</span><kbd aria-hidden="true">Ctrl K</kbd>';
+  desktop.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Buscar módulos / favoritos</span><kbd aria-hidden="true" data-hint="Ctrl K"></kbd>';
   desktop.setAttribute('aria-haspopup','dialog');
   desktop.setAttribute('aria-keyshortcuts','Control+K Meta+K');
   desktop.onclick=open;nav.prepend(desktop);

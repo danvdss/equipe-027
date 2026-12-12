@@ -1,2 +1,3 @@
 # The release manifest verifies the exact bytes of this generated bundle.
 ot-embedded/projeto-to-embedded.js -text
+*.woff2 -text

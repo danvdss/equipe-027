@@ -59,12 +59,12 @@ async function run() {
       await page.evaluate("logged=true;render()");
       let count=0,lowest=Infinity,failures=0;
       const ids=await page.locator(".cards button[data-nav]").evaluateAll(es=>es.map(e=>e.dataset.nav));
-      for(const sel of [".intro",".mark",...ids.map(id=>'.cards [data-nav="'+id+'"]')]){
+      for(const sel of [".v-hero",".logo .v-brand",...ids.map(id=>'.cards [data-nav="'+id+'"]')]){
         const r=await checkGradient(page,sel);lowest=Math.min(lowest,r.lowest);
         if(r.failed){console.log("contrast",width,sel,r);failures++}
       }
       assert.ok(Number.isFinite(lowest));
-      const menu=page.locator(width===390?"#module-menu":".module-search-button");
+      const menu=page.locator(width===390?".dashboard-search:visible, #module-menu:visible":".dashboard-search:visible, .module-search-button:visible");
       await menu.focus();await page.keyboard.press("Enter");
       assert.equal(await page.locator("#module-search").evaluate(e=>e===document.activeElement),true);
       await page.keyboard.press("Escape");

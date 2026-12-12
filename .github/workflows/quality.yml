@@ -28,6 +28,7 @@ jobs:
           export E027_BROWSER="$(command -v google-chrome)"
           export E027_AXE="$NODE_PATH/axe-core/axe.min.js"
           node tests/quickexam-browser.cjs
+          node tests/viva-browser.cjs
           command -v pdftotext || sudo apt-get install -y poppler-utils
           node tests/document-fidelity-browser.cjs
       - name: Verificar pacote estático do Projeto-TO (sem banco de pacientes)
@@ -35,7 +36,7 @@ jobs:
       - name: Preparar arquivos públicos
         run: |
           mkdir public
-          cp equipe-027.svg quickexam.js quickexam-search.js enhancements.js growth.js growth-data.js renewal.js auth.js supabase.min.js index.html style.css theme.css design.css dashboard-cards.css lab-details.js shortcuts.js occupational-portal.js app.js care.js workflow.js notes.js prenatal.js implante.js diu.js receituario.html controlados.html controlados.css controlados.js controlados-dados.json rx-workflow.js rx-workflow.css html2canvas.min.js THIRD-PARTY-NOTICES.md public/
+          cp equipe-027.svg viva.js viva.css viva-tokens.css quadros.css manrope.woff2 MANROPE-OFL.txt quickexam.js quickexam-search.js enhancements.js growth.js growth-data.js renewal.js auth.js supabase.min.js index.html style.css theme.css design.css dashboard-cards.css lab-details.js shortcuts.js occupational-portal.js app.js care.js workflow.js notes.js prenatal.js implante.js diu.js receituario.html controlados.html controlados.css controlados.js controlados-dados.json rx-workflow.js rx-workflow.css html2canvas.min.js THIRD-PARTY-NOTICES.md public/
           mkdir -p public/ot-embedded
           cp ot-embedded/projeto-to-embedded.js ot-embedded/bundle-manifest.json public/ot-embedded/
       - uses: actions/upload-pages-artifact@v3

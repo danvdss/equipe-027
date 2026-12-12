@@ -6,7 +6,7 @@ const base = "https://danvdss.github.io/equipe-027/";
 const manifestPath = "ot-embedded/bundle-manifest.json";
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const bundlePath = "ot-embedded/" + manifest.asset;
-const paths = new Set(["index.html", "receituario.html", manifestPath, bundlePath]);
+const paths = new Set(["equipe-027.svg", "manrope.woff2", "MANROPE-OFL.txt", "index.html", "receituario.html", manifestPath, bundlePath]);
 for (const html of ["index.html", "receituario.html"]) {
   const source = fs.readFileSync(html, "utf8");
   for (const match of source.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))(?:\?v=[^"]+)?"/g)) {
@@ -24,7 +24,9 @@ async function check() {
     });
     assert.equal(response.status, 200, "Arquivo não publicado: " + file);
     const body = Buffer.from(await response.arrayBuffer());
-    if (file === bundlePath) {
+    if (file === "manrope.woff2") {
+      assert.equal(sha(body),sha(fs.readFileSync(file)),file);
+    } else if (file === bundlePath) {
       assert.equal(body.length, manifest.bytes);
       assert.equal(sha(body), manifest.sha256, "Pacote publicado diverge do manifesto do Projeto-TO.");
     } else {

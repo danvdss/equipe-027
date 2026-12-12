@@ -11,7 +11,7 @@ async function run(){
     return u.hostname==="equipe.test"?route.fulfill({path:path.join(process.cwd(),u.pathname.slice(1)||"index.html")}):route.abort();
   });
   await page.goto("http://equipe.test");await page.evaluate("logged=true;render()");
-  await page.getByRole("button",{name:"Pesquisar módulos e funcionalidades"}).click();
+  await page.getByRole("button",{name:/Buscar módulo/}).click();
   await page.locator("#module-search").fill("hipertenso");
   await page.locator('[data-module="has"]').click();
   const output=page.locator("#output");

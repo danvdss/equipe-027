@@ -1,4 +1,3 @@
-/* Interface exclusiva da demonstração estática, sem contas e sem rede. */
 const Viva = (() => {
   const paths = {
     find:'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
@@ -19,46 +18,50 @@ const Viva = (() => {
     '<div class="v-float v-f1"><em>'+icon('lab')+'</em><span>Exames laboratoriais<small>'+icon('find')+' Hemoglobina glicada</small></span></div>'+
     '<div class="v-float v-f2"><em>'+icon('file')+'</em><span>Receituário<small>Duas vias · A4</small></span></div><div class="v-float v-f3">'+icon('pulse')+'</div></div>';
   }
-  function welcome(){
-    document.body.dataset.view='welcome';
-    app.innerHTML='<main class="v-start">'+brand+'<div class="v-hero"><div><div class="v-kicker">Atenção primária à saúde</div><h1>Um espaço para <strong>toda a equipe.</strong></h1><p>Organize evoluções, exames e documentos em um só lugar.</p><button class="v-go" id="explorar">Explorar demonstração '+icon('next')+'</button><p class="v-tip">Ambiente local sem login. Use apenas dados fictícios. Ao fechar a aba, os rascunhos são apagados.</p></div>'+visual()+'</div></main>';
-    document.getElementById('explorar').onclick=()=>{logged=true;page='home';render();document.getElementById('workspace-main').focus()};
-    window.scrollTo(0,0);
+  function bindTheme(theme){
+    const root=document.documentElement;
+    const sync=frame=>frame.contentDocument?.documentElement?.classList.toggle('v-night',root.classList.contains('v-night'));
+    const frames=()=>document.querySelectorAll('#rx-frame,#controlados-frame');
+    for(const frame of frames()) frame.onload=()=>sync(frame);
+    function update(){
+      frames().forEach(sync);
+      const dark=root.classList.contains('v-night');
+      theme.innerHTML=icon(dark?'sun':'moon');
+      theme.title=dark?'Usar tema claro':'Usar tema escuro';
+      theme.setAttribute('aria-label',theme.title);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#10171e':'#f4f9f9');
+    }
+    theme.onclick=()=>{root.classList.toggle('v-night');update()};
+    update();
   }
   const groups=[
     ['Todos',[]],['Atendimento',['general','occupational','renewal']],['Exames e documentos',['lab','rx','controlados']],['Saúde da mulher',['prenatal','cervical','diu','implante']],['Infância',['child']],['Condições crônicas',['has','dm','both']]
   ];
-  function mount(){
+  function mount(enteringDashboard){
     const q=s=>app.querySelector(s), home=page==='home';
     document.body.dataset.view=home?'home':'module';
     q('.logo').innerHTML=brand;
-    q('.session>span').textContent='Demonstração · Dados fictícios';
+    q('.session>span').textContent='TCR em desenvolvimento';
     q('.session').insertAdjacentHTML('afterbegin','<button id="v-theme"></button>');
-    const theme=q('#v-theme');
-    function syncFrame(frame){
-      frame.contentDocument?.documentElement?.classList.toggle('v-night',document.documentElement.classList.contains('v-night'));
+    bindTheme(q('#v-theme'));
+    if (!home) {
+      const title = q('.heading h1');
+      const badge = document.createElement('span');
+      badge.className = 'v-badge';
+      badge.setAttribute('aria-hidden','true');
+      badge.innerHTML = icon(page);
+      title.prepend(badge);
+      return;
     }
-    for(const frame of document.querySelectorAll('#rx-frame,#controlados-frame')){
-      frame.onload=()=>syncFrame(frame);
-      syncFrame(frame);
-    }
-    function update(){
-      document.querySelectorAll('#rx-frame,#controlados-frame').forEach(syncFrame);
-      const dark=document.documentElement.classList.contains('v-night');
-      theme.innerHTML=icon(dark?'sun':'moon');
-      theme.title=dark?'Usar tema claro':'Usar tema escuro';
-      theme.setAttribute('aria-label',theme.title);
-    }
-    theme.onclick=()=>{document.documentElement.classList.toggle('v-night');update()};
-    update();
-    q('.top').insertAdjacentHTML('afterend','<div class="v-notice">Demonstração · Use apenas dados fictícios</div>');
-    if(!home)return;
+    if(enteringDashboard) q('#workspace-main').classList.add('v-arrive');
+
     q('.logo').insertAdjacentHTML('afterend','<nav class="v-nav" aria-label="Atalhos do painel"><button aria-current="page" data-jump="start">Início</button><button data-jump="all">Módulos</button><button data-jump="fav">Favoritos</button><button data-nav="history">Histórico</button></nav>');
     const intro=q('.intro');
     intro.className='v-hero';
-    intro.innerHTML='<div><div class="v-kicker">Área de trabalho</div><h1>Seu próximo<br><strong>atendimento.</strong></h1><p>Registre a evolução, consulte exames e prepare documentos para revisão.</p><div class="v-actions"><button class="v-go" data-nav="general">'+icon('plus')+' Criar evolução</button></div></div>'+visual();
+    intro.innerHTML='<div><div class="v-kicker">TCR em desenvolvimento</div><h1>Seu próximo<br><strong>atendimento.</strong></h1><p>Registre a evolução, consulte exames e prepare documentos para revisão.</p><div class="v-actions"><button class="v-go" data-nav="general">'+icon('plus')+' Criar evolução</button></div></div>'+visual();
     const search=q('.dashboard-search');search.innerHTML=icon('find')+' Buscar módulo <kbd>Ctrl K</kbd>';
     q('.v-actions').append(search);
+    q('.v-hero').setAttribute('aria-label','Área de trabalho');
     const fav=q('.favorite-modules'),heading=q('.module-heading'),cards=q('.cards');
     cards.after(q('.quick-links'));
     heading.before(fav);
@@ -67,11 +70,17 @@ const Viva = (() => {
     const options=[...q('.v-filters').children];
     const buttons=[...cards.children];
     const order=['general','lab','occupational','rx','renewal','controlados','has','dm','both','prenatal','child','cervical','diu','implante'];
-    buttons.sort((a,b)=>order.indexOf(a.dataset.nav)-order.indexOf(b.dataset.nav)).forEach((b,i)=>{b.style.setProperty('--tile-order',i);cards.append(b)});
+    buttons.sort((a,b)=>order.indexOf(a.dataset.nav)-order.indexOf(b.dataset.nav)).forEach((b,i)=>{b.style.setProperty('--tile-order',i);b.querySelector('.tile-index').textContent=String(i+1).padStart(2,'0');cards.append(b)});
+    cards.addEventListener('animationend',e=>{
+      if(e.animationName==='v-reveal')e.target.classList.remove('v-filtered');
+    });
     options.forEach((b,i)=>b.onclick=()=>{
       options.forEach(o=>o.setAttribute('aria-pressed',o===b));
       const set=groups[i][1];
-      buttons.forEach(n=>n.hidden=!!i&&!set.includes(n.dataset.nav));
+      buttons.forEach(n=>{
+        n.hidden=!!i&&!set.includes(n.dataset.nav);
+        n.classList.toggle('v-filtered',!n.hidden);
+      });
       const count=i?set.length:buttons.length;
       heading.lastChild.textContent=count+(count===1?' módulo':' módulos');
     });
@@ -85,5 +94,5 @@ const Viva = (() => {
       target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
     });
   }
-  return {mount,welcome};
+  return {mount,bindTheme,brand,visual};
 })();

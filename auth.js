@@ -44,21 +44,30 @@ const Access = (() => {
     destroyReceituario();
     const passwordMode = mode === "password";
     const recoveryMode = mode === "recovery";
-    app.innerHTML = `<main class="login modern-login"><div class="access-layout">
-      <header class="access-identity">
-        <div class="access-wordmark"><img src="equipe-027.svg" alt="" width="48" height="48">Equipe 027</div>
-        <div class="access-editorial">
-          <p class="access-display">Evoluções<br>clínicas.</p>
-          <p class="access-caption">Documentação multiprofissional</p>
-        </div>
-      </header>
-      <section class="login-access" aria-labelledby="login-title"><form class="login-card" id="login"><h1 id="login-title">${passwordMode ? "Defina sua senha" : recoveryMode ? "Recupere seu acesso" : "Entre na sua conta"}</h1><p class="muted">${passwordMode ? "Escolha uma senha exclusiva, com pelo menos 12 caracteres." : recoveryMode ? "Receba um link no seu e-mail cadastrado." : "Acesse com o usuário recebido no convite."}</p>${passwordMode ? "" : recoveryMode ? '<label>E-mail de recuperação<input name="email" type="email" autocomplete="email" required autofocus></label>' : '<label>Usuário<input name="username" autocomplete="username" placeholder="Seu usuário" required autofocus></label>'}${recoveryMode ? "" : `<label>${passwordMode ? "Nova senha" : "Senha"}<input name="password" type="password" autocomplete="${passwordMode ? "new-password" : "current-password"}" ${passwordMode ? 'minlength="12"' : ""} required></label>`}${passwordMode ? '<label>Confirme a senha<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label>' : ""}<p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p><p id="error" class="error" role="status" aria-live="polite"></p><button class="primary" type="submit">${passwordMode ? "Salvar senha" : recoveryMode ? "Enviar link" : "Entrar"}</button><button id="access-secondary" type="button">${passwordMode ? "Cancelar e sair" : recoveryMode ? "Voltar ao login" : "Esqueci minha senha"}</button><p class="login-note">Acesso por convite. Sessão e rascunhos temporários: recarregar ou fechar esta página apaga o preenchimento. Não usamos este banco para guardar dados de pacientes.</p></form></section></div></main>`;
+    document.body.dataset.view = "access";
+    const viva = typeof Viva !== "undefined" ? Viva : null;
+    app.innerHTML = `<main class="login modern-login">
+      <div class="v-entry">
+        <header class="v-mast">${viva?.brand || 'Equipe 027'}<button id="v-theme" type="button" aria-label="Alternar tema"></button></header>
+        <div class="access-layout">
+          <section class="v-about" aria-labelledby="v-project">
+            <p class="v-status" id="v-project">Proposta de TCR em desenvolvimento</p>
+            <h2>Registros clínicos,<br><strong>cuidado em equipe.</strong></h2>
+            <p class="v-description">O Equipe 027 é uma proposta de Trabalho de Conclusão de Residência (TCR) para apoiar o registro multiprofissional na Atenção Primária à Saúde.</p>
+            ${viva?.visual() || ''}
+          </section>
+      <section class="login-access" aria-labelledby="login-title"><form class="login-card" id="login"><h1 id="login-title">${passwordMode ? "Defina sua senha" : recoveryMode ? "Recupere seu acesso" : "Acesse sua conta"}</h1><p class="muted">${passwordMode ? "Escolha uma senha exclusiva, com pelo menos 12 caracteres." : recoveryMode ? "Receba um link no seu e-mail cadastrado." : "Use o nome de usuário recebido no convite."}</p>${passwordMode ? "" : recoveryMode ? '<label>E-mail de recuperação<input name="email" type="email" autocomplete="email" required></label>' : '<label>Usuário<input name="username" autocomplete="username" placeholder="Seu usuário" required></label>'}${recoveryMode ? "" : `<label>${passwordMode ? "Nova senha" : "Senha"}<input name="password" type="password" autocomplete="${passwordMode ? "new-password" : "current-password"}" ${passwordMode ? 'minlength="12"' : ""} required></label>`}${passwordMode ? '<label>Confirme a senha<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label>' : ""}<p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p><p id="error" class="error" role="status" aria-live="polite"></p><button class="primary" type="submit">${passwordMode ? "Salvar senha" : recoveryMode ? "Enviar link" : "Entrar"}</button><button id="access-secondary" type="button">${passwordMode ? "Cancelar e sair" : recoveryMode ? "Voltar ao login" : "Esqueci minha senha"}</button><p class="login-note">Acesso por convite. Os rascunhos são temporários. Recarregar ou fechar esta página apaga o preenchimento.</p></form></section></div></div></main>`;
+    viva?.bindTheme(document.getElementById('v-theme'));
+    if (mode !== "login" || window.matchMedia?.("(min-width: 900px)").matches) {
+      document.querySelector("#login input")?.focus({preventScroll:true});
+    }
     syncConnectionStatus();
     message(notice, state);
     document.querySelector("#access-secondary").onclick = () => {
       if (busy) return;
       if (passwordMode) return signOut();
       screen(recoveryMode ? "login" : "recovery");
+      document.querySelector("#login input")?.focus();
     };
     document.querySelector("#login").onsubmit = async (event) => {
       event.preventDefault();

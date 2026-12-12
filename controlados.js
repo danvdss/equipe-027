@@ -82,10 +82,8 @@
   function buildLegend(){
     for (const code of COLORS) {
       const el = div("div","legend-item");
-      el.style.setProperty("--tone",({
-        a:"#f6ca63",b:"#77b9fa",b2:"#98a5ff",rce:"#e8eef9",
-        especial:"#c8aaff",simples:"#8ce0c0",controle:"#9baac2",proscrito:"#ff9a9e"
-      })[code]);
+      const tones={a:"amber",b:"blue",b2:"b2",rce:"paper",especial:"special",simples:"green",controle:"gray",proscrito:"red"};
+      el.style.setProperty("--tone", "var(--"+tones[code]+")");
       el.append(div("strong","",TYPE[code].legend),div("small","",TYPE[code].subtitle));
       $("legend").append(el);
     }

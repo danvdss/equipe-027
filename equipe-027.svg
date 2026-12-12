@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Equipe 027</title>
-  <rect width="64" height="64" rx="15" fill="#163e3e"/>
-  <g fill="none" stroke="#a4e5d9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 43V29a17 17 0 0 1 17-17h14"/>
-    <path d="M22 48V31a9 9 0 0 1 9-9h17"/>
-    <path d="M33 51V37a4 4 0 0 1 4-4h14"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><title>Equipe 027</title><path fill="#06a69d" d="M3 5h8c11 0 17 7 17 18v17h-6C9 40 3 31 3 21Z"/><path fill="#57dcc1" d="M41 5h-7C22 5 16 14 16 26v14h7c11 0 18-9 18-19Z"/><path fill="#007571" d="M22 9Q14 15 16 39h12Q30 16 22 9"/></svg>

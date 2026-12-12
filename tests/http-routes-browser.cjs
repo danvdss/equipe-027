@@ -6,14 +6,14 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const {once} = require("node:events");
 const {gzipSync} = require("node:zlib");
-const mime = {".js":"application/javascript",".css":"text/css",".html":"text/html",".json":"application/json"};
+const mime = {".woff2":"font/woff2",".svg":"image/svg+xml",".js":"application/javascript",".css":"text/css",".html":"text/html",".json":"application/json"};
 async function main() {
   if (!process.env.E027_MEASURE_REV) throw Error("Set E027_MEASURE_REV to the measured revision label.");
   const served=[];
   const server = http.createServer(async (req,res) => {
     const pathname = new URL(req.url,"http://localhost").pathname;
     const file = pathname === "/" ? "index.html" : pathname.slice(1);
-    if (!/^(ot-embedded\/)?[\w.-]+\.(js|css|html|json)$/.test(file)) {res.writeHead(404).end();return;}
+    if (!/^(ot-embedded\/)?[\w.-]+\.(js|css|html|json|woff2|svg)$/.test(file)) {res.writeHead(404).end();return;}
     try {
       const content = gzipSync(await fs.readFile(file));
       res.writeHead(200, {"content-type":mime[path.extname(file)],"content-encoding":"gzip","content-length":content.length,"cache-control":"no-store"});

@@ -7,6 +7,9 @@ for(const w of [390,1440,320,768,1024,360]){
  p.setDefaultTimeout(4000);
  await p.goto(require('url').pathToFileURL(path.resolve(process.argv[2]||'Equipe027-Viva.html')).href);
  await p.evaluate(()=>document.fonts.ready);
+ assert(await p.locator('#v-project').isVisible());
+ assert.equal(await p.locator('input:enabled').count(),0);
+ await p.click('#demo-open');
  await p.waitForTimeout(850);
  assert.equal(await p.locator('.module-card').count(),14);
  if(w===1440||w===390)await p.screenshot({path:'painel-'+w+'.png'});

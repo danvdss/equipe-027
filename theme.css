@@ -1,6 +1,6 @@
 /* Palette for the clinical workspace and the prescription controls. */
 @media screen {
-  :root {
+  :root, #ot-embedded-root > .projeto-to-host[data-theme="dark"] {
     --ui-page: #10171e;
     --ui-card: #1a252f;
     --ui-surface: #24333f;

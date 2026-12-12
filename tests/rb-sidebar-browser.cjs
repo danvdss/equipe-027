@@ -6,7 +6,9 @@ const p=await browser.newPage({viewport:{width,height:900},reducedMotion:motion}
 await p.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname==='equipe.test'?r.fulfill({path:path.join(process.cwd(),u.pathname.slice(1)||'index.html')}):r.abort();});
 await p.goto('http://equipe.test');await p.evaluate('logged=true;render()');
 const toggle=p.locator('.sidebar-toggle'), nav=p.locator('.main-nav'), main=p.locator('#workspace-main');
-if(width<1101){assert.equal(await toggle.isVisible(),false);assert.equal(await p.locator('#module-menu').isVisible(),true);}
+if(width<1101){assert.equal(await toggle.isVisible(),false);assert.equal(await p.locator('.v-dock [data-jump=search]').isVisible(),true);
+await p.evaluate('navigate("general")');
+assert.equal(await p.locator('#module-menu').isVisible(),true);}
 else{
 await p.evaluate('navigate("general")');const field=p.locator('#output');
 await field.fill('Texto manual ficticio');await field.evaluate(e=>window.__draftNode=e);

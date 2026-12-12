@@ -1,12 +1,8 @@
-@font-face{font-family:Manrope;src:url(manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
 @media screen{
-:root{--ui-font:Manrope,system-ui,sans-serif;--v-teal:#007e78;--v-solid:#007871;--v-on:#fff;--v-shadow:0 14px 45px #064c5010,0 3px 8px #064c5007}
-:root:not(.v-night){color-scheme:light;--ui-page:#f4f9f9;--ui-card:#fff;--ui-text:#162f39;--ui-muted:#506771;--ui-surface:#f2f7f8;--ui-line:#d4e3e6;--ui-control:#70868d;--ui-hover:#e3f4f0;--ui-field:white;--ui-action:#d7f5ef;--ui-action-hover:#c6eee9;--ui-brand:#006963;--ui-focus:#0758c1;--ui-error:#a52043;--ui-error-bg:#ffedf2;--ui-warning:#804500;--ui-warning-bg:#fff3d9;--ui-shadow:var(--v-shadow)}
-:root.v-night{color-scheme:dark;--v-teal:#66e4cf;--v-solid:#8be8d9;--v-on:#102a28}
 body{font-family:var(--ui-font);color:var(--ui-text)}
-body:is([data-view=home],[data-view=welcome]){background:var(--ui-card)}
+body[data-view=home]{background:var(--ui-card)}
 body[data-view=home] :is(.main-nav,.mobile-nav),.v-dock,.v-notice{display:none}
-body[data-view=home] #workspace-main{margin:0 auto;max-width:1248px;padding:0 36px 64px}
+body[data-view=home] #app #workspace-main{margin:0 auto;max-width:1248px;padding:0 36px 64px}
 body .top{background:var(--ui-card);padding-inline:max(4vw,calc(50vw - 588px));height:78px;border-bottom:1px solid var(--ui-line);gap:15px}
 body .logo{flex-shrink:0;letter-spacing:0}
 .v-brand{display:inline-flex;align-items:center;gap:.22em;letter-spacing:-.055em;white-space:nowrap;font-size:24px;line-height:1.2;font-weight:800;text-transform:none;color:var(--ink)}
@@ -20,8 +16,8 @@ body .logo{flex-shrink:0;letter-spacing:0}
 .top #new-encounter{border:1px solid var(--ui-line);color:var(--ui-brand)}
 #v-theme{width:44px;padding:10px}
 #v-theme svg,.v-hero button svg,.v-dock svg,.v-fast button>svg{width:21px;height:21px;flex-shrink:0}
-.v-start{max-width:1248px;margin:auto;padding:36px}
-.v-start .v-hero{min-height:72vh}
+
+
 .v-hero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:20px;padding:30px 0 18px;scroll-margin-top:90px}
 .v-kicker{color:var(--v-teal);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;gap:10px}
 .v-kicker:before{content:"";background:var(--v-teal);width:28px;height:2px}
@@ -43,7 +39,7 @@ body .logo{flex-shrink:0;letter-spacing:0}
 .v-orbit:after{left:82%;top:87%;background:#ffa64f}
 .v-dots{inset:9% 6% 62% 75%;background:radial-gradient(circle,#0caa9c66 1.4px,transparent 1.6px) 0 0/12px 12px}
 .v-window,.v-float{background:var(--card);box-shadow:0 18px 50px #064c5021,0 3px 8px #064c500a;border:1px solid var(--ui-line)}
-.v-window{inset:14% 17% 15% 19%;border-radius:1.3em;overflow:hidden;transform:perspective(900px) rotateY(-9deg) rotateZ(-4deg);animation:v-entry .55s both}
+.v-window{inset:14% 17% 15% 19%;border-radius:1.3em;overflow:hidden;transform:perspective(900px) rotateY(-9deg) rotateZ(-4deg);animation:v-entry var(--v-art-time) both}
 .v-winbar{padding:.85em 1.15em;border-bottom:1px solid var(--ui-line);gap:.36em}
 .v-winbar .v-brand{font-size:.92em;margin-right:auto}
 .v-winbar i{display:block;width:.5em;height:.5em;border-radius:50%;background:#39c8b2}
@@ -59,7 +55,7 @@ body .logo{flex-shrink:0;letter-spacing:0}
 .v-note i{display:block;border-radius:6px;height:.36em;background:var(--ui-line);margin-top:.5em}
 .v-note i:last-child{width:66%}
 .v-chip{gap:.5em;font-size:.78em;margin-top:1em;color:var(--ui-brand);font-weight:700}
-.v-float{gap:.85em;padding:1em;border-radius:1.25em;font-size:.9em;font-weight:800;animation:v-in .48s .1s backwards}
+.v-float{gap:.85em;padding:1em;border-radius:1.25em;font-size:.9em;font-weight:800;animation:v-in var(--v-float-time) .1s backwards}
 .v-float small{margin-top:.4em;color:var(--ui-muted);gap:.3em;font-weight:600}
 .v-float em,.v-fast em{justify-content:center;width:3em;height:3em;border-radius:1em;background:#d3f9f2;color:#007572;flex-shrink:0}
 .v-f1{right:0;top:25%}
@@ -122,7 +118,7 @@ body .session button{white-space:normal}
 .v-hero button{font-size:14px;min-height:46px;padding:10px 14px}
 .v-hero button kbd,.v-nav{display:none}
 #workspace-main .cards{grid-template-columns:1fr 1fr}
-body[data-view=home] #workspace-main{padding:0 24px 110px}
+body[data-view=home] #app #workspace-main{padding:0 24px 110px}
 .v-dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0d46480a}
 .v-dock button{flex-direction:column;gap:4px;font-size:11px;padding:6px 0;min-height:50px}
 .v-dock button:first-child{color:var(--v-teal);font-weight:800}
@@ -145,7 +141,7 @@ body .top #new-encounter{max-width:110px;line-height:1.15;padding:5px}
 .v-actions svg{width:17px!important}
 .v-art{width:min(86%,340px);margin:4px auto 0;font-size:clamp(8px,2.4vw,10px)}
 .v-window{inset:10% 15% 11%}
-body[data-view=home] #workspace-main{padding:0 15px 108px}
+body[data-view=home] #app #workspace-main{padding:0 15px 108px}
 .v-fast{padding:5px;gap:3px;border-radius:18px}
 .v-fast button{gap:8px;padding:10px 6px;font-size:13px}
 .v-fast button em{width:36px;height:36px;border-radius:12px}
@@ -226,4 +222,120 @@ body .module-dialog .row-title{align-items:center}
 body .module-dialog .row-title button{min-height:44px}
 body .module-choice button{min-height:48px}
 #workspace-main .cards .card.module-card strong{font-size:16px}
+}
+
+/* Entrada institucional e recuperação. O formulário permanece acessível durante a animação. */
+@media screen {
+  .modern-login {
+    display:block;
+    min-height:100svh;
+    padding:0 clamp(20px,5vw,84px);
+    background-color:var(--ui-page);
+    background-image:radial-gradient(ellipse at 27% 78%,#16cdbb1a,transparent 50%),
+      radial-gradient(ellipse at 100% 0%,#50bedd12,transparent 45%);
+    overflow:visible;
+  }
+  .v-entry {max-width:1160px;margin:auto}
+  .v-mast {display:flex;align-items:center;justify-content:space-between;min-height:92px;border-bottom:1px solid var(--line)}
+  .v-mast #v-theme {display:grid;place-items:center;border-radius:50%;background:var(--card);color:var(--ui-brand);border-color:var(--line)}
+  .access-layout {
+    display:grid;grid-template-columns:minmax(0,1.18fr) minmax(350px, .96fr);
+    gap:clamp(44px,6vw,104px);align-items:center;min-height:calc(100svh - 92px);
+    padding:clamp(32px,5vh,72px) 0;
+  }
+  .v-about .v-status {
+    font-size:13px;font-weight:750;line-height:1.45;color:var(--ui-brand);margin:0;
+    border-radius:36px;background:var(--ui-action);padding:9px 15px;
+    display:inline-flex;align-items:center;gap:9px;
+  }
+  .v-status:before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--v-teal)}
+  .v-about h2 {font:500 clamp(38px,4.2vw,63px)/1.08 var(--ui-font);letter-spacing:-.055em;margin:20px 0 16px;color:var(--ink)}
+  .v-about h2 strong {color:var(--v-teal);font-weight:800}
+  .v-description {font-size:clamp(15px,1.2vw,18px);line-height:1.65;max-width:54ch;color:var(--muted);margin:0}
+  .v-about .v-art {width:min(100%,500px);margin:10px auto -10px;font-size:clamp(10px,1.02vw,13px)}
+  .modern-login .login-access {width:100%;min-width:0}
+  .modern-login .login-card {
+    border:1px solid var(--line);border-radius:30px;background:var(--card);
+    padding:clamp(26px,3.4vw,48px);text-align:left;box-shadow:0 24px 80px #043c4712,0 5px 14px #043c4706;
+  }
+  .modern-login .login-card h1 {font-size:clamp(25px,2.5vw,34px);margin:0 0 8px;line-height:1.2;letter-spacing:-.045em;font-weight:800;color:var(--ink)}
+  .modern-login .login-card>.muted {font-size:15px;margin:0 0 26px}
+  .modern-login .login-card label {color:var(--ink);font-size:14px;font-weight:700;margin-bottom:16px}
+  .modern-login .login-card input {color:var(--ink);background:var(--ui-field);border-radius:13px;min-height:50px;padding:12px 15px;font-size:16px;font-weight:500}
+  .modern-login .login-card input:focus {border-color:var(--focus);box-shadow:none}
+  .modern-login .login-card button {display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:30px;font-size:15px;font-weight:750}
+  .modern-login .login-card .primary {margin-top:8px;min-height:52px}
+  .modern-login .login-card .primary:hover {box-shadow:0 6px 20px #0078712b}
+  .modern-login .login-card #access-secondary {color:var(--ui-brand);border:0;background:none}
+  .modern-login .login-card #access-secondary:hover {background:var(--ui-surface);text-decoration:underline}
+  .modern-login .login-card .login-note {display:block;border-color:var(--line);margin-top:12px;padding-top:18px;font-size:13px;color:var(--muted)}
+  .modern-login #error:not(:empty) {font-size:14px;margin:10px 0 16px}
+  .heading h1 {display:flex;align-items:center;gap:12px}
+  .v-badge {display:inline-grid;place-items:center;flex:none;background:var(--ui-action);color:var(--ui-brand);border-radius:14px;width:44px;height:44px}
+  .v-badge svg {width:25px;height:25px}
+  .main-nav button.active svg {color:var(--v-teal)}
+  .v-hero,.v-filters button,.v-fast button,.cards button {scroll-margin-block:100px}
+  body[data-view=home] .v-hero {background-color:var(--ui-card)}
+  body[data-view=home] #workspace-main:not(.v-arrive) .v-art * {animation:none}
+  body .module-dialog .module-choice button[aria-current=page] {color:var(--ui-brand)}
+  body .v-filters button {position:relative}
+  .v-filters button[aria-pressed=true]::after {position:absolute;content:"";height:2px;left:32%;right:32%;bottom:5px;background:currentColor;border-radius:4px}
+}
+@media screen and (max-width:880px) {
+  .modern-login {padding:0 16px 28px}
+  .v-entry {max-width:510px}
+  .v-mast {min-height:68px}
+  .access-layout {grid-template-columns:minmax(0,1fr);padding:22px 0 0;gap:18px;min-height:0}
+  .v-about h2,.v-about .v-art {display:none}
+  .v-about .v-status {font-size:12px;padding:7px 11px}
+  .v-description {font-size:14px;margin-top:10px;line-height:1.5}
+  .modern-login .login-card {padding:24px 20px;border-radius:22px}
+  .modern-login .login-card>.muted {font-size:14px;margin-bottom:18px}
+  .modern-login .login-card label {margin-bottom:12px}
+  .v-badge {height:32px;width:32px;border-radius:10px}
+  .v-badge svg {width:19px;height:19px}
+  .heading h1 {gap:8px}
+}
+@media screen and (max-width:380px) {
+  .modern-login {padding-inline:12px}
+  .modern-login .login-card {padding:20px 16px}
+  .modern-login .login-card h1 {font-size:23px}
+  .v-mast .v-brand {font-size:20px}
+  .v-badge {display:none}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .v-mast .v-brand svg path {transform-origin:50% 100%;animation:v-leaf var(--v-art-time) var(--ui-motion-enter) backwards}
+  .v-mast .v-brand svg path:nth-child(2) {animation-delay:65ms}
+  .v-status:before {animation:v-signal var(--v-art-time) ease-out}
+  .v-arrive .v-fast em,.module-enter .v-badge svg,.main-nav button.active svg {animation:v-icon var(--v-route-time) var(--ui-motion-enter) backwards}
+  .v-arrive .v-fast button:nth-child(2) em {animation-delay:var(--v-step)}
+  .v-arrive .v-fast button:nth-child(3) em {animation-delay:calc(2 * var(--v-step))}
+  .v-arrive .v-fast button:nth-child(4) em {animation-delay:calc(3 * var(--v-step))}
+  .module-enter ~ .workspace #clinical > .panel, .module-enter ~ .workspace .result > .panel, .module-enter ~ .panel {
+    animation:v-surface var(--ui-motion-panel) var(--ui-motion-ease);
+  }
+  .v-filters [aria-pressed=true]::after {animation:v-rule var(--ui-motion-panel) var(--ui-motion-enter)}
+  .cards:not(.dashboard-enter) .module-card.v-filtered, #clinical .section-toggle[aria-expanded=true]+.section-body:not([hidden]) {
+    animation:v-reveal var(--ui-motion-standard) var(--ui-motion-ease);
+  }
+  #quickexam .qe-record, .favorite-modules [data-fav-nav],.module-dialog .module-choice:focus-within svg {
+    animation:v-reveal var(--ui-motion-fast) ease-out;
+  }
+  .section-toggle::before {transition:transform var(--ui-motion)}
+  #v-theme svg {animation:v-icon var(--ui-motion-panel) var(--ui-motion-enter)}
+  .v-hero button:active,.v-fast button:active em {transform:scale(.97)}
+  @keyframes v-leaf {from{opacity:.45;transform:rotate(-16deg) scale(.6)}}
+  @keyframes v-signal {from{box-shadow:0 0 0 0 #09b79570}to{box-shadow:0 0 0 10px #09b79500}}
+  @keyframes v-icon {from{opacity:.65;transform:translateY(var(--v-rise)) scale(.86) rotate(-8deg)}}
+  @keyframes v-rule {from{transform:scaleX(.05)}}
+  @keyframes v-reveal {from{opacity:.82}}
+  @keyframes v-surface {from{border-color:var(--v-teal)}}
+}
+@media (prefers-reduced-motion:reduce),(forced-colors:active) {
+  .v-hero button:is(:hover,:focus-visible),.v-fast button:is(:hover,:focus-visible)>svg {transform:none}
+  .v-art *,.v-fast *, .v-hero button {animation:none!important;transition:none!important}
+}
+@media (forced-colors:active){
+  .modern-login .login-card button,.v-filters button[aria-pressed=true]{border:2px solid ButtonText}
+  .v-art {display:none}
 }

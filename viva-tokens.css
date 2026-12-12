@@ -1,0 +1,7 @@
+@font-face{font-family:Manrope;src:url(manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@media screen{
+:root{--ui-font:Manrope,system-ui,sans-serif;--v-teal:#007e78;--v-solid:#007871;--v-on:#fff;--v-shadow:0 14px 45px #064c5010,0 3px 8px #064c5007}
+:root:not(.v-night){color-scheme:light;--ui-page:#f4f9f9;--ui-card:#fff;--ui-text:#162f39;--ui-muted:#506771;--ui-surface:#f2f7f8;--ui-line:#d4e3e6;--ui-control:#70868d;--ui-hover:#e3f4f0;--ui-field:white;--ui-action:#d7f5ef;--ui-action-hover:#c6eee9;--ui-brand:#006963;--ui-focus:#0758c1;--ui-error:#a52043;--ui-error-bg:#ffedf2;--ui-warning:#804500;--ui-warning-bg:#fff3d9;--ui-shadow:var(--v-shadow)}
+:root.v-night{color-scheme:dark;--v-teal:#66e4cf;--v-solid:#8be8d9;--v-on:#102a28}
+ :root{--v-art-time:550ms;--v-float-time:480ms;--v-route-time:280ms;--v-step:32ms;--v-rise:6px}
+}
