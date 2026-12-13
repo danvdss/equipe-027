@@ -1400,7 +1400,17 @@ function mountMobileNavigation() {
     search.focus();
   };
   dialog.addEventListener('close',()=>{
-    if(dialog.isConnected && previousFocus?.isConnected && !dialog.open)previousFocus.focus();
+    if (dialog.open) return; // Um evento de fechamento anterior pode chegar após a reabertura.
+    if (dialog.isConnected) {
+      let target = previousFocus;
+      // Organizar é recriado ao alterar a lista. O último item pode ocultar a seção.
+      if (target?.hasAttribute('data-organize')) {
+        target = [...app.querySelectorAll('[data-organize], [data-jump="fav"]')]
+          .filter(button => button.getClientRects().length)
+          .sort((a,b) => Number(b.hasAttribute('data-organize')) - Number(a.hasAttribute('data-organize')))[0];
+      }
+      if (target?.isConnected) target.focus();
+    }
     previousFocus=null;
   });
   dialog.addEventListener('keydown',event=>{

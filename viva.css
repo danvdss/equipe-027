@@ -264,6 +264,15 @@ body .module-choice button{min-height:48px}
   .modern-login .login-card input {color:var(--ink);background:var(--ui-field);border-radius:13px;min-height:50px;padding:12px 15px;font-size:16px;font-weight:500}
   .modern-login .login-card input:focus {border-color:var(--focus);box-shadow:none}
   .modern-login .login-card button {display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:30px;font-size:15px;font-weight:750}
+  .modern-login .password-field {position:relative;display:flow-root;margin:0 0 16px}
+  .modern-login .password-field label {margin:0}
+  .modern-login .password-field input {padding-right:54px;margin-bottom:0}
+  .modern-login .password-field input::-ms-reveal {display:none}
+  .modern-login .password-field button {
+    position:absolute;bottom:3px;right:4px;width:44px;height:44px;min-height:44px;
+    color:var(--ui-brand);background:transparent;border:0;padding:0;margin:0;box-shadow:none
+  }
+  .modern-login .password-field button:hover {background:var(--ui-hover)}
   .modern-login .login-card .primary {margin-top:8px;min-height:52px}
   .modern-login .login-card .primary:hover {box-shadow:0 6px 20px #0078712b}
   .modern-login .login-card #access-secondary {color:var(--ui-brand);border:0;background:none}
@@ -291,7 +300,7 @@ body .module-choice button{min-height:48px}
   .v-description {font-size:14px;margin-top:10px;line-height:1.5}
   .modern-login .login-card {padding:24px 20px;border-radius:22px}
   .modern-login .login-card>.muted {font-size:14px;margin-bottom:18px}
-  .modern-login .login-card label {margin-bottom:12px}
+  .modern-login .login-card>label,.modern-login .password-field {margin-bottom:12px}
   .v-badge {height:32px;width:32px;border-radius:10px}
   .v-badge svg {width:19px;height:19px}
   .heading h1 {gap:8px}

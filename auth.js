@@ -39,6 +39,44 @@ const Access = (() => {
     else delete el.dataset.state;
     el.textContent = text;
   }
+  function protectPasswords(form) {
+    for (const input of form.querySelectorAll('input[type="password"]')) {
+      const label = input.closest("label");
+      const field = document.createElement("div");
+      field.className = "password-field";
+      label.before(field);
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      input.id = "access-" + input.name;
+      input.spellcheck = false;
+      input.autocapitalize = "none";
+      toggle.setAttribute("aria-controls", input.id);
+      const name = input.name === "confirmation" ? "confirmação da senha" : "senha";
+      function show(visible) {
+        input.type = visible ? "text" : "password";
+        toggle.title = (visible ? "Ocultar " : "Mostrar ") + name;
+        toggle.setAttribute("aria-label", toggle.title);
+        toggle.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>${visible ? '<path d="M3 3L21 21"/>' : ''}</svg>`;
+      }
+      field.append(label, toggle);
+      toggle.onmousedown = event => { if (document.activeElement === input) event.preventDefault(); };
+      toggle.onclick = () => {
+        if (!field.contains(document.activeElement)) toggle.focus();
+        show(input.type === "password");
+      };
+      field.addEventListener("focusout", event => {
+        if (!field.contains(event.relatedTarget)) show(false);
+      });
+      input.addEventListener("remask", () => show(false));
+      form.addEventListener("submit", () => show(false));
+      show(false);
+    }
+  }
+  window.addEventListener("blur", () => {
+    document.querySelectorAll("#login .password-field input[type=text]").forEach(input => {
+      input.dispatchEvent(new Event("remask"));
+    });
+  });
   function screen(mode = "login", notice = "", state = "error") {
     discardEmbeddedTO();
     destroyReceituario();
@@ -57,6 +95,7 @@ const Access = (() => {
             ${viva?.visual() || ''}
           </section>
       <section class="login-access" aria-labelledby="login-title"><form class="login-card" id="login"><h1 id="login-title">${passwordMode ? "Defina sua senha" : recoveryMode ? "Recupere seu acesso" : "Acesse sua conta"}</h1><p class="muted">${passwordMode ? "Escolha uma senha exclusiva, com pelo menos 12 caracteres." : recoveryMode ? "Receba um link no seu e-mail cadastrado." : "Use o nome de usuário recebido no convite."}</p>${passwordMode ? "" : recoveryMode ? '<label>E-mail de recuperação<input name="email" type="email" autocomplete="email" required></label>' : '<label>Usuário<input name="username" autocomplete="username" placeholder="Seu usuário" required></label>'}${recoveryMode ? "" : `<label>${passwordMode ? "Nova senha" : "Senha"}<input name="password" type="password" autocomplete="${passwordMode ? "new-password" : "current-password"}" ${passwordMode ? 'minlength="12"' : ""} required></label>`}${passwordMode ? '<label>Confirme a senha<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label>' : ""}<p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p><p id="error" class="error" role="status" aria-live="polite"></p><button class="primary" type="submit">${passwordMode ? "Salvar senha" : recoveryMode ? "Enviar link" : "Entrar"}</button><button id="access-secondary" type="button">${passwordMode ? "Cancelar e sair" : recoveryMode ? "Voltar ao login" : "Esqueci minha senha"}</button><p class="login-note">Acesso por convite. Os rascunhos são temporários. Recarregar ou fechar esta página apaga o preenchimento.</p></form></section></div></div></main>`;
+    protectPasswords(document.querySelector("#login"));
     viva?.bindTheme(document.getElementById('v-theme'));
     if (mode !== "login" || window.matchMedia?.("(min-width: 900px)").matches) {
       document.querySelector("#login input")?.focus({preventScroll:true});
