@@ -1287,3 +1287,35 @@ test('pagehide remove prévia de impressão, rascunho, histórico e texto manual
  assert.equal(doc.querySelector('.clinical-print, .document-tools, #output'),null);
  assert.ok(![doc.body.textContent,JSON.stringify(w.localStorage),JSON.stringify(w.sessionStorage)].some(s=>s.includes(marker)));
 });
+
+test('jornada de todos os editores: cópia literal, cancelamento, rascunhos, histórico e troca de atendimento',async t=>{
+ const {run,w,set,answer}=setup(t);
+ const modules=['general','has','dm','both','lab','renewal','prenatal','child','cervical','diu','implante','occupational'];
+ const view=()=>w.document.querySelector('#output');
+ const marker=id=>'Relato fictício de '+id+' — 0,5 < 1.\n\nSegunda linha: não confirmado.';
+ for(const id of modules){
+   run('navigate('+JSON.stringify(id)+')');
+   if(id==='lab')set('labMode','solicitacao');
+   assert.doesNotMatch(view().value,/Relato fictício de/,id);
+   view().value=marker(id);
+   view().dispatchEvent(new w.Event('input',{bubbles:true}));
+   run('LiveReview.update()');
+   const resume=run('LiveReview.resume()');
+   answer('Manter minha edição');await resume;
+   assert.equal(view().value,marker(id),id);
+   await run('Flow.copyCurrent()');assert.equal(w.copied,marker(id),id);
+ }
+ assert.equal(run('history.length'),modules.length);
+ run("navigate('home')");
+ for(const id of modules){
+   run('navigate('+JSON.stringify(id)+')');
+   assert.equal(view().value,marker(id),id);
+   assert.equal(view().dataset.manual,'true');
+ }
+ const end=run('Flow.end(false)');answer('Iniciar novo atendimento');await end;
+ assert.equal(run('history.length+Object.keys(drafts).length'),0);
+ for(const id of modules){
+   run('navigate('+JSON.stringify(id)+')');
+   assert.doesNotMatch(view().value,/Relato fictício de/,id);
+ }
+});

@@ -67,3 +67,12 @@ test("GitHub Pages workflow includes the bundle and the original E027 assets", (
   assert.match(workflow, /actions\/deploy-pages@v4/);
   assert.doesNotMatch(workflow, /PROJETO_TO_TOKEN|PRIVATE_KEY|service_role/i);
 });
+
+test("verificação do Pages rejeita CSS diferente do pacote preparado",()=>{
+  const {checkStyle}=require('./smoke-pages.cjs');
+  const manifest=require('./scripts/css-release.json');
+  for(const file of fs.readdirSync('.').filter(file=>file.endsWith('.css'))){
+    assert.ok(manifest[file]);
+    assert.throws(()=>checkStyle(file,Buffer.from('divergente')),/CSS de publicação divergente/);
+  }
+});
