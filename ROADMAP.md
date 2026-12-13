@@ -547,3 +547,11 @@ Revisados os fluxos de conduta dos editores clínicos do host. A [matriz por ate
 - A data do atendimento segue a mesma validação de calendário das demais datas. A comparação cronológica considera apenas pares válidos e ativos. Ao alternar para coleta sem amostra, os dados de envio permanecem no rascunho e saem da prévia e dos alertas.
 - Evidência em quality.test.cjs. Os dois novos testes falharam na base b21cb34 e passaram após a correção. Suíte local com 184/184, npm run check e npm run verify:to aprovados. Ensaio local no Chromium em 320, 390 e 1440 px confirmou a troca de situação da coleta e a recuperação da data sem transbordamento horizontal.
 - Permanecem pendentes a revisão profissional, as demais combinações do corpus e a avaliação em dispositivos físicos.
+
+### 13/12/2026 — Fases 1 e 2 · Revisão por teclado e fidelidade das condutas
+
+- Em atendimento geral, HAS, DM, HAS+DM e pré-natal, o conflito de encaminhamento aponta para a opção selecionada. Corrigir ou desfazer preserva as outras ações. O teste tests/revisao-browser.cjs foi incluído no fluxo de integração e confere o foco com Enter em 320, 360, 390, 768, 1024 e 1440 px.
+- Em atendimento geral e nos três módulos de condições crônicas, orientar o retorno e agendá-lo podem coexistir. Um retorno isolado também gera texto, sem repetir a mesma orientação.
+- Renovação usa as mesmas verificações por medicamento na prévia e na composição final. A data fica a conferir quando não há item completo confirmado ou a cronologia é inválida. Anotações sem resultado permanecem na cópia e não indicam uma decisão.
+- Puericultura sinaliza datas de coleta ou resultado incompatíveis com a situação do teste do pezinho. No pré-natal, o formulário já desativava os campos ocultos do Protege. A composição parcial agora também ignora datas inativas recebidas diretamente e identifica datas posteriores à consulta para conferência.
+- Validação local com dados fictícios. Sete testes adicionais em quality.test.cjs, 191/191 no total, 38 arquivos verificados e pacote de TO conferido. Chromium aprovou revisão por teclado, QuickExam, Viva e fidelidade dos documentos. A avaliação assistencial, os leitores de tela e o uso em aparelhos físicos continuam pendentes.

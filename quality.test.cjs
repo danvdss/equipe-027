@@ -1110,3 +1110,95 @@ test('cervical: datas impossíveis não geram alertas cronológicos espúrios',t
   assert.deepEqual(keys({...sample,cxStatus:'Não realizada',cxDate:'2024-02-30',cxDispatchDate:'1899-01-01'}),[]);
   assert.deepEqual(keys({cxPrevious:'Nunca realizado',cxPreviousDate:'2024-01-01'}),[['cxPrevious','cxPreviousDate']]);
 });
+
+test('encaminhamento divergente só oferece correção da seleção envolvida e permite desfazer',t=>{
+ const {run,w,set}=setup(t);
+ const doc=w.document;
+ for(const [module,other] of [['general','Exames solicitados'],['has','Retorno orientado'],['dm','Acompanhamento mantido'],['both','Reavaliação orientada'],['prenatal','Caderneta da gestante atualizada']]){
+   run("navigate('"+module+"')");
+   const pick=v=>doc.querySelector('#clinical input[value="'+v+'"]');
+   const unrelated=pick(other), referral=pick('Encaminhamento realizado');
+   unrelated.click();referral.click();set('referralStatus','Planejado');
+   run('LiveReview.update()');
+   const buttons=()=>[...doc.querySelectorAll('#live-issues button')];
+   const clear=buttons().filter(b=>b.textContent.startsWith('Desmarcar'));
+   assert.deepEqual(clear.map(b=>b.textContent),['Desmarcar “Encaminhamento realizado”'],module);
+   const jump=buttons().find(b=>b.textContent==='Ir ao campo: Encaminhamento realizado');
+   assert.ok(jump,module);jump.click();assert.equal(doc.activeElement,referral);
+   clear[0].click();assert.ok(unrelated.checked&&!referral.checked);
+   doc.querySelector('#live-status + button').click();
+   assert.ok(unrelated.checked&&referral.checked);
+ }
+});
+
+test('HAS, DM e atendimento geral preservam orientação e agendamento independentes',t=>{
+ const {run}=setup(t);
+ for(const module of ['general','has','dm','both']){
+   const data={[module==='general'?'c:actions':'c:returns']:['Retorno orientado'],followStatus:'Agendado',followDate:'2026-12-21'};
+   const compose=()=>run('compose('+JSON.stringify(data)+',"'+module+'")');
+   assert.match(compose(),/Orientado retorno[\s\S]*Retorno agendado para 21\/12\/2026/);
+   data.followStatus='Orientado';delete data.followDate;
+   assert.equal((compose().match(/Orientado retorno|Retorno orientado/g)||[]).length,1);
+ }
+});
+
+test('renovação preserva anotação sem desfecho, inclusive na cópia',async t=>{
+ const {run,w,set}=setup(t);run("navigate('renewal')");
+ set('req_1_name','Item fictício');set('req_1_newRegimen','Relato com 0,5 e <teste>');
+ run('LiveReview.update()');await run('Flow.copyCurrent()');
+ assert.match(w.copied,/Item fictício.*Relato com 0,5 e <teste>/);
+ assert.doesNotMatch(w.copied,/Prescrição renovada|Não realizada renovação/);
+ set('req_1_result','Não renovado');run('LiveReview.update()');
+ assert.equal(w.document.querySelector('#output').value.split('Relato com').length,2);
+});
+
+test('prévia da renovação só confirma data com item completo e cronologia válida',t=>{
+ const {run}=setup(t);
+ const base={medicalRequested:'Sim',medicalDone:'Sim',req_1_name:'Item A',req_1_result:'Renovado com alteração',req_1_newRegimen:'Texto A',recordDate:'2026-03-01',prescriptionDate:'2026-02-28'};
+ const preview=d=>run('compose('+JSON.stringify({...base,...d})+',"renewal",true)');
+ for(const change of [{req_1_newRegimen:''},{req_1_dose:'0'},{req_1_doseUnit:'UI'},{req_1_strengthUnit:'mg'},{req_1_name:'Insulina'},{prescriptionDate:'2026-03-02'},{prescriptionDate:'2026-02-29'}]){
+   const out=preview(change);
+   assert.match(out,/Data informada para prescrição \(a conferir\)/);
+   assert.doesNotMatch(out,/Data da prescrição renovada/);
+   if(!change.prescriptionDate)assert.doesNotMatch(out,/Renovada a prescrição de/);
+ }
+ assert.match(preview({req_2_name:'Item B',req_2_result:'Aguardando avaliação'}),/Data da prescrição renovada: 28\/02\/2026/);
+});
+
+test('puericultura sinaliza datas incompatíveis com a situação da triagem sem apagar o relato',t=>{
+ const {run}=setup(t);
+ const issues=d=>JSON.parse(run('JSON.stringify(ChildCare.issues('+JSON.stringify(d)+').map(i=>i.keys))'));
+ const dates={pcHeelDate:'2026-01-01',pcHeelReport:'2026-01-02'};
+ assert.deepEqual(issues({...dates,pcHeelStatus:'Não realizado'}),[['pcHeelStatus','pcHeelDate','pcHeelReport']]);
+ assert.deepEqual(issues({...dates,pcHeelStatus:'Aguardando resultado'}),[['pcHeelStatus','pcHeelReport']]);
+ assert.deepEqual(issues({...dates,pcHeelStatus:'Resultado apresentado'}),[]);
+ assert.deepEqual(issues({pcHeelStatus:'Aguardando resultado',pcHeelDate:dates.pcHeelDate}),[]);
+});
+
+test('pré-natal: prévia parcial respeita a situação do Protege nos dois trimestres',t=>{
+ const {run}=setup(t);
+ for(const n of [1,3]){
+   const key='protege'+n;
+   const data={visitDate:'2026-12-13',[key+'Date']:'2026-12-11',[key+'Other']:'Laudo fictício'};
+   const preview=status=>run('Prenatal.compose('+JSON.stringify({...data,[key+'Status']:status})+',true)');
+   for(const status of ['not','requested'])assert.doesNotMatch(preview(status),/11\/12\/2026|Laudo fictício/);
+   for(const status of ['collected','pending']){
+     assert.match(preview(status),/coleta em 11\/12\/2026/);
+     assert.doesNotMatch(preview(status),/Laudo fictício/);
+   }
+   assert.match(preview('available'),/coleta em 11\/12\/2026.*Laudo fictício/);
+   data[key+'Date']='2026-12-14';
+   assert.match(preview('available'),/data de coleta a conferir: 14\/12\/2026.*Laudo fictício/);
+ }
+});
+
+test('pré-natal: a troca de situação do Protege preserva o rascunho sem copiar dados inativos',async t=>{
+ const {run,set,w}=setup(t);run("navigate('prenatal')");
+ set('visitDate','2026-12-13');set('protege1Status','available');
+ set('protege1Date','2026-12-11');set('protege1Other','Laudo fictício');
+ set('protege1Status','requested');set('returnStatus','scheduled');
+ run('LiveReview.update()');await run('Flow.copyCurrent()');
+ assert.match(w.copied,/coleta solicitada/);assert.doesNotMatch(w.copied,/Laudo fictício|11\/12\/2026/);
+ set('protege1Status','available');run('LiveReview.update()');
+ assert.match(w.document.querySelector('#output').value,/coleta em 11\/12\/2026.*Laudo fictício/);
+});

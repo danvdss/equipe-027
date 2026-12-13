@@ -19,8 +19,10 @@ const LiveReview = (() => {
     if(d.pregnancyTest==='Positivo' && d.pregnancyAssessment==='Razoável certeza de ausência de gestação')add('Teste positivo e conclusão de ausência de gestação: revise os dois registros.', ['pregnancyTest','pregnancyAssessment']);
     if(d.renewDone==='Sim' && d.medicalDone!=='Sim')add('A renovação está confirmada sem avaliação médica realizada. Confira a avaliação ou altere a situação da renovação.', ['renewDone','medicalDone']);
     if(d.medicalRequested==='Não' && d.medicalDone==='Sim')add('A solicitação e a realização da avaliação médica estão incompatíveis. Revise essas etapas.', ['medicalRequested','medicalDone']);
-    if(d.referralStatus && d.referralStatus!=="Realizado" && [...(d['c:actions']||[]),...(d['c:returns']||[]),...(d['c:pnProcedures']||[])].includes("Encaminhamento realizado"))
-      add("Encaminhamento marcado como realizado e com situação diferente: confira as duas seleções.",["referralStatus","c:actions","c:returns","c:pnProcedures"]);
+    if(d.referralStatus && d.referralStatus!=="Realizado"){
+      const groups=['c:actions','c:returns','c:pnProcedures'].filter(k=>d[k]?.includes('Encaminhamento realizado'));
+      if(groups.length)add("Confira as situações incompatíveis do encaminhamento.",["referralStatus",...groups],[d.referralStatus,"Encaminhamento realizado"]);
+    }
     if(d.g && ((d.p && +d.p>+d.g)||(d.a && +d.a>+d.g)||(d.p&&d.a&&+d.p + +d.a > +d.g)))add('G/P/A incompatíveis: confira os números de gestações, partos e abortamentos.', ['g','p','a']);
     if(d.outcome==='Inserção concluída') {
       if(['Inserção adiada','Paciente optou por não prosseguir'].includes(d.plan))add('A inserção concluída contradiz o planejamento informado. Revise o resultado ou o planejamento.', ['outcome','plan']);
@@ -37,8 +39,7 @@ const LiveReview = (() => {
     }
     return issues;
   }
-  function focusField(key) {
-    const field=[...q('#clinical').elements].find(x=>x.name===key || x.name.startsWith(key+':'));
+  function focusField(field) {
     if(!field)return;
     Flow.view('form');
     for(let n=field;n&&n!==q('#clinical');n=n.parentElement){if(n.tagName==='DETAILS')n.open=true;if(n.classList?.contains('section-body'))n.hidden=false;}
@@ -113,9 +114,18 @@ const LiveReview = (() => {
       const item=document.createElement('div');item.className='live-issue';
       const message=document.createElement('p');message.textContent='Revisar: '+issue.message;item.append(message);
       for(const key of issue.keys){
-        const fields=[...form.elements].filter(x=>x.name===key||x.name.startsWith(key+':'));
-        fields.filter(x=>!issue.values.length||issue.values.includes(x.value)).forEach(x=>x.closest('label')?.classList.add('live-conflict'));
-        if(fields.length){const b=document.createElement('button');b.type='button';b.textContent='Ir ao campo: '+(rows.find(r=>r.key===key)?.label||fields[0].closest('label')?.childNodes[0]?.textContent||key);b.onclick=()=>focusField(key);item.append(b);}
+        const fields=[...form.elements].filter(x=>(x.name===key||x.name.startsWith(key+':'))&&!x.disabled&&x.type!=='hidden');
+        for(const field of fields){
+          const choice=field.type==='checkbox'||field.type==='radio';
+          if(choice&&(!field.checked||(issue.values.length&&!issue.values.includes(field.value))))continue;
+          const label=field.closest('label');
+          label?.classList.add('live-conflict');
+          const b=document.createElement('button');
+          b.type='button';
+          b.textContent='Ir ao campo: '+(choice?field.value:rows.find(r=>r.el===field)?.label||label?.childNodes[0]?.textContent||key);
+          b.onclick=()=>focusField(field);
+          item.append(b);
+        }
       }
       const candidates=rows.filter(r=>issue.keys.includes(r.key)&&r.el.type==='checkbox'&&(!issue.values.length||issue.values.includes(r.value)));
       for(const r of candidates){const b=document.createElement('button');b.type='button';b.textContent='Desmarcar “'+r.value+'”';b.onclick=()=>{r.el.checked=false;r.el.dispatchEvent(new Event('change',{bubbles:true}));update();const undo=document.createElement('button');undo.type='button';undo.textContent='Desfazer: '+r.value;undo.onclick=()=>{if(r.el.isConnected){r.el.checked=true;r.el.dispatchEvent(new Event('change',{bubbles:true}));update();}undo.remove();};q('#live-status').after(undo);};item.append(b);}

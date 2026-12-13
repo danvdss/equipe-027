@@ -235,14 +235,14 @@ const Notes = (() => {
     if(guides.length)guidance.push("Realizadas orientações sobre "+join(guides));
     else if(acts.includes("Orientações realizadas"))guidance.push("Realizadas orientações");
     if(all.includes("Reavaliação orientada"))guidance.push("Orientada reavaliação");
-    if(!d.followStatus&&all.includes("Retorno orientado"))guidance.push("Orientado retorno");
+    if(d.followStatus!=="Orientado"&&all.includes("Retorno orientado"))guidance.push("Orientado retorno");
     if(all.includes("Acompanhamento mantido"))followup.push("Mantido acompanhamento com a equipe");
     if(has("carePlan"))followup.push("Plano pactuado: "+d.carePlan);
     if(has("otherActions"))record.push(d.otherActions);
     const clinical=parts.join(" ");
     const blocks=Care.conductBlocks({performed,requests,medical,guidance,followup,record});
     if(blocks.length)parts.push(...blocks);
-    if (!parts.length)
+    if (!parts.length && !d.followStatus && !has("followDetails"))
       throw Error(
         "Preencha ou selecione ao menos uma informação do atendimento.",
       );

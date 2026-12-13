@@ -29,6 +29,7 @@ jobs:
           export E027_AXE="$NODE_PATH/axe-core/axe.min.js"
           node tests/quickexam-browser.cjs
           node tests/viva-browser.cjs
+          node tests/revisao-browser.cjs
           command -v pdftotext || sudo apt-get install -y poppler-utils
           node tests/document-fidelity-browser.cjs
       - name: Verificar pacote estático do Projeto-TO (sem banco de pacientes)

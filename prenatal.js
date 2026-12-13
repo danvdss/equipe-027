@@ -312,19 +312,17 @@ const Prenatal = (() => {
       if (!partial && !states[status]) throw Error("Confira a situação do Protege.");
       const date = d[prefix + "Date"];
       let dateText = "";
-      if (
-        !partial && present(date) &&
-        ["collected", "pending", "available"].includes(status)
-      ) {
-        const day = dateDay(date, "data da coleta do Protege");
-        if (
-          present(d.visitDate) &&
-          day > dateDay(d.visitDate, "data da consulta")
-        )
-          throw Error("A coleta do Protege não pode ser posterior à consulta.");
-        dateText = " (coleta em " + fmt(date) + ")";
+      if (present(date) && ["collected", "pending", "available"].includes(status)) {
+        try {
+          const day = dateDay(date, "data da coleta do Protege");
+          if (present(d.visitDate) && day > dateDay(d.visitDate, "data da consulta"))
+            throw Error("A coleta do Protege não pode ser posterior à consulta.");
+          dateText = " (coleta em " + fmt(date) + ")";
+        } catch (error) {
+          if (!partial) throw error;
+          dateText = " (data de coleta a conferir: " + fmt(date) + ")";
+        }
       }
-      if(partial&&present(date)) dateText=" (coleta em "+fmt(date)+")";
       let s = `Protege do ${n}º trimestre: ${states[status]||status}${dateText}`;
       if (status === "available") {
         const results = assays.flatMap((name, i) =>

@@ -74,19 +74,24 @@ const Renewal = (() => {
     const regimen=timing ? [dose,frequency].filter(Boolean).join(' ') : [dose,frequency].filter(Boolean).join(', ');
     return [medicine,regimen,r.route?'via '+r.route.toLowerCase():'',r.schedule].filter(Boolean).join(', ');
   }
+  function rowIssue(r,d) {
+      if(!r.name)return [r.prefix+'name','Informe o nome do medicamento nesta linha.'];
+      if(r.strengthUnit&&!r.strength)return [r.prefix+'strength','Informe a concentração ou retire sua unidade.'];
+      if(Boolean(r.dose)!==Boolean(r.doseUnit))return [r.prefix+(r.dose?'doseUnit':'dose'),'Informe a quantidade e sua unidade.'];
+      if(r.dose && (!/^\d+(?:[.,]\d+)?$/.test(r.dose)||Number(r.dose.replace(',','.'))<=0))return [r.prefix+'dose','Informe uma quantidade maior que zero.'];
+      if(r.name.toLowerCase()==='insulina')return [r.prefix+'name','Especifique o tipo de insulina conforme a receita.'];
+      if(r.result?.startsWith('Renovado') && (d.medicalRequested!=='Sim'||d.medicalDone!=='Sim'))return ['medicalDone','Confirme a solicitação e a realização da avaliação médica antes de registrar a renovação.'];
+      if(r.result==='Renovado sem alteração' && (!r.strength || !r.dose || !r.frequency))return [r.prefix+(!r.strength?'strength':!r.dose?'dose':'frequency'),'Complete concentração, quantidade e frequência conforme a prescrição renovada.'];
+      if(r.result==='Renovado com alteração'&&!r.newRegimen)return [r.prefix+'newRegimen','Transcreva a prescrição renovada com a alteração realizada.'];
+      return null;
+  }
   function compose(d, partial = false) {
     const req=rows(d,'req'),muc=rows(d,'muc');
     if(!partial) {
     if(!req.length)Care.error('req_1_name','Informe ao menos um medicamento solicitado para renovação.');
     for(const r of [...req,...muc]) {
-      if(!r.name)Care.error(r.prefix+'name','Informe o nome do medicamento nesta linha.');
-      if(r.strengthUnit&&!r.strength)Care.error(r.prefix+'strength','Informe a concentração ou retire sua unidade.');
-      if(Boolean(r.dose)!==Boolean(r.doseUnit))Care.error(r.prefix+(r.dose?'doseUnit':'dose'),'Informe a quantidade e sua unidade.');
-      if(r.dose && (!/^\d+(?:[.,]\d+)?$/.test(r.dose)||Number(r.dose.replace(',','.'))<=0))Care.error(r.prefix+'dose','Informe uma quantidade maior que zero.');
-      if(r.name.toLowerCase()==='insulina')Care.error(r.prefix+'name','Especifique o tipo de insulina conforme a receita.');
-      if(r.result?.startsWith('Renovado') && (d.medicalRequested!=='Sim'||d.medicalDone!=='Sim'))Care.error('medicalDone','Confirme a solicitação e a realização da avaliação médica antes de registrar a renovação.');
-      if(r.result==='Renovado sem alteração' && (!r.strength || !r.dose || !r.frequency))Care.error(r.prefix+(!r.strength?'strength':!r.dose?'dose':'frequency'),'Complete concentração, quantidade e frequência conforme a prescrição renovada.');
-      if(r.result==='Renovado com alteração'&&!r.newRegimen)Care.error(r.prefix+'newRegimen','Transcreva a prescrição renovada com a alteração realizada.');
+      const issue=rowIssue(r,d);
+      if(issue)Care.error(...issue);
     }
     if(d.prescriptionDate && !req.some(r=>r.result.startsWith('Renovado')))Care.error('prescriptionDate','Registre quais medicamentos foram renovados antes de informar a data da prescrição renovada.');
     if(d.prescriptionDate && d.recordDate && d.prescriptionDate>d.recordDate)Care.error('prescriptionDate','A prescrição renovada não pode ter data posterior ao atendimento registrado.');
@@ -111,14 +116,17 @@ const Renewal = (() => {
     for(const r of req){
       const name=req.filter(x=>x.name===r.name).length>1?describe(r):r.name||"Medicamento não identificado";
       if(r.result.startsWith("Renovado")){
-        const incomplete=r.result==="Renovado sem alteração"?(!r.name||!r.strength||!r.dose||!r.doseUnit||!r.frequency||!/^\d+(?:[.,]\d+)?$/.test(r.dose)||Number(r.dose.replace(",","."))<=0):!r.name||!r.newRegimen;
+        const incomplete=rowIssue(r,d);
         if(!confirmed||incomplete)medical.push("Resultado de renovação assinalado para "+name+" ("+r.result.toLowerCase()+"); "+(!confirmed?(d.medicalDone==="Sim"?"Solicitação da avaliação médica não confirmada ou divergente neste registro":"Realização da avaliação médica não confirmada neste registro"):"esquema da prescrição incompleto; conferir antes de confirmar a renovação")+(r.newRegimen?": "+r.newRegimen:""));
         else if(r.result==="Renovado sem alteração")medical.push("Prescrição renovada sem alteração do esquema informado: "+describe(r)+(r.newRegimen?"; "+r.newRegimen:""));
         else medical.push("Renovada a prescrição de "+name+" com alteração: "+r.newRegimen);
       }else if(r.result==="Não renovado")medical.push("Não realizada renovação de "+name+(r.newRegimen?": "+r.newRegimen:""));
       else if(r.result==="Aguardando avaliação")requests.push("Solicitação de "+name+" aguardando avaliação médica"+(r.newRegimen?": "+r.newRegimen:""));
+      else if(r.newRegimen)record.push("Anotação sobre "+name+" (resultado não informado): "+r.newRegimen);
     }
-    if(d.prescriptionDate)medical.push((confirmed&&req.some(r=>r.result.startsWith("Renovado"))?"Data da prescrição renovada: ":"Data informada para prescrição (a conferir): ")+d.prescriptionDate.split("-").reverse().join("/"));
+    const validDate=parseRecordDate(d.prescriptionDate)&&(!d.recordDate||
+      (parseRecordDate(d.recordDate)&&d.prescriptionDate<=d.recordDate));
+    if(d.prescriptionDate)medical.push((validDate&&confirmed&&req.some(r=>r.result.startsWith("Renovado")&&!rowIssue(r,d))?"Data da prescrição renovada: ":"Data informada para prescrição (a conferir): ")+d.prescriptionDate.split("-").reverse().join("/"));
     const guides=d["c:renewGuides"]||[];
     if(guides.length)guidance.push("Realizadas orientações sobre "+guides.map(x=>x.charAt(0).toLowerCase()+x.slice(1)).join("; "));
     if(d.renewGuidance)guidance.push(d.renewGuidance);

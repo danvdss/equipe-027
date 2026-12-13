@@ -154,6 +154,9 @@ const ChildCare = (() => {
     for(const k of ['pcWeight','pcLength','pcHead','pcChest','pcBirthWeight','pcBirthLength'])if(v(d,k)&&!(num(d[k])>0))add('A medida deve ser um número maior que zero. Confira a unidade.',[k]);
     for(const k of ['pcApgar1','pcApgar5','pcGestDays','pcGestWeeks','pcPrenatalVisits'])if(v(d,k)&&(!Number.isInteger(num(d[k]))||num(d[k])<0||(['pcApgar1','pcApgar5'].includes(k)&&num(d[k])>10)||(k==='pcGestDays'&&num(d[k])>6)||(k==='pcGestWeeks'&&(num(d[k])<1||num(d[k])>45))))add('Confira o valor inteiro e a faixa indicada no campo.',[k]);
     if(d.pcPrenatal==='Não'&&num(d.pcPrenatalVisits)>0)add('Pré-natal não realizado com consultas informadas.',['pcPrenatal','pcPrenatalVisits']);
+    const conflictingDates=['pcHeelDate','pcHeelReport'].filter(k=>v(d,k)&&
+      (d.pcHeelStatus==='Não realizado'||(k==='pcHeelReport'&&d.pcHeelStatus==='Aguardando resultado')));
+    if(conflictingDates.length)add('Confira a situação do teste do pezinho e as datas informadas para a coleta ou o resultado.',['pcHeelStatus',...conflictingDates]);
     const resultKeys=screens.map((_,i)=>'pcScreen'+i).filter(k=>v(d,k)&&!['Pendente','Não consta no laudo'].includes(d[k]));
     if(['Não realizado','Aguardando resultado'].includes(d.pcHeelStatus)&&resultKeys.length)add('Situação do teste e resultados preenchidos podem se referir a etapas diferentes. Confira o laudo.',['pcHeelStatus',...resultKeys]);
     if(d.pcVaccineStatus?.includes('conferência')&&d.pcVaccineSource==='Relato do responsável')add('Situação definida por conferência com fonte apenas relatada. Confira a fonte.',['pcVaccineStatus','pcVaccineSource']);
