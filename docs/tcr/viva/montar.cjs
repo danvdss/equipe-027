@@ -44,7 +44,7 @@ const demoLogin= `function login() {
   };
 }`;
 const to=read('ot-embedded/projeto-to-embedded.js');
-let html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Equipe 027 • Demonstração local</title>'+
+let html='<!doctype html><html lang="pt-BR" class="v-night"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Equipe 027 • Demonstração local</title>'+
   ['style.css','design.css','dashboard-cards.css'].map(n=>css(read(n))).join('')+
   palette+css(read('viva.css'))+'</head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div>'+
   js('const previewAssets='+JSON.stringify({rx,ctl,to})+';');

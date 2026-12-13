@@ -12,6 +12,9 @@ if(active){assert.ok(initial.delays[0]<initial.delays[3]);assert.ok(initial.dela
 await p.waitForFunction(()=>!document.querySelector('.cards').classList.contains('dashboard-enter'));
 assert.equal(await p.locator('.module-card').first().evaluate(e=>getComputedStyle(e).animationName),'none');
 assert.equal(await p.evaluate(()=>{render();return document.querySelector('.cards').classList.contains('dashboard-enter');}),false);
+const card=p.locator('.module-card[data-nav="has"]');
+await card.hover();
+assert.equal(await card.locator('.part').evaluate(e=>getComputedStyle(e).animationName),active?'tool-needle':'none');
 await p.evaluate('navigate("general")');const field=p.locator('#output');if(width<900)await p.locator('#mobile-review').click();await field.fill('Texto ficticio');
 assert.equal(await p.evaluate(()=>{navigate("home");return document.querySelector('.cards').classList.contains('dashboard-enter');}),true);
 await p.locator('.module-card[data-nav="general"]').focus();await p.keyboard.press('Enter');if(width<900)await p.locator('#mobile-review').click();assert.equal(await field.inputValue(),'Texto ficticio');

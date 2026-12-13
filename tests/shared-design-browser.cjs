@@ -41,7 +41,7 @@ async function motion(frame,reduce){
    const external=[],reports=[];
    await page.route("**/*",r=>{const u=new URL(r.request().url());if(u.hostname!=="equipe.test"){external.push(u.hostname);return r.abort();}return r.fulfill({path:path.join(process.cwd(),u.pathname.slice(1)||"index.html")});});
    await page.goto("http://equipe.test");
-   await palette(page); await page.click("#v-theme"); await palette(page,NIGHT); await page.click("#v-theme"); await palette(page);
+   await palette(page,NIGHT); await page.click("#v-theme"); await palette(page); await page.click("#v-theme"); await palette(page,NIGHT); await page.click("#v-theme"); await palette(page);
    await property(page.locator(".modern-login"),"backgroundColor",rgb(EXPECT.page));
    await property(page.locator(".modern-login .login-card"),"backgroundColor",rgb(EXPECT.card));
    await systemFont(page.locator(".modern-login input"));
