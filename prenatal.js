@@ -271,7 +271,7 @@ const Prenatal = (() => {
     if (d.complaintStatus === "yes" || present(d.pnComplaint))
       p.push(
         present(d.pnComplaint)
-          ? sentence("Gestante refere: " + d.pnComplaint)
+          ? Notes.complaintText(d.pnComplaint, "Gestante refere: ")
           : "Gestante refere queixas.",
       );
     if (d.medicineUse === "no") p.push("Gestante nega uso de medicamentos.");

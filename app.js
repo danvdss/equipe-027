@@ -1237,15 +1237,20 @@ function saveHistory(text) {
 }
 async function copy(text) {
   if (!text.trim()) return toast("Gere um texto antes de copiar.");
+  // Flow.copyCurrent records the text synchronously. A late completion must
+  // never write back into another encounter or a cleared history.
+  const workspace = $("#workspace-main");
+  const output = $("#output");
   try {
     await navigator.clipboard.writeText(text);
-    if (page !== "history") saveHistory(text);
+    if (!workspace?.isConnected) return;
     toast(page === "lab" ? "LAB copiado!" : "Evolução copiada!");
   } catch {
+    if (!workspace?.isConnected || (output && output.value !== text)) return;
     toast(
       "Não foi possível copiar automaticamente. Selecione e copie o texto.",
     );
-    $("#output")?.select();
+    output?.select();
   }
 }
 function historyView() {

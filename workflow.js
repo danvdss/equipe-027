@@ -128,7 +128,33 @@ const LiveReview = (() => {
         }
       }
       const candidates=rows.filter(r=>issue.keys.includes(r.key)&&r.el.type==='checkbox'&&(!issue.values.length||issue.values.includes(r.value)));
-      for(const r of candidates){const b=document.createElement('button');b.type='button';b.textContent='Desmarcar “'+r.value+'”';b.onclick=()=>{r.el.checked=false;r.el.dispatchEvent(new Event('change',{bubbles:true}));update();const undo=document.createElement('button');undo.type='button';undo.textContent='Desfazer: '+r.value;undo.onclick=()=>{if(r.el.isConnected){r.el.checked=true;r.el.dispatchEvent(new Event('change',{bubbles:true}));update();}undo.remove();};q('#live-status').after(undo);};item.append(b);}
+      for(const r of candidates){
+        const b=document.createElement('button');
+        b.type='button';
+        b.textContent='Desmarcar “'+r.value+'”';
+        b.onclick=()=>{
+          r.el.checked=false;
+          r.el.dispatchEvent(new Event('change',{bubbles:true}));
+          update();
+          const undo=document.createElement('button');
+          undo.type='button';
+          undo.textContent='Desfazer: '+r.value;
+          undo.onclick=()=>{
+            if(r.el.isConnected){
+              r.el.checked=true;
+              r.el.dispatchEvent(new Event('change',{bubbles:true}));
+              update();
+            }
+            undo.remove();
+            const details=q('#review-details');
+            if(!details.hidden)details.open=true;
+            (details.hidden?out:q('#live-heading')).focus();
+          };
+          status.after(undo);
+          undo.focus();
+        };
+        item.append(b);
+      }
       q('#live-issues').append(item);
     }
     const message=manual ? (stale?'Formulário alterado. Sua edição foi preservada; use Retomar automático se desejar.':'Sua edição está preservada.') : editorState==='partial'?'Texto parcial: confira os campos indicados. Você pode continuar e copiar.':out.value.trim()?'Atualizado · revise antes de copiar.':'Preencha o formulário ou escreva no texto.';
@@ -195,10 +221,12 @@ const Flow = (() => {
       const el = document.createElement("dialog");
       el.className = "review-dialog";
       el.setAttribute("aria-labelledby", "dialog-title");
+      el.setAttribute("aria-describedby", "dialog-message");
       const h = document.createElement("h2");
       h.id = "dialog-title";
       h.textContent = title;
       const p = document.createElement("p");
+      p.id = "dialog-message";
       p.textContent = message;
       el.append(h, p);
       if (comparison) {
@@ -266,7 +294,6 @@ const Flow = (() => {
     if (out?.value.trim()) out.dataset.stale = "true";
     updateStatus();
     summaries();
-    clearError();
     LiveReview.schedule();
   }
   function updateStatus() {
@@ -276,34 +303,6 @@ const Flow = (() => {
       const text=count===1?"1 caractere":count+" caracteres";
       if(s.textContent!==text)s.textContent=text;
     }
-  }
-  function showError(e) {
-    clearError();
-    view("form");
-    const form = q("#clinical");
-    const box = document.createElement("p");
-    box.id = "form-error";
-    box.className = "error-summary";
-    box.setAttribute("role", "alert");
-    box.textContent = e.message;
-    form.prepend(box);
-    let field = e.field ? form.elements.namedItem(e.field) : null;
-    if (field && typeof field.focus === "function") {
-      field.setAttribute("aria-invalid", "true");
-      field.setAttribute("aria-describedby", "form-error");
-      reveal(field);
-      field.focus();
-      field.scrollIntoView({ block: "center" });
-    } else box.scrollIntoView({ block: "center" });
-  }
-  function clearError() {
-    q("#form-error")?.remove();
-    q("#clinical")
-      ?.querySelectorAll("[aria-invalid]")
-      .forEach((x) => {
-        x.removeAttribute("aria-invalid");
-        x.removeAttribute("aria-describedby");
-      });
   }
   async function generate() {
     LiveReview.update();

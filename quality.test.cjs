@@ -1202,3 +1202,88 @@ test('pré-natal: a troca de situação do Protege preserva o rascunho sem copia
  set('protege1Status','available');run('LiveReview.update()');
  assert.match(w.document.querySelector('#output').value,/coleta em 11\/12\/2026.*Laudo fictício/);
 });
+
+test('cópia tardia não repõe histórico após novo atendimento ou limpeza',async t=>{
+ const {run,w,set,answer}=setup(t);
+ for(const action of ['novo','limpar']){
+   run("navigate('general')");set('complaint','MARCADOR ANTERIOR');
+   let finish;
+   w.navigator.clipboard.writeText=()=>new Promise(resolve=>{finish=resolve});
+   const pending=run('Flow.copyCurrent()');
+   assert.equal(run('history.length'),1);
+   if(action==='novo'){
+     const end=run('Flow.end(false)');answer('Iniciar novo atendimento');await end;
+   }else{
+     run("navigate('history')");w.document.querySelector('#clearHistory').click();
+     w.document.querySelector('dialog .actions button:last-child').click();await wait();
+   }
+   run("navigate('dm')");
+   assert.equal(run('history.length'),0);
+   finish();await pending;
+   assert.equal(run('history.length'),0,action);
+ }
+});
+
+test('falha tardia de cópia não seleciona o texto de outro módulo',async t=>{
+ const {run,set,w}=setup(t);run("navigate('general')");set('complaint','Anterior');
+ let fail;
+ w.navigator.clipboard.writeText=()=>new Promise((_,reject)=>{fail=reject});
+ const pending=run('Flow.copyCurrent()');
+ run("navigate('has')");set('complaint','Atual');run('LiveReview.update()');
+ const out=w.document.querySelector('#output');
+ out.setSelectionRange(2,2);fail(Error('Indisponível'));await pending;
+ assert.deepEqual([out.selectionStart,out.selectionEnd],[2,2]);
+});
+
+test('alterar o formulário conserva erros e descrições de outros controles',t=>{
+ const {run,w}=setup(t);run("navigate('lab')");
+ const field=w.document.querySelector('#clinical input');
+ field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','ajuda-local');
+ run('Flow.changed()');
+ assert.equal(field.getAttribute('aria-invalid'),'true');
+ assert.equal(field.getAttribute('aria-describedby'),'ajuda-local');
+});
+
+test('narrativa preserva autoria, negativas, pontuação e medidas sem repetir o verbo',t=>{
+ const {run}=setup(t);
+ for(const module of ['general','has','dm','both']){
+   for(const [source,expected] of [
+     ['refere dor há 2 dias.','Refere dor há 2 dias.'],
+     ['Nega dor hoje.','Nega dor hoje.'],
+     ['Não refere febre','Não refere febre.'],
+     ['Responsável relata melhora de 0,5 ponto.','Responsável relata melhora de 0,5 ponto.'],
+     ['Paciente informa que não iniciou o uso.','Paciente informa que não iniciou o uso.'],
+     ['dor após caminhada','Refere dor após caminhada.'],
+     ['Relata dúvida: retorno amanhã?','Relata dúvida: retorno amanhã?']
+   ]){
+     const out=run('compose('+JSON.stringify({complaint:source})+',"'+module+'")');
+     assert.equal(out.split('\n\n').at(-1),expected);
+   }
+ }
+});
+
+test('pré-natal preserva a fonte de uma queixa já atribuída',t=>{
+ const {run}=setup(t);
+ const out=run("Prenatal.compose({complaintStatus:'yes',pnComplaint:'Acompanhante relata cansaço.'})");
+ assert.match(out,/Acompanhante relata cansaço\./);
+ assert.doesNotMatch(out,/Gestante refere: Acompanhante/);
+});
+
+test('pagehide remove prévia de impressão, rascunho, histórico e texto manual com cópia pendente',async t=>{
+ const {run,w}=setup(t);
+ run("navigate('general')");
+ const marker='SOMENTE TESTE DE DESLIGAMENTO';
+ const doc=w.document,out=doc.querySelector('#output');
+ out.value=marker;out.dispatchEvent(new w.Event('input',{bubbles:true}));
+ let finish;
+ w.navigator.clipboard.writeText=()=>new Promise(resolve=>{finish=resolve});
+ const pending=run('Flow.copyCurrent()');
+ [...doc.querySelectorAll('button')].find(b=>b.textContent==='Imprimir / exportar').click();
+ assert.equal(doc.querySelector('.clinical-print').textContent,marker);
+ w.dispatchEvent(new w.Event('pagehide'));
+ finish();await pending;
+ assert.equal(run('logged'),false);
+ assert.equal(run('history.length+Object.keys(drafts).length'),0);
+ assert.equal(doc.querySelector('.clinical-print, .document-tools, #output'),null);
+ assert.ok(![doc.body.textContent,JSON.stringify(w.localStorage),JSON.stringify(w.sessionStorage)].some(s=>s.includes(marker)));
+});

@@ -49,9 +49,21 @@ async function run() {
       await page.locator("#logout").click();
       await page.getByRole("button",{name:"Cancelar",exact:true}).click();
       assert.equal(await page.locator("#output").inputValue(),marker);
+      // A write already started can resolve after logout. No system clipboard is used.
+      await page.evaluate(()=>{
+        Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+          writeText:()=>new Promise(resolve=>{window.finishCopy=resolve;})
+        }});
+        window.pendingCopy=Flow.copyCurrent();
+      });
+      assert.equal(await page.evaluate(()=>history.length),1);
       await page.locator("#logout").click();
       await page.getByRole("button",{name:"Sair e apagar"}).click();
       await page.waitForFunction(() => document.querySelector("#login") && !document.querySelector("#error").textContent.includes("Encerrando"));
+      await page.evaluate(async()=>{window.finishCopy();await window.pendingCopy;});
+      assert.equal(await page.evaluate(()=>history.length),0);
+      assert.deepEqual(await page.evaluate(()=>Object.keys(drafts)),[]);
+      assert.equal(await page.locator('dialog.review-dialog, .clinical-print, #rx-host').count(),0);
       if (logoutStatus === 503) assert.match(await page.locator("#error").innerText(), /feche esta aba/i);
       assert.ok(calls.includes("GET /auth/v1/user"));
       assert.ok(calls.includes("POST /auth/v1/logout"));

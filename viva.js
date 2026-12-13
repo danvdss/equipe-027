@@ -108,7 +108,8 @@ const Viva = (() => {
     intro.innerHTML='<div><div class="v-kicker">TCR em desenvolvimento</div><h1>Seu próximo<br><strong>atendimento.</strong></h1><p>Registre a evolução, consulte exames e prepare documentos para revisão.</p><div class="v-actions"><button class="v-go" data-nav="general">'+icon('plus')+' Criar evolução</button></div></div>'+visual();
     const search=q('.dashboard-search');search.innerHTML=icon('find')+' Buscar módulo <kbd>Ctrl K</kbd>';
     q('.v-actions').append(search);
-    q('.v-hero').setAttribute('aria-label','Área de trabalho');
+    intro.setAttribute('role','region');
+    intro.setAttribute('aria-label','Área de trabalho');
     const fav=q('.favorite-modules'),heading=q('.module-heading'),cards=q('.cards');
     cards.after(q('.quick-links'));
     heading.before(fav);

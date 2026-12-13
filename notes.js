@@ -97,6 +97,13 @@ const Notes = (() => {
     form.addEventListener("change", refresh);
     refresh();
   }
+  function complaintText(value, prefix = "Refere ") {
+    const text = String(value).trim();
+    // Keep explicit attribution and negation. Never change the speaker.
+    const explicit = /^(?:(?:(?:o|a)\s+)?(?:paciente|gestante|responsável|familiar|acompanhante|mãe|pai|cuidadora?|equipe)\s+)?(?:não\s+)?(?:refere|relata|informa|nega|descreve|menciona|queixa-se)(?=\s|[,:.!?]|$)/iu;
+    const phrase = explicit.test(text) ? text : prefix + text;
+    return /[!?…]$/.test(phrase) ? phrase.charAt(0).toUpperCase()+phrase.slice(1) : sentence(phrase);
+  }
   function compose(d, p, partial = false) {
     const values = (k) => unique(d["c:" + k] ?? []),
       has = (k) => String(d[k] ?? "").trim() !== "";
@@ -120,7 +127,7 @@ const Notes = (() => {
     if (!partial && states.includes("Deambulando") && states.includes("Restrito ao leito"))
       throw Error("Confira a mobilidade: deambulando ou restrito ao leito.");
     if (has("complaint"))
-      parts.push(sentence("Refere " + d.complaint));
+      parts.push(complaintText(d.complaint));
     else if (complaints) parts.push("Refere queixas no momento.");
     if (noComplaints) parts.push("Sem queixas no momento.");
     if (has("adherence"))
@@ -248,6 +255,6 @@ const Notes = (() => {
       );
     return [opening(d,p),clinical,...blocks].filter(Boolean).join("\n\n");
   }
-  return { form, opening, mount, compose };
+  return { form, opening, mount, compose, complaintText };
 })();
 

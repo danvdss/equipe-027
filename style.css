@@ -324,9 +324,6 @@ small,
   .fields.two,
   .protege-block .fields.two {grid-template-columns: 1fr;}.card {padding: 1rem;}.card strong {font-size: 0.9375rem;}.intro h1 {font-size: 2.2rem;}.panel {padding: 1rem;}.heading > button {padding: 0.6rem 0.8rem;}}
 
-@media (prefers-reduced-motion: reduce) {*,
-  *:before,
-  *:after {animation: none !important; transition: none !important; scroll-behavior: auto !important;}}
 
 .mobile-nav,
 .mobile-actions,
@@ -532,7 +529,6 @@ label.live-conflict {outline: 2px solid #b42332; outline-offset: 3px; border-rad
   .workspace[data-view="form"] .editor-stack #live-preview {height: 180px; min-height: 180px;}.workspace[data-view="text"] .editor-stack #output,
   .workspace[data-view="text"] .editor-stack #live-preview {height: 55svh;}.result {max-height: none; overflow: visible;}.editor-panel {padding: 1rem;}.mobile-actions {padding-bottom: max(.6rem,env(safe-area-inset-bottom));}}
 
-@media (prefers-reduced-motion:reduce) {*, *::before, *::after {scroll-behavior: auto !important; transition: none !important; animation: none !important;}}
 
 
 body {color: var(--ink);}
@@ -913,7 +909,6 @@ body:has(.workspace[data-view="text"]) #growth-dock{display:none}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .medicine-shortcuts{gap:.5rem}.medicine-shortcuts button{min-height:44px}
 @media(max-width:899px){#growth-dock{width:260px}.editor-tools button{flex-basis:100%}.block-review{padding:1rem}.growth-dialog .eyebrow{font-size:.75rem}.growth-dialog-heading{align-items:flex-start}.growth-dialog-heading button{min-height:44px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 /* Visualização contextual de resultados — interpretação depende de confirmação do laudo. */
 .e027-visual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:1rem;margin:1rem 0 1.5rem}

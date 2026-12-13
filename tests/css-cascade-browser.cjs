@@ -2,9 +2,12 @@ const {chromium}=require("playwright-core");
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto"),assert=require("node:assert/strict");
 const baseline=process.env.E027_CSS_BASE;
 if(!baseline)throw Error("Informe E027_CSS_BASE com style.css da revisão anterior.");
-const old=fs.readFileSync(baseline);
+const sourceDir=process.env.E027_CSS_ORIGINAL;
+const directory=fs.statSync(baseline).isDirectory();
+const old=directory?null:fs.readFileSync(baseline);
 const keys=["display","visibility","position","width","height","marginTop","marginBottom","paddingTop","paddingLeft","gap","gridTemplateColumns","gridRowStart","fontFamily","fontSize","fontWeight","lineHeight","color","backgroundColor","backgroundImage","borderTopColor","borderTopWidth","borderTopLeftRadius","outlineColor","outlineWidth","outlineOffset","boxShadow","overflowX","overflowY","transform","animationName","transitionDuration"];
 async function snapshot(frame){
+ await frame.evaluate(()=>document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
  return frame.evaluate(keys=>{
   const entries=[];
   for(const el of document.querySelectorAll("body *")){
@@ -27,7 +30,9 @@ async function main(){
     await page.route("**/*",r=>{
      const u=new URL(r.request().url());
      if(u.hostname!=="equipe.test")return r.abort();
-     if(useOld&&u.pathname==="/style.css")return r.fulfill({body:old,contentType:"text/css"});
+     if(directory&&(!useOld||sourceDir)&&/^\/[a-z-]+\.css$/.test(u.pathname))
+       return r.fulfill({path:path.join(useOld?sourceDir:baseline,path.basename(u.pathname))});
+     if(!directory&&useOld&&u.pathname==="/style.css")return r.fulfill({body:old,contentType:"text/css"});
      return r.fulfill({path:path.join(process.cwd(),u.pathname.slice(1)||"index.html")});
     });
     await page.goto("http://equipe.test");
@@ -57,7 +62,7 @@ async function main(){
     }
     await compare(id);
     if(id==="general"){
-     for(const p of [a,b]){await p.locator(width<900?"#mobile-review":"#expand-editor").click();await p.locator("#output").fill("Registro ficticio.");}
+     for(const p of [a,b]){await p.locator(width<900?"#mobile-review":"#expand-editor").click();await p.locator("#output").fill("Registro ficticio.");await p.waitForFunction(()=>document.querySelector("#editor-mode").dataset.state==="manual");}
      await compare("editor");
      for(const p of [a,b])await p.emulateMedia({forcedColors:"active"});
      await compare("editor-forced-colors");

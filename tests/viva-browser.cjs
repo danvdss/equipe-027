@@ -57,6 +57,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
    await page.evaluate('logged=true;render()');
    await capture('Painel');
    assert(await page.evaluate(()=>document.documentElement.classList.contains('v-night')));
+   assert.equal(await page.getByRole("region",{name:"Área de trabalho",exact:true}).count(),1);
    assert.equal(await page.locator('.module-card .tile-art svg:visible .part').count(),14);
    assert.equal(await page.locator('.module-card .tile-art svg').evaluateAll(es=>new Set(es.map(e=>e.innerHTML)).size),14);
    const dock=page.locator('.v-dock');
