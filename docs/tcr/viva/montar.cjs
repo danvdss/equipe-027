@@ -50,6 +50,7 @@ let html='<!doctype html><html lang="pt-BR" class="v-night"><head><meta charset=
   js('const previewAssets='+JSON.stringify({rx,ctl,to})+';');
 for(const [,name] of read('index.html').matchAll(/<script src="([^"?]+)/g)){
   if(['supabase.min.js','auth.js'].includes(name))continue;
+  if(name==='growth.js') html+=js(read('growth-data.js'));
   let s=read(name);
   if(name==='viva.js') s=s.replaceAll('TCR em desenvolvimento','Demonstração · Dados fictícios');
   if(name==='occupational-portal.js'){

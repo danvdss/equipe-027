@@ -166,6 +166,22 @@
   }
 
   let loading = false;
+  // Check the local edition before rendering any record or link.
+  function matchesEdition(data){
+    if(data?.norma!=="RDC Anvisa nº 1.036, de 9 de julho de 2026" || data.publicacao!=="13/07/2026" ||
+       data.paginaAnvisa!=="https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/controlados/lista-substancias" ||
+       typeof data.fonte!=="string" || !data.fonte.startsWith("https://anvisalegis-empresa.datalegis.net/action/ActionDatalegis.php?") ||
+       !Array.isArray(data.registros) || data.total!==783 || data.registros.length!==data.total)return false;
+    const counts={A1:94,A2:13,A3:14,B1:95,B2:8,C1:213,C2:5,C3:3,C5:31,D1:35,D2:13,E:9,F1:56,F2:186,F3:1,F4:7};
+    if(Object.keys(data.contagens||{}).length!==Object.keys(counts).length)return false;
+    for(const [list,count] of Object.entries(counts)){
+      if(data.contagens[list]!==count || typeof data.adendos?.[list]!=="string" || !data.adendos[list].trim())return false;
+    }
+    for(const row of data.registros){
+      if(typeof row?.n!=="string" || !row.n.trim() || !Object.hasOwn(counts,row.l) || --counts[row.l]<0)return false;
+    }
+    return true;
+  }
   async function loadCatalog(){
     if (loading) return;
     loading = true;
@@ -179,10 +195,10 @@
       const response=await fetch("controlados-dados.json",{cache:"no-store"});
       if(!response.ok)throw Error("HTTP "+response.status);
       const data=await response.json();
-      if(!Array.isArray(data.registros) || data.registros.length!==data.total || data.total!==783)
+      if(!matchesEdition(data))
         throw Error("Integridade ou versão da base inesperada");
       $("totalCount").textContent=new Intl.NumberFormat("pt-BR").format(data.total);
-      $("indexStatus").textContent="Base nominal · 13/07/2026";
+      $("indexStatus").textContent="Base nominal · "+data.publicacao;
       for(const [list,count] of Object.entries(data.contagens)){
         const opt=document.createElement("option");
         opt.value=list;opt.textContent="Lista "+list+" ("+count+")";

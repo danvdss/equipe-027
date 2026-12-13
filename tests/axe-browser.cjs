@@ -27,6 +27,7 @@ async function main(){
    assert.equal(ids.length,16);
    for(const id of ids){
     await page.evaluate(id=>navigate(id),id);
+    if(id==="child")await page.locator("#growth-dock").waitFor({state:"attached"});
     if(id==="occupational")await page.locator("#ot-embedded-root .projeto-to-host").waitFor();
     if(id==="rx")await page.frameLocator("#rx-frame").locator(".rx-switch").first().waitFor({state:"attached"});
     if(id==="controlados")await page.frameLocator("#controlados-frame").locator(".result-card").first().waitFor();

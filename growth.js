@@ -70,8 +70,43 @@ const GrowthCharts = (() => {
   }
   function card(m,type,small=false){return `<article class="growth-card"><div class="growth-chart-title"><strong>${types[type][0]}</strong><span>${fmt(m.values[type])} ${types[type][1]}</span></div>${svg(m,type,small)}${!small&&pointIssue(m,type)?`<p class="growth-notice">${escape(pointIssue(m,type))}</p>`:''}</article>`;}
   function table(m){return `<table><caption>Medidas deste atendimento · ${m.days==null?'idade não informada':m.days+' dias'}</caption><thead><tr><th scope="col">Indicador</th><th scope="col">Valor</th><th scope="col">Visualização</th></tr></thead><tbody>${Object.entries(types).map(([k,v])=>`<tr><th scope="row">${escape(v[0])}</th><td>${fmt(m.values[k])} ${v[1]}</td><td>${escape(pointIssue(m,k)||'Ponto da aferição atual; sem classificação automática.')}</td></tr>`).join('')}</tbody></table>`;}
+  let pending;
+  function loadReference(){
+    if(!pending)pending=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=document.querySelector('[data-growth-src]').dataset.growthSrc;
+      script.onload=()=>typeof GrowthReference==='undefined'?reject():resolve();
+      script.onerror=()=>{script.remove();reject();};
+      document.head.append(script);
+    }).catch(error=>{pending=null;throw error;});
+    return pending;
+  }
+  function attachWhenReady(form){
+    const status=document.createElement('div');
+    status.className='privacy';
+    status.setAttribute('role','status');
+    (document.querySelector('.form-tools')||form).prepend(status);
+    function start(){
+      status.textContent='Carregando gráficos de crescimento…';
+      loadReference().then(()=>{
+        status.remove();
+        if(form.isConnected && form===document.querySelector('#clinical'))mount();
+      },()=>{
+        if(!form.isConnected)return;
+        status.textContent='Gráficos indisponíveis. Você pode continuar preenchendo o formulário. ';
+        const retry=document.createElement('button');
+        retry.type='button';
+        retry.textContent='Tentar carregar gráficos novamente';
+        retry.onclick=start;
+        status.append(retry);
+      });
+    }
+    start();
+  }
   function mount(){
     const form=document.querySelector('#clinical');if(!form||!form.querySelector('[name="pcWeight"]'))return;
+    if(typeof GrowthReference==='undefined')return attachWhenReady(form);
+    if(document.querySelector('#growth-dock'))return;
     const dock=document.createElement('aside');dock.id='growth-dock';dock.classList.add('growth-collapsed');dock.setAttribute('aria-label','Gráficos de crescimento');
     dock.innerHTML=`<div class="growth-toolbar"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M7 15l4-5 4 2 6-7"/></svg>Crescimento</strong><button type="button" data-minimize aria-label="Mostrar gráfico" aria-expanded="false" aria-controls="growth-mini-body">Mostrar</button><button type="button" data-expand aria-haspopup="dialog">Expandir ↗</button></div><div class="growth-mini-body" id="growth-mini-body"><label class="sr-only" for="growth-kind">Gráfico exibido</label><select id="growth-kind">${Object.entries(types).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><div data-mini></div><p class="growth-mini-status" aria-live="polite"></p></div>`;
     const dialog=document.createElement('dialog');dialog.className='growth-dialog';dialog.setAttribute('aria-labelledby','growth-title');

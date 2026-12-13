@@ -90,5 +90,207 @@
     "data": {"otDemand": "Atividade fictícia", "otIntervention": "Treino fictício", "otResponse": "Resposta fictícia"},
     "expected": "Paciente recebe atendimento de Terapia Ocupacional.\n\nRelato: Demanda: Atividade fictícia.\n\nIntervenção: Procedimento realizado: Treino fictício.\n\nResposta à intervenção: Resposta observada: Resposta fictícia.",
     "forbidden": ["comparece à unidade", "sessão domiciliar", "Alta"]
+  },
+  {
+    "id": "GER-002",
+    "module": "general",
+    "data": {
+      "complaint": "Responsável relata melhora.",
+      "c:actions": [
+        "Retorno orientado"
+      ],
+      "followStatus": "Agendado",
+      "followDate": "2026-12-21"
+    },
+    "expected": "Paciente em consulta.\n\nResponsável relata melhora.\n\nOrientações realizadas: Orientado retorno.\n\nRetorno agendado para 21/12/2026.",
+    "forbidden": [
+      "Refere responsável",
+      "Realizada avaliação médica"
+    ]
+  },
+  {
+    "id": "HAS-002",
+    "module": "has",
+    "data": {
+      "complaint": "Nega dor hoje.",
+      "c:actions": [
+        "Registro de pressão arterial apresentado e revisado"
+      ],
+      "referralStatus": "Planejado",
+      "referralDetails": "Equipe fictícia"
+    },
+    "expected": "Paciente em consulta para acompanhamento da hipertensão arterial.\n\nNega dor hoje.\n\nProcedimentos e ações realizados: Revisadas as medidas de pressão arterial apresentadas.\n\nPlanejamento e acompanhamento: Encaminhamento planejado: Equipe fictícia.",
+    "forbidden": [
+      "Realizada aferição",
+      "Encaminhamento realizado"
+    ]
+  },
+  {
+    "id": "DM-002",
+    "module": "dm",
+    "data": {
+      "glic": "0",
+      "c:actions": [
+        "Registro de glicemias apresentado e revisado"
+      ],
+      "medicalRequested": "Sim"
+    },
+    "expected": "Paciente em consulta para acompanhamento do diabetes.\n\nGlicemia 0 mg/dL.\n\nProcedimentos e ações realizados: Revisados os registros de glicemia apresentados.\n\nSolicitações e encaminhamentos: Solicitada avaliação médica.",
+    "forbidden": [
+      "Realizada aferição",
+      "Realizada avaliação médica"
+    ]
+  },
+  {
+    "id": "HASDM-002",
+    "module": "both",
+    "data": {
+      "adherenceBarriers": "Horário de trabalho",
+      "renewDone": "Não",
+      "carePlan": "Rever o registro no retorno"
+    },
+    "expected": "Paciente em consulta para acompanhamento da hipertensão arterial e do diabetes.\n\nBarreiras à adesão relatadas: Horário de trabalho.\n\nAvaliação e decisão médica: Não houve renovação de medicamentos.\n\nPlanejamento e acompanhamento: Plano pactuado: Rever o registro no retorno.",
+    "forbidden": [
+      "Medicamentos renovados",
+      "Avaliação médica realizada"
+    ]
+  },
+  {
+    "id": "LAB-SOL-002",
+    "module": "lab",
+    "data": {
+      "labMode": "solicitacao",
+      "labRequestedExams": "Hemograma.",
+      "labOrdered": "Glicemia.",
+      "labMedicalAssessment": "Não solicitada",
+      "lab:Hb": "15"
+    },
+    "expected": "Paciente recebe atendimento para solicitar exames.\nExames mencionados: Hemograma.\nExames solicitados: Glicemia.\nAvaliação médica não solicitada.",
+    "forbidden": [
+      "LAB (",
+      "Avaliação médica realizada",
+      ".."
+    ]
+  },
+  {
+    "id": "LAB-AVA-002",
+    "module": "lab",
+    "data": {
+      "labMode": "avaliacao",
+      "labRequestedExams": "Pedido inativo",
+      "lab:Hb": "12,4",
+      "labEvaluationReferral": "Solicitada"
+    },
+    "expected": "Paciente recebe atendimento para solicitar avaliação de exames.\nLAB (data não informada): Hb 12,4.\nAvaliação médica solicitada.",
+    "forbidden": [
+      "Pedido inativo",
+      "Exames solicitados",
+      "Avaliação médica realizada"
+    ],
+    "finalError": "Informe a data dos exames."
+  },
+  {
+    "id": "REN-002",
+    "module": "renewal",
+    "data": {
+      "req_1_name": "Item A",
+      "req_1_result": "Não renovado",
+      "req_2_name": "Item B",
+      "req_2_result": "Aguardando avaliação",
+      "renewCarePlan": "Rever a solicitação"
+    },
+    "expected": "Paciente recebe atendimento para solicitar renovação de receituário.\n\nMedicamentos solicitados: Item A; Item B.\n\nSolicitações e encaminhamentos: Solicitação de Item B aguardando avaliação médica.\n\nAvaliação e decisão médica: Não realizada renovação de Item A.\n\nPlanejamento e acompanhamento: Plano pactuado: Rever a solicitação.",
+    "forbidden": [
+      "Prescrição renovada",
+      "Avaliação médica realizada"
+    ]
+  },
+  {
+    "id": "PRE-002",
+    "module": "prenatal",
+    "data": {
+      "pnComplaint": "Acompanhante relata cansaço.",
+      "protege1Status": "requested",
+      "protege1Date": "2026-10-01",
+      "returnStatus": "advised"
+    },
+    "expected": "Gestante em consulta de pré-natal.\n\nAcompanhante relata cansaço.\n\nProtege do 1º trimestre: coleta solicitada.\n\nOrientações realizadas: Orientado agendamento da próxima consulta de pré-natal.",
+    "forbidden": [
+      "Gestante refere",
+      "coleta em",
+      "consulta agendada"
+    ]
+  },
+  {
+    "id": "PUE-002",
+    "module": "child",
+    "data": {
+      "pcHeelStatus": "Aguardando resultado",
+      "pcHeelDate": "2024-02-29",
+      "pcReferralStatus": "Planejado",
+      "pcReferral": "Serviço fictício"
+    },
+    "expected": "Paciente recebe atendimento para consulta de puericultura.\n\nTriagens: Teste do pezinho: Aguardando resultado. Coleta: 29/02/2024.\n\nPlanejamento e acompanhamento: Encaminhamento planejado: Serviço fictício.",
+    "forbidden": [
+      "Encaminhamento realizado",
+      "Resultado apresentado"
+    ]
+  },
+  {
+    "id": "CX-002",
+    "module": "cervical",
+    "data": {
+      "cxType": "Citopatológico do colo do útero",
+      "cxStatus": "Interrompida sem amostra",
+      "cxEventDetails": "Pausa solicitada",
+      "cxSampleId": "INATIVO"
+    },
+    "expected": "Paciente recebe atendimento para coleta de material para exame citopatológico do colo do útero.\n\nDecisão e situação da coleta: Situação da coleta: interrompida sem amostra.\n\nIntercorrências e acompanhamento: Intercorrências e medidas adotadas: Pausa solicitada.",
+    "forbidden": [
+      "INATIVO",
+      "Amostra e procedimento"
+    ]
+  },
+  {
+    "id": "DIU-002",
+    "module": "diu",
+    "data": {
+      "mode": "Avaliação/solicitação",
+      "plan": "Inserção adiada",
+      "planReason": "Decisão registrada"
+    },
+    "expected": "Paciente recebe atendimento relacionado ao dispositivo intrauterino (DIU).\n\nPlanejamento e acompanhamento: Situação: Inserção adiada. Justificativa do planejamento: Decisão registrada.",
+    "forbidden": [
+      "Inserção concluída",
+      "DIU inserido"
+    ]
+  },
+  {
+    "id": "IMP-002",
+    "module": "implante",
+    "data": {
+      "age": "23",
+      "requestStatus": "Inserção agendada",
+      "returnDate": "2026-12-30"
+    },
+    "expected": "Paciente, 23 anos, recebe atendimento relacionado ao implante contraceptivo subdérmico de etonogestrel (Implanon).\n\nPlanejamento e acompanhamento: Situação da solicitação: Inserção agendada. Data informada para inserção agendada: 30/12/2026.",
+    "forbidden": [
+      "Inserção realizada",
+      "Implante inserido"
+    ]
+  },
+  {
+    "id": "TO-RAP-002",
+    "module": "occupational",
+    "data": {
+      "otMode": "Ausência ou atendimento não realizado",
+      "otAbsentReason": "Aviso prévio",
+      "otIntervention": "INATIVO"
+    },
+    "expected": "Atendimento de Terapia Ocupacional não realizado.\n\nRelato: Motivo conhecido: Aviso prévio.",
+    "forbidden": [
+      "INATIVO",
+      "Procedimento realizado"
+    ]
   }
 ]

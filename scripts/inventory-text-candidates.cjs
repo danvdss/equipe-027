@@ -77,8 +77,8 @@ for (const name of hostHtml) {
   const {id,code}=source(".",name,"host/","html");
   const dom=new JSDOM(code,{includeNodeLocations:true});
   const d=dom.window.document;
-  for(const element of d.querySelectorAll("script[src]")){
-    const f=element.getAttribute("src").split(/[?#]/)[0];
+  for(const element of d.querySelectorAll("script[src],script[data-growth-src]")){
+    const f=(element.getAttribute("src")||element.dataset.growthSrc).split(/[?#]/)[0];
     if(!f.endsWith(".min.js")&&!/^https?:/.test(f)&&fs.existsSync(f))js.add(f);
   }
   for(const element of d.querySelectorAll("*")){

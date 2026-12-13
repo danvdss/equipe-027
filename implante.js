@@ -413,7 +413,11 @@ const Implante = (() => {
     }else if(d.renewal==="Não")conduct.medical.push("Não houve renovação de medicamentos neste atendimento");
     if(v(d,"medicalDecision"))conduct.medical.push("Decisão médica registrada: "+d.medicalDecision);
     if(v(d,"conduct"))conduct.record.push(d.conduct);
-    if(d.contraceptiveReturnStatus||d.returnDate||d.returnPlace)conduct.followup.push([d.contraceptiveReturnStatus?"Retorno "+d.contraceptiveReturnStatus.toLowerCase():d.requestStatus==="Inserção agendada"?"Data informada para inserção agendada":"Retorno informado (situação não especificada)",d.returnDate?fmt(d.returnDate):"",v(d,"returnPlace")].filter(Boolean).join("; "));
+    if(d.contraceptiveReturnStatus||d.returnDate||d.returnPlace){
+      const status=d.contraceptiveReturnStatus?"Retorno "+d.contraceptiveReturnStatus.toLowerCase():
+        d.requestStatus==="Inserção agendada"?"Data informada para inserção agendada":"Retorno informado (situação não especificada)";
+      conduct.followup.push([status+(d.returnDate?": "+fmt(d.returnDate):""),v(d,"returnPlace")].filter(Boolean).join("; "));
+    }
     groups.push(...Care.conductBlocks(conduct));
     const end = [];
     item(end, "contact", "Contato informado pela paciente");

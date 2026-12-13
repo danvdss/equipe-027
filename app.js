@@ -55,7 +55,10 @@ const Cervical = (()=>{
  function form(){return `<div class="workspace"><form id="clinical">${groups.map(([title,fields],i)=>section(title,`<div class="fields two">${fields.map(field).join('')}</div>${i===4?'<p class="privacy">Selecione apenas orientações realizadas.</p>'+chips('cxGuides',guidance):''}`)).join('')}${section('Como o texto é gerado',`<p class="privacy">O início identifica o exame selecionado e o local apenas quando informado. Na ausência de local, a abertura permanece neutra. A realização só é afirmada quando registrada. Campos inativos ficam preservados no rascunho, mas não entram no texto.</p><p class="privacy">Modelo documental elaborado a partir de referências oficiais, não transcrição de uma evolução padronizada nacional. A adequabilidade da amostra e o resultado pertencem ao laudo laboratorial. O protocolo local e as instruções do kit orientam a coleta. Não há definição automática de elegibilidade, periodicidade ou encaminhamento.</p><p class="privacy"><a href="https://www.inca.gov.br/publicacoes/formularios/requisicao-de-exame-citopatologico-colo-do-utero" target="_blank" rel="noopener noreferrer">INCA · requisição citopatológica ↗</a><br><a href="https://linhasdecuidado.saude.gov.br/portal/cancer-do-colo-do-utero/unidade-de-atencao-primaria/vigilancia-em-saude/tecnica-exame-citopatologico" target="_blank" rel="noopener noreferrer">Ministério da Saúde · registro da coleta e acompanhamento ↗</a><br><a href="https://www.gov.br/saude/pt-br/assuntos/pcdt/r/rastreamento-cancer-do-colo-do-utero/view" target="_blank" rel="noopener noreferrer">Diretrizes brasileiras · DNA-HPV (2025) ↗</a></p>`)}</form>${outputPanel()}</div>`;}
  function compose(d){if(!Object.keys(d).some(k=>(k.startsWith('cx')||k==='c:cxGuides')&&(Array.isArray(d[k])?d[k].length:val(d,k))))return '';
  const intro=Care.locationOpening(d)+(d.cxType==='DNA-HPV oncogênico'&&d.cxMethod==='Autocoleta recebida'&&sampled(d)?' para entrega de material obtido por autocoleta para teste de DNA-HPV oncogênico.':d.cxType==='Citopatológico do colo do útero'?' para coleta de material para exame citopatológico do colo do útero.':d.cxType==='DNA-HPV oncogênico'?' para coleta de material para teste de DNA-HPV oncogênico.':(d.recordSetting==='Na unidade'?' para atendimento':'')+' relacionado à coleta de exame do colo do útero.');
- const out=[intro];groups.forEach(([title,fields])=>{const parts=fields.filter(([k])=>!['cxType','recordSetting'].includes(k)&&active(k,d)&&val(d,k)).map(([k,label,type])=>Narrative.field(k,label,type==='date'?val(d,k).split('-').reverse().join('/'):val(d,k),d));if(title==='Orientações e retorno')parts.unshift(...(d['c:cxGuides']||[]).filter(text=>guideActive(text,d)));if(parts.length)out.push(title+': '+parts.map(sentence).join(' '));});return out.join('\n\n');}
+ const out=[intro];groups.forEach(([title,fields])=>{const parts=fields.filter(([k])=>!['cxType','recordSetting'].includes(k)&&active(k,d)&&val(d,k)).map(([k,label,type])=>Narrative.field(k,label,type==='date'?val(d,k).split('-').reverse().join('/'):val(d,k),d));if(title==='Orientações e retorno')parts.unshift(...(d['c:cxGuides']||[]).filter(text=>guideActive(text,d)));if(parts.length){
+   const heading=title==='Amostra e procedimento'&&!sampled(d)?'Intercorrências e acompanhamento':title==='Decisão e exame realizado'&&d.cxExam!=='Realizado'&&!sampled(d)?'Decisão e situação da coleta':title;
+   out.push(heading+': '+parts.map(sentence).join(' '));
+  }});return out.join('\n\n');}
  function issues(d){const a=[],add=(message,keys)=>a.push({message,keys,values:keys.map(k=>val(d,k)).filter(Boolean)});
  if(d.cxComplaintState==='Sem queixas relatadas'&&val(d,'cxComplaint'))add('Ausência de queixas e queixa descrita: revise o contexto ou a seleção.',['cxComplaintState','cxComplaint']);
  if(sampled(d)&&d.cxConsent==='Não deseja realizar neste momento')add('Coleta com amostra registrada e recusa: confira os momentos e a situação da coleta.',['cxStatus','cxConsent']);
@@ -164,7 +167,10 @@ const ChildCare = (() => {
     return a.concat(motorIssues(d));
   }
   function compose(d){if(!Object.keys(d).some(k=>k.startsWith('pc')&&v(d,k)) && !d['c:pcCare']?.length)return '';const out=[Care.locationOpening(d)+' para consulta de puericultura'+(d.pcReason?' — '+d.pcReason:'')+'.'];
-    const block=(title,items)=>{const parts=items.filter(Boolean);if(parts.length)out.push(title+': '+parts.map(sentence).join(' '));};
+    const block=(title,items)=>{const parts=items.filter(Boolean);if(parts.length){
+   const heading=title==='Amostra e procedimento'&&!sampled(d)?'Intercorrências e acompanhamento':title==='Decisão e exame realizado'&&d.cxExam!=='Realizado'&&!sampled(d)?'Decisão e situação da coleta':title;
+   out.push(heading+': '+parts.map(sentence).join(' '));
+  }};
     const f=(k,label)=>v(d,k)?Narrative.field(k,label,v(d,k),d):'';
     const dt=(k,label)=>v(d,k)?label+': '+fmt(d[k]):'';
     const m=(k,label,unit)=>v(d,k)?label+': '+v(d,k)+' '+unit:'';
@@ -1113,8 +1119,9 @@ function composeBody(d, p, partial = false) {
     const reason = String(d.labReason || "").trim();
     const otherReason = String(d.labOtherReason || "").trim();
     const opening = Care.locationOpening(d) + (requesting ? " para solicitar exames" : " para solicitar avaliação de exames");
+    const finish = text => /[.!?…]$/.test(text) ? text : text + ".";
     const introduction = reason === "Outro motivo" && otherReason
-      ? `${opening}. Motivo: ${otherReason}.`
+      ? finish(`${opening}. Motivo: ${otherReason}`)
        : reason === "Rotina" ? `${opening} de rotina.` : opening+".";
     const guides = Array.isArray(d["c:labGuides"]) ? d["c:labGuides"] : [];
     const conduct = String(d.labConduct || "").trim();
@@ -1125,7 +1132,7 @@ function composeBody(d, p, partial = false) {
     const medical=referral==="Solicitada"?"Avaliação médica solicitada.":referral==="Não solicitada"?"Avaliação médica não solicitada.":"";
     if (requesting) {
       const requested = String(d.labRequestedExams || "").trim();
-      return [introduction, requested ? `Exames mencionados: ${requested}.` : "", has("labOrdered") ? `Exames solicitados: ${d.labOrdered}.` : "", medical]
+      return [introduction, requested ? finish(`Exames mencionados: ${requested}`) : "", has("labOrdered") ? finish(`Exames solicitados: ${d.labOrdered}`) : "", medical]
         .filter(Boolean).join("\n") + ending;
     }
 

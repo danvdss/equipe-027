@@ -82,3 +82,19 @@ test("workflow do GitHub Pages publica os assets do catálogo",()=>{
     assert.ok(yml.includes(name),"Arquivo não publicado: "+name);
   }
 });
+
+test('catálogo recusa edição divergente, troca de lista, adendo ausente e fonte externa mesmo com 783 itens',async t=>{
+ for(const change of [d=>d.publicacao='01/01/2025',d=>d.registros[0].l='B1',d=>delete d.adendos.A1,d=>d.fonte='https://example.invalid']){
+   const dom=new JSDOM(fs.readFileSync('controlados.html','utf8'),{runScripts:'outside-only',url:'https://equipe.test/'});
+   const candidate=structuredClone(data);change(candidate);
+   dom.window.fetch=async()=>({ok:true,json:async()=>candidate});
+   dom.window.console.error=()=>{};
+   vm.runInContext(fs.readFileSync('controlados.js','utf8'),dom.getInternalVMContext());
+   await new Promise(resolve=>setTimeout(resolve,12));
+   const doc=dom.window.document;
+   assert.equal(doc.querySelectorAll('.result-card').length,0);
+   assert.equal(doc.querySelector('#retryCatalog').hidden,false);
+   assert.match(doc.querySelector('#indexStatus').textContent,/Falha/);
+   dom.window.close();
+ }
+});

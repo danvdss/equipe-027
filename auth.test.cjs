@@ -129,3 +129,38 @@ test('login feedback distinguishes progress, private recovery success, failure a
  assert.match(notice().textContent,/feche esta aba/);
  assert.equal(notice().getAttribute('role'),'status');
 });
+
+test('identidade de TO iniciada antes da saída não atravessa um novo acesso',async t=>{
+ const s=await setup(t);
+ s.run('logged=true');
+ let finish;
+ const valid={data:{user:{id:'ficticio',email_confirmed_at:'2026-01-01'}},error:null};
+ s.auth.getUser=()=>new Promise(resolve=>{finish=resolve});
+ const old=s.run('Access.verifiedBridgeIdentity()');
+ s.event('SIGNED_OUT');
+ s.auth.getUser=async()=>valid;
+ s.fill('username','usuario');s.fill('password','senha-ficticia');await s.submit();
+ assert.equal(s.run('logged'),true);
+ finish(valid);
+ assert.equal(await old,null);
+ assert.equal((await s.run('Access.verifiedBridgeIdentity()')).userId,'ficticio');
+});
+
+test('confirmação de acesso atrasada não reabre o painel após saída do provedor',async t=>{
+ let finish;
+ const s=await setup(t,{getUser:()=>new Promise(resolve=>{finish=resolve})});
+ s.fill('username','teste');s.fill('password','senha-ficticia');await s.submit();
+ s.event('SIGNED_OUT');
+ finish({data:{user:{id:'anterior',email_confirmed_at:'2026-01-01'}},error:null});
+ await tick();
+ assert.equal(s.run('logged'),false);
+ assert.ok(s.w.document.querySelector('#login'));
+});
+
+test('sair durante a redefinição invalida o formulário de senha',async t=>{
+ const s=await setup(t,{getSession:async()=>({data:{session:{user:{id:'teste'}}},error:null})},'#type=recovery&access_token=exemplo');
+ assert.ok(s.w.document.querySelector('[name=confirmation]'));
+ s.event('SIGNED_OUT');
+ assert.equal(s.w.document.querySelector('[name=confirmation]'),null);
+ assert.match(s.w.document.querySelector('#error').textContent,/encerrada/);
+});

@@ -62,6 +62,7 @@ async function main() {
         await page.coverage.startJSCoverage();
         const start=Date.now();
         await page.evaluate(id=>navigate(id),id);
+        if(id==="child") await page.locator("#growth-dock").waitFor({state:"attached"});
         if(id==="occupational") await page.waitForFunction(()=>document.querySelector("#ot-embedded-root")?.firstElementChild && !document.querySelector("#ot-embedded-root > p[role=status]"));
         if(id==="rx") await page.frameLocator("#rx-frame").locator(".rx-switch").first().waitFor({state:"attached"});
         if(id==="controlados") await page.frameLocator("#controlados-frame").locator(".result-card").first().waitFor();

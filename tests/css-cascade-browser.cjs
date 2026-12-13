@@ -52,6 +52,7 @@ async function main(){
    for(const id of ids){
     for(const p of [a,b]){
      await p.evaluate(id=>navigate(id),id);
+     if(id==="child")await p.locator("#growth-dock").waitFor({state:"attached"});
      if(id==="occupational")await p.locator("#ot-embedded-root .projeto-to-host").waitFor();
      if(id==="rx")await p.frameLocator("#rx-frame").locator(".rx-switch").first().waitFor({state:"attached"});
      if(id==="controlados")await p.frameLocator("#controlados-frame").locator(".result-card").first().waitFor();

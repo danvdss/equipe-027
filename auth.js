@@ -2,6 +2,9 @@
 const Access = (() => {
   const SITE = "https://danvdss.github.io/equipe-027/";
   let client, setupMode = false, busy = false;
+  // Ignore asynchronous results that belong to a closed session.
+  let generation = 0;
+  window.addEventListener("pagehide", () => { generation++; });
   function discardEmbeddedTO() {
     // Unmount React BEFORE replacing login/workspace HTML, even when the
     // backend revokes the session asynchronously. Force discarding
@@ -9,6 +12,7 @@ const Access = (() => {
     if (typeof OccupationalPortal !== "undefined") OccupationalPortal.leave(true);
   }
   function clearWork() {
+    generation++;
     discardEmbeddedTO();
     logged = false; drafts = {}; history = []; extraCount = 0; page = "home";
     Flow.reset(); destroyReceituario();
@@ -78,6 +82,7 @@ const Access = (() => {
     });
   });
   function screen(mode = "login", notice = "", state = "error") {
+    generation++;
     discardEmbeddedTO();
     destroyReceituario();
     const passwordMode = mode === "password";
@@ -117,6 +122,8 @@ const Access = (() => {
       if (passwordMode && data.get("password") !== data.get("confirmation")) {
         message("As senhas precisam ser iguais."); return;
       }
+      const attempt = generation;
+      const current = () => attempt === generation && form.isConnected;
       busy = true;
       form.querySelectorAll("button").forEach(b => b.disabled = true);
       message("Processando solicitação…", "loading");
@@ -124,12 +131,15 @@ const Access = (() => {
         if (recoveryMode) {
           const { error } = await client.auth.resetPasswordForEmail(String(data.get("email")).trim(), {redirectTo: SITE});
           if (error) throw error;
+          if (!current()) return;
           message("Se houver uma conta autorizada para este e-mail, você receberá um link. Verifique também o spam.", "success");
         } else if (passwordMode) {
           const {error: userError, data: verified} = await client.auth.getUser();
+          if (!current()) return;
           if (userError || !verified.user) throw new Error("Sessão expirada");
           const {error} = await client.auth.updateUser({password: String(data.get("password"))});
           if (error) throw error;
+          if (!current()) return;
           setupMode = false;
           await signOut("Senha salva. Entre com seu usuário e a nova senha.");
         } else {
@@ -138,16 +148,21 @@ const Access = (() => {
             body: JSON.stringify({username: String(data.get("username")).trim(), password: String(data.get("password"))}),
             signal: AbortSignal.timeout(15000)
           });
+          if (!current()) return;
           if (!response.ok) throw {status: response.status};
           const tokens = await response.json();
+          if (!current()) return;
           if (!tokens.access_token || !tokens.refresh_token) throw new Error("Sessão inválida");
           const {error} = await client.auth.setSession(tokens);
           if (error) throw error;
+          if (!current()) return;
           const {data: verified, error: userError} = await client.auth.getUser();
+          if (!current()) return;
           if (userError || !verified.user || !verified.user.email_confirmed_at) throw new Error("Acesso não confirmado");
           clearWork(); logged = true; render();
         }
       } catch (error) {
+        if (!current()) return;
         if (!recoveryMode && !passwordMode) { try { await client.auth.signOut({scope:"local"}); } catch {} }
         message(error?.status === 429 ? "Muitas tentativas. Aguarde alguns minutos e tente novamente." : passwordMode ? "Não foi possível salvar a senha. Confira os requisitos ou solicite um novo link." : recoveryMode ? "Não foi possível enviar o link. Tente novamente mais tarde ou contate o responsável pelo acesso." : "Não foi possível entrar. Confira o usuário e a senha e verifique sua conexão.");
       } finally {
@@ -187,14 +202,25 @@ const Access = (() => {
           finally { clearTimeout(timer); options.signal?.removeEventListener("abort", abort); }
         }}
       });
+      const source = client;
+      const initial = generation;
       client.auth.onAuthStateChange((event) => {
+        if (source !== client) return;
         if (event === "PASSWORD_RECOVERY") setupMode = true;
-        if (event === "SIGNED_OUT" && logged) { clearWork(); screen("login", "Sua sessão foi encerrada.", "warning"); }
+        if (event === "SIGNED_OUT") {
+          if (logged || setupMode) {
+            setupMode = false;
+            clearWork();
+            screen("login", "Sua sessão foi encerrada.", "warning");
+          } else generation++;
+        }
       });
       const {data, error} = await client.auth.getSession();
+      if (initial !== generation || source !== client) return;
       if (error || hasCallbackError) throw error || new Error("Link inválido");
       if (data.session && setupMode) {
         const {data: verified, error: invalid} = await client.auth.getUser();
+        if (initial !== generation || source !== client) return;
         if (invalid || !verified.user) throw invalid || new Error("Link inválido");
         screen("password");
       } else screen("login");
@@ -210,9 +236,10 @@ const Access = (() => {
   // the issuing Auth backend; never exposes credentials, tokens or user data.
   async function verifiedBridgeIdentity() {
     if (!logged || !client) return null;
+    const session = generation;
     try {
       const {data, error} = await client.auth.getUser();
-      if (error || !data?.user?.id || !data.user.email_confirmed_at) return null;
+      if (!logged || session !== generation || error || !data?.user?.id || !data.user.email_confirmed_at) return null;
       return {userId: String(data.user.id)};
     } catch {
       return null;
