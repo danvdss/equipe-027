@@ -1,3 +1,5 @@
+function parseRecordDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const d=new Date(s+'T12:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s&&+s.slice(0,4)>=1900?d:null;}
+
 /* Cervical sample collection: documentary model, no screening or diagnosis decisions. */
 const Cervical = (()=>{
  const groups=[
@@ -62,9 +64,26 @@ const Cervical = (()=>{
  if(d.cxExam==='Realizado'&&['Não visualizado','Ausente após histerectomia'].includes(d.cxCervix)&&val(d,'cxAspect'))add('Aspecto do colo preenchido sem colo visualizado. Confira os achados.',['cxCervix','cxAspect']);
  if(sampled(d)&&d.cxType==='Citopatológico do colo do útero'&&d.cxCytoAreas==='Vaginal'&&d.cxSite==='Colo uterino')add('Local vaginal e colo uterino: confira a origem da amostra.',['cxCytoAreas','cxSite']);
  if(sampled(d)&&d.cxType==='DNA-HPV oncogênico'&&d.cxMethod==='Autocoleta recebida'&&d.cxSite==='Colo uterino')add('Autocoleta com local cervical: confira o local efetivo registrado.',['cxMethod','cxSite']);
- for(const k of ['cxDum','cxPreviousDate','cxDate','cxDispatchDate','cxReturnDate']){if(!active(k,d)||!val(d,k))continue;const dt=new Date(d[k]+'T12:00:00Z');if(isNaN(dt)||dt.toISOString().slice(0,10)!==d[k]||+d[k].slice(0,4)<1900)add('Confira a data informada.',[''+k]);if(d.recordDate&&k!=='cxReturnDate'&&k!=='cxDispatchDate'&&d[k]>d.recordDate)add('Data posterior ao atendimento: confira o registro.',['recordDate',k]);}
- if(d.cxReturnDate&&d.recordDate&&d.cxReturnDate<d.recordDate)add('Retorno anterior ao atendimento.',['cxReturnDate','recordDate']);
- if(sampled(d)&&d.cxDispatchDate&&d.cxDate&&d.cxDispatchDate<d.cxDate)add('Encaminhamento anterior à coleta.',['cxDispatchDate','cxDate']);
+ const previous=['cxPreviousDate','cxPreviousResult'].filter(k=>val(d,k));
+ if(d.cxPrevious==='Nunca realizado'&&previous.length)
+   add('Há dados de exame anterior apesar da seleção “Nunca realizado”. Confira o histórico.',['cxPrevious',...previous]);
+ if(d.cxCycle==='DUM desconhecida'&&val(d,'cxDum'))
+   add('DUM desconhecida com data preenchida. Confira o contexto menstrual.',['cxCycle','cxDum']);
+ if(sampled(d)&&val(d,'cxDispatchDate')&&['Aguardando transporte','Não encaminhada'].includes(d.cxDispatch))
+   add('Há data de encaminhamento, mas a amostra consta como não enviada. Confira a situação do transporte.',['cxDispatch','cxDispatchDate']);
+
+ const dates={};
+ for(const k of ['recordDate','cxDum','cxPreviousDate','cxDate','cxDispatchDate','cxReturnDate']){
+   if(!active(k,d)||!val(d,k))continue;
+   dates[k]=parseRecordDate(d[k]);
+   if(!dates[k])add('Confira a data informada.',[k]);
+ }
+ for(const k of ['cxDum','cxPreviousDate','cxDate']){
+   if(dates.recordDate&&dates[k]&&dates[k]>dates.recordDate)
+     add('Data posterior ao atendimento: confira o registro.',['recordDate',k]);
+ }
+ if(dates.cxReturnDate&&dates.recordDate&&dates.cxReturnDate<dates.recordDate)add('Retorno anterior ao atendimento.',['cxReturnDate','recordDate']);
+ if(dates.cxDispatchDate&&dates.cxDate&&dates.cxDispatchDate<dates.cxDate)add('Encaminhamento anterior à coleta.',['cxDispatchDate','cxDate']);
  return a;}
  function mount(){const f=document.querySelector('#clinical');const update=()=>{const d=Object.fromEntries(new FormData(f));f.querySelectorAll('[name="c:cxGuides"]').forEach(el=>{el.closest('label').hidden=!guideActive(el.value,d);});f.querySelectorAll('[data-cx-field]').forEach(el=>{el.hidden=!active(el.dataset.cxField,d);});};f.addEventListener('change',update);update();}
  return {form,compose,issues,mount};
@@ -79,7 +98,7 @@ const ChildCare = (() => {
   const select=(k,l,opts)=>`<label>${esc(l)}<select name="${k}"><option value="">Não informado</option>${opts.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`;
   const grid=a=>'<div class="fields two">'+a.join('')+'</div>';
   const num=s=>/^\d+(?:[.,]\d+)?$/.test(String(s))?Number(String(s).replace(',','.')):NaN;
-  function date(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const d=new Date(s+'T12:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s&&+s.slice(0,4)>=1900?d:null;}
+  const date=parseRecordDate;
   const fmt=s=>date(s)?s.split('-').reverse().join('/'):s;
   function age(d){const b=date(v(d,'pcBirth')),a=date(v(d,'recordDate'));if(!b||!a||a<b)return '';const days=Math.round((a-b)/86400000);if(days<7)return `${days} dia${days===1?'':'s'}`;if(days<28){const w=Math.floor(days/7),r=days%7;return `${w} semana${w===1?'':'s'}`+(r?` e ${r} dia${r===1?'':'s'}`:'');}let months=(a.getUTCFullYear()-b.getUTCFullYear())*12+a.getUTCMonth()-b.getUTCMonth()-(a.getUTCDate()<b.getUTCDate()?1:0);return months<24?`${months} mês(es) completos`:`${Math.floor(months/12)} ano(s) e ${months%12} mês(es) completos`;}
   function bmi(d){const w=num(d.pcWeight),h=num(d.pcLength);return w>0&&h>0?(w/(h/100)**2).toFixed(2).replace('.',','):'';}

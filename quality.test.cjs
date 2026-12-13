@@ -1066,3 +1066,47 @@ test("general encounter groups distinguish procedures, requests, guidance and fo
   assert.equal(w.document.querySelector('[name="adminDrug"]').value,"Medicamento ficticio");
   assert.equal(w.document.querySelectorAll('[name="c:actions"]:checked').length,4);
 });
+
+test('cervical: divergências de histórico e transporte preservam texto, cópia e rascunho',async t=>{
+  const {run,set,w}=setup(t);
+  run("navigate('cervical')");
+  const alerts=()=>{run('LiveReview.update()');return w.document.querySelector('#live-issues').textContent;};
+  set('cxType','DNA-HPV oncogênico');
+  set('cxPrevious','Nunca realizado');
+  set('cxPreviousResult','Transcrição fictícia');
+  set('cxCycle','DUM desconhecida');
+  set('cxDum','2024-02-29');
+  set('cxStatus','Interrompida com amostra obtida');
+  set('cxDispatch','Aguardando transporte');
+  const dispatch=set('cxDispatchDate','2026-11-05');
+  const warning=alerts();
+  assert.match(warning,/exame anterior/i);
+  assert.match(warning,/DUM desconhecida/);
+  assert.match(warning,/data de encaminhamento/i);
+  await run('Flow.copyCurrent()');
+  assert.match(w.copied,/Transcrição fictícia/);
+  assert.match(w.copied,/05\/11\/2026/);
+  set('cxStatus','Interrompida sem amostra');
+  assert.doesNotMatch(alerts(),/data de encaminhamento/i);
+  assert.doesNotMatch(w.document.querySelector('#output').value,/05\/11\/2026/);
+  assert.equal(dispatch.value,'2026-11-05');
+  set('cxStatus','Realizada');
+  set('cxDispatch','Não encaminhada');
+  assert.match(alerts(),/data de encaminhamento/i);
+  set('cxDispatch','Encaminhada ao laboratório');
+  set('cxCycle','Ciclos presentes');
+  set('cxPrevious','Realizado');
+  assert.equal(alerts(),'');
+});
+
+test('cervical: datas impossíveis não geram alertas cronológicos espúrios',t=>{
+  const {run}=setup(t);
+  const keys=d=>JSON.parse(run('JSON.stringify(Cervical.issues('+JSON.stringify(d)+').map(i=>i.keys))'));
+  assert.deepEqual(keys({recordDate:'2025-02-29',cxReturnDate:'2025-02-28'}),[['recordDate']]);
+  const sample={cxStatus:'Realizada',recordDate:'2024-02-29',cxDispatchDate:'2024-02-29'};
+  assert.deepEqual(keys({...sample,cxDate:'2024-02-30'}),[['cxDate']]);
+  assert.deepEqual(keys({...sample,cxDate:'2024-02-29',cxReturnDate:'2024-02-29'}),[]);
+  assert.deepEqual(keys({...sample,cxDate:'2024-03-01'}),[['recordDate','cxDate'],['cxDispatchDate','cxDate']]);
+  assert.deepEqual(keys({...sample,cxStatus:'Não realizada',cxDate:'2024-02-30',cxDispatchDate:'1899-01-01'}),[]);
+  assert.deepEqual(keys({cxPrevious:'Nunca realizado',cxPreviousDate:'2024-01-01'}),[['cxPrevious','cxPreviousDate']]);
+});
