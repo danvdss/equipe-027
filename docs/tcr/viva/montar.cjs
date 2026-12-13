@@ -60,7 +60,7 @@ for(const [,name] of read('index.html').matchAll(/<script src="([^"?]+)/g)){
   if(name==='app.js'){
     s=s.replace(/function login\(\) \{[^}]*\}/,()=>demoLogin);
     s=swap(s,'frame.src = source;','frame.srcdoc = previewAssets.rx;');
-    s=swap(s,'src="controlados.html?embedded=1&v=viva"','');
+    s=swap(s,'src="controlados.html?embedded=1&v=interno"','');
     s=swap(s,'  syncReceituario();','  if(page==="controlados") document.getElementById("controlados-frame").srcdoc=previewAssets.ctl;\n  syncReceituario();');
     s=s.replaceAll('equipe027.ui.favorites','equipe027.demo.ui.favorites');
   }

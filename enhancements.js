@@ -254,18 +254,18 @@ function mountAnam(form){
  const module=document.querySelector(".main-nav [aria-current=page]")?.dataset.nav||"general";
  const bucket="anamnesis:"+module;
  const panel=node("section",undefined,"panel");panel.id="e027-anamnesis";
- panel.append(node("h2","Anamnese estruturada"),node("p","Preencha apenas informacoes obtidas. Insercao manual no editor; nenhuma conclusao e presumida.","muted"));
+ panel.append(node("h2","Anamnese estruturada"),node("p","Registre apenas o que foi informado. Use o botão ao final para inserir o texto na evolução.","muted"));
  const fields=[["Queixa principal","complaint"],["Historia atual","history"],["Antecedentes","past"],["Medicamentos em uso","meds"],["Alergias relatadas","allergies"]];
- for(const [label,key] of fields){const f=field(label,"textarea",memory[bucket]?.[key]||"",key);panel.append(f)}
+ for(const [label,key] of fields){const f=field(key==="history"?"História atual":label,"textarea",memory[bucket]?.[key]||"",key);panel.append(f)}
  if(["has","dm","both"].includes(module)){
-  const follow=node("section",undefined,"e027-followup");follow.append(node("h3","Acompanhamento de condicoes cronicas"));
+  const follow=node("section",undefined,"e027-followup");follow.append(node("h3","Acompanhamento de condições crônicas"));
   const followFields=[["Adesao relatada ao tratamento","adherence"],["Barreiras ao cuidado","barriers"],["Autocuidado e habitos","selfcare"],["Metas pactuadas com o paciente","goals"],["Encaminhamentos ou retorno efetivamente acordados","return"]];
-  for(const [label,key] of followFields)follow.append(field(label,"textarea",memory[bucket]?.[key]||"",key));
+  for(const [label,key] of followFields)follow.append(field(({adherence:"Adesão relatada ao tratamento",selfcare:"Autocuidado e hábitos"})[key]||label,"textarea",memory[bucket]?.[key]||"",key));
   panel.append(follow);fields.push(...followFields);
   const refs=node("section");refs.append(node("h3","Fontes para consulta profissional"));
   const groups=module==="both"?["has","dm","renal"]:module==="has"?["has","renal"]:["dm","renal"];
   for(const group of groups)for(const [label,url] of clinicalSources[group].items){const link=node("a",label);link.href=url;link.target="_blank";link.rel="noopener noreferrer";const line=node("p");line.append(link);refs.append(line)}
-  refs.append(node("p","Consulte a versao vigente e o protocolo local. Links nao representam recomendacao individual de tratamento.","muted"));panel.append(refs);
+  refs.append(node("p","Consulte a versão vigente e o protocolo local. Os links não representam recomendação individual de tratamento.","muted"));panel.append(refs);
  }
  const button=node("button","Inserir anamnese no editor");button.type="button";button.onclick=()=>{
   const lines=fields.map(([label,key])=>{const v=panel.querySelector('[data-e027="'+key+'"]').value.trim();return v?label+": "+v:null}).filter(Boolean);

@@ -395,13 +395,13 @@ body .module-choice button{min-height:48px}
 }
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .module-card .part {transform-box:fill-box;transform-origin:center;--effect:tool-lift}
-  .module-card .write {--effect:tool-write}
-  .module-card .tilt {--effect:tool-tilt;transform-origin:50% 85%}
-  .module-card .spin {--effect:tool-spin}
-  .module-card .needle {--effect:tool-needle;transform-origin:0% 100%}
-  .module-card .pulse {--effect:tool-pulse}
-  .module-card .trace {--effect:tool-trace}
-  .module-card .slide {--effect:tool-slide}
+  :is(.module-card,.v-badge) .write {--effect:tool-write}
+  :is(.module-card,.v-badge) .tilt {--effect:tool-tilt;transform-origin:50% 85%}
+  :is(.module-card,.v-badge) .spin {--effect:tool-spin}
+  :is(.module-card,.v-badge) .needle {--effect:tool-needle;transform-origin:0% 100%}
+  :is(.module-card,.v-badge) .pulse {--effect:tool-pulse}
+  :is(.module-card,.v-badge) .trace {--effect:tool-trace}
+  :is(.module-card,.v-badge) .slide {--effect:tool-slide}
   .module-card:is(:hover,:focus-visible,:active,.v-filtered,.v-seen) .part {animation:var(--effect) 300ms ease-in-out}
   .module-card .tile-art svg {transition:transform 210ms ease-out}
   .module-card:is(:hover,:focus-visible) .tile-art svg {transform:scale(1.07)}
@@ -418,4 +418,158 @@ body .module-choice button{min-height:48px}
 @media (forced-colors:active) {
   #workspace-main .cards .card.module-card .tile-art svg {forced-color-adjust:none}
   #workspace-main .cards .card.module-card[data-nav]:not([hidden]) {border:1px solid ButtonText}
+}
+
+/* Área de atendimento */
+@media screen {
+  body[data-view=module] #workspace-main {padding-top:18px}
+  #workspace-main:focus:has(>.heading) {outline:none}
+  #workspace-main:focus-visible>.heading {box-shadow:inset 3px 0 var(--ui-focus)}
+  #workspace-main>.heading {
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+    gap:10px;padding:16px 20px;margin:0 0 16px;background:var(--ui-card);
+    border:1px solid var(--ui-line);border-radius:18px
+  }
+  #workspace-main .heading>div {position:relative;padding-left:90px}
+  #workspace-main .heading .eyebrow {font-size:11px;letter-spacing:.12em;color:var(--ui-brand)}
+  #workspace-main .heading h1 {font-size:clamp(21px,1.85vw,29px);line-height:1.22;font-weight:760;margin:4px 0!important}
+  #workspace-main .heading>div p {margin:0;color:var(--ui-muted);font-size:14px;line-height:1.45}
+  .heading .v-badge {display:grid;position:absolute;left:0;top:50%;transform:translateY(-50%);background:none;width:78px;height:auto}
+  .heading .v-badge svg {width:100%;height:auto;overflow:visible}
+  .heading .quick-links {padding:0;margin:0;background:none;border:none}
+  .heading>.quick-links[open] {grid-row:2;grid-column:1/-1}
+  .heading>.quick-links[open]~button {grid-column:3}
+  .heading .quick-links summary,.heading>button,.workspace .view-switch button, .mobile-actions button {
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:14px;min-height:44px;font-weight:700
+  }
+  .heading .quick-links summary,.heading>button {
+    padding:9px 14px;background:var(--ui-surface);border:1px solid var(--ui-line);
+    border-radius:13px;color:var(--ui-text);margin:0;cursor:pointer
+  }
+  .heading .quick-links summary::-webkit-details-marker {display:none}
+  .heading .quick-links summary:hover,.heading>button:hover,.heading .quick-links[open] summary {background:var(--ui-action);color:var(--ui-brand)}
+  .heading .quick-links summary svg,.heading>button svg,.view-switch svg,.mobile-actions svg,#expand-editor svg {width:18px;height:18px;flex:none;vertical-align:middle}
+  #workspace-main .form-tools {
+    display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);
+    align-items:end;gap:12px;padding:14px 16px;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-card)
+  }
+  #workspace-main .form-tools>.view-switch {grid-column:auto;align-self:end;gap:2px;background:var(--ui-field);padding:3px;border:none;border-radius:13px}
+  #workspace-main .view-switch button {padding:8px 14px;border:0;border-radius:10px;background:transparent;color:var(--ui-muted)}
+  #workspace-main .view-switch button[aria-pressed=true],#workspace-main .ot-hub-actions button[aria-pressed=true] {background:var(--ui-action);color:var(--ui-brand);box-shadow:inset 0 0 0 1px var(--v-teal)}
+  #workspace-main .form-tools>label {font-size:13px;font-weight:700;grid-column:auto;margin:0;gap:5px}
+  #workspace-main .form-tools :is(input,select) {width:100%;min-height:50px;margin:0;font-size:15px;border-radius:12px}
+  #workspace-main .form-tools>p {grid-column:1/-1;margin:0}
+  #workspace-main .form-tools>p:empty {display:none}
+  #workspace-main :is(.panel,.lab-group,.editor-panel) {border-radius:16px}
+  #clinical :is(section,details)[id^=form-section] {scroll-margin-top:18px}
+  #clinical .panel>h2 {font-weight:750;font-size:18px;line-height:1.35;letter-spacing:-.025em}
+  #clinical .panel>h2:has(.section-toggle) {margin:0}
+  #clinical .panel:has(>h2 .section-toggle[aria-expanded=false]) {padding-block:8px}
+  #clinical .panel>h2 .section-toggle {padding:4px 0;gap:10px;justify-content:start;font-size:17px;font-weight:740;line-height:1.32}
+  #clinical .section-toggle::before {display:none}
+  #clinical .section-toggle::after {content:"";display:block;flex:none;margin:0 9px 4px 2px;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);color:var(--ui-brand)}
+  #clinical .section-toggle[aria-expanded=true]::after {transform:rotate(225deg);margin-block:4px 0}
+  #clinical .section-count {flex-shrink:0;font-weight:650;color:var(--ui-brand);font-size:12px}
+  .v-number {display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;font-size:13px;background:var(--ui-surface);color:var(--ui-muted);font-variant-numeric:tabular-nums}
+  .v-number:before {content:attr(data-number)}
+  [aria-expanded=true]>.v-number {background:var(--ui-action);color:var(--ui-brand)}
+  #clinical .section-body:not([hidden]) {padding-top:14px;margin-top:10px;border-top:1px solid var(--ui-line)}
+  #clinical label:not(.chip),.editor-panel label {font-size:14px;line-height:1.45;font-weight:600}
+  #clinical :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {border-radius:11px;min-height:46px;font-size:16px;padding:11px 12px}
+  #clinical .panel:focus-within,.workspace .editor-panel:focus-within {border-color:var(--v-teal)}
+  #clinical .chip {min-height:44px;border-radius:12px;line-height:1.4}
+  #clinical .chip:has(input:checked) {border-color:var(--v-teal);background:var(--ui-action);color:var(--ui-brand)}
+  #clinical .chip input {accent-color:var(--v-solid)}
+  .workspace .result .editor-panel .row-title h2 {font-size:18px;font-weight:750}
+  #expand-editor svg {margin-right:8px}
+  .workspace #expand-editor {border-radius:12px;color:var(--ui-brand);background:var(--ui-action);font-weight:700}
+  .workspace .actions button,.mobile-actions button,.ot-hub-actions button {border-radius:12px;min-height:46px}
+  .workspace #copy,.mobile-actions #mobile-generate {background:var(--v-solid);color:var(--v-on);border-color:transparent}
+  .workspace .editor-stack {border-radius:12px}
+  #workspace-main .ot-hub-picker {padding:14px}
+  #workspace-main .ot-hub-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #workspace-main .ot-hub-actions button {font-size:15px;font-weight:700;white-space:normal}
+  #workspace-main .ot-hub-picker p {font-size:14px;margin:8px 0 0}
+  #controlados-frame {border-radius:16px}
+  body[data-view=module] #workspace-main:has(.rx-privacy) {padding-bottom:6px}
+  #workspace-main .rx-privacy {margin:8px 0}
+}
+@media screen and (max-width:899px){
+  #workspace-main .form-tools {grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:9px}
+  #workspace-main .form-tools>.view-switch {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+  #workspace-main .form-tools :is(input,select) {font-size:16px;padding:8px;min-height:44px}
+  #workspace-main .view-switch button {padding:8px 4px}
+  #workspace-main .mobile-actions {gap:8px;padding-inline:12px}
+  .mobile-actions button {padding:8px;line-height:1.3;gap:6px}
+  #workspace-main>.heading {grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 14px;margin-bottom:10px}
+  #workspace-main .heading>div {grid-column:1/-1;padding-left:66px}
+  #workspace-main .heading .v-badge {width:58px}
+  #workspace-main .heading h1 {margin:0 0 3px!important;font-size:20px}
+  #workspace-main .heading>div p {font-size:13px}
+  #workspace-main .heading .quick-links[open] {grid-column:1/-1}
+  #workspace-main .heading .quick-links[open]~button {grid-column:1/-1}
+  #workspace-main .heading .quick-links summary,#workspace-main .heading>button {font-size:13px;padding:7px 10px}
+  #clinical .panel>h2 .section-toggle {font-size:16px;gap:8px}
+  #clinical .section-count {max-width:74px;white-space:normal;line-height:1.3;text-align:right;flex-shrink:1}
+  #clinical .panel :is(input,select,textarea),#clinical .chip {scroll-margin-block:84px}
+  #workspace-main .ot-hub-actions button {padding:8px;font-size:14px}
+  .v-number {width:29px;height:30px;font-size:12px}
+}
+@media screen and (max-width:365px) {
+  .mobile-actions button svg,.view-switch svg,.heading .quick-links summary svg {display:none}
+  #workspace-main .heading>div {padding-left:52px}
+  #workspace-main .heading .v-badge {width:46px}
+  #workspace-main .heading h1 {font-size:18px;overflow-wrap:anywhere}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .heading.module-enter .part {transform-box:fill-box;transform-origin:center;animation:var(--effect,tool-lift) 300ms ease-in-out}
+  .heading.module-enter .needle {transform-origin:0% 100%}
+  .heading .quick-links[open] .shortcut-grid,.workspace[data-view=text]>.result .editor-panel,
+  #clinical .section-body:not([hidden]),#clinical details[open]>:not(summary),.ot-hub-actions button[aria-pressed=true] svg {
+    animation:section-appear 190ms var(--ui-motion-enter)
+  }
+  #clinical .section-toggle::after {transition:transform 180ms ease-out}
+  #clinical .chip,.section-toggle .v-number,.view-switch button,.ot-hub-actions button {transition:background-color 160ms,border-color 160ms,color 160ms}
+  #clinical .chip:has(input:checked) input {animation:mark-choice 180ms ease-out}
+  @keyframes section-appear {from{opacity:.72;translate:0 4px}}
+  @keyframes mark-choice {50%{transform:scale(1.15)}}
+}
+@media screen {
+  .v-jumps {display:flex;gap:8px;grid-column:1/-1;flex-wrap:wrap}
+  .workspace[data-view=text] .v-jumps {display:none}
+  .v-jumps button {min-height:44px;color:var(--ui-brand);font-size:14px;background:var(--ui-surface);font-weight:700;border:1px solid var(--ui-line);border-radius:12px;padding:8px 15px}
+  .v-jumps button:hover,.v-jumps button:focus-visible {background:var(--ui-action);border-color:var(--v-teal)}
+  #e027-anamnesis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #e027-anamnesis>* {grid-column:1/-1;margin:0}
+  #e027-anamnesis>.muted {font-size:14px;line-height:1.45}
+  #e027-anamnesis>label {display:grid;gap:6px;min-width:0}
+  #e027-anamnesis>label textarea {width:100%;margin:0;min-height:84px}
+  #e027-anamnesis>button {color:var(--ui-brand);background:var(--ui-action);font-weight:700;min-height:46px;border-radius:12px}
+  .e027-followup {border-top:1px solid var(--ui-line);padding-top:14px}
+  #clinical .writing-aid,.workspace .editor-options {border-radius:12px}
+  #clinical .writing-aid summary,.workspace .editor-options summary {font-size:14px;font-weight:650;color:var(--ui-brand)}
+}
+@media screen and (min-width:1200px) {
+  #e027-anamnesis>label:nth-of-type(n+2) {grid-column:auto}
+}
+@media screen and (max-width:899px){
+  .v-jumps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .v-jumps button {padding:6px 2px;font-size:clamp(12px,3.4vw,14px);overflow-wrap:anywhere}
+  #workspace-main .form-tools {gap:8px}
+  #workspace-main .form-tools input[type=search] {padding-right:4px}
+  #workspace-main .heading .quick-links {margin:0}
+  #clinical #e027-anamnesis {gap:10px}
+}
+@media screen and (max-width:899px) {
+  #workspace-main #growth-dock {grid-column:1/-1;position:static;max-width:100%;width:100%;box-shadow:none;border-color:var(--ui-line);border-radius:12px}
+  #growth-dock .growth-toolbar {gap:4px;padding:6px}
+  #growth-dock .growth-toolbar strong {min-width:0;font-size:12px}
+  #growth-dock .growth-toolbar button {font-size:12px;min-height:44px;padding:6px}
+  #growth-dock:not(.growth-collapsed) .growth-mini-body {display:block}
+  body[data-view=module]:has(#growth-dock) #workspace-main {padding-bottom:110px}
+}
+@media screen and (max-width:375px) {
+  #growth-dock .growth-toolbar strong {flex-basis:100%;padding:4px}
+  #growth-dock .growth-toolbar button {flex:1}
 }

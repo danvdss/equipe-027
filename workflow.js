@@ -696,7 +696,7 @@ const Flow = (() => {
               : !!x.value),
         ).length;
         const badge = section.querySelector(".section-count");
-        if (badge) badge.textContent = count ? count + " preenchido(s)" : "";
+        if (badge) badge.textContent = count ? count + (count === 1 ? " preenchido" : " preenchidos") : "";
       });
   }
   function shell() {

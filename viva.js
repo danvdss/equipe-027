@@ -88,7 +88,15 @@ const Viva = (() => {
       const badge = document.createElement('span');
       badge.className = 'v-badge';
       badge.setAttribute('aria-hidden','true');
-      badge.innerHTML = icon(page);
+      badge.innerHTML = plate(page);
+      const heading = q('.heading');
+      const subtitle = heading.querySelector('.eyebrow');
+      const group = groups.find(([,ids]) => ids.includes(page));
+      subtitle.textContent = group?.[0] || 'Sessão';
+      const links = q('.quick-links');
+      heading.insertBefore(links, heading.lastElementChild);
+      links.querySelector('summary').insertAdjacentHTML('afterbegin',icon('grid'));
+      heading.querySelector('[data-nav=home]').insertAdjacentHTML('afterbegin',icon('home'));
       title.prepend(badge);
       return;
     }
@@ -146,5 +154,76 @@ const Viva = (() => {
       target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
     });
   }
-  return {mount,bindTheme,brand,visual};
+  function formTools() {
+    const tools=app.querySelector('.form-tools');
+    if (!tools) return;
+    const examples={
+      general:'Queixa, história',lab:'Coleta, laudo',renewal:'Medicamento',
+      has:'Pressão',dm:'Glicemia',both:'Glicemia, pressão',child:'Peso, altura',
+      occupational:'Atividade',prenatal:'DUM, retorno',cervical:'Coleta',
+      diu:'Inserção',implante:'Consentimento'
+    };
+    tools.querySelector('#form-search').placeholder=(examples[page] || 'Retorno').split(',')[0];
+    tools.querySelector('#section-picker option').textContent='Seções';
+    for (const [selector,key] of [['#view-form','grid'],['#view-text','file']]){
+      tools.querySelector(selector).insertAdjacentHTML('afterbegin',icon(key));
+    }
+    // Usar o seletor existente para manter a expansão, o foco e a rolagem.
+    const chronic=[['Avaliação rápida','Avaliação'],['Exames solicitados','Exames'],['Retorno','Retorno']];
+    const targets={
+      general:[['Sinais vitais','Sinais vitais'],['Avaliação','Avaliação'],['Procedimentos e ações realizados','Ações']],
+      has:chronic, dm:chronic, both:chronic,
+      prenatal:[['Idade gestacional','Gestação'],['Exame físico','Exame físico'],['Exames e Protege','Exames']],
+      child:[['Triagens neonatais','Triagens'],['Crescimento','Crescimento'],['Vacinação','Vacinas']],
+      renewal:[['Medicamentos solicitados para renovação','Solicitação'],['MUC · medicamentos em uso','MUC'],['Avaliação e decisão médica','Avaliação']],
+      cervical:[['História e relato','História'],['Amostra e procedimento','Amostra'],['Orientações e retorno','Retorno']],
+      occupational:[['Atividade e desempenho','Atividade'],['Intervenção realizada','Intervenção'],['Perfil ocupacional ampliado','Perfil']],
+      diu:[['Exame ginecológico','Exame'],['Registro da inserção','Inserção'],['Orientações e retorno','Retorno']],
+      implante:[['Solicitação do implante','Solicitação'],['História menstrual e obstétrica','História'],['Conduta e cadastro da solicitação','Conduta']]
+    };
+    const picker=tools.querySelector('#section-picker');
+    const jumps=document.createElement('div');
+    jumps.className='v-jumps';
+    jumps.setAttribute('role','group');
+    jumps.setAttribute('aria-label','Acesso direto às seções');
+    for(const [name,label] of targets[page] || []){
+      let option=[...picker.options].find(o=>o.textContent===name);
+      if(!option) continue;
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=label;
+      button.title=name;
+      button.setAttribute('aria-controls',option.value);
+      if(page==='diu' && name==='Registro da inserção'){
+        const insertion=option;
+        const planning=[...picker.options].find(o=>o.textContent==='Decisão e planejamento');
+        const sync=()=>{
+          option=insertion.hidden?planning:insertion;
+          button.textContent=insertion.hidden?'Decisão':label;
+          button.title=option.textContent;
+          button.setAttribute('aria-controls',option.value);
+        };
+        app.querySelector('#clinical').addEventListener('change',sync);
+        sync();
+      }
+      button.onclick=()=>{
+        if(option.hidden) return;
+        picker.value=option.value;
+        picker.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      jumps.append(button);
+    }
+    if(jumps.childElementCount) tools.append(jumps);
+    app.querySelectorAll('#clinical .section-toggle').forEach((button,index)=>{
+      const marker=document.createElement('span');
+      marker.className='v-number';
+      marker.setAttribute('aria-hidden','true');
+      marker.dataset.number=String(index+1).padStart(2,'0');
+      button.prepend(marker);
+    });
+    for(const [selector,key] of [['#mobile-generate','file'],['#mobile-review','next']]){
+      app.querySelector(selector)?.insertAdjacentHTML('afterbegin',icon(key));
+    }
+  }
+  return {mount,bindTheme,brand,visual,formTools};
 })();

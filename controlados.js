@@ -216,6 +216,16 @@
   }
   if(window.self!==window.top && new URLSearchParams(location.search).get("embedded")==="1"){
     document.querySelector(".topbar")?.setAttribute("hidden","");
+    document.documentElement.classList.add("catalog-embedded");
+    const search=document.querySelector(".search-panel");
+    const legend=document.querySelector(".legend-panel");
+    if(search && legend){
+      const help=document.createElement("details");
+      help.className="catalog-help";
+      help.innerHTML="<summary>Tipos de receita e dados da fonte</summary>";
+      search.querySelector(".result-toolbar").before(help);
+      help.append(document.querySelector(".summary-grid"),legend);
+    }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();

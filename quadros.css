@@ -6,3 +6,41 @@
 :root:not(.v-night) :is(.notice-panel p,.notice-panel h2,.notice-links a){color:var(--ui-warning)}
 :root:not(.v-night) :is(.clear,.card-details summary,.details-body strong,.empty-state strong,.empty-state){color:var(--ui-brand)}
 }
+@media screen {
+  .catalog-embedded main {max-width:none;padding:0 0 18px}
+  .catalog-embedded .hero {border-radius:16px;padding:16px;margin:0 0 12px;min-height:0;background:var(--ui-card)}
+  .catalog-embedded .hero :is(.hero-art,.eyebrow) {display:none}
+  .catalog-embedded .hero h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .catalog-embedded .hero-inner {max-width:none}
+  .catalog-embedded .hero-copy {font-size:14px;margin:0;max-width:75ch;line-height:1.5}
+  .catalog-embedded .hero-tags {margin-top:8px;gap:6px}
+  .catalog-embedded .search-panel {padding:16px;margin:0;border-radius:16px}
+  .catalog-embedded .search-form {gap:12px}
+  .catalog-embedded .search-form :is(input,select) {border-radius:12px;min-height:46px;font-size:16px}
+  .catalog-help {border-block:1px solid var(--ui-line);margin:12px 0}
+  .catalog-help>summary {min-height:44px;cursor:pointer;color:var(--ui-brand);padding:12px 0;font-size:14px;font-weight:700}
+  .catalog-help .summary-grid,.catalog-help .legend-panel {margin:8px 0 16px}
+  .catalog-embedded .result-card {border-radius:14px}
+  .catalog-embedded .result-card:focus-within {border-color:var(--ui-brand)}
+  .app .layout>.panel .group {border-color:var(--ui-line);padding-block:16px}
+  .app .layout>.panel .title {font-weight:750;font-size:14px;color:var(--ui-brand);letter-spacing:.045em}
+  .app .layout>.panel .lbl {font-weight:650;font-size:14px}
+  .app .layout>.panel :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:16px;border-radius:11px}
+  .app .rx-switch button {font-weight:700;border-radius:11px}
+  .app .rx-switch button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--v-teal)}
+}
+@media screen and (max-width:700px){
+  .catalog-embedded .search-panel,.catalog-embedded .hero {padding:12px}
+  .catalog-embedded .search-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .catalog-embedded .search-field {grid-column:1/-1}
+  .catalog-embedded .search-form>* {min-width:0}
+  .catalog-embedded .search-form select {max-width:100%}
+}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .catalog-help[open] .legend-panel,.result-card details[open] .details-body,.app .layout>.panel details[open]>:not(summary) {animation:reveal-detail 180ms ease-out}
+  .app .rx-switch button,.catalog-embedded .result-card {transition:background-color 160ms,border-color 160ms}
+  @keyframes reveal-detail {from{opacity:.7;translate:0 4px}}
+}
+@media screen and (max-width:480px) {
+  .catalog-embedded .search-form {grid-template-columns:minmax(0,1fr)}
+}
