@@ -2,12 +2,12 @@
   "schema": 1,
   "sourceTO": "deee2407a47511d6c87f399ee8a122ede7602595",
   "sourceFiles": 84,
-  "candidates": 13876,
-  "hostCandidates": 10522,
+  "candidates": 13880,
+  "hostCandidates": 10526,
   "toCandidates": 3354,
   "categories": {
     "interface-candidate": 644,
-    "unclassified-literal": 9215,
+    "unclassified-literal": 9219,
     "narrative-candidate": 1557,
     "feedback-candidate": 579,
     "structured-text-candidate": 1881
@@ -16,8 +16,8 @@
     {
       "file": "host/index.html",
       "kind": "html",
-      "normalizedSha256": "7c878bfa80c9eb630d2e13c73bbd45c754b1c026ca646648da198ab1eec9f282",
-      "bytesNormalized": 2350,
+      "normalizedSha256": "231aef8f4c4feb30a0a1bf40079acc163c0562e4d78e0b85db821c4a7057f9b5",
+      "bytesNormalized": 2353,
       "candidates": 1
     },
     {
@@ -44,9 +44,9 @@
     {
       "file": "host/auth.js",
       "kind": "script",
-      "normalizedSha256": "52062f93a58caa8b281ba72749b91cf4be266ef0e4fda02fed07b625a156b752",
-      "bytesNormalized": 14435,
-      "candidates": 153
+      "normalizedSha256": "e8c5b99500223d36a5b32cb1dc006bb335176498352d5a975d198e51308d3119",
+      "bytesNormalized": 15260,
+      "candidates": 157
     },
     {
       "file": "host/care.js",
@@ -195,7 +195,7 @@
     "JSON locations are keys, not source line numbers; TO source includes tracked src files regardless of reachability in the embedded build.",
     "No clinical approval or completeness claim; expected output and test links remain pending until each variant is reviewed."
   ],
-  "fullIndexSha256": "ce483fe5e37c46af7d11f3b730872eff3cf12bbd3150ccff76c7407bde7f1580",
-  "hostIndexSha256": "675b52f9c9882d20ae55c702f981906c790c3a094fdef8dd7a98ea71fc6824fb",
+  "fullIndexSha256": "f7dc97eb7b3c4cac1b6921961bfa196abd4e334c430258dd434b065cb9e629c2",
+  "hostIndexSha256": "78e568e56c1ac3cb7021ce6efea8015442f846f318d1ae04fed308c38708ab78",
   "privateSourceFileCount": 59
 }

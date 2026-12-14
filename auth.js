@@ -1,10 +1,15 @@
 /* Supabase Auth: accounts only; clinical drafts never leave the browser. */
 const Access = (() => {
   const SITE = "https://danvdss.github.io/equipe-027/";
-  let client, setupMode = false, busy = false;
+  let client, setupMode = false;
   // Ignore asynchronous results that belong to a closed session.
   let generation = 0;
-  window.addEventListener("pagehide", () => { generation++; });
+  window.addEventListener("pagehide", () => {
+    generation++;
+    const previous = client;
+    client = null;
+    previous?.auth.stopAutoRefresh();
+  });
   function discardEmbeddedTO() {
     // Unmount React BEFORE replacing login/workspace HTML, even when the
     // backend revokes the session asynchronously. Force discarding
@@ -81,7 +86,8 @@ const Access = (() => {
       input.dispatchEvent(new Event("remask"));
     });
   });
-  function screen(mode = "login", notice = "", state = "error") {
+  function screen(mode = "login", notice = "", state = "error", locked = false) {
+    let busy = false;
     generation++;
     discardEmbeddedTO();
     destroyReceituario();
@@ -102,6 +108,14 @@ const Access = (() => {
       <section class="login-access" aria-labelledby="login-title"><form class="login-card" id="login"><h1 id="login-title">${passwordMode ? "Defina sua senha" : recoveryMode ? "Recupere seu acesso" : "Acesse sua conta"}</h1><p class="muted">${passwordMode ? "Escolha uma senha exclusiva, com pelo menos 12 caracteres." : recoveryMode ? "Receba um link no seu e-mail cadastrado." : "Use o nome de usuário recebido no convite."}</p>${passwordMode ? "" : recoveryMode ? '<label>E-mail de recuperação<input name="email" type="email" autocomplete="email" required></label>' : '<label>Usuário<input name="username" autocomplete="username" placeholder="Seu usuário" required></label>'}${recoveryMode ? "" : `<label>${passwordMode ? "Nova senha" : "Senha"}<input name="password" type="password" autocomplete="${passwordMode ? "new-password" : "current-password"}" ${passwordMode ? 'minlength="12"' : ""} required></label>`}${passwordMode ? '<label>Confirme a senha<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label>' : ""}<p id="connection-status" class="connection-status" role="status" aria-live="polite" aria-atomic="true"></p><p id="error" class="error" role="status" aria-live="polite"></p><button class="primary" type="submit">${passwordMode ? "Salvar senha" : recoveryMode ? "Enviar link" : "Entrar"}</button><button id="access-secondary" type="button">${passwordMode ? "Cancelar e sair" : recoveryMode ? "Voltar ao login" : "Esqueci minha senha"}</button><p class="login-note">Acesso por convite. Os rascunhos são temporários. Recarregar ou fechar esta página apaga o preenchimento.</p></form></section></div></div></main>`;
     protectPasswords(document.querySelector("#login"));
     viva?.bindTheme(document.getElementById('v-theme'));
+    if (locked) {
+      const form = document.querySelector("#login");
+      form.querySelectorAll("button,input").forEach(control => control.disabled = true);
+      form.onsubmit = event => event.preventDefault();
+      syncConnectionStatus();
+      message(notice, state);
+      return;
+    }
     if (mode !== "login" || window.matchMedia?.("(min-width: 900px)").matches) {
       document.querySelector("#login input")?.focus({preventScroll:true});
     }
@@ -164,6 +178,7 @@ const Access = (() => {
       } catch (error) {
         if (!current()) return;
         if (!recoveryMode && !passwordMode) { try { await client.auth.signOut({scope:"local"}); } catch {} }
+        if (!form.isConnected) return;
         message(error?.status === 429 ? "Muitas tentativas. Aguarde alguns minutos e tente novamente." : passwordMode ? "Não foi possível salvar a senha. Confira os requisitos ou solicite um novo link." : recoveryMode ? "Não foi possível enviar o link. Tente novamente mais tarde ou contate o responsável pelo acesso." : "Não foi possível entrar. Confira o usuário e a senha e verifique sua conexão.");
       } finally {
         busy = false;
@@ -174,21 +189,28 @@ const Access = (() => {
   }
   async function signOut(notice = "") {
     clearWork(); setupMode = false;
-    screen("login", "Encerrando sessão…", "loading");
+    screen("login", "Encerrando sessão…", "loading", true);
+    const source = client;
+    const form = document.querySelector("#login");
     try {
-      const {error} = await client.auth.signOut({scope: "local"});
+      const {error} = await source.auth.signOut({scope: "local"});
+      if (client !== source || !form.isConnected) return;
       if (error) throw error;
       screen("login", notice, "success");
     } catch {
-      client.auth.stopAutoRefresh();
-      screen("login", "Os dados desta página foram apagados. Não foi possível confirmar a saída no servidor; feche esta aba.", "warning");
+      if (client !== source || !form.isConnected) return;
+      client = null;
+      source?.auth.stopAutoRefresh();
+      screen("login", "Os dados desta página foram apagados. Não foi possível confirmar a saída no servidor. Por segurança, feche esta aba.", "warning", true);
     }
   }
   async function start() {
     const callback = new URLSearchParams(location.hash.slice(1));
     setupMode = ["invite", "recovery"].includes(callback.get("type"));
     const hasCallbackError = callback.has("error") || callback.has("error_code");
-    screen("login", "Carregando acesso…", "loading");
+    screen("login", "Carregando acesso…", "loading", true);
+    const initial = generation;
+    const loadingForm = document.querySelector("#login");
     try {
       client = window.supabase.createClient("https://lqmvzdibbmbkbexeywwo.supabase.co", "sb_publishable_5pFA-sZUIVNfk_10NJKAdQ_xMgMUGnN", {
         auth: {persistSession: false, autoRefreshToken: true, detectSessionInUrl: true},
@@ -203,12 +225,11 @@ const Access = (() => {
         }}
       });
       const source = client;
-      const initial = generation;
       client.auth.onAuthStateChange((event) => {
         if (source !== client) return;
         if (event === "PASSWORD_RECOVERY") setupMode = true;
         if (event === "SIGNED_OUT") {
-          if (logged || setupMode) {
+          if (logged || setupMode || loadingForm.isConnected) {
             setupMode = false;
             clearWork();
             screen("login", "Sua sessão foi encerrada.", "warning");
@@ -225,6 +246,7 @@ const Access = (() => {
         screen("password");
       } else screen("login");
     } catch {
+      if (initial !== generation) return;
       screen("login", "Não foi possível validar o acesso. Se você abriu um convite, solicite um novo link; caso contrário, tente entrar novamente.");
     } finally {
       if (callback.has("access_token") || callback.has("refresh_token") || hasCallbackError) {

@@ -14,7 +14,9 @@ async function run() {
       const jwt = [encode({ alg: "HS256", typ: "JWT" }),
         encode({ sub: user.id, aud: user.aud, exp: Math.floor(Date.now()/1000)+3600 }), "dGVzdGU"].join(".");
       const calls = [];
-      await page.route("**/*", route => {
+      let releaseLogout;
+      const delayed = new Promise(resolve=>{releaseLogout=resolve});
+      await page.route("**/*", async route => {
         const url = new URL(route.request().url());
         if (url.hostname === "equipe.test")
           return route.fulfill({ path: path.join(process.cwd(), url.pathname.slice(1) || "index.html") });
@@ -27,8 +29,10 @@ async function run() {
         if (url.pathname === "/functions/v1/username-login")
           return route.fulfill({json:{access_token:jwt,refresh_token:"refresh-de-teste"}});
         if (url.pathname === "/auth/v1/user") return route.fulfill({json:user});
-        if (url.pathname === "/auth/v1/logout")
+        if (url.pathname === "/auth/v1/logout") {
+          await delayed;
           return route.fulfill(logoutStatus === 204 ? {status:204} : {status:503,json:{message:"Indisponível"}});
+        }
         return route.abort();
       });
       async function enter() {
@@ -59,6 +63,12 @@ async function run() {
       assert.equal(await page.evaluate(()=>history.length),1);
       await page.locator("#logout").click();
       await page.getByRole("button",{name:"Sair e apagar"}).click();
+      await page.getByText("Encerrando sessão…",{exact:true}).waitFor();
+      assert.equal(await page.locator("#login :enabled").count(),0);
+      await page.locator("#login").evaluate(form=>form.requestSubmit());
+      assert.equal(await page.evaluate(()=>logged),false);
+      assert.equal(await page.locator("#output").count(),0);
+      releaseLogout();
       await page.waitForFunction(() => document.querySelector("#login") && !document.querySelector("#error").textContent.includes("Encerrando"));
       await page.evaluate(async()=>{window.finishCopy();await window.pendingCopy;});
       assert.equal(await page.evaluate(()=>history.length),0);
@@ -68,7 +78,11 @@ async function run() {
       assert.ok(calls.includes("GET /auth/v1/user"));
       assert.ok(calls.includes("POST /auth/v1/logout"));
       assert.equal(await page.evaluate(m => [document.body.innerText,JSON.stringify(localStorage),JSON.stringify(sessionStorage)].some(s=>s.includes(m)),marker),false);
-      if (logoutStatus === 503) await page.reload();
+      assert.equal(calls.filter(call=>call.endsWith("/username-login")).length,1);
+      if (logoutStatus === 503) {
+        assert.equal(await page.locator("#login :enabled").count(),0);
+        await page.reload();
+      }
       await enter();
       assert.equal(await page.locator("#output").inputValue(),"");
       assert.equal(await page.getByRole("button",{name:"Desfazer edição"}).isDisabled(),true);

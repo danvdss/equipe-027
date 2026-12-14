@@ -164,3 +164,61 @@ test('sair durante a redefinição invalida o formulário de senha',async t=>{
  assert.equal(s.w.document.querySelector('[name=confirmation]'),null);
  assert.match(s.w.document.querySelector('#error').textContent,/encerrada/);
 });
+
+test('saída pendente impede novo acesso e recuperação até confirmação',async t=>{
+ let finish;
+ const s=await setup(t,{signOut:()=>new Promise(resolve=>{finish=resolve})});
+ const done=s.run('Access.signOut()');
+ const form=s.w.document.querySelector('#login');
+ assert.equal(form.querySelector('input').disabled,true);
+ assert.equal(form.querySelector('#access-secondary').disabled,true);
+ await s.submit();
+ assert.equal(s.calls.some(([name])=>name==='login-request'),false);
+ finish({error:null});await done;
+ assert.equal(s.w.document.querySelector('[name=username]').disabled,false);
+});
+
+test('falha de saída bloqueia reuso do cliente inclusive por envio programático',async t=>{
+ const s=await setup(t,{signOut:async()=>({error:{status:503}})});
+ await s.run('Access.signOut()');
+ await s.submit();
+ assert.equal(s.calls.some(([name])=>name==='login-request'),false);
+ assert.equal(s.w.document.querySelector('button[type=submit]').disabled,true);
+ assert.match(s.w.document.querySelector('#error').textContent,/feche esta aba/);
+});
+
+test('retorno tardio da saída não substitui a tela restaurada pelo navegador',async t=>{
+ let finish;
+ const s=await setup(t,{signOut:()=>new Promise(resolve=>{finish=resolve})});
+ const done=s.run('Access.signOut()');
+ s.w.dispatchEvent(new s.w.Event('pagehide'));
+ await s.run('Access.start()');
+ s.fill('username','nova-conta');
+ finish({error:{status:503}});await done;
+ assert.equal(s.w.document.querySelector('[name=username]').value,'nova-conta');
+});
+
+test('a inicialização trava o formulário e ignora erros de uma página anterior',async t=>{
+ const s=await setup(t);
+ let fail;
+ s.auth.getSession=()=>new Promise((_,reject)=>{fail=reject});
+ const first=s.run('Access.start()');
+ assert.equal(s.w.document.querySelector('button[type=submit]').disabled,true);
+ s.w.dispatchEvent(new s.w.Event('pagehide'));
+ s.auth.getSession=async()=>({data:{session:null}});
+ await s.run('Access.start()');
+ s.fill('username','nova-conta');
+ fail(new Error('offline'));await first;
+ assert.equal(s.w.document.querySelector('[name=username]').value,'nova-conta');
+});
+
+test('fim da sessão na inicialização libera o acesso sem abrir o painel',async t=>{
+ const s=await setup(t);
+ let finish;
+ s.auth.getSession=()=>new Promise(resolve=>{finish=resolve});
+ const loading=s.run('Access.start()');
+ s.event('SIGNED_OUT');
+ finish({data:{session:null}});await loading;
+ assert.equal(s.w.document.querySelector('[name=username]').disabled,false);
+ assert.equal(s.run('logged'),false);
+});
