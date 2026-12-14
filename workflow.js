@@ -849,25 +849,52 @@ const EditorTools = (() => {
   }
   function templates(out) {
     const el = dialog("Modelos de " + (titles[page] || "evolução"));
-    let all;
-    try { all=JSON.parse(localStorage.getItem(templateKey)||"{}"); } catch { all={}; }
+    const warning=document.createElement("p");
+    warning.id="template-privacy";
+    warning.textContent="O nome e os títulos ficam neste navegador após a saída. Outras pessoas que usam o aparelho podem vê-los. Não inclua dados do atendimento nesses campos.";
+    el.append(warning);
+    let all, snapshot;
+    try { snapshot=localStorage.getItem(templateKey); all=JSON.parse(snapshot??"{}"); }
+    catch { all={}; snapshot=undefined; }
     if(!all || typeof all!=="object" || Array.isArray(all))all={};
     const id=key();
-    const models=Array.isArray(all[id]) ? all[id].filter(m=>m && typeof m.name==="string" && Array.isArray(m.sections) && m.sections.every(s=>typeof s==="string")) : [];
+    let models=Array.isArray(all[id]) ? all[id].filter(m=>m && typeof m.name==="string" && Array.isArray(m.sections) && m.sections.every(s=>typeof s==="string")) : [];
     const select=field(el,"Modelo","select");
     const name=field(el,"Nome do modelo","input");
     const headings=field(el,"Seções do modelo (um título por linha, sem dados do atendimento)","textarea");
     const entries=document.createElement("div");
     const status=document.createElement("p");
     status.setAttribute("role","status");
-    function save() {
-      all[id]=models;
-      try {localStorage.setItem(templateKey,JSON.stringify(all));status.textContent="Modelo salvo neste navegador.";}
-      catch {status.textContent="Armazenamento indisponível. O modelo pode ser usado nesta janela.";}
+    for(const input of [name,headings])input.setAttribute("aria-describedby",warning.id);
+    function save(next,index,deleted=false) {
+      if(!el.isConnected)return;
+      const updated={...all};
+      if(next.length)updated[id]=next;
+      else delete updated[id];
+      try {
+        if(snapshot===undefined)throw Error();
+        if(localStorage.getItem(templateKey)!==snapshot){
+          status.textContent="Os modelos mudaram em outra aba. Preserve o texto preenchido e reabra Modelos antes de tentar novamente.";
+          return;
+        }
+        const value=Object.keys(updated).length?JSON.stringify(updated):null;
+        if(value===null)localStorage.removeItem(templateKey);
+        else localStorage.setItem(templateKey,value);
+        snapshot=value;
+      } catch {
+        status.textContent="Não foi possível alterar os modelos neste navegador. O preenchimento continua disponível nesta janela.";
+        return;
+      }
+      all=updated;
+      models=next;
+      show(index);
+      status.textContent=deleted?"Modelo excluído deste navegador.":"Modelo salvo neste navegador.";
+      if(deleted)select.focus();
     }
     function show(index){
       select.replaceChildren(new Option("Modelo inicial","-1"),...models.map((m,i)=>new Option(m.name,String(i))));
       select.value=String(index);
+      removeModel.disabled=index<0;
       const model=models[index]||{name:"Modelo inicial",sections:defaults};
       name.value=model.name;headings.value=model.sections.join("\n");
       entries.replaceChildren();
@@ -878,13 +905,19 @@ const EditorTools = (() => {
       const sections=[...new Set(headings.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
       if(!sections.length || !name.value.trim()){status.textContent="Informe o nome e ao menos uma seção.";return;}
       const index=create||select.value==="-1"?models.length:Number(select.value);
-      models[index]={name:name.value.trim(),sections};
-      save();show(index);
+      const next=models.slice();
+      next[index]={name:name.value.trim(),sections};
+      save(next,index);
     }
     button(el,"Salvar modelo",()=>storeModel(false));
     button(el,"Duplicar",()=>{name.value+=" (cópia)";storeModel(true);});
     button(el,"Criar modelo",()=>{show(-1);name.value="";name.focus();});
     button(el,"Restaurar seções iniciais",()=>{headings.value=defaults.join("\n");storeModel(false);});
+    const removeModel=button(el,"Excluir modelo",()=>{
+      const index=Number(select.value);
+      if(!models[index] || !window.confirm("Excluir o modelo selecionado deste navegador? As seções preenchidas nesta janela também serão descartadas."))return;
+      save(models.filter((_,i)=>i!==index),-1,true);
+    });
     el.append(status,entries);
     button(el,"Acrescentar seções preenchidas",()=>{
       const lines=[...entries.querySelectorAll("textarea")].map((c,i)=>c.value.trim()?headingsForDisplay()[i]+": "+c.value.trim():"").filter(Boolean);

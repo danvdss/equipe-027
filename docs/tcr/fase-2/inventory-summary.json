@@ -2,22 +2,22 @@
   "schema": 1,
   "sourceTO": "deee2407a47511d6c87f399ee8a122ede7602595",
   "sourceFiles": 84,
-  "candidates": 13880,
-  "hostCandidates": 10526,
+  "candidates": 13888,
+  "hostCandidates": 10534,
   "toCandidates": 3354,
   "categories": {
     "interface-candidate": 644,
-    "unclassified-literal": 9219,
+    "unclassified-literal": 9226,
     "narrative-candidate": 1557,
-    "feedback-candidate": 579,
+    "feedback-candidate": 580,
     "structured-text-candidate": 1881
   },
   "sources": [
     {
       "file": "host/index.html",
       "kind": "html",
-      "normalizedSha256": "231aef8f4c4feb30a0a1bf40079acc163c0562e4d78e0b85db821c4a7057f9b5",
-      "bytesNormalized": 2353,
+      "normalizedSha256": "f33400e1197a0ebef905e82fa93f8f2300b89401eb3ad3ed539a19f5e244bb87",
+      "bytesNormalized": 2349,
       "candidates": 1
     },
     {
@@ -170,9 +170,9 @@
     {
       "file": "host/workflow.js",
       "kind": "script",
-      "normalizedSha256": "64c7c66c3582a1d7b283b5d873f408f85490ab14255f74c949120c8df46a6b8c",
-      "bytesNormalized": 49299,
-      "candidates": 661
+      "normalizedSha256": "3eeb9d3fb9a43e7ba3d08680c1ab760642da232383e9bcf23524ba5664738ff7",
+      "bytesNormalized": 50898,
+      "candidates": 669
     },
     {
       "file": "host/controlados-dados.json",
@@ -195,7 +195,7 @@
     "JSON locations are keys, not source line numbers; TO source includes tracked src files regardless of reachability in the embedded build.",
     "No clinical approval or completeness claim; expected output and test links remain pending until each variant is reviewed."
   ],
-  "fullIndexSha256": "f7dc97eb7b3c4cac1b6921961bfa196abd4e334c430258dd434b065cb9e629c2",
-  "hostIndexSha256": "78e568e56c1ac3cb7021ce6efea8015442f846f318d1ae04fed308c38708ab78",
+  "fullIndexSha256": "124834d0c9bb3675775f5812d598148e11595dc1b12bbef4b147b53e3c2e6de2",
+  "hostIndexSha256": "6f417ef18213e3c03a87914a03e633bd1ce674e80b239a6b2ef5f707bc2248c3",
   "privateSourceFileCount": 59
 }
