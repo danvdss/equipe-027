@@ -1319,3 +1319,46 @@ test('jornada de todos os editores: cópia literal, cancelamento, rascunhos, his
    assert.doesNotMatch(view().value,/Relato fictício de/,id);
  }
 });
+
+function templateFixture(t) {
+  const {w,run}=setup(t);
+  run("navigate('general')");
+  const key="equipe027.ui.templates.v1";
+  const click=(root,text)=>{const button=[...root.querySelectorAll("button")].find(b=>b.textContent===text);assert.ok(button,text);button.click();};
+  const open=()=>{click(w.document,"Modelos");return w.document.querySelector(".document-tools");};
+  const create=(el,name)=>{el.querySelector("input").value=name;click(el,"Salvar modelo");};
+  return {w,key,open,create,action:(el,text)=>click(el,text)};
+}
+test("modelos: remoção confirmada apaga somente o item escolhido e devolve o foco",t=>{
+  const {w,key,open,create,action}=templateFixture(t);
+  const other={"lab/test":[{name:"Outro",sections:["Nota"]}]};
+  w.localStorage.setItem(key,JSON.stringify(other));
+  const el=open(), select=el.querySelector("select");
+  assert.match(el.textContent,/outras pessoas/i);
+  create(el,"Teste");
+  w.confirm=()=>false;action(el,"Excluir modelo");
+  assert.match(w.localStorage.getItem(key),/Teste/);
+  w.confirm=()=>true;action(el,"Excluir modelo");
+  assert.deepEqual(JSON.parse(w.localStorage.getItem(key)),other);
+  assert.equal(w.document.activeElement,select);
+  assert.equal(select.options.length,1);
+});
+test("modelos: edição desatualizada não recria o conteúdo apagado em outra aba",t=>{
+  const {w,key,open,create}=templateFixture(t);
+  const el=open();create(el,"Antigo");
+  w.localStorage.removeItem(key);
+  const body=el.querySelector("div textarea");body.value="Nota temporária";
+  create(el,"Editado");
+  assert.equal(w.localStorage.getItem(key),null);
+  assert.equal(body.value,"Nota temporária");
+  assert.match(el.querySelector('[role=status]').textContent,/outra aba/);
+});
+test("modelos: falha ao apagar mantém seleção e avisa sem confirmar exclusão",t=>{
+  const {w,key,open,create,action}=templateFixture(t);
+  const el=open();create(el,"Manter");w.confirm=()=>true;
+  w.Storage.prototype.removeItem=()=>{throw Error("indisponível")};
+  action(el,"Excluir modelo");
+  assert.match(el.querySelector('[role=status]').textContent,/não foi possível/i);
+  assert.match(w.localStorage.getItem(key),/Manter/);
+  assert.equal(el.querySelector("select").value,"0");
+});

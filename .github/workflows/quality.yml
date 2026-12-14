@@ -32,6 +32,7 @@ jobs:
           node tests/revisao-browser.cjs
           node tests/session-browser.cjs
           node tests/connection-states-browser.cjs
+          node tests/template-privacy-browser.cjs
           node tests/growth-loading-browser.cjs
           node tests/catalog-states-browser.cjs
           command -v pdftotext || sudo apt-get install -y poppler-utils
