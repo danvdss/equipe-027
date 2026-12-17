@@ -1,0 +1,205 @@
+.qe {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  color: var(--ui-text);
+  --qe-gap: clamp(1rem, 2vw, 1.5rem);
+}
+.qe h1 {
+  font-weight: 800;
+  font-size: clamp(1.55rem, 4vw, 2.15rem);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+.qe h2 {
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  margin-right: auto;
+}
+.qe h3 {
+  font-size: 1.1rem;
+  color: var(--ui-brand);
+  font-weight: 800;
+}
+.qe-grid,
+.qe-stack,
+.qe-card,
+.qe-editor,
+.qe-pair {
+  display: grid;
+  align-items: start;
+  gap: var(--qe-gap);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.qe-grid {
+  margin-top: var(--qe-gap);
+}
+@container (min-width:52rem) {
+  .qe-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+@container (min-width:32rem) {
+  .qe-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.qe-card {
+  border: 1px solid var(--ui-line);
+  border-radius: 1.35rem;
+  box-shadow: var(--ui-shadow);
+  background: var(--ui-card);
+  padding: var(--qe-gap);
+  gap: 1rem;
+}
+.qe-pair,
+.qe-editor {
+  gap: 0.9rem;
+}
+.qe label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-width: 0;
+}
+.qe-field {
+  position: relative;
+  margin: 0.4rem 0;
+}
+.qe-field svg {
+  position: absolute;
+  color: var(--ui-muted);
+  left: 0.8rem;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.qe input,
+.qe textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--ui-control);
+  border-radius: 0.75rem;
+  padding: 0.64rem 0.8rem;
+  background: var(--ui-field);
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.qe textarea {
+  resize: vertical;
+  min-height: 10rem;
+  line-height: 1.7;
+}
+.qe :is(input, textarea)::placeholder {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+.qe .qe-field input {
+  padding-left: 2.5rem;
+}
+.qe-caption {
+  font-size: 0.88rem;
+  color: var(--ui-muted);
+  line-height: 1.6;
+}
+.qe [role='listbox'] {
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: 0.75rem;
+  background: var(--ui-field);
+  margin-top: 0.5rem;
+}
+.qe [role='option'],
+.qe-row,
+.qe-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.qe [role='option'],
+.qe-row {
+  padding: 0.7rem 0;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ui-line);
+}
+.qe [role='option'] {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 0.75rem;
+  font-size: 0.9rem;
+}
+.qe [role='option']:hover {
+  background: var(--ui-hover);
+}
+.qe [role='option'][aria-selected='true'] {
+  background: var(--ui-action);
+  color: var(--ui-brand);
+  box-shadow: inset 4px 0 var(--ui-brand);
+}
+@media (forced-colors: active) {
+  .qe [role='option'][aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+.qe [role='option']:last-child,
+.qe-row:last-child {
+  border: none;
+}
+.qe button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 0.4rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ui-brand);
+  background: var(--ui-surface);
+  padding: 0.6rem 0.85rem;
+}
+.qe button:hover:not(:disabled) {
+  background: var(--ui-action-hover);
+}
+.qe .qe-primary,
+.qe .qe-primary:hover:not(:disabled) {
+  background: var(--v-solid);
+  color: var(--v-on);
+}
+.qe .qe-primary:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.qe :disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+.qe [role='alert'],
+.qe-warning,
+.qe-preview {
+  padding: 0.85rem;
+  border-radius: 0.65rem;
+  font-size: 0.9rem;
+}
+.qe [role='alert'] {
+  background: var(--ui-error-bg);
+  color: var(--ui-error);
+}
+.qe-warning {
+  background: var(--ui-warning-bg);
+  color: var(--ui-warning);
+}
+.qe-preview {
+  background: var(--ui-surface);
+  white-space: pre-wrap;
+}

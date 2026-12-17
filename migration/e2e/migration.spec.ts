@@ -1,0 +1,163 @@
+import baseline from './quickexam.json' with { type: 'json' }
+import { expect, test, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+const search = (page: Page) => page.getByRole('combobox', { name: 'Buscar exame' })
+const narrative = (page: Page) => page.getByRole('textbox', { name: 'Evolução', exact: true })
+
+async function scan(page: Page, label: string) {
+  await page.evaluate(() => document.fonts.ready)
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+    label,
+  ).toBeLessThanOrEqual(1)
+  const { violations, incomplete } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  await test.info().attach(label, {
+    contentType: 'application/json',
+    body: JSON.stringify({ incomplete: incomplete.map((rule) => rule.id), violations }),
+  })
+  expect
+    .soft(
+      violations.map((rule) => [
+        rule.id,
+        rule.nodes.map((node) => [node.target, node.failureSummary]),
+      ]),
+      label,
+    )
+    .toEqual([])
+}
+
+for (const width of [320, 390, 768, 1366]) {
+  test(`Painel e exames em dois temas, ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./')
+    await expect(page.getByRole('heading', { level: 1, name: 'Painel de módulos' })).toBeVisible()
+    await scan(page, 'painel-escuro')
+    await page.getByRole('button', { name: 'Usar tema claro' }).click()
+    await expect(page.getByRole('button', { name: 'Usar tema escuro' })).toBeVisible()
+    await scan(page, 'painel-claro')
+    await page.getByRole('link', { name: /Exames laboratoriais/i }).click()
+    await expect(search(page)).toBeVisible()
+    await search(page).fill('glicada')
+    await expect(page.getByRole('option', { name: /Hemoglobina glicada/i })).toBeVisible()
+    await scan(page, 'exames-claro-lista')
+    await search(page).press('Enter')
+    await expect(page.getByRole('textbox', { name: 'Resultado', exact: true })).toBeFocused()
+    await page.getByRole('button', { name: 'Usar tema escuro' }).click()
+    await scan(page, 'exames-escuro-editor')
+    await page.reload()
+    await expect(search(page)).toBeVisible()
+  })
+}
+
+test('Busca global e entrada de dez exames pelo teclado', async ({ page }) => {
+  await page.goto('./')
+  const open = page.getByRole('button', { name: 'Buscar módulos' })
+  await open.focus()
+  await page.keyboard.press('Control+k')
+  const palette = page.getByRole('searchbox', { name: 'Buscar módulos' })
+  await expect(palette).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(open).toBeFocused()
+  await page.keyboard.press('Control+k')
+  await palette.fill('exames')
+  await palette.press('Enter')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page).toHaveURL(/#\/exames$/)
+  const field = search(page)
+  await field.focus()
+  await field.pressSequentially('hemo')
+  await expect(field).toHaveAttribute('aria-expanded', 'true')
+  await field.press('ArrowDown')
+  await expect(field).toHaveAttribute('aria-activedescendant', /.+/)
+  const active = await field.getAttribute('aria-activedescendant')
+  await field.press('ArrowUp')
+  await expect(field).not.toHaveAttribute('aria-activedescendant', active!)
+  await field.press('Escape')
+  await expect(field).toHaveAttribute('aria-expanded', 'false')
+  await field.press('Control+a')
+  for (const { alias, value } of baseline.cases) {
+    await expect(field).toBeFocused()
+    await page.keyboard.type(alias)
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('textbox', { name: 'Resultado', exact: true })).toBeFocused()
+    await page.keyboard.type(value)
+    await page.keyboard.press('Enter')
+    await expect(field).toBeFocused()
+  }
+  await expect(narrative(page)).toHaveValue(baseline.expected)
+  await scan(page, 'exames-revisao')
+})
+
+test('Duplicidade, edição, remoção, desfazer e autoria manual', async ({ page }) => {
+  await page.goto('./#/exames')
+  const field = search(page)
+  const enter = async (text: string) => {
+    await field.fill(text)
+    await field.press('Enter')
+  }
+  const output = narrative(page)
+  await enter('glicada 7,2')
+  await expect(output).toHaveValue(/LAB \(data não informada\): HbA1c 7,2%\./)
+  const original = await output.inputValue()
+  await enter('glicada 8,1')
+  await expect(page.getByRole('alert').filter({ hasText: /já registrado/i })).toBeVisible()
+  await expect(output).toHaveValue(original)
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click()
+  await page.getByRole('button', { name: /Editar Hemoglobina glicada/i }).click()
+  const result = page.getByRole('textbox', { name: 'Resultado', exact: true })
+  await expect(result).toHaveValue('7,2')
+  await result.fill('6,4')
+  await result.press('Enter')
+  await expect(output).toHaveValue(/HbA1c 6,4%/)
+  const remove = page.getByRole('button', { name: /Remover Hemoglobina glicada/i })
+  await remove.click()
+  await expect(output).not.toHaveValue(/HbA1c/)
+  await page.getByRole('button', { name: /Desfazer/ }).click()
+  await expect(output).toHaveValue(/HbA1c 6,4%/)
+  const revised = 'Revisão manual fictícia 027'
+  await output.fill(revised)
+  await enter('creat 0,9')
+  await expect(page.getByRole('button', { name: /Editar Creatinina/i })).toBeVisible()
+  await expect(output).toHaveValue(revised)
+  await page.getByRole('link', { name: 'Painel', exact: true }).click()
+  await expect(field).toBeHidden()
+  await page.getByRole('link', { name: 'Exames', exact: true }).click()
+  await expect(output).toHaveValue(revised)
+  await expect(remove).toBeVisible()
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain(
+    revised,
+  )
+  await page.reload()
+  await expect(output).not.toHaveValue(revised)
+  await expect(remove).toHaveCount(0)
+})
+
+test('Entrada em composição, Enter repetido e datas de coletas diferentes', async ({ page }) => {
+  await page.goto('./#/exames')
+  const field = search(page)
+  const output = narrative(page)
+  await page.getByLabel('Data geral da coleta').fill('2026-01-02')
+  await field.fill('glicada 7,2')
+  for (const event of [{ isComposing: true }, { repeat: true }]) {
+    await field.dispatchEvent('keydown', { key: 'Enter', ...event })
+    await expect(field).toHaveValue('glicada 7,2')
+    await expect(output).toHaveValue('')
+  }
+  await field.press('Enter')
+  await expect(output).toHaveValue(/LAB \(02\/01\/2026\): HbA1c 7,2%\./)
+  await field.fill('glicada 6,4')
+  await field.press('Enter')
+  await page.getByRole('button', { name: 'Nova coleta' }).click()
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: /datas distintas/ })).toBeVisible()
+  await expect(output).not.toHaveValue(/6,4/)
+  await page.getByLabel('Data da coleta', { exact: true }).fill('2026-02-02')
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click()
+  await expect(output).toHaveValue(/HbA1c 7,2% \| HbA1c 6,4% · coleta 02\/02\/2026/)
+})
