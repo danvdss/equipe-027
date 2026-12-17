@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "alias": "glicada",
+      "value": "7,2"
+    },
+    {
+      "alias": "creat",
+      "value": "0,9"
+    },
+    {
+      "alias": "hdl",
+      "value": "45"
+    },
+    {
+      "alias": "ldl",
+      "value": "110"
+    },
+    {
+      "alias": "trig",
+      "value": "150"
+    },
+    {
+      "alias": "tsh",
+      "value": "2,4"
+    },
+    {
+      "alias": "vitamina b12",
+      "value": "0"
+    },
+    {
+      "alias": "t4 livre",
+      "value": "1.2"
+    },
+    {
+      "alias": "sodio",
+      "value": "135"
+    },
+    {
+      "alias": "potassio",
+      "value": "4"
+    }
+  ],
+  "expected": "Paciente recebe atendimento para solicitar avaliação de exames.\nLAB (data não informada): Cr 0,9 mg/dL | HbA1c 7,2% | Na 135 mmol/L | K 4 mmol/L | HDL 45 mg/dL | LDL 110 mg/dL | TG 150 mg/dL | TSH 2,4 | T4L 1.2 | Vitamina B12 0."
+}
