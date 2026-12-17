@@ -576,3 +576,31 @@ Revisados os fluxos de conduta dos editores clínicos do host. A [matriz por ate
 - **P1 · Troca de usuário.** Durante a inicialização e a saída, o formulário aceitava outra solicitação. Uma resposta tardia podia substituir a tela restaurada. Agora os controles ficam indisponíveis durante a transição, o bloqueio de envio pertence ao formulário e as respostas do cliente anterior são descartadas. Se o servidor não confirmar a saída, a página limpa os dados locais de atendimento, interrompe a renovação e orienta fechar a aba. Essa medida não confirma revogação remota.
 - **Reteste.** Quatro regressões reproduzidas antes da correção. Um quinto teste cobre encerramento pelo provedor durante o carregamento. Executar `node --test auth.test.cjs`. Em `tests/session-browser.cjs`, o Brave no ZORD aguardou uma saída simulada, recusou envio durante a espera e conferiu limpeza e acesso seguinte com HTTP 204 e 503. No segundo cenário houve recarga. Em `tests/connection-states-browser.cjs`, seis larguras de 320 a 1440 px preservaram foco e rascunho na perda de conexão e ocultaram o aviso na impressão. O fluxo de integração passa a executar ambos.
 - **Limites.** Dados fictícios e respostas HTTP simuladas. Resta verificar as políticas do serviço real, revogação, navegação pelo histórico em dispositivos físicos e revisão institucional. O índice público da Fase 2 foi regenerado sem incluir o código privado de TO.
+
+## 16. MIGRAÇÃO ARQUITETURAL — REACT + TYPESCRIPT
+
+17/12/2026 · Base main fae73024fc41f85110113521223be2849e86796d · migration/react-typescript. A única ponta remota fora da main na inspeção foi 096a61e (PR #5 em rascunho). Reconciliar a proteção de modelos entre abas antes de migrar persistência. A distribuição atual permanece na lista explícita de quality.yml. A prévia em migration/ não recebe dados reais. Para reverter a experiência experimental, encerrar a prévia e usar a distribuição estável. Não executar deploy manual da branch.
+
+Cada linha define o aceite, não uma declaração de conclusão. Mantêm-se os portões anteriores, incluindo TCR, direitos dos instrumentos e homologação. Reaproveitar as evidências das fases indicadas e registrar regressões, melhorias deliberadas, diferenças visuais e pendências profissionais separadamente.
+
+| ID | Dependência e fase | Entrega e evidência exigida |
+|---|---|---|
+| MIG-00 | F0–3 | Inventário classificado, matriz funcional, riscos, linha de base e testes de caracterização. |
+| MIG-01 | 00 · F0 | React, TS estrito, Vite, rotas relativas, erros, ambiente e CI isolada. Validar compilação, lint, testes e recarga em subdiretório. |
+| MIG-02 | 01 · F2 | Domínio tipado independente, serviços separados e estado mínimo. Comparar funções puras com o legado. |
+| MIG-03 | 01 · F1 | Incorporar Viva e RB-Motion em tokens, identidade e biblioteca de controles, navegação, tabelas, formulários e feedback. Verificar dois temas, teclado e tamanhos. |
+| MIG-04 | 02,03,11 · F3 | AuthProvider, Supabase, rotas, login, recuperação, renovação, expiração e saída. Repetir falhas, concorrência, revogação e limpeza. |
+| MIG-05 | 03,04 · F1 | Painel, atalhos, busca, preferências e navegação responsiva. Conferir todos os destinos por perfil. |
+| MIG-06 | 02–05,11 · F2 | Todos os formulários, condicionais, validação contextual, edição manual e rascunhos isolados. Testar conversão reversível e conflitos. |
+| MIG-07 | 02 · F2 | Comparar corpus e composição final por contexto. Distinguir relato, achado, execução, pedido, orientação, decisão, encaminhamento e plano. Homologar mudanças clínicas à parte. |
+| MIG-08 | 02,03,06,07 · F1–2 | QuickExam por teclado, sinônimos, foco, duplicatas, edição, unidades e revisão. Conferir catálogo, rascunhos e evolução. |
+| MIG-09 | 06,07 · F2 | Separar editor, impressão e PNG. Comparar vias, margens, conteúdo institucional, catálogo e dimensões. |
+| MIG-10 | 04,11 · F0–3 | Validar separadamente os contextos de TO, instrumentos, sinais, pré/pós, narrativa e documentos. Excluir fontes restritas do público. |
+| MIG-11 | 00 e contínua · F3 | Conferir RLS, autorização, dependências, dados locais, logs, erros, entradas e pacote. Exigir evidência administrativa para o serviço real. |
+| MIG-12 | 03 · F1 | Aplicar movimentos de marca, navegação, controles e feedback com redução, sem atrasar digitação. |
+| MIG-13 | 01 e contínua · F1 | Comparar bytes, memória, LCP, INP, CLS, formulários, teclado, leitor de tela, contraste e WCAG 2.2 AA. |
+| MIG-14 | 04–13 · F0–8 | Suítes unitárias, integração, E2E, visuais e equivalência nos dois sistemas. Sem regressão crítica. Preservar separação de simulação e validações do TCR. |
+| MIG-15 | 14 · F3 | Prévia, smoke, versão recuperável e ensaio de reversão. Produção somente após homologação e autorização. |
+| MIG-16 | 15 estabilizada · F0 | Desativar somente itens comprovadamente substituídos. Conservar recuperação, histórico e atualizar inventário, pipeline e documentação. |
+
+Protótipos de componentes e domínio podem ser testados isoladamente antes da integração de todas as dependências. A promoção de cada etapa exige evidências dos critérios aplicáveis.
