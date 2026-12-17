@@ -23,7 +23,8 @@ export default function QuickExam() {
   const review = useRef<HTMLTextAreaElement>(null)
   const duplicateButton = useRef<HTMLButtonElement>(null)
   const shouldReturn = useRef(false)
-  const generated = composeLab(items, date)
+  const [confirmed, setConfirmed] = useState(false)
+  const generated = composeLab(items, date, confirmed)
   const locked = editing !== null
   const matches = items.filter((item) => item.exam.key === editing?.exam.key)
   useLayoutEffect(() => {
@@ -41,6 +42,7 @@ export default function QuickExam() {
 
   function update(next: ExamResult[], status: string) {
     setPrevious(items)
+    if (!next.length) setConfirmed(false)
     setItems(next)
     setMessage(status)
     if (editing) close()
@@ -166,6 +168,7 @@ export default function QuickExam() {
                 <button
                   disabled={locked}
                   onClick={() => {
+                    if (!previous.length) setConfirmed(false)
                     setItems(previous)
                     setPrevious(null)
                     setMessage('Alteração desfeita.')
@@ -252,6 +255,15 @@ export default function QuickExam() {
                 setPrevious(null)
               }}
             />
+          </label>
+          <label className="qe-confirm">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              disabled={!items.length}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            Paciente solicitou avaliação dos exames
           </label>
           <label>
             Evolução

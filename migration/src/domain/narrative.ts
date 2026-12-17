@@ -50,7 +50,11 @@ function describe(result: ExamResult, extra: boolean) {
 }
 
 // Rascunho da avaliação. A data geral precisa ser conferida antes de finalizar.
-export function composeLab(results: readonly ExamResult[], date = ''): string {
+export function composeLab(
+  results: readonly ExamResult[],
+  date = '',
+  confirmedRequest = false,
+): string {
   const first = new Map<string, ExamResult>()
   const extra: ExamResult[] = []
   for (const result of results) {
@@ -64,7 +68,8 @@ export function composeLab(results: readonly ExamResult[], date = ''): string {
     .map((result) => describe(result, false))
   lines.push(...extra.map((result) => describe(result, true)))
   return (
-    'Paciente recebe atendimento para solicitar avaliação de exames.\nLAB (' +
+    (confirmedRequest ? 'Paciente recebe atendimento para solicitar avaliação de exames.\n' : '') +
+    'LAB (' +
     (date ? dateBR(date) : 'data não informada') +
     '): ' +
     lines.join(' | ') +

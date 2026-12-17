@@ -149,7 +149,7 @@ it('compõe a avaliação na ordem documental do legado, mesmo com inclusão inv
     meta[exam.key] = details
   }
   fields.labRecordMeta = JSON.stringify(meta)
-  expect(composeLab(results, fields.date)).toBe(legacy.compose(fields))
+  expect(composeLab(results, fields.date, true)).toBe(legacy.compose(fields))
 })
 it('não presume atendimento por data, observação, unidade ou campos em branco', () => {
   expect(composeLab([])).toBe('')
@@ -162,7 +162,7 @@ it('não presume atendimento por data, observação, unidade ou campos em branco
     note: 'nota isolada',
   }))
   expect(composeLab(blank, '2026-01-01')).toBe('')
-  expect(composeLab([...blank, { exam: catalog[0], value: '0', unit: 'g/dL' }])).toBe(
+  expect(composeLab([...blank, { exam: catalog[0], value: '0', unit: 'g/dL' }], '', true)).toBe(
     legacy.compose({
       labMode: 'avaliacao',
       'lab:Hb': '0',
@@ -174,8 +174,11 @@ it('preserva coletas adicionais em ordem de inclusão', () => {
   const exam = searchExams('glicada')[0]
   const first = { exam, value: '7,2', unit: '%' }
   const fields = { labMode: 'avaliacao', 'lab:HbA1c': '7,2' }
-  expect(composeLab([first])).toBe(legacy.compose(fields))
-  expect(composeLab([first, { ...first, value: '0', date: '2026-01-02' }], '2026-01-01')).toBe(
+  expect(composeLab([first])).toBe('LAB (data não informada): HbA1c 7,2%.')
+  expect(composeLab([first], '', true)).toBe(legacy.compose(fields))
+  expect(
+    composeLab([first, { ...first, value: '0', date: '2026-01-02' }], '2026-01-01', true),
+  ).toBe(
     legacy.compose({
       ...fields,
       date: '2026-01-01',

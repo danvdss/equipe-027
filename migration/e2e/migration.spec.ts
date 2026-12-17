@@ -90,6 +90,8 @@ test('Busca global e entrada de dez exames pelo teclado', async ({ page }) => {
     await page.keyboard.press('Enter')
     await expect(field).toBeFocused()
   }
+  await expect(narrative(page)).toHaveValue(baseline.expected.split('\n')[1])
+  await page.getByRole('checkbox', { name: 'Paciente solicitou avaliação dos exames' }).check()
   await expect(narrative(page)).toHaveValue(baseline.expected)
   await scan(page, 'exames-revisao')
 })
