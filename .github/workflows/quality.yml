@@ -51,11 +51,11 @@ jobs:
           node scripts/compact-css.cjs public
           E027_CSS_BASE="$PWD/public" node tests/css-cascade-browser.cjs
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: public
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: quality
     runs-on: ubuntu-latest
     permissions:

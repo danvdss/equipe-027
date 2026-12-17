@@ -1,0 +1,42 @@
+name: Validar migração React
+on:
+  push:
+    branches: ['migration/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: migration
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            migration/package-lock.json
+      - name: Instalar dependências do legado
+        working-directory: .
+        run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - run: npm run test:legacy
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - name: Conferir isolamento do pacote de demonstração
+        working-directory: .
+        run: node --test scripts/migration-isolation.test.cjs
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:e2e
