@@ -1,6 +1,6 @@
 # Equipe 027 · Prévia React
 
-**Simulação local com dados fictícios.** Esta aplicação é independente do site em uso. A navegação por hash permite abrir e atualizar a rota no servidor estático. O painel e o recorte de avaliação de exames permitem testar a navegação e o preenchimento por teclado. Não há autenticação, integração com o Supabase ou importação dos rascunhos do site. Recarregar ou fechar a aba descarta o estado local. O aceite e as pendências ficam no [roadmap oficial](../ROADMAP.md).
+**Simulação local com dados fictícios.** Esta aplicação é independente do site em uso. A navegação por hash permite abrir e atualizar a rota no servidor estático. O painel e o recorte de avaliação de exames permitem testar a navegação e o preenchimento por teclado. O pacote padrão não recebe credenciais nem importa rascunhos do site. A variante conectada exige autenticação via Supabase e é compilada separadamente. Recarregar ou fechar a aba descarta o estado local. O aceite e as pendências ficam no [roadmap oficial](../ROADMAP.md).
 
 ## Ambiente
 
@@ -33,6 +33,21 @@ npm run test:e2e
 Se já houver um Chromium compatível, dispense a instalação e informe o caminho com `E027_BROWSER=/caminho/para/chromium npm run test:e2e`. Sem essa variável, o teste local procura um executável funcional em `/usr/bin/chromium` e, se indisponível, usa o navegador do Playwright. Em CI usa o navegador do Playwright por padrão.
 
 Para inspecionar manualmente o resultado após a compilação, execute `npm run preview`. A saída local `dist/` inclui os avisos de bibliotecas em `LICENSES.md`, a licença da fonte em `MANROPE-OFL.txt` e a do Tailwind em `TAILWIND-LICENSE.txt`.
+
+## Acesso, simulação e homologação
+
+| Comando em migration                       | Resultado                                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `npm run build`                            | Demonstração em dist. O SDK de autenticação não entra no pacote.                       |
+| `npm run build:offline`                    | HTML autônomo em dist-offline/Equipe027-MIG04.html com fontes e licenças incorporadas. |
+| `npm run build:mock` e `npm run test:auth` | SDK real em dist-mock com respostas fictícias do Playwright. Usa porta 4174.           |
+| `npm run build:connected`                  | Aplicação protegida em dist-connected. Exige configuração explícita.                   |
+
+No ambiente autorizado de homologação, copie .env.example para .env.connected.local. Informe o endereço HTTPS do projeto Supabase sem barra final, a chave **publicável** e a URL exata da aplicação com o caminho de hospedagem. Para uma prévia local, use por exemplo `http://127.0.0.1:4175/` e rode `npm run preview -- --mode connected --host 127.0.0.1 --port 4175 --strictPort`. O endereço de retorno deve constar na lista autorizada do provedor para a recuperação. A aplicação bloqueia uma origem ou caminho diferente. Não use chaves de serviço.
+
+O projeto precisa da função username-login do legado. O cliente envia apenas usuário e senha para essa função e verifica a conta confirmada pelo SDK. Links de convite e recuperação usam os fragmentos do contrato atual. Os tokens são retirados da barra antes da navegação. O fluxo não implementa PKCE e rejeita códigos inesperados. Fechar, sair ou recarregar descarta a sessão em memória e os rascunhos. Uma falha de saída bloqueia novos envios. A retirada do acesso local não prova revogação remota.
+
+A demonstração, os testes e a variante conectada são separados em tempo de compilação. Nenhuma delas contém dados reais de pacientes. Não use contas de terceiros para validar o acesso. Os cenários reais de confirmação, recuperação e revogação dependem de homologação em ambiente autorizado.
 
 ## Integração contínua
 

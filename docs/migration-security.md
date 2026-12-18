@@ -27,3 +27,13 @@ Recorte de MIG-00 e MIG-11, vinculado ao [roadmap](../ROADMAP.md). Base do legad
 | `npm audit --omit=dev` na raiz e `npm audit` na primeira instalação em migration | Nenhum alerta retornado em cada consulta |
 
 A triagem por padrões cobre tipos específicos de chave privada, token do GitHub, identificador AWS e credencial privilegiada Supabase. Não detecta todos os segredos possíveis. A consulta npm depende dos alertas disponíveis para os pacotes registrados e não valida o código avulso distribuído.
+
+## MIG-04 · 18/12/2026
+
+A função username-login consta ativa na listagem do projeto. A compilação conectada conferiu o endereço e a chave publicável já usados pelo cliente original, com retorno local. Não houve envio de credenciais ao projeto, disparo de e-mails, modificação de política ou publicação da aplicação.
+
+A variante conectada valida a origem e o caminho antes de abrir o cliente. O nome de usuário e a senha seguem o contrato da função existente. A sessão fica em memória. O cliente revalida a identidade antes de liberar o painel e antes de trocar senha. A tela de convite ou recuperação só permite definir a senha ou sair. Códigos de autorização, fragmentos ambíguos e links com erro não abrem o painel. O código de demonstração não lê a configuração de produção.
+
+O encerramento desmonta o painel antes da confirmação do servidor. Falha remota mantém o formulário bloqueado. A expiração, a troca inesperada de identidade e a saída da página invalidam as operações pendentes. A nova suíte exercita o SDK real com tráfego interceptado, inclusive renovação a partir de token vencido, conta sem confirmação, códigos 401 e 429, saída com 503, dois usuários, convite, recuperação e erro de conexão. A simulação não comprova a política do servidor nem o recebimento de e-mails. Não há controle de acesso a registros por simples verificação de rota.
+
+Na árvore f74015f, a triagem local de 243 arquivos de texto não encontrou correspondências nos padrões do script. A consulta npm audit da migração retornou zero alertas. As limitações da triagem original permanecem.
