@@ -6,7 +6,7 @@ import { ExamSearch } from './ExamSearch'
 import { useExamUsage } from './useExamUsage'
 import './quickexam.css'
 import CopyReview from './CopyReview'
-import LabDetails from './LabDetails'
+import LabDetails, { ReportStep } from './LabDetails'
 import { type Details, composeDetails } from '../domain/details'
 
 type Sequence = { title: string; exams: Exam[]; step: number }
@@ -84,12 +84,16 @@ export default function QuickExam() {
   }
 
   function startSequence(title: string, entries: Exam[]) {
-    const exams = entries.flatMap((exam) => (exam.key === 'Hemograma' ? bloodCount : [exam]))
+    const exams = [
+      ...new Set(entries.flatMap((exam) => (exam.key === 'Hemograma' ? bloodCount : [exam]))),
+    ]
     setMessage('')
     openStep({ title, exams, step: 0 }, items)
   }
 
   const sequence = editing?.sequence
+  const report =
+    editing?.exam.key === 'EAS' || editing?.exam.key === 'EPF' ? editing.exam.key : null
   const skip =
     sequence && sequence.step + 1 < sequence.exams.length
       ? () => openStep({ ...sequence, step: sequence.step + 1 }, items)
@@ -181,11 +185,26 @@ export default function QuickExam() {
             {sequence && (
               <p role="status" className="qe-caption">
                 {sequence.title} · {sequence.step + 1} de {sequence.exams.length} ·{' '}
-                {editing?.exam.title}. {skip && 'Enter em branco pula o exame. '}Esc encerra a
-                sequência e preserva os resultados já registrados.
+                {editing?.exam.title}. {!report && skip && 'Enter em branco pula o exame. '}Esc
+                encerra a sequência e preserva os resultados já registrados.
               </p>
             )}
-            {editing?.duplicate ? (
+            {report && sequence ? (
+              <ReportStep
+                key={report}
+                group={report}
+                fields={fields}
+                onCancel={close}
+                onSkip={skip ?? close}
+                onSave={(next) => {
+                  changeDetails(next)
+                  track(report)
+                  setMessage('Laudo de ' + report + ' confirmado.')
+                  if (skip) skip()
+                  else close()
+                }}
+              />
+            ) : editing?.duplicate ? (
               <div className="qe-editor">
                 <p role="alert">
                   Exame já registrado. Escolha um registro para editar ou adicione outra coleta.
@@ -241,7 +260,7 @@ export default function QuickExam() {
               </p>
             )}
           </section>
-          <LabDetails disabled={locked} fields={fields} onChange={changeDetails} />
+          {!report && <LabDetails disabled={locked} fields={fields} onChange={changeDetails} />}
           <section className="qe-card">
             <div className="qe-actions">
               <h2>Resultados ({items.length})</h2>

@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent } from 'react'
+import { useLayoutEffect, useState, useRef, type ChangeEvent } from 'react'
 import { ChevronDown, Trash2 } from 'lucide-react'
 import { type Details, organisms, urineFields, composeDetails } from '../domain/details'
 import './labdetails.css'
@@ -28,7 +28,8 @@ function DetailGroup({
   fields,
   onChange,
   disabled,
-}: LabProps & { group: keyof typeof groups }) {
+  staged,
+}: LabProps & { group: keyof typeof groups; staged?: boolean }) {
   const summary = useRef<HTMLElement>(null)
   const { prefix, title } = groups[group]
   const entries = Object.entries(fields).filter(([key]) => key.startsWith(prefix))
@@ -36,11 +37,22 @@ function DetailGroup({
   const warning = validation(Object.fromEntries(entries))
   const id = 'detail-' + group
 
+  useLayoutEffect(() => {
+    if (staged && summary.current) {
+      summary.current.closest('details')?.setAttribute('open', '')
+      summary.current.focus()
+    }
+  }, [staged])
+
   function clear() {
     if (
       disabled ||
       !count ||
-      !window.confirm('Limpar todos os campos de ' + group + '? Os demais exames serão mantidos.')
+      !window.confirm(
+        staged
+          ? 'Limpar os campos desta edição? O laudo anterior será mantido até a confirmação.'
+          : 'Limpar todos os campos de ' + group + '? Os demais exames serão mantidos.',
+      )
     )
       return
     const next = { ...fields }
@@ -215,5 +227,48 @@ export default function LabDetails(props: LabProps) {
       <DetailGroup group="EAS" {...props} />
       <DetailGroup group="EPF" {...props} />
     </section>
+  )
+}
+
+// O conjunto trabalha sobre uma cópia. Pular ou encerrar descarta apenas a etapa atual.
+export function ReportStep({
+  group,
+  fields,
+  onSave,
+  onSkip,
+  onCancel,
+}: {
+  group: keyof typeof groups
+  fields: Details
+  onSave: (next: Details) => void
+  onSkip: () => void
+  onCancel: () => void
+}) {
+  const prefix = groups[group].prefix
+  const [draft, setDraft] = useState(fields)
+  const current = Object.fromEntries(
+    Object.entries(draft).filter(([key]) => key.startsWith(prefix)),
+  )
+  const existing = Object.entries(fields).some(
+    ([key, value]) => key.startsWith(prefix) && value.trim(),
+  )
+  const valid = !validation(current) && composeDetails(current).length > 0
+  return (
+    <>
+      <p className="qe-caption">
+        {existing
+          ? 'Confira o laudo já registrado. Só a confirmação substitui os dados anteriores.'
+          : 'Preencha o laudo ou pule esta etapa.'}{' '}
+        Pular ou encerrar descarta as alterações desta etapa.
+      </p>
+      <DetailGroup staged group={group} fields={draft} onChange={setDraft} disabled={false} />
+      <div className="qe-actions">
+        <button disabled={!valid} onClick={() => onSave(draft)}>
+          Confirmar {group}
+        </button>
+        <button onClick={onSkip}>Pular {group}</button>
+        <button onClick={onCancel}>Encerrar sequência</button>
+      </div>
+    </>
   )
 }

@@ -629,3 +629,11 @@ A rodada db9c31b foi enviada a migration/react-typescript e aprovada no [GitHub 
 Em 7ac0ab8, MIG-07/08 incorporaram os 20 campos de EAS e seis opções de organismos do EPF com os demais campos do laudo. A busca compara as 94 entradas do legado, incluindo os três grupos. A transcrição conserva datas distintas e o texto manual. O botão de cópia exige conteúdo, data geral, ausência de conflito nos laudos e nenhum resultado em edição. Essa barreira é uma decisão de interface da prévia e não certifica a validade clínica do texto. A cópia é explícita e usa a área de transferência do dispositivo.
 
 Reteste local com 40 testes Vitest, incluindo 11 comparações dos laudos, e 20 cenários Chromium aprovados, incluindo 12 de autenticação e 8 de painel e exames. A cópia foi testada com área de transferência simulada. Compilação, lint, formatação e isolamento aprovados. Permanecem parciais os grupos com coletas adicionais, conjuntos com laudos estruturados, solicitação e fechamento integral da evolução. A demonstração continua exclusiva para dados fictícios.
+
+### MIG-08 e MIG-14 · Conjuntos mistos · 18/12/2026
+
+A prévia React permite combinar exames individuais, hemograma, EAS e EPF nos favoritos da sessão. Ao iniciar um conjunto, o hemograma se expande uma única vez por componente, respeitando a primeira posição selecionada. EAS e EPF usam uma cópia temporária do laudo. Confirmar aplica a etapa, pular ou encerrar descarta apenas a edição em curso. O bloqueio de cópia continua ativo durante a sequência. Os atalhos guardam as chaves dos exames, sem resultados.
+
+Ainda pendentes na MIG-08 estão as coletas adicionais dos laudos estruturados, o fluxo de solicitação e o fechamento integral da evolução. A prévia continua restrita a dados fictícios.
+
+Validação local com 234 testes da raiz, três caracterizações, 41 testes Vitest e 21 cenários Chromium (12 de autenticação simulada e nove de painel e exames). A interação em 390 px revelou que o fechamento das sugestões deslocava a estrela antes do clique. O ajuste mantém o foco na busca ao marcar o favorito. O teste cobre EAS, creatinina e EPF em sequência, bloqueio de confirmação incompleta, descarte de alterações e retorno do foco. Build, tipos, lint, formatação e check da raiz aprovados.

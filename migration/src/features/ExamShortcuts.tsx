@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Star, X } from 'lucide-react'
-import { catalog, type Exam } from '../domain/exams'
+import { searchableExams } from '../domain/search'
+import { type Exam } from '../domain/exams'
 
-const byKey = new Map(catalog.map((exam) => [exam.key, exam]))
+const byKey = new Map(searchableExams.map((exam) => [exam.key, exam]))
 interface Props {
   active?: Exam
   disabled: boolean
@@ -79,6 +80,7 @@ export function ExamShortcuts({ active, disabled, usage, recent, onChoose, onSeq
         <button
           type="button"
           className="qe-bookmark"
+          onMouseDown={(event) => event.preventDefault()}
           aria-pressed={favorites.includes(active.key)}
           onClick={() => toggle(active.key)}
         >

@@ -60,12 +60,13 @@ function index(entries: readonly Exam[]) {
   })
 }
 // O atalho inicia uma sequência e nunca representa um resultado individual.
-const entries = index([
+export const searchableExams: readonly Exam[] = [
   ...catalog,
   { key: 'EAS', title: 'Sumário de urina', group: 'Urina', unit: '' },
   { key: 'EPF', title: 'Parasitológico de fezes', group: 'Fezes', unit: '' },
   { key: 'Hemograma', title: 'Hemograma completo', group: 'Hematologia', unit: '' },
-])
+]
+const entries = index([...searchableExams])
 type Usage = Readonly<Record<string, number>>
 interface Hit {
   entry: Exam

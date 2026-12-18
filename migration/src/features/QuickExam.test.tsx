@@ -178,3 +178,20 @@ it('descarta favoritos, conjuntos e histórico de uso ao desmontar o módulo', a
   expect(screen.queryByText('Frequentes')).not.toBeInTheDocument()
   expect(screen.getByLabelText('Evolução')).toHaveValue('')
 })
+
+it('expande hemograma sem repetir os componentes já incluídos no conjunto', async () => {
+  const { user, search } = setup()
+  for (const value of ['hemograma', 'hemoglobina']) {
+    await user.type(search, value)
+    await user.click(
+      screen.getByRole('button', {
+        name: /^Favorito · Hemoglobina$|^Favorito · Hemograma completo$/,
+      }),
+    )
+    await user.clear(search)
+  }
+  await user.click(screen.getByText(/Favoritos e atalhos da sessão \(2\)/))
+  await user.type(screen.getByLabelText('Nome do conjunto de favoritos'), 'Série{Enter}')
+  await user.click(screen.getByRole('button', { name: 'Iniciar Série' }))
+  expect(screen.getByText(/Série · 1 de 13/)).toHaveTextContent('Hemoglobina')
+})
