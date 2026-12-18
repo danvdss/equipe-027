@@ -5,6 +5,16 @@ import AxeBuilder from '@axe-core/playwright'
 const search = (page: Page) => page.getByRole('combobox', { name: 'Buscar exame' })
 const narrative = (page: Page) => page.getByRole('textbox', { name: 'Evolução', exact: true })
 
+async function demo(page: Page, exams = false) {
+  await expect(search(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Explorar demonstração' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Painel de módulos' })).toBeVisible()
+  if (exams) {
+    await page.getByRole('link', { name: 'Exames', exact: true }).click()
+    await expect(search(page)).toBeVisible()
+  }
+}
+
 async function scan(page: Page, label: string) {
   await page.evaluate(() => document.fonts.ready)
   expect(
@@ -36,7 +46,7 @@ for (const width of [320, 390, 768, 1366]) {
     await page.setViewportSize({ width, height: 844 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('./')
-    await expect(page.getByRole('heading', { level: 1, name: 'Painel de módulos' })).toBeVisible()
+    await demo(page)
     await scan(page, 'painel-escuro')
     await page.getByRole('button', { name: 'Usar tema claro' }).click()
     await expect(page.getByRole('button', { name: 'Usar tema escuro' })).toBeVisible()
@@ -51,12 +61,13 @@ for (const width of [320, 390, 768, 1366]) {
     await page.getByRole('button', { name: 'Usar tema escuro' }).click()
     await scan(page, 'exames-escuro-editor')
     await page.reload()
-    await expect(search(page)).toBeVisible()
+    await demo(page, true)
   })
 }
 
 test('Busca global e entrada de dez exames pelo teclado', async ({ page }) => {
   await page.goto('./')
+  await demo(page)
   const open = page.getByRole('button', { name: 'Buscar módulos' })
   await open.focus()
   await page.keyboard.press('Control+k')
@@ -98,6 +109,7 @@ test('Busca global e entrada de dez exames pelo teclado', async ({ page }) => {
 
 test('Duplicidade, edição, remoção, desfazer e autoria manual', async ({ page }) => {
   await page.goto('./#/exames')
+  await demo(page, true)
   const field = search(page)
   const enter = async (text: string) => {
     await field.fill(text)
@@ -136,12 +148,14 @@ test('Duplicidade, edição, remoção, desfazer e autoria manual', async ({ pag
     revised,
   )
   await page.reload()
-  await expect(output).not.toHaveValue(revised)
+  await demo(page, true)
+  await expect(output).toHaveValue('')
   await expect(remove).toHaveCount(0)
 })
 
 test('Entrada em composição, Enter repetido e datas de coletas diferentes', async ({ page }) => {
   await page.goto('./#/exames')
+  await demo(page, true)
   const field = search(page)
   const output = narrative(page)
   await page.getByLabel('Data geral da coleta').fill('2026-01-02')

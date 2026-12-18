@@ -1,0 +1,213 @@
+import { expect, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { callback, frontend, test } from './server'
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const username = (page: Page) => page.getByLabel('Usuário', { exact: true })
+const password = (page: Page) => page.getByLabel('Senha', { exact: true })
+const panel = (page: Page) => page.getByRole('heading', { name: 'Painel de módulos' })
+const loginCall = 'POST /functions/v1/username-login'
+
+async function fillLogin(page: Page, name = 'primeiro') {
+  await username(page).fill(name)
+  await password(page).fill('senha-ficticia')
+  await button(page, 'Entrar').click()
+}
+
+async function accessible(page: Page) {
+  await page.evaluate(() => document.fonts.ready)
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(
+    violations.map((rule) => [rule.id, rule.nodes.map((n) => [n.target, n.failureSummary])]),
+  ).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  )
+}
+
+test('Rota protegida, envio único, verificação e descarte na troca de usuário', async ({
+  page,
+  server,
+}) => {
+  await page.goto('./#/exames')
+  await expect(username(page)).toBeVisible()
+  await expect(button(page, 'Explorar demonstração')).toHaveCount(0)
+  await expect(page.getByRole('combobox')).toHaveCount(0)
+  let resolve!: () => void
+  const pending = new Promise<void>((done) => {
+    resolve = done
+  })
+  server.holdLogin = pending
+  await fillLogin(page)
+  await expect.poll(() => server.calls).toContain(loginCall)
+  await expect(button(page, 'Entrar')).toBeDisabled()
+  await page.locator('form').evaluate((form) => (form as HTMLFormElement).requestSubmit())
+  await expect(panel(page)).toHaveCount(0)
+  resolve()
+  await expect(panel(page)).toBeVisible()
+  expect(server.calls.filter((c) => c === loginCall)).toHaveLength(1)
+  expect(server.calls).toContain('GET /auth/v1/user')
+  await page.getByRole('link', { name: 'Exames', exact: true }).click()
+  const text = page.getByRole('textbox', { name: 'Evolução', exact: true })
+  const marker = 'Rascunho fictício de outro acesso'
+  await text.fill(marker)
+  expect(await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]))).not.toMatch(
+    /refresh-ficticio|senha-ficticia|Rascunho fictício/,
+  )
+  await button(page, 'Sair').click()
+  await expect(username(page)).toBeEnabled()
+  await expect(text).toHaveCount(0)
+  expect(server.calls).toContain('POST /auth/v1/logout')
+  await fillLogin(page, 'segundo')
+  await expect(panel(page)).toBeVisible()
+  await page.getByRole('link', { name: 'Exames', exact: true }).click()
+  await expect(text).toHaveValue('')
+  await page.reload()
+  await expect(username(page)).toBeVisible()
+  await expect(text).toHaveCount(0)
+})
+
+test('SDK renova token vencido sem persistir sessão', async ({ page, server }) => {
+  server.lifetime = -5
+  await page.goto('./')
+  await fillLogin(page)
+  await expect(panel(page)).toBeVisible()
+  expect(server.calls).toContain('POST /auth/v1/token')
+  expect(server.calls).toContain('GET /auth/v1/user')
+  await page.reload()
+  await expect(username(page)).toBeVisible()
+})
+
+test('Falha de saída descarta a área de trabalho e bloqueia novo envio', async ({
+  page,
+  server,
+}) => {
+  server.logoutStatus = 503
+  await page.goto('./')
+  await fillLogin(page)
+  await expect(panel(page)).toBeVisible()
+  await button(page, 'Sair').click()
+  await expect(panel(page)).toHaveCount(0)
+  await expect(page.getByText(/feche esta aba/i)).toBeVisible()
+  await expect(button(page, 'Entrar')).toBeDisabled()
+  await expect(password(page)).toHaveValue('')
+})
+
+for (const status of [401, 429, 200]) {
+  test(
+    'Falha segura em ' + (status === 200 ? 'conta sem confirmação' : 'HTTP ' + status),
+    async ({ page, server }) => {
+      server.loginStatus = status
+      server.confirmed = false
+      await page.goto('./')
+      await fillLogin(page)
+      await expect(
+        page.getByText(status === 429 ? /muitas tentativas/i : /não foi possível entrar/i),
+      ).toBeVisible()
+      await expect(page.getByText(/detalhe interno fictício/)).toHaveCount(0)
+      await expect(panel(page)).toHaveCount(0)
+      await expect(password(page)).toHaveValue('')
+      await expect(button(page, 'Entrar')).toBeEnabled()
+      if (status === 200) expect(server.calls).toContain('GET /auth/v1/user')
+    },
+  )
+}
+
+test('Recuperação sem revelar cadastro, com redirecionamento local e retorno ao login', async ({
+  page,
+  server,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('./')
+  await expect(username(page)).toBeVisible()
+  await accessible(page)
+  await button(page, 'Esqueci minha senha').click()
+  await page.getByLabel('E-mail de recuperação').fill('pessoa@example.invalid')
+  await button(page, 'Enviar link').click()
+  await expect(page.getByText(/se houver/i)).toBeVisible()
+  expect(server.redirect).toBe(frontend)
+  expect(server.calls).toEqual(['POST /auth/v1/recover'])
+  await accessible(page)
+  await button(page, 'Voltar ao login').click()
+  await expect(username(page)).toHaveValue('')
+})
+
+for (const type of ['invite', 'recovery'] as const) {
+  test(
+    'Callback ' + type + ' exige senha válida antes de sair e remove tokens da URL',
+    async ({ page, server }) => {
+      await page.goto(callback(type))
+      await expect(page.getByLabel('Nova senha', { exact: true })).toBeVisible()
+      await expect(page).not.toHaveURL(/access_token|refresh_token|refresh-ficticio/)
+      await expect(panel(page)).toHaveCount(0)
+      expect(server.calls).toContain('GET /auth/v1/user')
+      await accessible(page)
+      if (type === 'invite') {
+        await button(page, 'Cancelar e sair').click()
+        expect(server.calls).not.toContain('PUT /auth/v1/user')
+      } else {
+        await page.getByLabel('Nova senha', { exact: true }).fill('nova-senha-ficticia')
+        const confirm = page.getByLabel('Confirme a senha', { exact: true })
+        await confirm.fill('outra-senha-ficticia')
+        await button(page, 'Salvar senha').click()
+        await expect(page.getByText(/senhas.*iguais|senhas.*coincid/i)).toBeVisible()
+        expect(server.calls).not.toContain('PUT /auth/v1/user')
+        await confirm.fill('nova-senha-ficticia')
+        await button(page, 'Salvar senha').click()
+        await expect.poll(() => server.calls).toContain('PUT /auth/v1/user')
+      }
+      await expect(username(page)).toBeEnabled()
+      expect(server.calls).toContain('POST /auth/v1/logout')
+      await expect(panel(page)).toHaveCount(0)
+    },
+  )
+}
+
+test('Link expirado remove detalhes da URL e falha fechado', async ({ page, server }) => {
+  await page.goto(
+    './#error=access_denied&error_code=otp_expired&error_description=interno-ficticio',
+  )
+  await expect(username(page)).toBeVisible()
+  await expect(page).not.toHaveURL(/otp_expired|interno-ficticio/)
+  await expect(page.getByText(/interno-ficticio/)).toHaveCount(0)
+  await expect(panel(page)).toHaveCount(0)
+  expect(server.calls).toEqual([])
+  await accessible(page)
+})
+
+test('Senha volta a ficar oculta e o acesso respeita perda de conexão', async ({
+  page,
+  context,
+}) => {
+  await page.goto('./')
+  await password(page).fill('senha-ficticia')
+  await button(page, 'Mostrar senha').click()
+  await expect(password(page)).toHaveAttribute('type', 'text')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await expect(password(page)).toHaveAttribute('type', 'password')
+  await context.setOffline(true)
+  await expect(button(page, 'Entrar')).toBeDisabled()
+  await context.setOffline(false)
+  await expect(button(page, 'Entrar')).toBeEnabled()
+  await button(page, 'Usar tema claro').click()
+  await accessible(page)
+})
+
+test('Sair da página durante o login impede acesso tardio', async ({ page, server }) => {
+  let release!: () => void
+  server.holdLogin = new Promise<void>((done) => {
+    release = done
+  })
+  await page.goto('./')
+  await fillLogin(page)
+  await expect.poll(() => server.calls).toContain(loginCall)
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
+  )
+  release()
+  await expect(username(page)).toBeEnabled()
+  await expect(panel(page)).toHaveCount(0)
+  expect(server.calls).not.toContain('GET /auth/v1/user')
+})

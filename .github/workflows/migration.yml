@@ -40,3 +40,7 @@ jobs:
         run: node --test scripts/migration-isolation.test.cjs
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Validar autenticação com servidor simulado
+        run: |
+          npm run build:mock
+          npm run test:auth
