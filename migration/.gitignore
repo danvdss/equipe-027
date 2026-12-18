@@ -4,3 +4,8 @@ test-results/
 coverage/
 .env*
 !.env.example
+
+dist-mock/
+dist-connected/
+dist-offline/
+.local-preview/

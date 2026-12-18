@@ -1,5 +1,14 @@
 import { Activity, Suspense, lazy, useEffect, useRef, useState } from 'react'
-import { LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, Sun, TestTubes } from 'lucide-react'
+import { useAccess } from './auth/AuthProvider'
+import {
+  LogOut,
+  LayoutGrid,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sun,
+  TestTubes,
+} from 'lucide-react'
 import { NavLink, Navigate, useLocation } from 'react-router-dom'
 import logo from '../../equipe-027.svg'
 import Dashboard from './components/Dashboard'
@@ -13,7 +22,7 @@ export default function App() {
   const isLab = pathname === laboratory.path
   const [visited, setVisited] = useState(isLab)
   if (isLab && !visited) setVisited(true)
-  const [dark, setDark] = useState(true)
+  const { dark, onTheme, logout, offline } = useAccess()
   const [collapsed, setCollapsed] = useState(false)
   const main = useRef<HTMLElement>(null)
   const themeLabel = dark ? 'Usar tema claro' : 'Usar tema escuro'
@@ -72,16 +81,29 @@ export default function App() {
           title={themeLabel}
           aria-label={themeLabel}
           className="nav-action theme-toggle"
-          onClick={() => setDark(!dark)}
+          onClick={onTheme}
         >
           {dark ? <Sun size={20} /> : <Moon size={20} />}
           <span>{themeLabel}</span>
         </button>
+        <button
+          type="button"
+          className="nav-action exit-session"
+          aria-label="Sair"
+          title="Sair"
+          onClick={logout}
+        >
+          <LogOut size={20} />
+          <span>Sair</span>
+        </button>
       </header>
       <main id="conteudo" tabIndex={-1} ref={main}>
         <p className="notice">
-          <strong>Demonstração</strong> Use apenas dados fictícios.
+          <strong>{__DEMO__ ? 'Demonstração' : 'Homologação'}</strong> Use apenas dados fictícios.
         </p>
+        {offline && !__DEMO__ && (
+          <p role="status">Sem conexão. Não recarregue a página. O rascunho é temporário.</p>
+        )}
         {!isLab && <Dashboard />}
         {visited && (
           <Activity mode={isLab ? 'visible' : 'hidden'}>

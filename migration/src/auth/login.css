@@ -1,0 +1,280 @@
+.viva.access-shell {
+  display: flex;
+  flex-direction: column;
+  padding-inline: clamp(14px, 5vw, 84px);
+  background:
+    radial-gradient(
+      ellipse at 22% 74%,
+      color-mix(in srgb, var(--ui-brand) 7%, transparent),
+      transparent 47%
+    ),
+    var(--ui-page);
+}
+.access-shell > header {
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding-block: clamp(14px, 3vh, 32px);
+}
+.access-shell > header .icon-button {
+  border: 1px solid var(--ui-line);
+  color: var(--ui-text);
+  border-radius: 50%;
+}
+.access-shell .access-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 44%);
+  align-items: center;
+  width: min(100%, 1090px);
+  padding: 24px 0 clamp(48px, 11vh, 128px);
+  gap: clamp(36px, 6vw, 92px);
+  margin: auto;
+}
+.access-project {
+  grid-area: 1 / 1;
+  animation: appear var(--entry);
+}
+.access-project .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+}
+.access-project .eyebrow::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--v-solid);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-brand) 12%, transparent);
+  margin-left: 5px;
+}
+.access-project h2 {
+  font-size: clamp(2rem, 4.35vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.09;
+  letter-spacing: -0.055em;
+  margin-block: 20px;
+}
+.access-project strong {
+  font-weight: inherit;
+  color: var(--v-solid);
+}
+.access-project h2 + p {
+  color: var(--ui-muted);
+  line-height: 1.65;
+  max-width: 48ch;
+  text-wrap: pretty;
+}
+.record-art {
+  color: var(--ui-brand);
+  width: min(90%, 430px);
+  margin: clamp(22px, 4vh, 40px) auto 0 2%;
+  animation: appear 480ms ease-out;
+}
+.record-wave {
+  stroke-dasharray: 1;
+  animation: access-trace 820ms ease-out;
+}
+@keyframes access-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.access-panel {
+  min-width: 0;
+  padding: clamp(22px, 3.5vw, 46px);
+  background: var(--ui-card);
+  border-radius: 26px;
+  border: 1px solid var(--ui-line);
+  box-shadow: var(--ui-shadow);
+  animation: appear var(--entry);
+}
+.access-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  font-weight: 750;
+  background: var(--ui-action);
+  color: var(--ui-brand);
+  padding: 7px 12px;
+  border-radius: 99px;
+}
+.access-badge svg {
+  width: 16px;
+  height: 16px;
+}
+.access-panel h1 {
+  margin: 18px 0 8px;
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.access-panel p {
+  font-size: 0.9375rem;
+  color: var(--ui-muted);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.access-field {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 0.90625rem;
+  font-weight: 700;
+  margin-top: 18px;
+}
+.access-panel h1 + p + .access-field {
+  margin-top: 26px;
+}
+.access-field input {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--ui-field);
+  border: 1px solid var(--ui-control);
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.access-field input::placeholder {
+  color: var(--ui-muted);
+  opacity: 1;
+}
+.access-field input[aria-invalid='true'] {
+  border-color: var(--ui-error);
+}
+.access-field input:disabled {
+  border-color: var(--ui-line);
+  cursor: not-allowed;
+}
+.access-secret {
+  position: relative;
+}
+.access-secret input {
+  padding-right: 54px;
+}
+.access-secret button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+}
+.access-panel .access-message:not(:empty),
+.access-panel #access-error {
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  padding: 10px 14px;
+  margin-top: 16px;
+}
+.access-panel #access-error {
+  color: var(--ui-error);
+  background: var(--ui-error-bg);
+}
+.access-primary,
+.access-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 800;
+  min-height: 50px;
+  padding: 10px;
+  border-radius: var(--radius);
+}
+.access-primary {
+  margin-top: 24px;
+  color: var(--v-on);
+  background: var(--v-solid);
+}
+.access-primary svg {
+  flex: none;
+  transition: transform var(--response);
+}
+.access-primary:disabled,
+.access-secondary:disabled {
+  background: var(--ui-surface);
+  color: var(--ui-muted);
+  cursor: not-allowed;
+}
+.access-secondary {
+  color: var(--ui-brand);
+  font-size: 0.925rem;
+  margin-top: 6px;
+  min-height: 44px;
+}
+.access-secondary:enabled:hover {
+  background: var(--ui-surface);
+  text-decoration: underline;
+}
+.access-primary:enabled:hover {
+  background: color-mix(in srgb, var(--v-solid) 92%, var(--ui-text));
+}
+.access-panel .access-foot {
+  padding-top: 18px;
+  margin-top: 16px;
+  border-top: 1px solid var(--ui-line);
+  font-size: 0.8125rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .access-primary:enabled:hover svg {
+    transform: translateX(3px);
+  }
+}
+@media (max-width: 850px) {
+  .access-shell .access-grid {
+    width: min(100%, 470px);
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 12px;
+    margin-block: 0;
+  }
+  .access-project {
+    grid-area: auto;
+    padding-inline: 12px;
+  }
+  .access-project h2 {
+    font-size: clamp(1.5rem, 7.15vw, 2.75rem);
+  }
+  .access-project h2 + p {
+    font-size: 0.9375rem;
+  }
+  .access-project .eyebrow {
+    letter-spacing: 0.08em;
+    font-size: 0.7rem;
+  }
+}
+@media (max-width: 390px) {
+  .access-panel {
+    padding: 18px;
+    border-radius: 20px;
+  }
+  .access-primary {
+    font-size: 0.925rem;
+    gap: 6px;
+  }
+}
+@media (forced-colors: active) {
+  .access-primary,
+  .access-secondary {
+    border: 1px solid ButtonText;
+  }
+}
+@media (min-width: 851px) and (max-height: 820px) {
+  .access-shell > header {
+    padding-block: 16px;
+  }
+  .access-shell .access-grid {
+    padding-block: 12px 36px;
+  }
+  .access-panel {
+    padding-block: 30px;
+  }
+}

@@ -4,3 +4,7 @@ playwright-report
 test-results
 coverage
 package-lock.json
+
+dist-mock/
+dist-connected/
+dist-offline/

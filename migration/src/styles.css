@@ -440,3 +440,23 @@
     outline: 1px solid ButtonText;
   }
 }
+@media (max-width: 900px) {
+  .side {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+  .side .exit-session {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+}
+@media (max-width: 365px) {
+  .side {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .side .brand {
+    font-size: 1rem;
+    gap: 4px;
+  }
+}
