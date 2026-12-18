@@ -621,3 +621,11 @@ Protótipos de componentes e domínio podem ser testados isoladamente antes da i
 - **MIG-06/08.** Hemograma em sequência com 13 campos, avanço sem inferir resultados, edição de duplicados, favoritos, conjuntos, recentes e frequência em memória. Sem reaproveitar os dados de outra sessão ou alterar o armazenamento legado. Falta migrar EAS e EPF estruturados, solicitação e validação final.
 - **MIG-14.** Na validação local passaram 234 testes do legado, 3 caracterizações, 29 testes Vitest, 2 verificações de isolamento e 19 cenários Chromium, dos quais 12 de acesso e 7 de painel e exames. TypeScript, ESLint, Prettier, build, check e verify:to aprovados. CI ampliada com o servidor simulado. Sem certificação de acessibilidade por testes automáticos.
 - **Portões abertos.** Confirmar recuperação por e-mail, lista de retornos, revogação e duas contas em ambiente autorizado antes de promover MIG-04. Manter revisão das permissões, reconciliação do PR #5, módulos restantes e homologação profissional. MIG-15/16 sem liberação para produção.
+
+### 18/12/2026 · Laudos de EAS e EPF
+
+A rodada db9c31b foi enviada a migration/react-typescript e aprovada no [GitHub Actions](https://github.com/danvdss/equipe-027/actions/runs/50364252262). Os cenários de autenticação simulada e de navegação também passaram no Brave do ZORD. Nenhuma integração na main.
+
+Em 7ac0ab8, MIG-07/08 incorporaram os 20 campos de EAS e seis opções de organismos do EPF com os demais campos do laudo. A busca compara as 94 entradas do legado, incluindo os três grupos. A transcrição conserva datas distintas e o texto manual. O botão de cópia exige conteúdo, data geral, ausência de conflito nos laudos e nenhum resultado em edição. Essa barreira é uma decisão de interface da prévia e não certifica a validade clínica do texto. A cópia é explícita e usa a área de transferência do dispositivo.
+
+Reteste local com 40 testes Vitest, incluindo 11 comparações dos laudos, e 20 cenários Chromium aprovados, incluindo 12 de autenticação e 8 de painel e exames. A cópia foi testada com área de transferência simulada. Compilação, lint, formatação e isolamento aprovados. Permanecem parciais os grupos com coletas adicionais, conjuntos com laudos estruturados, solicitação e fechamento integral da evolução. A demonstração continua exclusiva para dados fictícios.
