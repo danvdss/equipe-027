@@ -2,23 +2,44 @@ import { useId, useState, type Ref, type KeyboardEvent } from 'react'
 import { Search } from 'lucide-react'
 import { parseExam, type Exam } from '../domain/exams'
 
+import { ExamShortcuts } from './ExamShortcuts'
+
 interface SearchProps {
+  currentExam?: Exam
+  usage: Record<string, number>
+  recent: string[]
+  onSequence: (title: string, exams: Exam[]) => void
   inputRef: Ref<HTMLInputElement>
   disabled: boolean
   onChoose: (exam: Exam, raw?: string) => void
 }
 
-export function ExamSearch({ inputRef, disabled, onChoose }: SearchProps) {
+export function ExamSearch({
+  currentExam,
+  inputRef,
+  disabled,
+  onChoose,
+  usage,
+  recent,
+  onSequence,
+}: SearchProps) {
   const id = useId()
   const [query, setQuery] = useState('')
   const [visible, setVisible] = useState(false)
   const [cursor, setCursor] = useState<number | null>(null)
-  const { hits, value, ambiguous } = parseExam(query)
+  const { hits, value, ambiguous } = parseExam(query, usage)
   const active = cursor ?? (ambiguous ? -1 : 0)
   const open = visible && !disabled && hits.length > 0
+  const [warning, setWarning] = useState('')
   function choose(index: number) {
     const exam = hits[index]
     if (!exam) return
+    if (exam.key === 'Hemograma' && value !== undefined) {
+      setVisible(false)
+      setWarning('Escolha Hemograma completo e informe cada componente.')
+      return
+    }
+    setWarning('')
     onChoose(exam, value)
     setVisible(false)
     setQuery('')
@@ -45,7 +66,7 @@ export function ExamSearch({ inputRef, disabled, onChoose }: SearchProps) {
       setVisible(true)
       setCursor(index)
       requestAnimationFrame(() =>
-        document.getElementById(id + '-' + index)?.scrollIntoView({ block: 'nearest' }),
+        document.getElementById(id + '-' + index)?.scrollIntoView?.({ block: 'nearest' }),
       )
     }
   }
@@ -68,6 +89,7 @@ export function ExamSearch({ inputRef, disabled, onChoose }: SearchProps) {
           disabled={disabled}
           value={query}
           onChange={(event) => {
+            setWarning('')
             setQuery(event.target.value)
             setVisible(true)
             setCursor(null)
@@ -106,6 +128,15 @@ export function ExamSearch({ inputRef, disabled, onChoose }: SearchProps) {
           </li>
         ))}
       </ul>
+      {warning && <p role="alert">{warning}</p>}
+      <ExamShortcuts
+        active={currentExam ?? hits[active]}
+        disabled={disabled}
+        usage={usage}
+        recent={recent}
+        onChoose={onChoose}
+        onSequence={onSequence}
+      />
     </div>
   )
 }

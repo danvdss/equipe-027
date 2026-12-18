@@ -55,7 +55,7 @@ const legacy: Legacy = runInNewContext(
   ...catalog,
   ${section('quickexam', '{ key: "Hemograma",', '    ]);')}
  ])
- const entries=index.filter(entry=>catalog.some(exam=>exam.key===entry.key))
+ const entries=index.filter(entry=>!['EAS','EPF'].includes(entry.key))
  ;({catalog,entries,parse:(query,usage)=>QuickExamSearch.parse(index,query,usage),compose:d=>composeBody(d,"lab",true),split})
  `,
   ].join('\n'),
@@ -67,9 +67,9 @@ it('mantém os 91 campos individuais, títulos, grupos e unidades iniciais', () 
   for (const exam of legacy.catalog) expect(searchExams(exam.key)[0]).toEqual(exam)
 })
 it('reproduz o ranking, os empates e a separação de números do nome e do resultado', () => {
-  // O índice antigo inclui ainda três atalhos para formulários compostos.
-  // Comparamos a subsequência de todos os resultados individuais.
-  const keys = new Set(catalog.map((exam) => exam.key))
+  // Somente os painéis compostos EAS e EPF continuam fora desta busca.
+  const keys = new Set(legacy.entries.map((exam) => exam.key))
+  expect(keys.size).toBe(92)
   const queries = new Set(
     legacy.entries.flatMap((entry) => [
       entry.group,
@@ -117,7 +117,7 @@ it('prioriza frequência apenas em empate e mantém a escolha explícita', () =>
     const typed = parseExam(query, usage)
     const hits = legacy
       .parse(query, usage)
-      .hits.filter((hit) => catalog.some((exam) => exam.key === hit.entry.key))
+      .hits.filter((hit) => legacy.entries.some((exam) => exam.key === hit.entry.key))
     expect(typed.hits.map((exam) => exam.key)).toEqual(hits.map((hit) => hit.entry.key))
   }
   expect(parseExam('hemo', usage).ambiguous).toBe(true)

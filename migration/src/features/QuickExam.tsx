@@ -3,15 +3,19 @@ import { Pencil, Trash2, Undo2 } from 'lucide-react'
 import { catalog, composeLab, splitResult, type Exam, type ExamResult } from '../domain/exams'
 import { ExamForm } from './ExamForm'
 import { ExamSearch } from './ExamSearch'
+import { useExamUsage } from './useExamUsage'
 import './quickexam.css'
 
-type Edit = { exam: Exam; raw?: string; index?: number; duplicate?: boolean }
+type Sequence = { title: string; exams: Exam[]; step: number }
+type Edit = { exam: Exam; raw?: string; index?: number; duplicate?: boolean; sequence?: Sequence }
+const bloodCount = catalog.filter((exam) => exam.group === 'Hemograma')
 
 function collection(result: ExamResult, general: string) {
   return (result.date || general).split('-').reverse().join('/')
 }
 
 export default function QuickExam() {
+  const { usage, recent, track } = useExamUsage()
   const [date, setDate] = useState('')
   const [items, setItems] = useState<ExamResult[]>([])
   const [previous, setPrevious] = useState<ExamResult[] | null>(null)
@@ -40,16 +44,39 @@ export default function QuickExam() {
     setEditing(null)
   }
 
+  function openStep(sequence: Sequence, records: ExamResult[]) {
+    const exam = sequence.exams[sequence.step]
+    if (!exam) {
+      close()
+      return
+    }
+    setEditing({ exam, sequence, duplicate: records.some((item) => item.exam.key === exam.key) })
+  }
+
+  function startSequence(title: string, entries: Exam[]) {
+    const exams = entries.flatMap((exam) => (exam.key === 'Hemograma' ? bloodCount : [exam]))
+    setMessage('')
+    openStep({ title, exams, step: 0 }, items)
+  }
+
+  const sequence = editing?.sequence
+  const skip =
+    sequence && sequence.step + 1 < sequence.exams.length
+      ? () => openStep({ ...sequence, step: sequence.step + 1 }, items)
+      : undefined
+
   function update(next: ExamResult[], status: string) {
     setPrevious(items)
     if (!next.length) setConfirmed(false)
     setItems(next)
     setMessage(status)
-    if (editing) close()
+    if (sequence) openStep({ ...sequence, step: sequence.step + 1 }, next)
+    else if (editing) close()
     else input.current?.focus()
   }
 
   function save(result: ExamResult) {
+    track(result.exam.key)
     const index = editing?.index
     if (index === undefined) update([...items, result], 'Resultado adicionado.')
     else
@@ -86,13 +113,29 @@ export default function QuickExam() {
       </p>
       <div className="qe-grid">
         <div className="qe-stack">
-          <section className="qe-card">
+          <section
+            className="qe-card"
+            onKeyDown={(event) => {
+              if (locked && event.key === 'Escape' && !event.nativeEvent.isComposing) {
+                event.preventDefault()
+                close()
+              }
+            }}
+          >
             <h2>Entrada rápida</h2>
             <ExamSearch
               inputRef={input}
+              currentExam={editing?.exam}
+              usage={usage}
+              recent={recent}
+              onSequence={startSequence}
               disabled={locked}
               onChoose={(exam, raw) => {
                 setMessage('')
+                if (exam.key === 'Hemograma') {
+                  if (raw === undefined) startSequence(exam.title, [exam])
+                  return
+                }
                 const duplicate = items.some((item) => item.exam.key === exam.key)
                 if (raw && !duplicate) {
                   const typed = splitResult(exam, raw)
@@ -104,13 +147,15 @@ export default function QuickExam() {
                 setEditing({ exam, raw, duplicate })
               }}
             />
+            {sequence && (
+              <p role="status" className="qe-caption">
+                {sequence.title} · {sequence.step + 1} de {sequence.exams.length} ·{' '}
+                {editing?.exam.title}. {skip && 'Enter em branco pula o exame. '}Esc encerra a
+                sequência e preserva os resultados já registrados.
+              </p>
+            )}
             {editing?.duplicate ? (
-              <div
-                className="qe-editor"
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') close()
-                }}
-              >
+              <div className="qe-editor">
                 <p role="alert">
                   Exame já registrado. Escolha um registro para editar ou adicione outra coleta.
                 </p>
@@ -121,6 +166,7 @@ export default function QuickExam() {
                       ref={i === 0 ? duplicateButton : undefined}
                       onClick={() =>
                         setEditing({
+                          sequence,
                           exam: item.exam,
                           index: items.indexOf(item),
                           raw: editing.raw,
@@ -133,11 +179,14 @@ export default function QuickExam() {
                   <button onClick={() => setEditing({ ...editing, duplicate: false })}>
                     Nova coleta
                   </button>
+                  {skip && <button onClick={skip}>Pular</button>}
                   <button onClick={close}>Cancelar</button>
                 </div>
               </div>
             ) : editing ? (
               <ExamForm
+                key={editing.exam.key}
+                onSkip={skip}
                 exam={editing.exam}
                 raw={editing.raw}
                 initial={editing.index === undefined ? undefined : items[editing.index]}

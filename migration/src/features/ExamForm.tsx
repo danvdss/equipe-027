@@ -13,6 +13,7 @@ interface FormProps {
   extra: boolean
   onSave: (item: ExamResult) => void
   onCancel: () => void
+  onSkip?: () => void
 }
 
 export function ExamForm({
@@ -24,6 +25,7 @@ export function ExamForm({
   extra,
   onSave,
   onCancel,
+  onSkip,
 }: FormProps) {
   const inline = raw === undefined ? null : splitResult(exam, raw)
   const schema = z
@@ -53,6 +55,7 @@ export function ExamForm({
     register,
     handleSubmit,
     setFocus,
+    getValues,
     formState: { errors },
   } = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema, undefined, { mode: 'sync' }),
@@ -71,16 +74,26 @@ export function ExamForm({
       className="qe-editor"
       autoComplete="off"
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
-          event.preventDefault()
-          onCancel()
+        if (event.nativeEvent.isComposing) return
+        if (event.key === 'Enter' && onSkip && event.target instanceof HTMLInputElement) {
+          const fields = getValues()
+          if (
+            !fields.value.trim() &&
+            !fields.date &&
+            !fields.note.trim() &&
+            fields.unit === exam.unit
+          ) {
+            event.preventDefault()
+            onSkip()
+            return
+          }
         }
       }}
       onSubmit={handleSubmit((fields) =>
         onSave({ ...fields, exam, value: splitResult(exam, fields.value).value }),
       )}
     >
-      <h3>{exam.title}</h3>
+      <h3 id="qe-current">{exam.title}</h3>
       {inline?.conflict && (
         <p className="qe-warning">
           A unidade informada difere do catálogo. Confira antes de confirmar.
@@ -92,7 +105,7 @@ export function ExamForm({
           <input
             {...register('value')}
             aria-invalid={!!errors.value}
-            aria-describedby={errors.value ? 'qe-value-error' : undefined}
+            aria-describedby={errors.value ? 'qe-current qe-value-error' : 'qe-current'}
           />
         </label>
         <label>
@@ -126,6 +139,11 @@ export function ExamForm({
         <button className="qe-primary" type="submit">
           {initial ? 'Salvar alteração' : 'Adicionar resultado'}
         </button>
+        {onSkip && (
+          <button type="button" onClick={onSkip}>
+            Pular
+          </button>
+        )}
         <button type="button" onClick={onCancel}>
           Cancelar
         </button>

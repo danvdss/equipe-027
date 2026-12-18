@@ -217,3 +217,46 @@
   flex: none;
   padding: 0;
 }
+
+.qe-shortcuts {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--ui-line);
+}
+.qe-shortcuts summary {
+  padding-block: 0.8rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.qe-shortcuts .qe-stack {
+  gap: 0.8rem;
+}
+.qe-shortcuts strong {
+  flex-basis: 100%;
+  font-size: 0.9rem;
+}
+.qe .qe-bookmark {
+  margin-block: 0.65rem;
+}
+.qe .qe-bookmark[aria-pressed='true'] {
+  background: var(--ui-action);
+}
+.qe .qe-chip {
+  display: inline-flex;
+  max-width: 100%;
+}
+.qe-chip button:has(+ button) {
+  border-radius: 0.75rem 0 0 0.75rem;
+}
+.qe-chip button + button {
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding-inline: 0.45rem;
+  border-left: 0;
+}
+.qe-set {
+  border-top: 1px solid var(--ui-line);
+  padding-block-start: 0.8rem;
+}
+.qe-set span {
+  flex-basis: 100%;
+}
