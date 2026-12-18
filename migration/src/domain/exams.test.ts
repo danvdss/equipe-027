@@ -55,7 +55,7 @@ const legacy: Legacy = runInNewContext(
   ...catalog,
   ${section('quickexam', '{ key: "Hemograma",', '    ]);')}
  ])
- const entries=index.filter(entry=>!['EAS','EPF'].includes(entry.key))
+ const entries=index
  ;({catalog,entries,parse:(query,usage)=>QuickExamSearch.parse(index,query,usage),compose:d=>composeBody(d,"lab",true),split})
  `,
   ].join('\n'),
@@ -67,9 +67,9 @@ it('mantém os 91 campos individuais, títulos, grupos e unidades iniciais', () 
   for (const exam of legacy.catalog) expect(searchExams(exam.key)[0]).toEqual(exam)
 })
 it('reproduz o ranking, os empates e a separação de números do nome e do resultado', () => {
-  // Somente os painéis compostos EAS e EPF continuam fora desta busca.
+  // Inclui os três atalhos para grupos.
   const keys = new Set(legacy.entries.map((exam) => exam.key))
-  expect(keys.size).toBe(92)
+  expect(keys.size).toBe(94)
   const queries = new Set(
     legacy.entries.flatMap((entry) => [
       entry.group,

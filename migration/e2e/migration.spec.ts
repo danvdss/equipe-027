@@ -177,3 +177,49 @@ test('Entrada em composição, Enter repetido e datas de coletas diferentes', as
   await page.getByRole('button', { name: 'Adicionar resultado' }).click()
   await expect(output).toHaveValue(/HbA1c 7,2% \| HbA1c 6,4% · coleta 02\/02\/2026/)
 })
+
+test('EAS e EPF preservam coletas, revisão manual e bloqueiam cópia com conflito', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.transcricao = text
+        },
+      },
+    }),
+  )
+  await page.goto('./')
+  await demo(page, true)
+  const q = search(page)
+  await q.fill('urina tipo 1')
+  await q.press('Enter')
+  await expect(page.locator('[name=urineNotes]')).toBeFocused()
+  await page.locator('[name=urineDate]').fill('2026-01-09')
+  await page.locator('[name=urine_color]').fill('Amarelo')
+  await page.getByLabel('Data geral da coleta').fill('2026-01-10')
+  await q.fill('parasitologico')
+  await q.press('Enter')
+  await expect(page.locator('[name=epfNotes]')).toBeFocused()
+  await page
+    .locator('[name=epfStatus]')
+    .selectOption({ label: 'Não encontrados na amostra examinada' })
+  await page.locator('[name=epf_giardia]').selectOption({ label: 'Cistos' })
+  const copy = page.getByRole('button', { name: 'Copiar revisão' })
+  await expect(copy).toBeDisabled()
+  await scan(page, 'laudos-conflito')
+  await page.locator('[name=epfStatus]').selectOption({ label: 'Achados presentes' })
+  await expect(narrative(page)).toHaveValue(
+    'LAB (10/01/2026): EPF: Achados presentes; Giardia duodenalis (G. lamblia): Cistos | EAS (coleta 09/01/2026): Cor: Amarelo.',
+  )
+  await narrative(page).fill('Edição fictícia')
+  await page.locator('[name=urine_color]').fill('Amarelo-claro')
+  await copy.click()
+  await expect(page.locator('body')).toHaveAttribute('data-transcricao', 'Edição fictícia')
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Limpar EPF' }).click()
+  await expect(page.locator('[name=urine_color]')).toHaveValue('Amarelo-claro')
+  await expect(narrative(page)).toHaveValue('Edição fictícia')
+})

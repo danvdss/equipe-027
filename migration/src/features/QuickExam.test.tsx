@@ -164,7 +164,7 @@ it('percorre os 13 componentes do hemograma por teclado e não pula anotações'
 it('descarta favoritos, conjuntos e histórico de uso ao desmontar o módulo', async () => {
   const user = userEvent.setup()
   const view = render(<QuickExam />)
-  await user.type(screen.getByRole('combobox'), 'creat{Enter}')
+  await user.type(screen.getByRole('combobox', { name: 'Buscar exame' }), 'creat{Enter}')
   await user.click(screen.getByRole('button', { name: /Favorito · Creatinina/ }))
   await user.type(screen.getByLabelText('Resultado'), '0,9{Enter}')
   await user.click(screen.getByText(/Favoritos e atalhos da sessão \(1\)/))

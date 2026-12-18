@@ -1,0 +1,66 @@
+.qe-detail {
+  min-width: 0;
+  scroll-margin-block: 1.5rem;
+  border-top: 1px solid var(--ui-line);
+}
+.qe-detail summary {
+  display: flex;
+  justify-content: space-between;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+  list-style: none;
+  padding: 0.85rem 0.35rem;
+}
+.qe-detail summary::-webkit-details-marker {
+  display: none;
+}
+.qe-detail summary strong,
+.qe-detail summary .qe-caption {
+  display: block;
+}
+.qe-detail summary strong {
+  font-size: 0.95rem;
+}
+.qe-detail summary:hover strong {
+  text-decoration: underline;
+}
+.qe-detail summary svg {
+  flex: none;
+  color: var(--ui-brand);
+  transition: transform var(--response);
+}
+.qe-detail[open] summary svg {
+  transform: rotate(180deg);
+}
+.qe-detail .qe-review-flag {
+  color: var(--ui-warning);
+}
+.qe-detail fieldset,
+.qe-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  min-width: 0;
+}
+.qe-detail-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  align-items: end;
+}
+.qe-detail select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.64rem 0.65rem;
+  border: 1px solid var(--ui-control);
+  border-radius: 0.75rem;
+  background: var(--ui-field);
+  color: var(--ui-text);
+  font-size: 1rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.qe .qe-detail textarea {
+  min-height: 5rem;
+}

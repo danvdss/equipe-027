@@ -54,6 +54,7 @@ export function composeLab(
   results: readonly ExamResult[],
   date = '',
   confirmedRequest = false,
+  details: readonly string[] = [],
 ): string {
   const first = new Map<string, ExamResult>()
   const extra: ExamResult[] = []
@@ -62,11 +63,11 @@ export function composeLab(
     if (first.has(result.exam.key)) extra.push(result)
     else first.set(result.exam.key, result)
   }
-  if (!first.size) return ''
+  if (!first.size && !details.length) return ''
   const lines = [...first.values()]
     .sort((a, b) => (order.get(a.exam.key) ?? Infinity) - (order.get(b.exam.key) ?? Infinity))
     .map((result) => describe(result, false))
-  lines.push(...extra.map((result) => describe(result, true)))
+  lines.push(...extra.map((result) => describe(result, true)), ...details)
   return (
     (confirmedRequest ? 'Paciente recebe atendimento para solicitar avaliação de exames.\n' : '') +
     'LAB (' +

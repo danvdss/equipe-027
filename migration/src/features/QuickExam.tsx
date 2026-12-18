@@ -5,6 +5,9 @@ import { ExamForm } from './ExamForm'
 import { ExamSearch } from './ExamSearch'
 import { useExamUsage } from './useExamUsage'
 import './quickexam.css'
+import CopyReview from './CopyReview'
+import LabDetails from './LabDetails'
+import { type Details, composeDetails } from '../domain/details'
 
 type Sequence = { title: string; exams: Exam[]; step: number }
 type Edit = { exam: Exam; raw?: string; index?: number; duplicate?: boolean; sequence?: Sequence }
@@ -28,8 +31,35 @@ export default function QuickExam() {
   const duplicateButton = useRef<HTMLButtonElement>(null)
   const shouldReturn = useRef(false)
   const [confirmed, setConfirmed] = useState(false)
-  const generated = composeLab(items, date, confirmed)
+  const [fields, setFields] = useState<Details>({})
+  const reports = composeDetails({ ...fields, date }, true)
+  const generated = composeLab(items, date, confirmed, reports)
+  function changeDetails(next: Details) {
+    setFields(next)
+    if (!items.length && !composeDetails(next, true).length) setConfirmed(false)
+  }
+  function openReport(group: string, raw?: string) {
+    const panel = document.getElementById('detail-' + group) as HTMLDetailsElement | null
+    if (!panel) return
+    panel.open = true
+    const key = group === 'EAS' ? 'urineNotes' : 'epfNotes'
+    if (
+      raw &&
+      (!fields[key]?.trim() ||
+        window.confirm('Substituir a observação existente pelo texto digitado?'))
+    ) {
+      changeDetails({ ...fields, [key]: raw })
+    }
+    panel.querySelector<HTMLElement>('[name="' + key + '"]')?.focus()
+  }
+  let reportError = ''
+  try {
+    composeDetails({ ...fields, date })
+  } catch (err) {
+    reportError = err instanceof Error ? err.message : 'Confira os laudos.'
+  }
   const locked = editing !== null
+
   const matches = items.filter((item) => item.exam.key === editing?.exam.key)
   useLayoutEffect(() => {
     if (editing?.duplicate) duplicateButton.current?.focus()
@@ -67,7 +97,7 @@ export default function QuickExam() {
 
   function update(next: ExamResult[], status: string) {
     setPrevious(items)
-    if (!next.length) setConfirmed(false)
+    if (!next.length && !reports.length) setConfirmed(false)
     setItems(next)
     setMessage(status)
     if (sequence) openStep({ ...sequence, step: sequence.step + 1 }, next)
@@ -132,6 +162,7 @@ export default function QuickExam() {
               disabled={locked}
               onChoose={(exam, raw) => {
                 setMessage('')
+                if (exam.key === 'EAS' || exam.key === 'EPF') return openReport(exam.key, raw)
                 if (exam.key === 'Hemograma') {
                   if (raw === undefined) startSequence(exam.title, [exam])
                   return
@@ -210,6 +241,7 @@ export default function QuickExam() {
               </p>
             )}
           </section>
+          <LabDetails disabled={locked} fields={fields} onChange={changeDetails} />
           <section className="qe-card">
             <div className="qe-actions">
               <h2>Resultados ({items.length})</h2>
@@ -217,7 +249,7 @@ export default function QuickExam() {
                 <button
                   disabled={locked}
                   onClick={() => {
-                    if (!previous.length) setConfirmed(false)
+                    if (!previous.length && !reports.length) setConfirmed(false)
                     setItems(previous)
                     setPrevious(null)
                     setMessage('Alteração desfeita.')
@@ -277,6 +309,14 @@ export default function QuickExam() {
         </div>
         <section className="qe-card">
           <h2>Revisão</h2>
+          {reportError && (
+            <p className="qe-warning" role="status">
+              Rascunho pendente. {reportError}
+            </p>
+          )}
+          {generated && !date && (
+            <p className="qe-caption">Informe a data geral antes de finalizar a avaliação.</p>
+          )}
           <label>
             Data geral da coleta
             <input
@@ -309,7 +349,7 @@ export default function QuickExam() {
             <input
               type="checkbox"
               checked={confirmed}
-              disabled={!items.length}
+              disabled={!items.length && !reports.length}
               onChange={(event) => setConfirmed(event.target.checked)}
             />
             Paciente solicitou avaliação dos exames
@@ -326,6 +366,14 @@ export default function QuickExam() {
               onChange={(event) => setManual(event.target.value)}
             />
           </label>
+          <CopyReview
+            value={manual ?? generated}
+            pending={locked || !date || !!reportError || !generated}
+            select={() => {
+              review.current?.focus()
+              review.current?.select()
+            }}
+          />
           {manual !== null && (
             <>
               <p className="qe-warning">

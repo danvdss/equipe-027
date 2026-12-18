@@ -8,6 +8,8 @@ const aliases: Record<string, string[]> = {
   TGO: ['ast', 'tgo/ast'],
   TGP: ['alt', 'tgp/alt'],
   'Vitamina D (25-OH)': ['vitamina d', '25 oh vitamina d'],
+  EAS: ['urina tipo 1', 'urina rotina'],
+  EPF: ['parasitologico'],
   Hemograma: ['hemograma completo'],
   Folato: ['acido folico'],
 }
@@ -60,6 +62,8 @@ function index(entries: readonly Exam[]) {
 // O atalho inicia uma sequência e nunca representa um resultado individual.
 const entries = index([
   ...catalog,
+  { key: 'EAS', title: 'Sumário de urina', group: 'Urina', unit: '' },
+  { key: 'EPF', title: 'Parasitológico de fezes', group: 'Fezes', unit: '' },
   { key: 'Hemograma', title: 'Hemograma completo', group: 'Hematologia', unit: '' },
 ])
 type Usage = Readonly<Record<string, number>>
