@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { expect, it } from 'vitest'
-import { composeDetails, organisms, urineFields, type Details } from './details'
+import { collectionIndexes, composeDetails, organisms, urineFields, type Details } from './details'
 
 // O código da origem é executado somente neste teste. O adaptador de Care.error
 // mantém a mensagem da validação sem exigir controles HTML.
@@ -76,6 +76,41 @@ it('preserva a nomenclatura, as datas, o método e os valores literais dos dois 
   expect(epf).not.toContain('coleta')
   expect(eas).toContain('coleta 02/12/2026')
   expect(eas).toContain('Hemácias: 0/campo')
+})
+
+it('compõe coletas adicionais de EAS e EPF com datas próprias e sem alterar a transcrição', () => {
+  const fields: Details = {
+    date: '2026-12-01',
+    epfStatus: 'Achados presentes',
+    epf_giardia: 'Cistos',
+    epf2Date: '2026-12-03',
+    epf2Status: 'Achados presentes',
+    epf2_giardia: 'Trofozoítos',
+    urine_blood: 'Ausente',
+    urine2Date: '2026-12-02',
+    urine2_blood: 'Traços',
+  }
+  expect(composeDetails(fields)).toEqual([
+    'EPF: Achados presentes; Giardia duodenalis (G. lamblia): Cistos',
+    'EPF (coleta 03/12/2026): Achados presentes; Giardia duodenalis (G. lamblia): Trofozoítos',
+    'EAS: Sangue / hemoglobina: Ausente',
+    'EAS (coleta 02/12/2026): Sangue / hemoglobina: Traços',
+  ])
+  expect(collectionIndexes(fields, 'EAS')).toEqual([0, 1])
+  expect(collectionIndexes(fields, 'EPF')).toEqual([0, 1])
+})
+
+it('exige data própria e datas distintas para coletas estruturadas adicionais', () => {
+  const base: Details = {
+    date: '2026-12-01',
+    urine_blood: 'Ausente',
+    urine2_blood: 'Traços',
+  }
+  expect(() => composeDetails(base)).toThrow('data própria para a coleta adicional de EAS')
+  expect(() => composeDetails({ ...base, urine2Date: '2026-12-01' })).toThrow(
+    'datas distintas para as coletas de EAS',
+  )
+  expect(composeDetails({ ...base, urine2Date: '2026-12-02' })).toHaveLength(2)
 })
 
 const invalid: Details[] = [

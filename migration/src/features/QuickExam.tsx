@@ -272,7 +272,14 @@ export default function QuickExam({
               </p>
             )}
           </section>
-          {!report && <LabDetails disabled={locked} fields={fields} onChange={changeDetails} />}
+          {!report && (
+            <LabDetails
+              disabled={locked}
+              fields={fields}
+              onChange={changeDetails}
+              generalDate={date}
+            />
+          )}
           <section className="qe-card">
             <div className="qe-actions">
               <h2>Resultados ({items.length})</h2>
