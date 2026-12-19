@@ -1,18 +1,40 @@
-import { useLayoutEffect, useState, useRef, type ChangeEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { ChevronDown, Trash2 } from 'lucide-react'
-import { type Details, organisms, urineFields, composeDetails } from '../domain/details'
+import {
+  type DetailGroup as DetailGroupName,
+  type Details,
+  collectionIndexes,
+  organisms,
+  urineFields,
+  composeDetails,
+} from '../domain/details'
 import './labdetails.css'
 
 type LabProps = {
   fields: Details
   onChange: (next: Details) => void
   disabled: boolean
+  generalDate: string
 }
-const groups = {
+const groups: Record<DetailGroupName, { prefix: string; title: string }> = {
   EAS: { prefix: 'urine', title: 'Sumário de urina' },
   EPF: { prefix: 'epf', title: 'Parasitológico de fezes' },
 }
 const findings = ['Presente conforme laudo', 'Cistos', 'Trofozoítos', 'Cistos e trofozoítos']
+
+function scopedPrefix(group: DetailGroupName, index: number) {
+  return groups[group].prefix + (index === 0 ? '' : String(index + 1))
+}
+
+function belongsToCollection(key: string, prefix: string) {
+  return key.startsWith(prefix) && !/^\d/.test(key.slice(prefix.length))
+}
+
+function collectionEntries(fields: Details, prefix: string) {
+  return Object.entries(fields).filter(
+    ([key]) => belongsToCollection(key, prefix) && key !== prefix + 'Added',
+  )
+}
 
 function validation(values: Details) {
   try {
@@ -25,24 +47,36 @@ function validation(values: Details) {
 
 function DetailGroup({
   group,
+  index,
   fields,
   onChange,
   disabled,
+  generalDate,
   staged,
-}: LabProps & { group: keyof typeof groups; staged?: boolean }) {
+  autoOpen,
+  onRemove,
+}: LabProps & {
+  group: DetailGroupName
+  index: number
+  staged?: boolean
+  autoOpen?: boolean
+  onRemove?: () => void
+}) {
   const summary = useRef<HTMLElement>(null)
-  const { prefix, title } = groups[group]
-  const entries = Object.entries(fields).filter(([key]) => key.startsWith(prefix))
+  const prefix = scopedPrefix(group, index)
+  const title = groups[group].title
+  const entries = collectionEntries(fields, prefix)
   const count = entries.filter(([, value]) => value.trim()).length
-  const warning = validation(Object.fromEntries(entries))
-  const id = 'detail-' + group
+  const warning = validation({ ...Object.fromEntries(entries), date: generalDate })
+  const id = 'detail-' + group + (index === 0 ? '' : '-' + (index + 1))
+  const collectionLabel = index === 0 ? '' : ' · coleta ' + (index + 1)
 
   useLayoutEffect(() => {
-    if (staged && summary.current) {
+    if ((staged || autoOpen) && summary.current) {
       summary.current.closest('details')?.setAttribute('open', '')
       summary.current.focus()
     }
-  }, [staged])
+  }, [staged, autoOpen])
 
   function clear() {
     if (
@@ -51,7 +85,7 @@ function DetailGroup({
       !window.confirm(
         staged
           ? 'Limpar os campos desta edição? O laudo anterior será mantido até a confirmação.'
-          : 'Limpar todos os campos de ' + group + '? Os demais exames serão mantidos.',
+          : 'Limpar os campos desta coleta de ' + group + '? Os demais exames serão mantidos.',
       )
     )
       return
@@ -59,6 +93,22 @@ function DetailGroup({
     for (const [key] of entries) delete next[key]
     onChange(next)
     summary.current?.focus()
+  }
+
+  function remove() {
+    if (disabled || !onRemove) return
+    if (
+      count &&
+      !window.confirm(
+        'Remover os dados da coleta ' +
+          (index + 1) +
+          ' de ' +
+          group +
+          '? Os demais exames serão mantidos.',
+      )
+    )
+      return
+    onRemove()
   }
 
   function bind(name: string) {
@@ -94,6 +144,7 @@ function DetailGroup({
         <span>
           <strong>
             {group} · {title}
+            {collectionLabel}
           </strong>
           <span className="qe-caption">
             {count === 1 ? '1 campo preenchido' : count + ' campos preenchidos'}
@@ -103,7 +154,10 @@ function DetailGroup({
         <ChevronDown aria-hidden="true" size={20} />
       </summary>
       <fieldset disabled={disabled} aria-describedby={warning ? id + '-check' : undefined}>
-        <legend className="sr-only">{title}</legend>
+        <legend className="sr-only">
+          {title}
+          {collectionLabel}
+        </legend>
         {group === 'EAS' ? (
           <>
             <p className="qe-caption">
@@ -112,20 +166,22 @@ function DetailGroup({
             </p>
             <div className="qe-detail-grid">
               <label>
-                Data da coleta da urina (se diferente)
-                <input type="date" {...bind('urineDate')} />
+                Data da coleta da urina{collectionLabel} (se diferente)
+                <input type="date" {...bind(prefix + 'Date')} />
               </label>
               <label>
                 Método / amostra informados no laudo
-                <input {...bind('urineMethod')} />
+                <input {...bind(prefix + 'Method')} />
               </label>
               {urineFields.map(([key, label, options]) => {
-                const list = options.length ? 'urine-options-' + key : undefined
+                const list = options.length
+                  ? 'urine-options-' + key + (index === 0 ? '' : '-' + (index + 1))
+                  : undefined
                 return (
                   <label key={key}>
                     {label}
                     <input
-                      {...bind('urine_' + key)}
+                      {...bind(prefix + '_' + key)}
                       list={list}
                       inputMode={['density', 'ph'].includes(key) ? 'decimal' : undefined}
                       placeholder={
@@ -147,7 +203,7 @@ function DetailGroup({
             </div>
             <label>
               Outros achados / observações do sumário
-              <textarea rows={2} {...bind('urineNotes')} />
+              <textarea rows={2} {...bind(prefix + 'Notes')} />
             </label>
           </>
         ) : (
@@ -156,23 +212,23 @@ function DetailGroup({
               Transcreva os achados exatamente como constam no laudo. Campos vazios não entram no
               texto.
             </p>
-            {select('epfStatus', 'Resultado do EPF', [
+            {select(prefix + 'Status', 'Resultado do EPF', [
               'Não encontrados na amostra examinada',
               'Achados presentes',
               'Inconclusivo',
             ])}
             <div className="qe-detail-grid">
               <label>
-                Data da coleta do EPF (se diferente)
-                <input type="date" {...bind('epfDate')} />
+                Data da coleta do EPF{collectionLabel} (se diferente)
+                <input type="date" {...bind(prefix + 'Date')} />
               </label>
               <label>
                 Método informado no laudo
-                <input {...bind('epfMethod')} />
+                <input {...bind(prefix + 'Method')} />
               </label>
               <label>
                 Amostra(s) examinada(s)
-                <input {...bind('epfSamples')} placeholder="Ex.: 1ª amostra ou 3 amostras" />
+                <input {...bind(prefix + 'Samples')} placeholder="Ex.: 1ª amostra ou 3 amostras" />
               </label>
             </div>
             <h3>Protozoários</h3>
@@ -181,15 +237,15 @@ function DetailGroup({
               inclusive “E. histolytica/dispar” quando indicada.
             </p>
             <div className="qe-detail-grid">
-              {organisms.map(([key, label]) => select('epf_' + key, label, findings))}
+              {organisms.map(([key, label]) => select(prefix + '_' + key, label, findings))}
             </div>
             <label>
               Outros organismos / helmintos / formas / quantidade
-              <textarea rows={2} {...bind('epfOther')} />
+              <textarea rows={2} {...bind(prefix + 'Other')} />
             </label>
             <label>
               Observações do laudo
-              <textarea rows={2} {...bind('epfNotes')} />
+              <textarea rows={2} {...bind(prefix + 'Notes')} />
             </label>
           </>
         )}
@@ -203,6 +259,12 @@ function DetailGroup({
             <Trash2 size={16} aria-hidden="true" />
             Limpar {group}
           </button>
+          {onRemove && (
+            <button type="button" onClick={remove}>
+              <Trash2 size={16} aria-hidden="true" />
+              Remover coleta {index + 1}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -221,11 +283,68 @@ function DetailGroup({
 }
 
 export default function LabDetails(props: LabProps) {
+  function addCollection(group: DetailGroupName) {
+    const indexes = collectionIndexes(props.fields, group)
+    const index = indexes[indexes.length - 1] + 1
+    const marker = scopedPrefix(group, index) + 'Added'
+    props.onChange({ ...props.fields, [marker]: '1' })
+  }
+
+  function removeCollection(group: DetailGroupName, index: number) {
+    const prefix = scopedPrefix(group, index)
+    const next = { ...props.fields }
+    for (const key of Object.keys(next)) {
+      if (belongsToCollection(key, prefix)) delete next[key]
+    }
+    props.onChange(next)
+    document.getElementById('add-' + group)?.focus()
+  }
+
+  function renderGroup(group: DetailGroupName) {
+    return collectionIndexes(props.fields, group).map((index) => (
+      <DetailGroup
+        key={group + '-' + index}
+        group={group}
+        index={index}
+        {...props}
+        autoOpen={index > 0}
+        onRemove={index === 0 ? undefined : () => removeCollection(group, index)}
+      />
+    ))
+  }
+
+  const warning = validation({ ...props.fields, date: props.generalDate })
+  const collectionWarning =
+    warning.includes('datas distintas') || warning.includes('data própria para a coleta adicional')
+      ? warning
+      : ''
+
   return (
     <section className="qe-card">
       <h2>Laudos detalhados</h2>
-      <DetailGroup group="EAS" {...props} />
-      <DetailGroup group="EPF" {...props} />
+      {collectionWarning && (
+        <p className="qe-warning" role="alert">
+          {collectionWarning}
+        </p>
+      )}
+      {renderGroup('EAS')}
+      <button
+        id="add-EAS"
+        type="button"
+        disabled={props.disabled}
+        onClick={() => addCollection('EAS')}
+      >
+        Adicionar outra coleta de EAS
+      </button>
+      {renderGroup('EPF')}
+      <button
+        id="add-EPF"
+        type="button"
+        disabled={props.disabled}
+        onClick={() => addCollection('EPF')}
+      >
+        Adicionar outra coleta de EPF
+      </button>
     </section>
   )
 }
@@ -238,20 +357,16 @@ export function ReportStep({
   onSkip,
   onCancel,
 }: {
-  group: keyof typeof groups
+  group: DetailGroupName
   fields: Details
   onSave: (next: Details) => void
   onSkip: () => void
   onCancel: () => void
 }) {
-  const prefix = groups[group].prefix
+  const prefix = scopedPrefix(group, 0)
   const [draft, setDraft] = useState(fields)
-  const current = Object.fromEntries(
-    Object.entries(draft).filter(([key]) => key.startsWith(prefix)),
-  )
-  const existing = Object.entries(fields).some(
-    ([key, value]) => key.startsWith(prefix) && value.trim(),
-  )
+  const current = Object.fromEntries(collectionEntries(draft, prefix))
+  const existing = collectionEntries(fields, prefix).some(([, value]) => value.trim())
   const valid = !validation(current) && composeDetails(current).length > 0
   return (
     <>
@@ -261,7 +376,15 @@ export function ReportStep({
           : 'Preencha o laudo ou pule esta etapa.'}{' '}
         Pular ou encerrar descarta as alterações desta etapa.
       </p>
-      <DetailGroup staged group={group} fields={draft} onChange={setDraft} disabled={false} />
+      <DetailGroup
+        staged
+        group={group}
+        index={0}
+        fields={draft}
+        onChange={setDraft}
+        disabled={false}
+        generalDate=""
+      />
       <div className="qe-actions">
         <button disabled={!valid} onClick={() => onSave(draft)}>
           Confirmar {group}

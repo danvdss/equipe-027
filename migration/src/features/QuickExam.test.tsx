@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it } from 'vitest'
 import QuickExam from './QuickExam'
@@ -194,4 +194,45 @@ it('expande hemograma sem repetir os componentes já incluídos no conjunto', as
   await user.type(screen.getByLabelText('Nome do conjunto de favoritos'), 'Série{Enter}')
   await user.click(screen.getByRole('button', { name: 'Iniciar Série' }))
   expect(screen.getByText(/Série · 1 de 13/)).toHaveTextContent('Hemoglobina')
+})
+
+it('mantém coletas adicionais de EAS e EPF separadas por data na revisão', async () => {
+  const { user, output } = setup()
+  fireEvent.change(screen.getByLabelText('Data geral da coleta'), {
+    target: { value: '2026-12-01' },
+  })
+
+  await user.click(screen.getByText('EAS · Sumário de urina'))
+  const eas = screen.getByRole('group', { name: 'Sumário de urina' })
+  await user.type(within(eas).getByLabelText('Sangue / hemoglobina'), 'Ausente')
+  await user.click(screen.getByRole('button', { name: 'Adicionar outra coleta de EAS' }))
+  const eas2 = screen.getByRole('group', { name: 'Sumário de urina · coleta 2' })
+  fireEvent.change(
+    within(eas2).getByLabelText('Data da coleta da urina · coleta 2 (se diferente)'),
+    { target: { value: '2026-12-02' } },
+  )
+  await user.type(within(eas2).getByLabelText('Sangue / hemoglobina'), 'Traços')
+
+  await user.click(screen.getByText('EPF · Parasitológico de fezes'))
+  const epf = screen.getByRole('group', { name: 'Parasitológico de fezes' })
+  await user.selectOptions(within(epf).getByLabelText('Resultado do EPF'), 'Achados presentes')
+  await user.selectOptions(within(epf).getByLabelText('Giardia duodenalis (G. lamblia)'), 'Cistos')
+  await user.click(screen.getByRole('button', { name: 'Adicionar outra coleta de EPF' }))
+  const epf2 = screen.getByRole('group', { name: 'Parasitológico de fezes · coleta 2' })
+  fireEvent.change(within(epf2).getByLabelText('Data da coleta do EPF · coleta 2 (se diferente)'), {
+    target: { value: '2026-12-03' },
+  })
+  await user.selectOptions(within(epf2).getByLabelText('Resultado do EPF'), 'Achados presentes')
+  await user.selectOptions(
+    within(epf2).getByLabelText('Giardia duodenalis (G. lamblia)'),
+    'Trofozoítos',
+  )
+
+  await user.click(screen.getByLabelText('Paciente solicitou avaliação dos exames'))
+  expect(output).toHaveProperty(
+    'value',
+    expect.stringContaining(
+      'EPF: Achados presentes; Giardia duodenalis (G. lamblia): Cistos | EPF (coleta 03/12/2026): Achados presentes; Giardia duodenalis (G. lamblia): Trofozoítos | EAS: Sangue / hemoglobina: Ausente | EAS (coleta 02/12/2026): Sangue / hemoglobina: Traços',
+    ),
+  )
 })
