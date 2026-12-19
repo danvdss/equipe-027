@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { findModules } from './modules'
@@ -28,7 +28,7 @@ export default function ModuleSearch({
     input.current?.focus()
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (
         event.isComposing ||

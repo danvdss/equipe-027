@@ -1,4 +1,13 @@
-import { Activity, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  Activity,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useAccess } from './auth/AuthProvider'
 import {
   LogOut,
@@ -47,7 +56,7 @@ export default function App() {
   const themeLabel = dark ? 'Usar tema claro' : 'Usar tema escuro'
   const toggleLabel = collapsed ? 'Expandir menu' : 'Recolher menu'
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.title = (current?.name ?? 'Painel') + ' · Equipe 027'
     main.current?.focus()
   }, [current])
