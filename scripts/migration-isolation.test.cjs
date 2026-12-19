@@ -26,3 +26,36 @@ test('prévia compilada não inclui mapas, módulo restrito ou conexões de prod
     if (file.name === 'index.html') assert.doesNotMatch(body, /(?:src|href)="\//)
   }
 })
+
+test('pacote de homologação rejeita arquivos extras, links, credenciais e perdas', async () => {
+  const {inspect} = await import('../migration/preview-package.mjs')
+  const {cpSync, mkdtempSync, rmSync, writeFileSync, symlinkSync} = require('node:fs')
+  const dir = mkdtempSync(resolve(require('node:os').tmpdir(),'demo-'))
+  try {
+    cpSync(resolve(__dirname,'../migration/dist'),dir,{recursive:true})
+    const expected = inspect(dir)
+    const extra = resolve(dir,'assets','extra-12345678.js')
+    for(const file of ['.env','mock/index.html','assets/index.js.map']){
+      require('node:fs').mkdirSync(require('node:path').dirname(resolve(dir,file)),{recursive:true})
+      writeFileSync(resolve(dir,file),'x')
+      assert.throws(()=>inspect(dir))
+      rmSync(resolve(dir,file.split('/')[0]==='mock'?'mock':file),{recursive:true})
+    }
+    if(process.platform!=='win32'){
+      symlinkSync(resolve(dir,'index.html'),extra)
+      assert.throws(()=>inspect(dir))
+      rmSync(extra)
+    }
+    writeFileSync(extra,'sb_secret_example')
+    assert.throws(()=>inspect(dir))
+    rmSync(extra)
+    assert.deepEqual(inspect(dir),expected)
+    const css=Object.keys(expected.files).find(f=>f.startsWith('assets/index-')&&f.endsWith('.css'))
+    writeFileSync(resolve(dir,css),'body{}')
+    assert.notDeepEqual(inspect(dir).files,expected.files)
+    rmSync(resolve(dir,css))
+    assert.throws(()=>inspect(dir))
+  } finally {
+    rmSync(dir,{recursive:true,force:true})
+  }
+})

@@ -381,7 +381,7 @@
     display: none;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .nav-action:active {
     transform: scale(0.98);
   }
@@ -417,4 +417,37 @@
 .private-tools > p,
 .private-tools > [role='alert'] {
   padding: 1.5rem;
+}
+
+@keyframes confirm-choice {
+  50% {
+    transform: scale(1.16);
+  }
+}
+@keyframes enter-heading {
+  from {
+    transform: translateY(4px);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .side .brand img,
+  #conteudo h1 {
+    animation: enter-heading var(--entry);
+  }
+  .dash-favorite[aria-pressed='true'] svg {
+    animation: confirm-choice 200ms ease-out;
+  }
+  .qe-actions .qe-caption[role='status']:not(:empty) {
+    animation: appear var(--response) ease-out;
+  }
+  .dash-filters button,
+  .dash-favorite,
+  .qe button:enabled {
+    transition: transform var(--response) ease-out;
+  }
+  .dash-filters button:active,
+  .dash-favorite:active,
+  .qe button:enabled:active {
+    transform: scale(0.98);
+  }
 }

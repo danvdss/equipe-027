@@ -224,7 +224,7 @@
   border-top: 1px solid var(--ui-line);
   font-size: 0.8125rem;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .access-primary:enabled:hover svg {
     transform: translateX(3px);
   }

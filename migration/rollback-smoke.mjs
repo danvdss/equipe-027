@@ -5,11 +5,13 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
+import { inspect } from './preview-package.mjs'
 import { once } from 'node:events'
 
 if (!process.argv[2]) throw Error('Informe o diretório dist da versão anterior da demonstração.')
 const prefix = '/equipe-027/'
 function build(dir) {
+  const { compressed } = inspect(dir)
   const html = readFileSync(join(dir, 'index.html'), 'utf8')
   assert.match(html, /Equipe 027 · Simulação/)
   const files = new Map([['', Buffer.from(html)]])
@@ -24,7 +26,7 @@ function build(dir) {
   }
   const main = html.match(/src="\.\/(assets\/index-[\w-]+\.js)"/)?.[1]
   assert.ok(main && files.has(main))
-  return { files, main, gzip: gzipSync(files.get(main)).length }
+  return { files, main, compressed, gzip: gzipSync(files.get(main)).length }
 }
 const previous = build(process.argv[2]),
   candidate = build('dist')
@@ -53,7 +55,10 @@ const server = createServer((req, res) => {
     })
     .end(bytes)
 })
-const browser = await chromium.launch({ executablePath: process.env.E027_BROWSER })
+const browser = await chromium.launch({
+  args: ['--enable-precise-memory-info'],
+  executablePath: process.env.E027_BROWSER,
+})
 try {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -64,7 +69,25 @@ try {
       reducedMotion: 'reduce',
     })
     page.setDefaultTimeout(5000)
+    await page.addInitScript(() => {
+      const sample = (window.sample = { lcp: null, cls: 0, maxInteraction: null })
+      for (const type of ['largest-contentful-paint', 'layout-shift', 'event']) {
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) {
+            if (type === 'largest-contentful-paint') sample.lcp = e.startTime
+            if (type === 'layout-shift' && !e.hadRecentInput) sample.cls += e.value
+            if (type === 'event' && e.interactionId)
+              sample.maxInteraction = Math.max(sample.maxInteraction, e.duration)
+          }
+        }).observe({ type, buffered: true, durationThreshold: 16 })
+      }
+    })
     const errors = []
+    await page.context().route('**/*', (route) => {
+      if (route.request().url().startsWith(base)) return route.continue()
+      errors.push('Requisição fora do pacote')
+      return route.abort()
+    })
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('response', (r) => {
       if (!r.ok() && r.status() !== 304) errors.push(r.url())
@@ -73,11 +96,21 @@ try {
       active = release
       await page.goto(base + '#/exames')
       await page.reload()
+      await page.waitForFunction(() => window.sample.lcp !== null)
       await page.getByRole('button', { name: 'Explorar demonstração' }).click()
       await page.getByRole('link', { name: 'Exames', exact: true }).click()
       await page.getByRole('combobox', { name: 'Buscar exame' }).waitFor()
       const feature = page.getByRole('button', { name: 'Solicitação de exames', exact: true })
-      assert.equal(await feature.count(), release === candidate ? 1 : 0)
+      if (release === candidate) await feature.waitFor()
+      const input = page.getByRole('combobox', { name: 'Buscar exame' })
+      await input.pressSequentially('glicada')
+      await input.press('Enter')
+      await page.getByRole('textbox', { name: 'Resultado', exact: true }).waitFor()
+      console.log(
+        width,
+        release.compressed,
+        await page.evaluate(() => ({ ...window.sample, heap: performance.memory?.usedJSHeapSize })),
+      )
       assert.equal(
         await page.locator('script[src]').first().getAttribute('src'),
         './' + release.main,

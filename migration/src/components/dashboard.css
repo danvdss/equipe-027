@@ -126,7 +126,7 @@
 .dash-legacy summary svg {
   flex: none;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .dash-card {
     animation: appear 0.24s ease-out;
   }

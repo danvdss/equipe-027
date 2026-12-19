@@ -90,3 +90,15 @@ A demonstração, os testes e a variante conectada são separados em tempo de co
 ## Integração contínua
 
 O [fluxo de validação](../.github/workflows/migration.yml) roda em pushes para branches `migration/**`, pull requests e disparos manuais. Usa permissões de leitura e não publica artefatos no Pages. O [fluxo legado](../.github/workflows/quality.yml) mantém sua lista própria de arquivos públicos. A aprovação técnica não comprova equivalência integral, acessibilidade em aparelhos físicos ou homologação profissional.
+
+### Pacote para homologação da demonstração
+
+O fluxo de migração guarda a demonstração por 14 dias após os testes de cada envio bem-sucedido à branch migration/react-typescript. O nome do artefato inclui o SHA da revisão. O fluxo não publica no Pages. Antes de abrir uma prévia, confirme a revisão de origem e execute com Node 24 na raiz do pacote extraído.
+
+```sh
+node preview-package.mjs verify
+```
+
+O manifesto SHA-256 detecta divergência dos arquivos em relação à cópia de referência. Preserve uma cópia confiável do manifesto fora da pasta servida. Sirva apenas a pasta dist em ambiente de testes, mantendo o HTML sem cache persistente e os assets com hash. Use dados fictícios. Mantenha a versão anterior disponível. Em caso de falha, restaure o diretório anterior inteiro, recarregue e confira o painel e a entrada de exames. Não misture as pastas de duas versões.
+
+Para repetir o ensaio local após o build, execute `node rollback-smoke.mjs /caminho/da/demo-anterior/dist`. O script usa Chromium e um servidor temporário em loopback. Compara as duas revisões e a volta à anterior. O limite local de 512 KiB considera a soma dos tamanhos gzip individuais, incluindo licenças. Os indicadores do navegador vêm de uma sessão sintética curta. A maior duração de interação observada não mede o INP de usuários reais.

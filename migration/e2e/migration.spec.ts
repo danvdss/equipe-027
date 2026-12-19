@@ -865,3 +865,68 @@ test('curvas em puericultura acompanham sexo, idade, forma de medição e recupe
   await expect(points).toHaveCount(3)
   await expect(narrative(page)).not.toHaveValue(/escala|referência da OMS/i)
 })
+
+for (const mode of ['normal', 'reduce', 'forced'] as const) {
+  test('Movimento e digitação por teclado · ' + mode, async ({ page }) => {
+    await page.emulateMedia({
+      reducedMotion: mode === 'reduce' ? 'reduce' : 'no-preference',
+      forcedColors: mode === 'forced' ? 'active' : 'none',
+    })
+    await page.goto('./')
+    const animation = async (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationName)
+    expect(await animation('.access-project')).toBe(mode === 'normal' ? 'appear' : 'none')
+    await demo(page)
+    expect(await animation('.side .brand img')).toBe(mode === 'normal' ? 'enter-heading' : 'none')
+    const star = page.locator('.dash-favorite').first()
+    await star.press('Enter')
+    await expect(star).toHaveAttribute('aria-pressed', 'true')
+    await expect(star).toBeFocused()
+    expect(await animation('.dash-favorite svg')).toBe(
+      mode === 'normal' ? 'confirm-choice' : 'none',
+    )
+    await page.getByRole('link', { name: 'Exames', exact: true }).press('Enter')
+    await expect(search(page)).toBeVisible()
+    expect(await animation('#conteudo h1')).toBe(mode === 'normal' ? 'enter-heading' : 'none')
+    await search(page).pressSequentially('glicada')
+    await expect(search(page)).toHaveValue('glicada')
+    await expect(search(page)).toBeFocused()
+    await expect(search(page)).toHaveCSS('animation-name', 'none')
+    await search(page).press('Enter')
+    await expect(page.getByRole('textbox', { name: 'Resultado', exact: true })).toBeFocused()
+  })
+}
+
+test('Receituário isolado em duas abas sem gravação de dados da ficha', async ({
+  page,
+  context,
+}) => {
+  const second = await context.newPage()
+  const field = (tab: Page) => tab.getByLabel('Nome fictício', { exact: true })
+  async function enter(tab: Page) {
+    await demo(tab)
+    await tab.getByRole('link', { name: 'Receituário', exact: true }).click()
+    await expect(field(tab)).toHaveValue('')
+  }
+  await page.goto('./')
+  await enter(page)
+  await field(page).fill('Simulação Alfa')
+  await second.goto('./')
+  await enter(second)
+  await field(second).fill('Simulação Beta')
+  await expect(field(page)).toHaveValue('Simulação Alfa')
+  for (const tab of [page, second]) {
+    expect(await tab.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toMatch(
+      /Simulação (Alfa|Beta)/,
+    )
+  }
+  await page.getByRole('button', { name: 'Sair', exact: true }).click()
+  await enter(page)
+  await expect(field(second)).toHaveValue('Simulação Beta')
+  await second.reload()
+  await enter(second)
+  await second.close()
+})

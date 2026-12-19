@@ -712,13 +712,13 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-08 | 3 | Entrada rápida, coletas, pedido e avaliação. Falta fechar a equivalência dos cenários combinados |
 | MIG-09 | 3 | Catálogo, calibração e saída simulada. Falta impressão física e personalização integral |
 | MIG-10 | 3 | Evolução rápida e Projeto-TO integrado com autenticação simulada. Faltam homologação e documentos completos |
-| MIG-11 | 2 | Verificação local do pacote e sessão. Faltam evidências administrativas de RLS e autorização |
-| MIG-12 | 2 | Movimento e preferência por redução implementados em parte dos controles |
-| MIG-13 | 2 | Verificações automáticas e medições parciais. Faltam leitor de tela e métricas completas |
+| MIG-11 | 3 | Pacote isolado e inventário administrativo. Faltam autorização real e revisão do alerta de autenticação |
+| MIG-12 | 4 | Marca, navegação, controles e feedback com redução e digitação testada |
+| MIG-13 | 3 | Testes de teclado, contraste e métricas de laboratório. Faltam leitor de tela e métricas em uso real |
 | MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
 | MIG-15 | 3 | Prévia e reversão local ensaiadas. Faltam homologação e validação no ambiente de destino |
 | MIG-16 | 0 | Legado preservado até estabilização e aceite |
-| **Total** | **47 de 68** | **69,1% de avanço técnico estimado** |
+| **Total** | **51 de 68** | **75% de avanço técnico estimado** |
 
 Verificação local em 19/12/2026 com 580 testes aprovados, sendo 234 do legado, três caracterizações, 303 Vitest, dois de isolamento, 26 cenários Chromium e 12 de autenticação simulada. O arquivo JS inicial mediu 87.706 bytes com gzip em ambos os builds do ensaio. A comparação exclui módulos carregados sob demanda.
 
@@ -729,3 +729,13 @@ A partir de 55000ea, a MIG-10 passou de dois para três pontos pelo teste de int
 - MIG-10 e MIG-11 — Verificação de identidade, falha e nova tentativa, cancelamento durante o carregamento, confirmação de descarte e preservação do rascunho rápido ao voltar. O pacote privado fica fora da distribuição pública.
 - MIG-06 e MIG-13 — Quatro curvas locais na puericultura com ampliação em telas pequenas. O build confere 18 tabelas. As comparações com o legado usam dados sintéticos em sete transições de idade para ambos os sexos. Ainda falta validação clínica.
 - MIG-14 — 600 testes locais aprovados (234 do legado, três caracterizações, 319 Vitest, dois de isolamento, 27 cenários Chromium e 15 de autenticação simulada). Prévia offline verificada com os quatro indicadores. Sem alteração de produção.
+
+### 19/12/2026 — Candidata de demonstração para homologação
+
+A estimativa passou de 47 para 51 pontos em 68. A pontuação de movimento considera os critérios técnicos da interface React. Não houve liberação clínica.
+
+- MIG-11 (+1). Inspeção administrativa em modo de leitura no projeto correspondente à configuração. Nenhuma tabela, visão, rotina ou política no esquema public e nenhum bucket de armazenamento. Sem política de Storage. O verificador de segurança apontou proteção contra senhas vazadas desativada. Rever o alerta e validar duas contas, perfis, recuperação e revogação no destino. A ausência de objetos não comprova autorização por perfil. Sem alterações no serviço.
+- MIG-12 (+2). Entrada da marca e dos títulos, confirmação de favoritos, retorno de cópia e pressão dos controles. Chromium verificou navegação com teclado e busca imediata de glicada até o foco no resultado sob movimento normal, reduzido e cores forçadas.
+- MIG-13 (+1). Em loopback, a soma gzip cresceu de 450197 para 450395 bytes. Em 390 e 1366 px, a candidata apresentou respectivamente LCP de 92 e 72 ms, deslocamento acumulado de 0 e 0,00244, heap de 9,9 e 14,8 MB e interação máxima observada de 24 ms em ambos. Uma amostra por largura, sem equivalência a INP em campo. Permanecem pendentes leitor de tela e medição representativa.
+- MIG-14. 605 testes locais aprovados (234 do legado, três caracterizações, 319 Vitest, três de isolamento, 31 cenários de interface e 15 de autenticação simulada). Receituários independentes em duas abas, ficha vazia após saída e recarga. O PR #5 segue aberto para os modelos persistentes do legado.
+- MIG-15. Ensaio local entre a demonstração af696e7 e a candidata com retorno à anterior em duas larguras, recarga, digitação e 14 destinos. Pacote com manifesto e licenças, separado dos builds conectado e simulado de autenticação. Antes de produção, validar hospedagem protegida do Projeto-TO, impressão física, equivalência clínica, acesso real e reversão no destino. Exigir homologação e autorização.

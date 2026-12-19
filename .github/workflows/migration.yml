@@ -44,3 +44,18 @@ jobs:
         run: |
           npm run build:mock
           npm run test:auth
+      - name: Conferir pacote de homologação sem credenciais
+        run: |
+          node preview-package.mjs create
+          node preview-package.mjs verify
+      - name: Guardar prévia rastreável por 14 dias
+        if: github.event_name == 'push' && github.ref == 'refs/heads/migration/react-typescript'
+        uses: actions/upload-artifact@v4
+        with:
+          name: equipe027-demo-${{ github.sha }}
+          path: |
+            migration/dist/
+            migration/test-results/preview.json
+            migration/preview-package.mjs
+          if-no-files-found: error
+          retention-days: 14
