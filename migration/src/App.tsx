@@ -18,6 +18,7 @@ import { activeModules, laboratory } from './components/modules'
 const RenewalForm = lazy(() => import('./features/RenewalForm'))
 const SpecialtyForm = lazy(() => import('./features/SpecialtyForm'))
 const ClinicalForm = lazy(() => import('./features/ClinicalForm'))
+const Occupational = lazy(() => import('./features/Occupational'))
 const Prescription = lazy(() => import('./features/Prescription'))
 const ControlledCatalog = lazy(() => import('./features/ControlledCatalog'))
 const QuickExam = lazy(() => import('./features/QuickExam'))
@@ -153,7 +154,9 @@ export default function App() {
           .map((m) => (
             <Activity key={m.path} mode={current === m ? 'visible' : 'hidden'}>
               <Suspense fallback={<p role="status">Carregando módulo…</p>}>
-                {m.kind === 'rx' ? (
+                {m.kind === 'ot' ? (
+                  <Occupational path={m.path} onDraft={trackDraft} />
+                ) : m.kind === 'rx' ? (
                   <Prescription onDraft={trackDraft} />
                 ) : m.kind === 'catalog' ? (
                   <ControlledCatalog />

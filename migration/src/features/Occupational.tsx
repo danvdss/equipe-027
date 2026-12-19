@@ -1,0 +1,397 @@
+import { Activity, useEffect, useRef, useState } from 'react'
+import {
+  absence,
+  active,
+  observations,
+  reviewOT,
+  sections,
+  type Field,
+  type Values,
+} from '../domain/ot'
+import ClinicalReview, { type Manual } from './ClinicalReview'
+import './quickexam.css'
+import './clinical.css'
+import './specialty.css'
+import './documents.css'
+
+type Props = { path: string; onDraft: (path: string, dirty: boolean) => void }
+export default function Occupational({ path, onDraft }: Props) {
+  const [mode, choose] = useState('')
+  const [session, track] = useState(false)
+  const [missed, trackAbsence] = useState(false)
+  const absent = mode === absence
+  useEffect(() => onDraft(path, session || missed), [path, onDraft, session, missed])
+  return (
+    <section className="qe docs clinical specialty">
+      <h1>Terapia Ocupacional</h1>
+      <p>Evolução rápida · Registre apenas o que foi informado ou observado.</p>
+      <label>
+        Modalidade
+        <select name="otMode" value={mode} onChange={(e) => choose(e.target.value)}>
+          <option value="">Não informada</option>
+          {sections[0].fields
+            .find((f) => f.key === 'otMode')
+            ?.options?.map(([key, title]) => (
+              <option key={key} value={key}>
+                {title}
+              </option>
+            ))}
+        </select>
+      </label>
+      <Activity mode={absent ? 'hidden' : 'visible'}>
+        <Encounter mode={absent ? '' : mode} report={track} choose={choose} />
+      </Activity>
+      <Activity mode={absent ? 'visible' : 'hidden'}>
+        <Encounter mode={absence} report={trackAbsence} />
+      </Activity>
+    </section>
+  )
+}
+type Rows = { id: number; results: number[] }
+function Encounter({
+  mode,
+  report,
+  choose,
+}: {
+  mode: string
+  choose?: (mode: string) => void
+  report: (dirty: boolean) => void
+}) {
+  const [data, set] = useState<Values>({})
+  const [tasks, setTasks] = useState([1])
+  const [tests, setTests] = useState<Rows[]>([])
+  const [manual, setManual] = useState<Manual | null>(null)
+  const next = useRef(2)
+  const editor = useRef<HTMLTextAreaElement>(null)
+  const absent = mode === absence
+  const values = { ...data, otMode: mode }
+  const { text, errors, warnings } = reviewOT(values)
+  const draft = !!(
+    manual ||
+    tests.length ||
+    tasks.length > 1 ||
+    Object.values(data).some((v) => v.length)
+  )
+  useEffect(() => report(draft), [draft, report])
+  function field(f: Field) {
+    const { title, key, type, value, options } = f
+    if (!active(key, values) || key === 'otMode') return null
+    const raw = data[key] ?? ''
+    function change(v: string | string[]) {
+      const d = { ...data, [key]: v }
+      const p = key.match(/^(otTest_\d+_)(.*)$/)
+      if (p) {
+        const [, prefix, part] = p
+        if (
+          part === 'name' &&
+          raw &&
+          raw !== v &&
+          Object.keys(data).some((k) => k.startsWith(prefix) && k !== key && data[k].length)
+        ) {
+          if (
+            !window.confirm(
+              'Trocar o instrumento e apagar os resultados e demais dados deste instrumento?',
+            )
+          )
+            return
+          for (const k of Object.keys(d)) if (k.startsWith(prefix) && k !== key) delete d[k]
+        }
+        if (
+          ['initial', 'algorithm', 'version', 'age', 'date', 'status'].includes(part) &&
+          d[prefix + 'name'] === 'M-CHAT-R/F' &&
+          ['follow', 'followState', 'followDate'].some((k) => d[prefix + k])
+        ) {
+          d[prefix + 'followState'] = 'Revisão necessária'
+          delete d[prefix + 'follow']
+          delete d[prefix + 'followDate']
+        }
+      }
+      set(d)
+    }
+    if (value) {
+      const selected = Array.isArray(raw) ? raw : []
+      const yes = selected.includes(value)
+      return (
+        <button
+          key={key + value}
+          name={key}
+          className="specialty-option"
+          type="button"
+          aria-pressed={yes}
+          onClick={() => change(yes ? selected.filter((x) => x !== value) : [...selected, value])}
+        >
+          {yes && <span aria-hidden="true">✓ </span>}
+          {title}
+        </button>
+      )
+    }
+    const props = {
+      name: key,
+      value: String(raw),
+      autoComplete: 'off',
+      'aria-invalid': !!errors[key],
+      onChange: (
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+      ) => change(e.target.value),
+    }
+    return (
+      <label key={key}>
+        {title}
+        {type === 'select' ? (
+          <select {...props}>
+            <option value="">Não informado</option>
+            {options?.map(([k, t]) => (
+              <option key={k} value={k}>
+                {t}
+              </option>
+            ))}
+          </select>
+        ) : type === 'textarea' ? (
+          <textarea rows={2} {...props} />
+        ) : (
+          <input
+            type={type === 'number' ? 'text' : type}
+            inputMode={type === 'number' ? 'decimal' : undefined}
+            {...props}
+          />
+        )}
+      </label>
+    )
+  }
+  function remove(prefix: string, done: () => void) {
+    const keys = Object.keys(data).filter((k) => k.replace(/^c:/, '').startsWith(prefix))
+    if (keys.some((k) => data[k].length) && !window.confirm('Remover este registro e seus dados?'))
+      return
+    const d = { ...data }
+    for (const key of keys) delete d[key]
+    set(d)
+    done()
+  }
+  function group(fields: Field[]) {
+    const names = [...new Set(fields.map((f) => f.group).filter(Boolean))]
+    return (
+      <>
+        {fields.filter((f) => !f.group).map(field)}
+        {names.map((name) => (
+          <details key={name}>
+            <summary>{name}</summary>
+            <div className="qe-stack">{fields.filter((f) => f.group === name).map(field)}</div>
+          </details>
+        ))}
+      </>
+    )
+  }
+  function instruments(fields: Field[]) {
+    return (
+      <>
+        <p>
+          Registre a origem e a versão de cada resultado. Os formulários protegidos ficam fora da
+          prévia. O rastreio não estabelece diagnóstico.
+        </p>
+        {tests.map(({ id, results }, i) => {
+          const prefix = 'otTest_' + id + '_'
+          const all = fields.map((f) => ({ ...f, key: f.key.replace('otTest_1_', prefix) }))
+          const update = (list: number[]) =>
+            setTests(tests.map((t) => (t.id === id ? { id, results: list } : t)))
+          return (
+            <fieldset className="qe-stack renew-row" key={id}>
+              <legend>Instrumento {i + 1}</legend>
+              {group(all.filter((f) => !f.key.includes('_r1_')))}
+              {results.map((n, j) => (
+                <fieldset className="qe-stack" key={n}>
+                  <legend>Resultado {j + 1}</legend>
+                  {all
+                    .filter((f) => f.key.includes('_r1_'))
+                    .map((f) => field({ ...f, key: f.key.replace('_r1_', '_r' + n + '_') }))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      remove(prefix + 'r' + n + '_', () => update(results.filter((x) => x !== n)))
+                    }
+                  >
+                    Remover resultado {j + 1}
+                  </button>
+                </fieldset>
+              ))}
+              <button type="button" onClick={() => update([...results, next.current++])}>
+                Adicionar resultado
+              </button>
+              <button
+                type="button"
+                onClick={() => remove(prefix, () => setTests(tests.filter((t) => t.id !== id)))}
+              >
+                Remover instrumento {i + 1}
+              </button>
+            </fieldset>
+          )
+        })}
+        <button
+          type="button"
+          onClick={() => setTests([...tests, { id: next.current++, results: [1] }])}
+        >
+          Adicionar instrumento
+        </button>
+      </>
+    )
+  }
+  return (
+    <div
+      className="qe-grid clinical"
+      onKeyDown={(e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+          e.preventDefault()
+          editor.current?.focus()
+        }
+      }}
+    >
+      <div className="qe-stack">
+        <div className="specialty-jump">
+          <label>
+            Ir à seção
+            <select
+              value=""
+              onChange={(e) => {
+                const panel = e.target
+                  .closest('.qe-stack')
+                  ?.querySelector<HTMLDetailsElement>('[data-ot-panel="' + e.target.value + '"]')
+                if (!panel) return
+                panel.open = true
+                panel.querySelector('summary')?.focus()
+                panel.scrollIntoView({ block: 'start' })
+              }}
+            >
+              <option value="">Escolher seção</option>
+              {sections.map(({ title }, i) =>
+                i === 0 || absent === (i === 1) ? (
+                  <option key={i} value={i}>
+                    {title}
+                  </option>
+                ) : null,
+              )}
+              {!absent && <option value="observations">Sinais antes e depois</option>}
+            </select>
+          </label>
+          <button type="button" onClick={() => editor.current?.focus()}>
+            Ir à revisão
+          </button>
+        </div>
+        {sections.map(({ title, fields }, i) => {
+          if (i !== 0 && absent !== (i === 1)) return null
+          const task = fields.some((f) => f.key.includes('otTask_'))
+          return (
+            <details
+              className="qe-card specialty-panel"
+              key={title}
+              data-ot-panel={i}
+              open={i <= 2}
+            >
+              <summary>{title}</summary>
+              <div className="qe-stack">
+                {task ? (
+                  <>
+                    {field(fields[0])}
+                    {tasks.map((id, index) => (
+                      <fieldset className="qe-stack renew-row" key={id}>
+                        <legend>Tarefa {index + 1}</legend>
+                        {fields
+                          .slice(1)
+                          .map((f) =>
+                            field({ ...f, key: f.key.replace('otTask_1_', 'otTask_' + id + '_') }),
+                          )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            remove('otTask_' + id + '_', () =>
+                              setTasks(tasks.filter((x) => x !== id)),
+                            )
+                          }
+                        >
+                          Remover tarefa {index + 1}
+                        </button>
+                      </fieldset>
+                    ))}
+                    <button type="button" onClick={() => setTasks([...tasks, next.current++])}>
+                      Adicionar tarefa
+                    </button>
+                  </>
+                ) : fields[0].key.startsWith('otTest_') ? (
+                  instruments(fields)
+                ) : (
+                  group(fields)
+                )}
+              </div>
+            </details>
+          )
+        })}
+        {!absent && (
+          <details className="qe-card specialty-panel" data-ot-panel="observations">
+            <summary>Sinais antes e depois</summary>
+            <div className="qe-stack">{observations.map(field)}</div>
+          </details>
+        )}
+      </div>
+      <div className="specialty-output qe-stack">
+        {warnings.length > 0 && (
+          <details className="qe-card">
+            <summary>Pontos para conferir ({warnings.length})</summary>
+            {warnings.map((w) => (
+              <p key={w.key}>{w.text}</p>
+            ))}
+          </details>
+        )}
+        <button
+          type="button"
+          disabled={
+            !(manual?.value ?? text).trim() ||
+            !!Object.keys(errors).length ||
+            !!(manual && manual.source !== text)
+          }
+          onClick={() => {
+            const w = window.open('', '_blank')
+            if (!w) {
+              window.alert('Permita a janela de impressão para abrir a evolução.')
+              return
+            }
+            w.opener = null
+            const doc = w.document
+            doc.title = 'Terapia Ocupacional • Simulação'
+            const style = doc.createElement('style')
+            style.textContent =
+              '@page{size:A4;margin:20mm} body{font:12pt/1.5 sans-serif;overflow-wrap:anywhere}p{white-space:pre-wrap} h1{font-size:16pt}'
+            doc.head.append(style)
+            const title = doc.createElement('h1')
+            title.textContent = 'Terapia Ocupacional · Simulação sem validade'
+            const note = doc.createElement('p')
+            note.textContent = manual?.value ?? text
+            doc.body.append(title, note)
+            w.onafterprint = () => w.close()
+            w.print()
+          }}
+        >
+          Imprimir evolução simulada
+        </button>
+        <ClinicalReview
+          editor={editor}
+          name={absent ? 'ausência' : 'Terapia Ocupacional'}
+          draft={draft}
+          text={text}
+          errors={errors}
+          manual={manual}
+          setManual={setManual}
+          snapshot={() => () => {
+            choose?.(mode)
+            set(data)
+            setTasks(tasks)
+            setTests(tests)
+          }}
+          clear={() => {
+            choose?.('')
+            set({})
+            setTasks([1])
+            setTests([])
+          }}
+        />
+      </div>
+    </div>
+  )
+}

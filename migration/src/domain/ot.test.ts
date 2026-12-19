@@ -1,0 +1,102 @@
+import { it, expect } from 'vitest'
+import { reviewOT, absence, sections } from './ot'
+import { defaults, drawSheet } from './prescription'
+const modes = sections[0].fields.find((f) => f.key === 'otMode')!.options!
+it.each(modes)('separa a modalidade %s', (mode) => {
+  const text = reviewOT({
+    otMode: mode,
+    otDemand: 'Demanda fictícia',
+    otAbsentReason: 'Motivo fictício',
+    stage00: 'Teste pré',
+    stage10: 'Teste pós',
+  }).text
+  expect(text.includes('Motivo fictício')).toBe(mode === absence)
+  for (const x of ['Demanda fictícia', 'Teste pré', 'Teste pós'])
+    expect(text.includes(x)).toBe(mode !== absence)
+})
+it('preserva o zero e distingue origem, resultados, análise e plano', () => {
+  const out = reviewOT({
+    otFormat: 'SOAP',
+    otTest_1_name: 'Katz',
+    otTest_1_origin: 'Resultado externo apresentado',
+    otTest_1_r1_value: '0',
+    otTest_1_r1_type: 'Percentil',
+    otTest_1_r2_value: 'segundo resultado',
+    otTest_1_interpretation: 'Análise fictícia',
+    otTest_1_plan: 'Plano fictício',
+  })
+  expect(out.errors).toEqual({})
+  expect(out.text).toMatch(
+    /O: Apresentado resultado de Katz.*0.*Percentil.*Segundo resultado.*A: .*Análise fictícia.*P: .*Plano fictício/is,
+  )
+})
+it('exclui campos inativos e não presume uma sessão', () => {
+  expect(reviewOT({}).text).toBe('')
+  expect(
+    reviewOT({
+      otLocationOther: 'oculto',
+      otSourceOther: 'oculto',
+      otTest_1_name: 'Katz',
+      otTest_1_initial: 'oculto',
+    }).text,
+  ).not.toContain('oculto')
+})
+it('separa ajuda por tarefa', () => {
+  const d = {
+    'c:otTask_1_help': ['Sem ajuda de outra pessoa'],
+    'c:otTask_2_help': ['Ajuda física total'],
+  }
+  expect(reviewOT(d).errors).toEqual({})
+  expect(Object.keys(reviewOT({ 'c:otTask_1_help': Object.values(d).flat() }).errors)).toHaveLength(
+    1,
+  )
+})
+it('valida datas, percentil e origem do instrumento', () => {
+  const { errors } = reviewOT({
+    recordDate: '2026-12-19',
+    otReturnDate: '2026-11-19',
+    otTest_5_date: '2027-01-01',
+    otTest_5_r1_type: 'Percentil',
+    otTest_5_r1_value: '101',
+  })
+  expect(Object.keys(errors).sort()).toEqual([
+    'otReturnDate',
+    'otTest_5_date',
+    'otTest_5_name',
+    'otTest_5_r1_value',
+  ])
+})
+it('não interpreta rastreio sem referência conferida', () => {
+  expect(
+    reviewOT({ otTest_1_name: 'M-CHAT-R/F', otTest_1_status: 'Completa', otTest_1_initial: '8' })
+      .text,
+  ).toContain('indisponível')
+})
+it('calibra as duas vias de forma independente e bloqueia valores fora de faixa', () => {
+  const points: number[][] = []
+  const ctx = {
+    drawImage() {},
+    save() {},
+    restore() {},
+    translate() {},
+    rotate() {},
+    measureText: () => ({ width: 24 }),
+    fillText: (s: string, x: number, y: number) => {
+      if (s === 'Teste') points.push([x, y])
+    },
+  } as unknown as CanvasRenderingContext2D
+  const draw = (c = defaults) =>
+    drawSheet(
+      ctx,
+      {} as HTMLImageElement,
+      { nome: 'Teste', endereco: 'Rua', medicamento1: 'Exemplo', medicamento1Pos: 'Posologia' },
+      c,
+    )
+  expect(draw()).toEqual([])
+  expect(draw({ ...defaults, rightY: 2, leftX: -1 })).toEqual([])
+  expect(points[2][0] - points[0][0]).toBeCloseTo(-1684 / 297)
+  expect(points[3][1] - points[1][1]).toBeCloseTo((2 * 1190) / 210)
+  expect(points[2][1]).toBe(points[0][1])
+  expect(points[3][0]).toBe(points[1][0])
+  expect(draw({ ...defaults, rightY: 4 })).toHaveLength(1)
+})

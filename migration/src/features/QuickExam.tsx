@@ -23,6 +23,7 @@ export default function QuickExam({
   onDraft?: (path: string, active: boolean) => void
 }) {
   const { usage, recent, track } = useExamUsage()
+  const [recover, saveRecovery] = useState<{ restore: () => void } | null>(null)
   const [date, setDate] = useState('')
   const [items, setItems] = useState<ExamResult[]>([])
   const [previous, setPrevious] = useState<ExamResult[] | null>(null)
@@ -440,6 +441,60 @@ export default function QuickExam({
               )}
             </>
           )}
+          <div className="qe-actions">
+            <button
+              disabled={locked || !draft}
+              onClick={() => {
+                if (
+                  !window.confirm(
+                    'Limpar os resultados, laudos e texto de exames? A última limpeza pode ser desfeita nesta sessão.',
+                  )
+                )
+                  return
+                saveRecovery({
+                  restore: () => {
+                    setDate(date)
+                    setItems(items)
+                    setManual(manual)
+                    setFields(fields)
+                    setConfirmed(confirmed)
+                    setPrevious(previous)
+                    setShowGenerated(showGenerated)
+                  },
+                })
+                setDate('')
+                setItems([])
+                setManual(null)
+                setFields({})
+                setConfirmed(false)
+                setPrevious(null)
+                setShowGenerated(false)
+                setMessage('')
+              }}
+            >
+              Limpar rascunho de exames
+            </button>
+            {recover && (
+              <>
+                <button
+                  disabled={locked}
+                  onClick={() => {
+                    if (
+                      draft &&
+                      !window.confirm('Substituir os exames atuais pelo rascunho anterior?')
+                    )
+                      return
+                    recover.restore()
+                    saveRecovery(null)
+                    setMessage('Rascunho de exames recuperado.')
+                  }}
+                >
+                  Recuperar rascunho
+                </button>
+                <button onClick={() => saveRecovery(null)}>Descartar recuperação</button>
+              </>
+            )}
+          </div>
         </section>
       </div>
     </div>

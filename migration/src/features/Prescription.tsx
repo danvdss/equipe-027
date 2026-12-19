@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { background, fields } from 'virtual:rx-template'
-import { drawSheet, height, width, medications, type Draft } from '../domain/prescription'
+import { defaults, drawSheet, height, width, medications, type Draft } from '../domain/prescription'
 import './quickexam.css'
 import './documents.css'
 
@@ -12,6 +12,7 @@ export default function Prescription({
 }) {
   const [form, set] = useState<Draft>({})
   const [undo, save] = useState<Draft | null>(null)
+  const [cal, calibrate] = useState(defaults)
   const [zoom, setZoom] = useState(false)
   const [checked, confirmSheet] = useState(false)
   const [image, load] = useState<HTMLImageElement | null>(null)
@@ -31,8 +32,8 @@ export default function Prescription({
   useLayoutEffect(() => {
     if (!image) return
     const context = canvas.current?.getContext('2d')
-    warn(context ? drawSheet(context, image, form) : ['Prévia indisponível neste navegador.'])
-  }, [image, form])
+    warn(context ? drawSheet(context, image, form, cal) : ['Prévia indisponível neste navegador.'])
+  }, [image, form, cal])
   function update(next: Draft) {
     confirmSheet(false)
     set(next)
@@ -137,6 +138,47 @@ export default function Prescription({
               {zoom ? 'Ver folha inteira' : 'Ampliar vias'}
             </button>
           </div>
+          <details>
+            <summary>Calibrar impressão</summary>
+            <p>
+              Desloque o texto de cada via em até 3 mm. Valores positivos movem para a direita ou
+              para baixo.
+            </p>
+            <div className="qe-pair">
+              {(['leftX', 'leftY', 'rightX', 'rightY', 'scale'] as const).map((k) => {
+                const scale = k === 'scale'
+                const title = scale
+                  ? 'Tamanho do texto'
+                  : (k.startsWith('left') ? 'Esquerda' : 'Direita') +
+                    (k.endsWith('X') ? ' horizontal' : ' vertical')
+                return (
+                  <label key={k}>
+                    {title} · {cal[k]} {scale ? '%' : 'mm'}
+                    <input
+                      type="range"
+                      aria-label={title}
+                      min={scale ? 90 : -3}
+                      max={scale ? 105 : 3}
+                      step={scale ? 1 : 0.1}
+                      value={cal[k]}
+                      onChange={(e) => {
+                        confirmSheet(false)
+                        calibrate({ ...cal, [k]: Number(e.target.value) })
+                      }}
+                    />
+                  </label>
+                )
+              })}
+            </div>
+            <button
+              onClick={() => {
+                calibrate(defaults)
+                confirmSheet(false)
+              }}
+            >
+              Restaurar calibração
+            </button>
+          </details>
           <div
             className={zoom ? 'rx-scroll rx-zoom' : 'rx-scroll'}
             tabIndex={0}

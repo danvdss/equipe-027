@@ -6,9 +6,9 @@ const ui = sources().ui.replace(
   'return {form,mount,compose,issues};',
   'return {form,mount,compose,issues,catalog,row};',
 )
-const { forms, exams } = runInNewContext(
+const { forms, exams, ot } = runInNewContext(
   ui +
-    '\n({forms:{prenatal:Prenatal.form(),child:ChildCare.form(),diu:DIU.form(),implante:Implante.form(),cervical:Cervical.form()},exams:Object.entries(PrenatalExams.catalog).map(([kind,[title]])=>[kind,title,PrenatalExams.row("record",kind)])})',
+    `\n({ot:Occupational.form().replace('<div id="ot-tests">','<div id="ot-tests">'+Occupational.testRow(1)),forms:{prenatal:Prenatal.form(),child:ChildCare.form(),diu:DIU.form(),implante:Implante.form(),cervical:Cervical.form()},exams:Object.entries(PrenatalExams.catalog).map(([kind,[title]])=>[kind,title,PrenatalExams.row("record",kind)])})`,
   {},
   { timeout: 4000 },
 )
@@ -69,6 +69,16 @@ function controls(root) {
   }
   return result
 }
+const od = new JSDOM(ot)
+const occupational = [...od.window.document.querySelectorAll('form section')].map((section) => ({
+  title: section.querySelector('h2').textContent.trim(),
+  fields: controls(section).map((f) => {
+    const el = section.querySelector('[name="' + f.key + '"]')
+    const group = el.closest('details')?.querySelector('summary')?.textContent
+    return { ...f, group }
+  }),
+}))
+od.window.close()
 const schema = {}
 for (const [kind, html] of Object.entries(forms)) {
   const dom = new JSDOM(html)
@@ -98,9 +108,13 @@ schema.exams = exams.map(([kind, title, html]) => ({
   title,
   fields: controls(JSDOM.fragment(html)),
 }))
-const output = 'src/domain/specialty/schema.json'
-const payload = JSON.stringify(schema) + '\n'
-if (process.argv.includes('--check')) {
-  if (readFileSync(output, 'utf8') !== payload)
-    throw Error('Atualize e confira o catálogo de fichas com node specialty-schema.mjs.')
-} else writeFileSync(output, payload)
+for (const [output, content] of [
+  ['src/domain/specialty/schema.json', schema],
+  ['src/domain/occupational.json', occupational],
+]) {
+  const payload = JSON.stringify(content) + '\n'
+  if (process.argv.includes('--check')) {
+    if (readFileSync(output, 'utf8') !== payload)
+      throw Error('Atualize e confira o catálogo de fichas com node specialty-schema.mjs.')
+  } else writeFileSync(output, payload)
+}

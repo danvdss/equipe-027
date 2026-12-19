@@ -297,6 +297,16 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             manual={manual}
             errors={errors}
             setManual={setManual}
+            snapshot={() => {
+              const counter = next.current
+              return () => {
+                setValues(values)
+                setLabs(labs)
+                setPicker(picker)
+                setTrimester(trimester)
+                next.current = counter
+              }
+            }}
             clear={() => {
               setValues({})
               setLabs([])

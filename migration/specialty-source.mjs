@@ -18,6 +18,12 @@ export function sources() {
   const common =
     part(app, 'function parseRecordDate', '/* Cervical') +
     part(app, 'const unique =', 'function toast(')
+  const ot = part(app, 'const Occupational =', '  // Versioned engine:')
+  const occupational =
+    part(app, 'const unique =', 'function toast(') +
+    part(ot, 'const modalities=', 'const input=') +
+    part(ot, 'const date=', 'function taskRow(') +
+    part(app, 'function mchat(', '  // Versioned engine:')
   const child = part(app, 'const ChildCare =', 'return {form,mount,compose,issues,age,bmi};')
   const cervical = part(app, 'const Cervical =', 'return {form,compose,issues,mount};')
   const ui =
@@ -75,16 +81,30 @@ export function sources() {
   ].join('\n')
   if (/\b(document|window|eval|localStorage|sessionStorage)\b/.test(rules))
     throw Error('O adaptador deve permanecer independente da interface.')
-  return { ui, rules }
+  return {
+    ui:
+      ui +
+      '\n' +
+      part(ot, 'const Occupational =', 'function mchat(') +
+      'return {form,testRow}})();',
+    rules,
+    occupational,
+  }
 }
 export function specialtyPlugin() {
   const id = 'virtual:equipe-specialty'
   return {
     name: 'equipe-specialty',
     resolveId(name) {
-      if (name === id) return '\0' + id
+      if (name === id || name === 'virtual:occupational') return '\0' + name
     },
     load(name) {
+      if (name === '\0virtual:occupational') {
+        const code = sources().occupational
+        if (/\b(document|window|eval|localStorage|sessionStorage)\b/.test(code))
+          throw Error('Adaptador de TO inválido')
+        return code + '\nexport {compose,issues,warnings}'
+      }
       if (name !== '\0' + id) return
       return (
         sources().rules +

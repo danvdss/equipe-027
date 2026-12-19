@@ -21,7 +21,7 @@ import './clinical.css'
 type Props = {
   module: Exclude<
     ActiveModule,
-    { kind: 'lab' | 'renewal' | 'rx' | 'catalog' } | { specialty: true }
+    { kind: 'lab' | 'renewal' | 'rx' | 'catalog' | 'ot' } | { specialty: true }
   >
   onDraft: (path: string, active: boolean) => void
 }
@@ -295,6 +295,14 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
           errors={errors}
           manual={manual}
           setManual={setManual}
+          snapshot={() => {
+            const saved = structuredClone(data)
+            return () => {
+              reset(saved, { keepDefaultValues: true })
+              setFinding(finding)
+              setContext(context)
+            }
+          }}
           clear={() => {
             reset(blank())
             setFinding('')

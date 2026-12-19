@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, Clock3, FilePenLine, LayoutGrid, Star } from 'lucide-react'
+import { ArrowUpRight, Clock3, FilePenLine, LayoutGrid, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { activeModules, legacyModules } from './modules'
+import { activeModules } from './modules'
 
 import './dashboard.css'
 
@@ -111,20 +111,6 @@ export default function Dashboard({ drafts, favorites, recent, onFavorite }: Pro
           )
         })}
       </ul>
-      <details className="dash-legacy">
-        <summary>
-          Disponíveis apenas na versão atual ({legacyModules.length})
-          <ChevronDown size={19} aria-hidden="true" />
-        </summary>
-        <ul className="legacy-list">
-          {legacyModules.map(({ name, icon: Icon }) => (
-            <li key={name}>
-              <Icon size={21} aria-hidden="true" />
-              {name}
-            </li>
-          ))}
-        </ul>
-      </details>
     </div>
   )
 }

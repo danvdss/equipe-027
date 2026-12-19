@@ -10,6 +10,7 @@ type Props = {
   errors: Partial<Record<string, string>>
   manual: Manual | null
   setManual: (m: Manual | null) => void
+  snapshot: () => () => void
   clear: () => void
 }
 export default function ClinicalReview({
@@ -21,7 +22,9 @@ export default function ClinicalReview({
   manual,
   setManual,
   clear,
+  snapshot,
 }: Props) {
+  const [recovery, save] = useState<{ restore: () => void; manual: Manual | null } | null>(null)
   const [previous, setPrevious] = useState<Manual | null>(null)
   const pending = Object.keys(errors).length > 0
   const stale = manual !== null && manual.source !== text
@@ -137,6 +140,7 @@ export default function ClinicalReview({
         disabled={!draft}
         onClick={() => {
           if (window.confirm('Apagar o rascunho de ' + name + ' e a edição manual deste módulo?')) {
+            save({ restore: snapshot(), manual })
             clear()
             setPrevious(null)
             setManual(null)
@@ -145,6 +149,32 @@ export default function ClinicalReview({
       >
         Limpar este rascunho
       </button>
+      {recovery && (
+        <div className="qe-stack">
+          <p>A última limpeza pode ser desfeita nesta sessão.</p>
+          <div className="qe-actions">
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  draft &&
+                  !window.confirm('Substituir o preenchimento atual pelo rascunho anterior?')
+                )
+                  return
+                recovery.restore()
+                setManual(recovery.manual)
+                setPrevious(null)
+                save(null)
+              }}
+            >
+              Recuperar rascunho
+            </button>
+            <button type="button" onClick={() => save(null)}>
+              Descartar recuperação
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

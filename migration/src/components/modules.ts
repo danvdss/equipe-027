@@ -136,15 +136,19 @@ export const activeModules = [
     kind: 'catalog',
     description: 'Busque substâncias, sinônimos e adendos por lista.',
   },
+  {
+    name: 'Terapia Ocupacional',
+    icon: Blocks,
+    keywords: 'TO ocupação atividade participação SOAP desempenho instrumento ausência',
+    path: '/terapia-ocupacional',
+    kind: 'ot',
+    description: 'Registre atividades, desempenho, avaliações e plano.',
+  },
 ] as const
 
 export type ActiveModule = (typeof activeModules)[number]
 
-export const legacyModules: Module[] = [
-  { name: 'Terapia Ocupacional', icon: Blocks, keywords: 'TO ocupação atividade participação' },
-]
-
-export const modules: Module[] = [...activeModules, ...legacyModules]
+export const modules: Module[] = [...activeModules]
 const normalize = (value: string) =>
   value
     .normalize('NFD')

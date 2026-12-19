@@ -9,3 +9,4 @@ dist-mock/
 dist-connected/
 dist-offline/
 src/domain/specialty/schema.json
+src/domain/occupational.json

@@ -352,6 +352,10 @@ export default function RenewalForm({ path, onDraft }: Props) {
           errors={errors}
           manual={manual}
           setManual={setManual}
+          snapshot={() => () => {
+            set(data)
+            message('Rascunho recuperado.')
+          }}
           clear={() => {
             set(blankRenewal())
             message('')
