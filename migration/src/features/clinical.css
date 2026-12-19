@@ -75,3 +75,31 @@
   color: inherit;
   padding-inline: 0;
 }
+.merge-dialog {
+  margin: auto;
+  width: min(42rem, 95vw);
+  max-height: 90dvh;
+  padding: 1.3rem;
+  border-radius: 1.25rem;
+  background: var(--ui-card);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-line);
+  overflow-wrap: anywhere;
+}
+.merge-dialog::backdrop {
+  background: #071925b8;
+}
+.merge-dialog .qe-preview {
+  background: var(--ui-field);
+  margin: 0.6rem 0;
+}
+.renew-row {
+  min-width: 0;
+  border-top: 1px solid var(--ui-line);
+  padding-top: 1rem;
+}
+.renew-row legend {
+  padding-right: 0.6rem;
+  color: var(--ui-brand);
+  font-weight: 750;
+}

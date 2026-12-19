@@ -36,4 +36,4 @@ const html = asset('index.html')
       '</script></body>',
   )
 await mkdir('dist-offline', { recursive: true })
-await writeFile('dist-offline/Equipe027-MIG05-07.html', html)
+await writeFile('dist-offline/Equipe027-Renovacao.html', html)

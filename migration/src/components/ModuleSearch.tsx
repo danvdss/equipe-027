@@ -30,7 +30,13 @@ export default function ModuleSearch({
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.isComposing || event.defaultPrevented || event.altKey) return
+      if (
+        event.isComposing ||
+        event.defaultPrevented ||
+        event.altKey ||
+        document.querySelector('dialog[open]')
+      )
+        return
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         openSearch()

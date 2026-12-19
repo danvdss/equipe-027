@@ -1,0 +1,145 @@
+import { useState, type RefObject } from 'react'
+import CopyReview from './CopyReview'
+import ParagraphMerge from './ParagraphMerge'
+export type Manual = { value: string; source: string }
+type Props = {
+  editor: RefObject<HTMLTextAreaElement | null>
+  name: string
+  draft: boolean
+  text: string
+  errors: Partial<Record<string, string>>
+  manual: Manual | null
+  setManual: (m: Manual | null) => void
+  clear: () => void
+}
+export default function ClinicalReview({
+  editor,
+  name,
+  draft,
+  text,
+  errors,
+  manual,
+  setManual,
+  clear,
+}: Props) {
+  const [previous, setPrevious] = useState<Manual | null>(null)
+  const pending = Object.keys(errors).length > 0
+  const stale = manual !== null && manual.source !== text
+  return (
+    <section className="qe-card clinical-review">
+      <h2>Revisão</h2>
+      {pending && (
+        <div role="alert">
+          <strong>Revise antes de copiar</strong>
+          {Object.entries(errors).map(([key, error]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={(event) => {
+                const root = event.currentTarget.closest('.clinical')
+                root
+                  ?.querySelector<HTMLElement>(
+                    key === 'state' ? '.clinical-options button' : '[name="' + key + '"]',
+                  )
+                  ?.focus()
+              }}
+            >
+              {error}
+            </button>
+          ))}
+        </div>
+      )}
+      <label>
+        Evolução
+        <textarea
+          autoComplete="off"
+          spellCheck={false}
+          rows={10}
+          ref={editor}
+          value={manual?.value ?? text}
+          placeholder="Registre uma informação do atendimento para gerar o texto."
+          onChange={(event) => {
+            setPrevious(null)
+            setManual({ value: event.target.value, source: manual?.source ?? text })
+          }}
+        />
+      </label>
+      {manual && (
+        <>
+          <p className="qe-warning">
+            {stale
+              ? 'O formulário mudou. Compare a edição com o texto gerado antes de copiar.'
+              : 'Edição manual preservada.'}
+          </p>
+          <details key={String(stale)} open={stale}>
+            <summary>Texto gerado</summary>
+            <p className="qe-preview">{text || 'Sem texto gerado.'}</p>
+          </details>
+          <div className="qe-actions">
+            {text && !pending && (
+              <ParagraphMerge
+                original={manual.value}
+                generated={text}
+                onApply={(value) => {
+                  setPrevious(manual)
+                  setManual({ value, source: text })
+                  editor.current?.focus()
+                }}
+              />
+            )}
+            {stale && !pending && (
+              <button type="button" onClick={() => setManual({ ...manual, source: text })}>
+                Manter minha edição
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={!text || pending}
+              onClick={() => {
+                if (window.confirm('Substituir a edição manual pelo texto gerado?')) {
+                  setPrevious(manual)
+                  setManual(null)
+                }
+              }}
+            >
+              Usar texto gerado
+            </button>
+          </div>
+        </>
+      )}
+      {previous && (
+        <button
+          type="button"
+          onClick={() => {
+            setManual(previous)
+            setPrevious(null)
+            editor.current?.focus()
+          }}
+        >
+          Desfazer substituição
+        </button>
+      )}
+      <CopyReview
+        value={manual?.value ?? text}
+        pending={pending || stale}
+        select={() => {
+          editor.current?.focus()
+          editor.current?.select()
+        }}
+      />
+      <button
+        type="button"
+        disabled={!draft}
+        onClick={() => {
+          if (window.confirm('Apagar o rascunho de ' + name + ' e a edição manual deste módulo?')) {
+            clear()
+            setPrevious(null)
+            setManual(null)
+          }
+        }}
+      >
+        Limpar este rascunho
+      </button>
+    </section>
+  )
+}

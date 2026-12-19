@@ -44,6 +44,14 @@ export const activeModules = [
   },
   laboratory,
   {
+    name: 'Renovação',
+    icon: CalendarSync,
+    keywords: 'receitas medicamentos uso contínuo renovar MUC',
+    path: '/renovacao',
+    kind: 'renewal',
+    description: 'Separe os pedidos, os medicamentos em uso e a decisão por item.',
+  },
+  {
     name: 'Hipertensão',
     icon: HeartPulse,
     keywords: 'HAS pressão arterial hipertenso',
@@ -73,7 +81,7 @@ export type ActiveModule = (typeof activeModules)[number]
 
 export const legacyModules: Module[] = [
   { name: 'Terapia Ocupacional', icon: Blocks, keywords: 'TO ocupação atividade participação' },
-  { name: 'Renovação', icon: CalendarSync, keywords: 'receitas medicamentos uso contínuo renovar' },
+
   { name: 'Pré-natal', icon: ScanHeart, keywords: 'gestação gestante cartão' },
   { name: 'Puericultura', icon: Baby, keywords: 'infância pediatria crescimento curvas vacinação' },
   { name: 'Citopatológico / DNA-HPV', icon: Microscope, keywords: 'coleta papanicolau citologia' },

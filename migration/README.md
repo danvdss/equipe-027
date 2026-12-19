@@ -1,6 +1,6 @@
 # Equipe 027 · Prévia React
 
-**Simulação local com dados fictícios.** Esta aplicação é independente do site em uso. A navegação por hash permite abrir e atualizar a rota no servidor estático. O painel abre Evolução geral, Hipertensão, Diabetes, Hipertensão + Diabetes e Exames laboratoriais. Ctrl + K abre a busca e as setas percorrem os destinos. Ctrl + Enter leva à revisão. Favoritos, recentes e rascunhos são independentes por sessão. As quatro fichas clínicas preservam a edição manual ao alterar o formulário e exigem uma escolha antes de copiar uma versão divergente. O pacote padrão não recebe credenciais nem importa rascunhos do site. A variante conectada exige autenticação via Supabase e é compilada separadamente. Recarregar ou fechar a aba descarta o estado local. O aceite e as pendências ficam no [roadmap oficial](../ROADMAP.md).
+**Simulação local com dados fictícios.** Esta aplicação é independente do site em uso. A navegação por hash permite abrir e atualizar a rota no servidor estático. O painel abre Evolução geral, Hipertensão, Diabetes, Hipertensão + Diabetes, Renovação e Exames laboratoriais. Ctrl + K abre a busca e as setas percorrem os destinos. Ctrl + Enter leva à revisão. Favoritos, recentes e rascunhos são independentes por sessão. As cinco fichas clínicas preservam a edição manual ao alterar o formulário e exigem uma escolha antes de copiar uma versão divergente. O pacote padrão não recebe credenciais nem importa rascunhos do site. A variante conectada exige autenticação via Supabase e é compilada separadamente. Recarregar ou fechar a aba descarta o estado local. O aceite e as pendências ficam no [roadmap oficial](../ROADMAP.md).
 
 ## Ambiente
 
@@ -36,12 +36,12 @@ Para inspecionar manualmente o resultado após a compilação, execute `npm run 
 
 ## Acesso, simulação e homologação
 
-| Comando em migration                       | Resultado                                                                                 |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `npm run build`                            | Demonstração em dist. O SDK de autenticação não entra no pacote.                          |
-| `npm run build:offline`                    | HTML autônomo em dist-offline/Equipe027-MIG05-07.html com fontes e licenças incorporadas. |
-| `npm run build:mock` e `npm run test:auth` | SDK real em dist-mock com respostas fictícias do Playwright. Usa porta 4174.              |
-| `npm run build:connected`                  | Aplicação protegida em dist-connected. Exige configuração explícita.                      |
+| Comando em migration                       | Resultado                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `npm run build`                            | Demonstração em dist. O SDK de autenticação não entra no pacote.                           |
+| `npm run build:offline`                    | HTML autônomo em dist-offline/Equipe027-Renovacao.html com fontes e licenças incorporadas. |
+| `npm run build:mock` e `npm run test:auth` | SDK real em dist-mock com respostas fictícias do Playwright. Usa porta 4174.               |
+| `npm run build:connected`                  | Aplicação protegida em dist-connected. Exige configuração explícita.                       |
 
 No ambiente autorizado de homologação, copie .env.example para .env.connected.local. Informe o endereço HTTPS do projeto Supabase sem barra final, a chave **publicável** e a URL exata da aplicação com o caminho de hospedagem. Para uma prévia local, use por exemplo `http://127.0.0.1:4175/` e rode `npm run preview -- --mode connected --host 127.0.0.1 --port 4175 --strictPort`. O endereço de retorno deve constar na lista autorizada do provedor para a recuperação. A aplicação bloqueia uma origem ou caminho diferente. Não use chaves de serviço.
 

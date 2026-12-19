@@ -13,12 +13,13 @@ import {
   type TextKey,
 } from '../domain/clinical'
 import { generalActionGroups } from '../domain/clinical/catalog'
-import CopyReview from './CopyReview'
+import { sentence } from '../domain/clinical/compose'
+import ClinicalReview from './ClinicalReview'
 import './quickexam.css'
 import './clinical.css'
 
 type Props = {
-  module: Exclude<ActiveModule, { kind: 'lab' }>
+  module: Exclude<ActiveModule, { kind: 'lab' | 'renewal' }>
   onDraft: (path: string, active: boolean) => void
 }
 const labels: Record<string, string> = {
@@ -53,12 +54,13 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
   const groups = groupsFor(kind)
   const { text, errors } = review(kind, data)
   const [manual, setManual] = useState<{ value: string; source: string } | null>(null)
-  const draft = isDirty || manual !== null
+  const [finding, setFinding] = useState('')
+  const [context, setContext] = useState('')
+  const draft = isDirty || manual !== null || !!(finding || context)
   useEffect(() => onDraft(path, draft), [draft, path, onDraft])
   const editor = useRef<HTMLTextAreaElement>(null)
   const id = useId()
-  const pending = Object.keys(errors).length > 0
-  const stale = manual !== null && manual.source !== text
+
   function field(key: TextKey, title: string, type = 'text') {
     const props = {
       ...register(key),
@@ -174,6 +176,43 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
                 <h3>Avaliação</h3>
                 {chips('evaluation')}
                 {field('observations', 'Observações adicionais', 'area')}
+                <details>
+                  <summary>Preencher com roteiro</summary>
+                  <div className="qe-stack">
+                    <p className="qe-caption">
+                      O roteiro só entra na evolução ao acrescentar os dados às observações.
+                    </p>
+                    <label>
+                      Achado registrado
+                      <input value={finding} onChange={(e) => setFinding(e.target.value)} />
+                    </label>
+                    <label>
+                      Fonte ou contexto
+                      <input value={context} onChange={(e) => setContext(e.target.value)} />
+                    </label>
+                    <button
+                      type="button"
+                      disabled={!finding.trim() && !context.trim()}
+                      onClick={() => {
+                        const addition = [
+                          finding.trim() && sentence('Achado: ' + finding.trim()),
+                          context.trim() && sentence('Fonte / contexto: ' + context.trim()),
+                        ]
+                          .filter(Boolean)
+                          .join(' ')
+                        setValue(
+                          'observations',
+                          [data.observations, addition].filter(Boolean).join('\n'),
+                          { shouldDirty: true },
+                        )
+                        setFinding('')
+                        setContext('')
+                      }}
+                    >
+                      Acrescentar às observações
+                    </button>
+                  </div>
+                </details>
               </>
             ) : (
               <>
@@ -245,96 +284,20 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
             {field('otherActions', 'Outras condutas', 'area')}
           </section>
         </form>
-        <section className="qe-card clinical-review">
-          <h2>Revisão</h2>
-          {pending && (
-            <div role="alert">
-              <strong>Revise antes de copiar</strong>
-              {Object.entries(errors).map(([key, error]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={(event) => {
-                    const root = event.currentTarget.closest('.clinical')
-                    root
-                      ?.querySelector<HTMLElement>(
-                        key === 'state' ? '.clinical-options button' : '[name="' + key + '"]',
-                      )
-                      ?.focus()
-                  }}
-                >
-                  {error}
-                </button>
-              ))}
-            </div>
-          )}
-          <label>
-            Evolução
-            <textarea
-              autoComplete="off"
-              spellCheck={false}
-              rows={10}
-              ref={editor}
-              value={manual?.value ?? text}
-              placeholder="Registre uma informação do atendimento para gerar o texto."
-              onChange={(event) =>
-                setManual({ value: event.target.value, source: manual?.source ?? text })
-              }
-            />
-          </label>
-          {manual && (
-            <>
-              <p className="qe-warning">
-                {stale
-                  ? 'O formulário mudou. Compare a edição com o texto gerado antes de copiar.'
-                  : 'Edição manual preservada.'}
-              </p>
-              <details key={String(stale)} open={stale}>
-                <summary>Texto gerado</summary>
-                <p className="qe-preview">{text || 'Sem texto gerado.'}</p>
-              </details>
-              <div className="qe-actions">
-                {stale && !pending && (
-                  <button type="button" onClick={() => setManual({ ...manual, source: text })}>
-                    Manter minha edição
-                  </button>
-                )}
-                <button
-                  type="button"
-                  disabled={!text}
-                  onClick={() => {
-                    if (window.confirm('Substituir a edição manual pelo texto gerado?'))
-                      setManual(null)
-                  }}
-                >
-                  Usar texto gerado
-                </button>
-              </div>
-            </>
-          )}
-          <CopyReview
-            value={manual?.value ?? text}
-            pending={pending || stale}
-            select={() => {
-              editor.current?.focus()
-              editor.current?.select()
-            }}
-          />
-          <button
-            type="button"
-            disabled={!draft}
-            onClick={() => {
-              if (
-                window.confirm('Apagar o rascunho de ' + name + ' e a edição manual deste módulo?')
-              ) {
-                reset(blank())
-                setManual(null)
-              }
-            }}
-          >
-            Limpar este rascunho
-          </button>
-        </section>
+        <ClinicalReview
+          editor={editor}
+          name={name}
+          draft={draft}
+          text={text}
+          errors={errors}
+          manual={manual}
+          setManual={setManual}
+          clear={() => {
+            reset(blank())
+            setFinding('')
+            setContext('')
+          }}
+        />
       </div>
     </div>
   )

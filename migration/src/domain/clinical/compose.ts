@@ -3,7 +3,7 @@ import type { ClinicalData, ClinicalKind, Group } from './index'
 const unique = (a: string[]) => [...new Set(a)]
 const join = (a: string[]) =>
   a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a.at(-1)
-const sentence = (s: string) => {
+export const sentence = (s: string) => {
   s = String(s ?? '')
     .trim()
     .replace(/[.\s]+$/, '')
@@ -46,7 +46,7 @@ function opening(d: ClinicalData, p: ClinicalKind) {
   if (setting === 'neutral' && reason.startsWith('consulta')) return subject + ' em ' + reason + '.'
   return start + reason + '.'
 }
-function conductBlocks(groups: Record<string, string[]>) {
+export function conductBlocks(groups: Record<string, string[]>) {
   const titles = {
     procedureStatus: 'Situação do procedimento',
     performed: 'Procedimentos e ações realizados',
@@ -100,7 +100,13 @@ function referralText(d: ClinicalData, performed = false) {
       : 'Encaminhamento informado (situação não especificada)')
   return status || performed || detail ? label + (detail ? ': ' + detail : '') : ''
 }
-function decorate(result: string, d: ClinicalData) {
+export function decorate(
+  result: string,
+  d: Pick<
+    ClinicalData,
+    'recordDate' | 'followStatus' | 'followDate' | 'followDetails' | 'recordProfessional'
+  >,
+) {
   const start = []
   if (d.recordDate)
     start.push('Atendimento em ' + d.recordDate.split('-').reverse().join('/') + '.')
