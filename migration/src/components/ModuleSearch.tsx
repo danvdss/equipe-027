@@ -3,13 +3,26 @@ import { ArrowRight, Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { findModules } from './modules'
 
-export default function ModuleSearch() {
+export default function ModuleSearch({
+  favorites,
+  recent,
+}: {
+  favorites: string[]
+  recent: string[]
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const matches = findModules(query)
+  const matches = findModules(query, favorites, recent)
   const navigate = useNavigate()
 
+  function move(direction: number) {
+    const links = Array.from(dialog.current?.querySelectorAll('a') ?? [])
+    const index = links.findIndex((a) => a === document.activeElement)
+    const next = index === -1 && direction < 0 ? links.at(-1) : links[index + direction]
+    if (next) next.focus()
+    else input.current?.focus()
+  }
   function openSearch() {
     dialog.current?.showModal()
     input.current?.focus()
@@ -47,6 +60,14 @@ export default function ModuleSearch() {
         ref={dialog}
         aria-labelledby="search-title"
         onClose={() => setQuery('')}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+            return
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            move(event.key === 'ArrowDown' ? 1 : -1)
+          }
+        }}
       >
         <div className="flex items-center justify-between gap-3">
           <h2 id="search-title">Buscar módulos</h2>

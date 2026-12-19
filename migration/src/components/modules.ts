@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-type Module = {
+export type Module = {
   name: string
   icon: LucideIcon
   keywords: string
@@ -26,34 +26,101 @@ type Module = {
 export const laboratory = {
   name: 'Exames laboratoriais',
   icon: TestTubes,
-  keywords: 'QuickExam LAB resultados',
+  keywords:
+    'QuickExam LAB laboratório resultados hemograma glicada EAS EPF ferritina vitaminas B12 transferrina',
   path: '/exames',
-}
+  description: 'Registre resultados por teclado e revise os laudos.',
+  kind: 'lab',
+} as const
+
+export const activeModules = [
+  {
+    name: 'Evolução geral',
+    icon: ClipboardPen,
+    keywords: 'atendimento enfermagem sinais vitais anamnese curativo',
+    path: '/geral',
+    description: 'Organize o relato, os achados e as condutas.',
+    kind: 'general',
+  },
+  laboratory,
+  {
+    name: 'Hipertensão',
+    icon: HeartPulse,
+    keywords: 'HAS pressão arterial hipertenso',
+    path: '/hipertensao',
+    description: 'Acompanhamento da pressão arterial.',
+    kind: 'has',
+  },
+  {
+    name: 'Diabetes',
+    icon: Droplet,
+    keywords: 'DM glicemia diabético',
+    path: '/diabetes',
+    description: 'Acompanhamento da glicemia.',
+    kind: 'dm',
+  },
+  {
+    name: 'Hipertensão + Diabetes',
+    icon: Activity,
+    keywords: 'HAS DM acompanhamento conjunto',
+    path: '/hipertensao-diabetes',
+    description: 'Registro conjunto das duas condições.',
+    kind: 'both',
+  },
+] as const
+
+export type ActiveModule = (typeof activeModules)[number]
 
 export const legacyModules: Module[] = [
-  { name: 'Evolução geral', icon: ClipboardPen, keywords: 'atendimento' },
-  { name: 'Terapia Ocupacional', icon: Blocks, keywords: 'TO' },
-  { name: 'Renovação', icon: CalendarSync, keywords: 'receitas' },
-  { name: 'Hipertensão', icon: HeartPulse, keywords: 'HAS' },
-  { name: 'Diabetes', icon: Droplet, keywords: 'DM' },
-  { name: 'Hipertensão + Diabetes', icon: Activity, keywords: 'HAS DM' },
-  { name: 'Pré-natal', icon: ScanHeart, keywords: 'gestação' },
-  { name: 'Puericultura', icon: Baby, keywords: 'infância' },
-  { name: 'Citopatológico / DNA-HPV', icon: Microscope, keywords: 'coleta' },
-  { name: 'DIU', icon: Venus, keywords: 'contracepção' },
-  { name: 'Implanon', icon: Syringe, keywords: 'implante contracepção' },
-  { name: 'Receituário', icon: FilePenLine, keywords: 'receita' },
+  { name: 'Terapia Ocupacional', icon: Blocks, keywords: 'TO ocupação atividade participação' },
+  { name: 'Renovação', icon: CalendarSync, keywords: 'receitas medicamentos uso contínuo renovar' },
+  { name: 'Pré-natal', icon: ScanHeart, keywords: 'gestação gestante cartão' },
+  { name: 'Puericultura', icon: Baby, keywords: 'infância pediatria crescimento curvas vacinação' },
+  { name: 'Citopatológico / DNA-HPV', icon: Microscope, keywords: 'coleta papanicolau citologia' },
+  { name: 'DIU', icon: Venus, keywords: 'contracepção dispositivo intrauterino' },
+  { name: 'Implanon', icon: Syringe, keywords: 'implante contracepção subdérmico' },
+  { name: 'Receituário', icon: FilePenLine, keywords: 'receita prescrição impressão' },
   { name: 'Catálogo de controlados', icon: BookOpen, keywords: 'medicamentos' },
 ]
 
-const modules: Module[] = [laboratory, ...legacyModules]
+export const modules: Module[] = [...activeModules, ...legacyModules]
 const normalize = (value: string) =>
-  value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+  value
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[\s/+.-]+/g, ' ')
+    .trim()
 
-export function findModules(query: string) {
-  const words = normalize(query).split(/\s+/)
-  return modules.filter(({ name, keywords }) => {
-    const text = normalize(name + ' ' + keywords)
-    return words.every((word) => text.includes(word))
-  })
+export function findModules(
+  query: string,
+  favorites: readonly string[] = [],
+  recent: readonly string[] = [],
+) {
+  const term = normalize(query)
+  const words = term.split(' ')
+  function rank(module: Module) {
+    const title = normalize(module.name)
+    if (term && title === term) return 4
+    if (term && title.startsWith(term)) return 3
+    if (term && words.every((word) => title.includes(word))) return 2
+    if (term && normalize(module.keywords).startsWith(term)) return 1
+    return 0
+  }
+  function recency(module: Module) {
+    const i = module.path ? recent.indexOf(module.path) : -1
+    return i < 0 ? recent.length : i
+  }
+  return modules
+    .filter(({ name, keywords }) => {
+      const text = normalize(name + ' ' + keywords)
+      return words.every((word) => text.includes(word))
+    })
+    .sort(
+      (a, b) =>
+        Number(!!b.path) - Number(!!a.path) ||
+        rank(b) - rank(a) ||
+        Number(favorites.includes(b.path ?? '')) - Number(favorites.includes(a.path ?? '')) ||
+        recency(a) - recency(b),
+    )
 }

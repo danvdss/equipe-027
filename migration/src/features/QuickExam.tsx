@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Pencil, Trash2, Undo2 } from 'lucide-react'
 import { catalog, composeLab, splitResult, type Exam, type ExamResult } from '../domain/exams'
 import { ExamForm } from './ExamForm'
@@ -17,7 +17,11 @@ function collection(result: ExamResult, general: string) {
   return (result.date || general).split('-').reverse().join('/')
 }
 
-export default function QuickExam() {
+export default function QuickExam({
+  onDraft,
+}: {
+  onDraft?: (path: string, active: boolean) => void
+}) {
   const { usage, recent, track } = useExamUsage()
   const [date, setDate] = useState('')
   const [items, setItems] = useState<ExamResult[]>([])
@@ -59,6 +63,14 @@ export default function QuickExam() {
     reportError = err instanceof Error ? err.message : 'Confira os laudos.'
   }
   const locked = editing !== null
+  const draft = !!(
+    date ||
+    items.length ||
+    manual?.trim() ||
+    Object.values(fields).some((x) => x.trim()) ||
+    locked
+  )
+  useEffect(() => onDraft?.('/exames', draft), [draft, onDraft])
 
   const matches = items.filter((item) => item.exam.key === editing?.exam.key)
   useLayoutEffect(() => {

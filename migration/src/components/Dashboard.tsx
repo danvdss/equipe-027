@@ -1,63 +1,130 @@
-import { ArrowRight } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ArrowUpRight, ChevronDown, Clock3, FilePenLine, LayoutGrid, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { laboratory, legacyModules } from './modules'
+import { activeModules, legacyModules } from './modules'
 
-// Geometria dos tubos e da estante adaptada da gravura "lab" do Viva.
-function LabArt() {
-  return (
-    <svg
-      className="lab-art"
-      aria-hidden="true"
-      viewBox="0 0 208 168"
-      stroke="#142b39"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <ellipse fill="#083e49" opacity=".15" stroke="none" cx="105" cy="143" rx="80" ry="8" />
-      {['#77c4f5', '#61d9bc', '#ff897f'].map((color, index) => (
-        <g
-          key={color}
-          transform={`translate(${48 + index * 43} ${index === 1 ? 22 : 34}) rotate(${(index - 1) * 12} 14 92)`}
-        >
-          <rect width="28" height="95" rx="14" fill="#eef8f6" />
-          <path d="M5 47Q10 41 23 46V81a9 9 0 0 1-18 0Z" fill={color} />
-          <rect x="-4" y="-6" width="36" height="19" rx="5" fill={color} />
-          <path d="M6 22h9m-9 8h5m-5 8h9" />
-        </g>
-      ))}
-      <rect x="34" y="87" width="12" height="48" rx="3" fill="#345268" />
-      <rect x="162" y="87" width="12" height="48" rx="3" fill="#345268" />
-      <rect x="26" y="82" width="156" height="15" rx="5" fill="#bbd4da" />
-      <rect x="26" y="132" width="156" height="12" rx="5" fill="#77c4f5" />
-    </svg>
-  )
+import './dashboard.css'
+
+const filters = [
+  { key: 'all', label: 'Todos', icon: LayoutGrid },
+  { key: 'drafts', label: 'Rascunhos', icon: FilePenLine },
+  { key: 'favorites', label: 'Favoritos', icon: Star },
+  { key: 'recent', label: 'Recentes', icon: Clock3 },
+] as const
+type Filter = (typeof filters)[number]['key']
+
+const hints = {
+  drafts: 'Os módulos com rascunhos aparecem aqui enquanto a sessão estiver aberta.',
+  favorites: 'Use a estrela de um módulo para adicioná-lo aos favoritos desta sessão.',
+  recent: 'Abra um módulo para encontrá-lo aqui durante esta sessão.',
+  all: '',
 }
 
-export default function Dashboard() {
+type Props = {
+  drafts: readonly string[]
+  favorites: readonly string[]
+  onFavorite: (path: string) => void
+  recent: readonly string[]
+}
+
+export default function Dashboard({ drafts, favorites, recent, onFavorite }: Props) {
+  const [filter, setFilter] = useState<Filter>('all')
+  const favoriteFilter = useRef<HTMLButtonElement>(null)
+  const groups = {
+    all: activeModules,
+    drafts: activeModules.filter((m) => drafts.includes(m.path)),
+    favorites: activeModules.filter((m) => favorites.includes(m.path)),
+    recent: activeModules
+      .filter((m) => recent.includes(m.path))
+      .sort((a, b) => recent.indexOf(a.path) - recent.indexOf(b.path)),
+  }
+  const visible = groups[filter]
   return (
     <div className="dashboard">
       <h1>Painel de módulos</h1>
-      <Link to={laboratory.path} className="lab-entry">
-        <div>
-          <span className="eyebrow">QuickExam</span>
-          <h2>{laboratory.name}</h2>
-          <p>Busque um exame, registre o resultado e revise o texto.</p>
-          <span className="lab-cta">
-            Abrir módulo <ArrowRight size={18} />
-          </span>
-        </div>
-        <LabArt />
-      </Link>
-      <h2 className="legacy-title">Disponíveis apenas na versão atual</h2>
-      <ul className="legacy-list">
-        {legacyModules.map(({ name, icon: Icon }) => (
-          <li key={name}>
-            <Icon size={21} aria-hidden />
-            {name}
-          </li>
+      <div className="dash-filters" role="group" aria-label="Filtrar módulos">
+        {filters.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            ref={key === 'favorites' ? favoriteFilter : undefined}
+            type="button"
+            aria-pressed={filter === key}
+            onClick={() => setFilter(key)}
+          >
+            <Icon size={17} aria-hidden="true" />
+            {label}
+            <span>{groups[key].length}</span>
+          </button>
         ))}
+      </div>
+      <p className="sr-only" role="status">
+        {visible.length === 1 ? '1 módulo' : visible.length + ' módulos'} em{' '}
+        {filters.find((item) => item.key === filter)?.label}
+      </p>
+      {visible.length === 0 && (
+        <div className="dash-empty">
+          <p>{hints[filter]}</p>
+          <button type="button" onClick={() => setFilter('all')}>
+            Ver todos os módulos
+          </button>
+        </div>
+      )}
+      <ul className="dash-cards" data-count={visible.length}>
+        {visible.map(({ name, path, description, kind, icon: Icon }, index) => {
+          const favorite = favorites.includes(path)
+          const draft = drafts.includes(path)
+          return (
+            <li key={path} className="dash-card" data-art={kind}>
+              <div className="dash-body">
+                <span className="dash-icon">
+                  <Icon size={31} aria-hidden="true" />
+                </span>
+                <div>
+                  <h2>
+                    <Link to={path} aria-describedby={'dash-info-' + index}>
+                      {name}
+                    </Link>
+                  </h2>
+                  <p id={'dash-info-' + index}>
+                    {description}
+                    {draft && <span className="sr-only"> Rascunho nesta sessão.</span>}
+                  </p>
+                </div>
+                <span className="dash-open" aria-hidden="true">
+                  {draft ? 'Retomar rascunho' : 'Abrir módulo'} <ArrowUpRight size={18} />
+                </span>
+              </div>
+              <button
+                className="dash-favorite"
+                type="button"
+                aria-label={'Favorito · ' + name}
+                aria-pressed={favorite}
+                title={favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                onClick={() => {
+                  if (filter === 'favorites') favoriteFilter.current?.focus()
+                  onFavorite(path)
+                }}
+              >
+                <Star size={20} aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
+              </button>
+            </li>
+          )
+        })}
       </ul>
+      <details className="dash-legacy">
+        <summary>
+          Disponíveis apenas na versão atual ({legacyModules.length})
+          <ChevronDown size={19} aria-hidden="true" />
+        </summary>
+        <ul className="legacy-list">
+          {legacyModules.map(({ name, icon: Icon }) => (
+            <li key={name}>
+              <Icon size={21} aria-hidden="true" />
+              {name}
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   )
 }

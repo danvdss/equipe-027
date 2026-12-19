@@ -1,4 +1,4 @@
-import { Activity, Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Activity, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { useAccess } from './auth/AuthProvider'
 import {
   LogOut,
@@ -13,15 +13,29 @@ import { NavLink, Navigate, useLocation } from 'react-router-dom'
 import logo from '../../equipe-027.svg'
 import Dashboard from './components/Dashboard'
 import ModuleSearch from './components/ModuleSearch'
-import { laboratory } from './components/modules'
+import { activeModules, laboratory } from './components/modules'
 
+const ClinicalForm = lazy(() => import('./features/ClinicalForm'))
 const QuickExam = lazy(() => import('./features/QuickExam'))
 
 export default function App() {
   const { pathname } = useLocation()
-  const isLab = pathname === laboratory.path
-  const [visited, setVisited] = useState(isLab)
-  if (isLab && !visited) setVisited(true)
+  const current = activeModules.find((m) => m.path === pathname)
+  const [recent, setRecent] = useState<string[]>([])
+  const [favorites, setFavorites] = useState<string[]>([])
+  const [drafts, setDrafts] = useState<string[]>([])
+  const trackDraft = useCallback((path: string, active: boolean) => {
+    setDrafts((prev) =>
+      prev.includes(path) === active
+        ? prev
+        : active
+          ? [...prev, path]
+          : prev.filter((x) => x !== path),
+    )
+  }, [])
+  useEffect(() => {
+    if (current) setRecent((prev) => [current.path, ...prev.filter((x) => x !== current.path)])
+  }, [current])
   const { dark, onTheme, logout, offline } = useAccess()
   const [collapsed, setCollapsed] = useState(false)
   const main = useRef<HTMLElement>(null)
@@ -29,11 +43,11 @@ export default function App() {
   const toggleLabel = collapsed ? 'Expandir menu' : 'Recolher menu'
 
   useEffect(() => {
-    document.title = (isLab ? laboratory.name : 'Painel') + ' · Equipe 027'
+    document.title = (current?.name ?? 'Painel') + ' · Equipe 027'
     main.current?.focus()
-  }, [isLab])
+  }, [current])
 
-  if (!isLab && pathname !== '/') return <Navigate replace to="/" />
+  if (!current && pathname !== '/') return <Navigate replace to="/" />
   return (
     <div className="viva" data-theme={dark ? 'dark' : 'light'} data-collapsed={collapsed}>
       <a
@@ -65,7 +79,7 @@ export default function App() {
             {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
           </button>
         </div>
-        <ModuleSearch />
+        <ModuleSearch recent={recent} favorites={favorites} />
         <nav aria-label="Módulos">
           <NavLink to="/" className="nav-action" aria-label="Painel" title="Painel">
             <LayoutGrid size={20} />
@@ -75,6 +89,20 @@ export default function App() {
             <TestTubes size={20} />
             <span>Exames</span>
           </NavLink>
+          {activeModules.map(({ kind, path, name, icon: Icon }) =>
+            kind === 'lab' ? null : (
+              <NavLink
+                key={path}
+                to={path}
+                className="nav-action clinical-link"
+                aria-label={name + ' · atalho'}
+                title={name}
+              >
+                <Icon size={20} aria-hidden="true" />
+                <span>{name}</span>
+              </NavLink>
+            ),
+          )}
         </nav>
         <button
           type="button"
@@ -104,14 +132,31 @@ export default function App() {
         {offline && !__DEMO__ && (
           <p role="status">Sem conexão. Não recarregue a página. O rascunho é temporário.</p>
         )}
-        {!isLab && <Dashboard />}
-        {visited && (
-          <Activity mode={isLab ? 'visible' : 'hidden'}>
-            <Suspense fallback={<p role="status">Carregando exames…</p>}>
-              <QuickExam />
-            </Suspense>
-          </Activity>
+        {!current && (
+          <Dashboard
+            drafts={drafts}
+            recent={recent}
+            favorites={favorites}
+            onFavorite={(path) =>
+              setFavorites((prev) =>
+                prev.includes(path) ? prev.filter((x) => x !== path) : [...prev, path],
+              )
+            }
+          />
         )}
+        {activeModules
+          .filter((m) => m === current || recent.includes(m.path))
+          .map((m) => (
+            <Activity key={m.path} mode={current === m ? 'visible' : 'hidden'}>
+              <Suspense fallback={<p role="status">Carregando módulo…</p>}>
+                {m.kind === 'lab' ? (
+                  <QuickExam onDraft={trackDraft} />
+                ) : (
+                  <ClinicalForm module={m} onDraft={trackDraft} />
+                )}
+              </Suspense>
+            </Activity>
+          ))}
       </main>
     </div>
   )

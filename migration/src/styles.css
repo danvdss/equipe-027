@@ -127,9 +127,7 @@
   font-size: 0.925rem;
   font-weight: 650;
   color: var(--ui-muted);
-  transition:
-    background-color var(--response),
-    color var(--response);
+  transition: transform var(--response);
 }
 .icon-button {
   width: 44px;
@@ -196,78 +194,12 @@
   letter-spacing: -0.045em;
   margin-bottom: 24px;
 }
-.lab-entry {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--ui-action);
-  border: 1px solid transparent;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 22px;
-  padding: clamp(20px, 3vw, 40px);
-  gap: 12px;
-  box-shadow: var(--ui-shadow);
-  transition: border-color var(--response);
-}
-.lab-entry::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(circle at 82% 35%, #5ddbc428, transparent 35%);
-}
-.lab-entry:is(:hover, :focus-visible) {
-  border-color: var(--ui-brand);
-}
-.eyebrow {
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ui-brand);
-  font-weight: 800;
-}
-.lab-entry h2 {
-  font-weight: 800;
-  font-size: clamp(1.35rem, 2.6vw, 2rem);
-  letter-spacing: -0.035em;
-  margin: 6px 0;
-}
-.lab-entry p {
-  max-width: 43ch;
-}
-.lab-cta {
-  display: inline-flex;
-  gap: 12px;
-  align-items: center;
-  margin-top: 24px;
-  padding: 12px 20px;
-  background: var(--v-solid);
-  color: var(--v-on);
-  border-radius: var(--radius);
-  font-size: 0.95rem;
-  font-weight: 800;
-}
-.lab-art {
-  width: 33%;
-  max-width: 245px;
-  flex: none;
-  transition: transform var(--entry);
-  animation: appear 480ms ease-out;
-}
-.lab-entry:is(:hover, :focus-visible) .lab-art {
-  transform: translateY(-4px) rotate(3deg);
-}
-.legacy-title,
 .module-dialog h2 {
   font-size: 1.15rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
-.legacy-title {
-  margin: 32px 0 16px;
-}
+
 .legacy-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -394,26 +326,11 @@
   }
 }
 @media (max-width: 600px) {
-  .lab-art {
-    position: absolute;
-    width: 66px;
-    right: 16px;
-    bottom: 16px;
-  }
-  .lab-cta {
-    padding-inline: 14px;
-    gap: 8px;
-  }
   .module-dialog {
     margin: auto auto 0;
     width: 100%;
     max-width: 100%;
     border-radius: 18px 18px 0 0;
-  }
-}
-@media (max-width: 340px) {
-  .lab-art {
-    display: none;
   }
 }
 @keyframes appear {
@@ -430,13 +347,9 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .lab-entry:is(:hover, :focus-visible) .lab-art {
-    transform: none;
-  }
 }
 @media (forced-colors: active) {
-  .nav-action.active,
-  .lab-cta {
+  .nav-action.active {
     outline: 1px solid ButtonText;
   }
 }
@@ -458,5 +371,18 @@
   .side .brand {
     font-size: 1rem;
     gap: 4px;
+  }
+}
+.clinical-link svg {
+  flex: none;
+}
+@media (max-width: 900px) {
+  .side .clinical-link {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-action:active {
+    transform: scale(0.98);
   }
 }
