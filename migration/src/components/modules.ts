@@ -120,15 +120,28 @@ export const activeModules = [
     specialty: true,
     description: 'Registre a coleta, a amostra e o retorno.',
   },
+  {
+    name: 'Receituário',
+    icon: FilePenLine,
+    keywords: 'receita prescrição impressão png vias',
+    path: '/receituario',
+    kind: 'rx',
+    description: 'Preencha e confira as duas vias em uma folha A4.',
+  },
+  {
+    name: 'Catálogo de controlados',
+    icon: BookOpen,
+    keywords: 'medicamentos substância anvisa adendo',
+    path: '/controlados',
+    kind: 'catalog',
+    description: 'Busque substâncias, sinônimos e adendos por lista.',
+  },
 ] as const
 
 export type ActiveModule = (typeof activeModules)[number]
 
 export const legacyModules: Module[] = [
   { name: 'Terapia Ocupacional', icon: Blocks, keywords: 'TO ocupação atividade participação' },
-
-  { name: 'Receituário', icon: FilePenLine, keywords: 'receita prescrição impressão' },
-  { name: 'Catálogo de controlados', icon: BookOpen, keywords: 'medicamentos' },
 ]
 
 export const modules: Module[] = [...activeModules, ...legacyModules]

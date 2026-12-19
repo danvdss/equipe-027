@@ -20,7 +20,9 @@ if (
   chunks.length !== 1 ||
   css.length !== 1 ||
   notices.some((n) => !n) ||
-  /supabase\.co|sb_publishable_|sb_secret_/.test(chunks[0].code)
+  /supabase\.co|sb_publishable_|sb_secret_|service_role|ot-embedded|projeto-to-embedded|sourceMappingURL=/.test(
+    chunks[0].code,
+  )
 )
   throw Error('Conteúdo inesperado no pacote offline.')
 const html = asset('index.html')
@@ -36,4 +38,4 @@ const html = asset('index.html')
       '</script></body>',
   )
 await mkdir('dist-offline', { recursive: true })
-await writeFile('dist-offline/Equipe027-Especialidades.html', html)
+await writeFile('dist-offline/Equipe027-Receituario.html', html)

@@ -1,0 +1,57 @@
+.docs a {
+  color: var(--ui-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 700;
+}
+.docs select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid var(--ui-control);
+  border-radius: 0.75rem;
+  padding: 0.6rem;
+  background: var(--ui-field);
+  color: var(--ui-text);
+}
+.docs summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.docs .rx-item {
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ui-line);
+}
+.docs .rx-check {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  cursor: pointer;
+}
+.docs .rx-check input {
+  width: 1.3rem;
+  min-height: 1.3rem;
+  flex: none;
+  accent-color: var(--ui-brand);
+}
+.rx-scroll {
+  overflow: auto;
+  max-height: 48vh;
+  background: white;
+}
+.rx-scroll canvas {
+  width: 100%;
+  display: block;
+}
+@container (min-width:52rem) {
+  .rx-review {
+    position: sticky;
+    top: 1rem;
+    max-height: 93vh;
+    overflow: auto;
+  }
+}
+.rx-scroll.rx-zoom canvas {
+  min-width: 1280px;
+}

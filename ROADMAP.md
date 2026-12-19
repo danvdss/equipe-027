@@ -670,3 +670,12 @@ Continuação local de 329a3d1 sobre a base remota 1ab9c54. Demonstração com d
 - **MIG-07 em andamento.** Dez fichas compartilham edição e revisão. As cinco novas reutilizam funções do legado durante a compilação. As comparações cobrem exemplos sintéticos e o teste detecta divergências entre o esquema de campos e os formulários originais. A equivalência integral das regras e dos avisos continua aberta.
 - **MIG-13/14.** Passaram 234 testes da raiz, três de caracterização, 277 do Vitest, dois de isolamento, 20 cenários Chromium da demonstração e 12 de autenticação simulada. Conferidos tipos, lint, formatação, compilação e abertura direta da prévia offline com um exemplo de DUM.
 - **Próximas verificações.** Conferir curvas e referências de crescimento, histórico e recuperação dos rascunhos, operações de fechamento, impressão, acesso por perfil e homologação assistencial. Manter o isolamento de TO e as pendências da etapa anterior.
+
+### MIG-09 · Receituário e catálogo · 19/12/2026
+
+Após sincronização de 3b52439 com migration/react-typescript, a prévia chega a 13 de 14 destinos ativos. Terapia Ocupacional continua separada para a MIG-10. A contagem de destinos mede acesso na demonstração, sem representar aceite das etapas.
+
+- **Editor e saída em andamento.** Dois campos de identificação, oito pares de medicamento e posologia, limpeza com recuperação, prévia ampliável e revisão invalidada por edição. O fundo e as coordenadas são extraídos do modelo original. As duas vias recebem marca de simulação. O editor bloqueia linhas largas ou incompletas e não valida condutas.
+- **Catálogo em andamento.** Edição local de 13/07/2026 com verificação de 783 registros, sinônimos, listas, modalidades, adendos e exceções. Consulta independente do preenchimento, sem confirmação de vigência regulatória.
+- **MIG-11/13/14.** Validação local de 234 testes da raiz, três caracterizações, 279 testes Vitest, dois testes de isolamento, 22 cenários Chromium e 12 de autenticação simulada. Conferidos PNG 1684 × 1190, igualdade da imagem de impressão e exportação, uma página A4 em paisagem e abertura offline. O teste de esquema agora compara sem regravar o arquivo de referência. A compilação offline rejeita marcadores do módulo restrito.
+- **Pendências.** Calibração manual, personalização de fonte e fundo, quebra de linhas com verificação de colisão, impressão física, validação institucional e revisão da base normativa. Permanecem abertas as pendências anteriores, inclusive curvas de crescimento, histórico e homologação clínica.

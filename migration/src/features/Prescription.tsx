@@ -1,0 +1,190 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { background, fields } from 'virtual:rx-template'
+import { drawSheet, height, width, medications, type Draft } from '../domain/prescription'
+import './quickexam.css'
+import './documents.css'
+
+export default function Prescription({
+  onDraft,
+}: {
+  onDraft: (path: string, active: boolean) => void
+}) {
+  const [form, set] = useState<Draft>({})
+  const [undo, save] = useState<Draft | null>(null)
+  const [zoom, setZoom] = useState(false)
+  const [checked, confirmSheet] = useState(false)
+  const [image, load] = useState<HTMLImageElement | null>(null)
+  const [errors, warn] = useState<string[]>(['Preparando a folha…'])
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const dirty = Object.values(form).some((v) => v.trim())
+  useEffect(() => onDraft('/receituario', dirty || !!undo), [dirty, undo, onDraft])
+  useEffect(() => {
+    const img = new Image()
+    img.onload = () => load(img)
+    img.onerror = () => warn(['Falha ao abrir o modelo. Recarregue a prévia.'])
+    img.src = background
+    return () => {
+      img.onload = img.onerror = null
+    }
+  }, [])
+  useLayoutEffect(() => {
+    if (!image) return
+    const context = canvas.current?.getContext('2d')
+    warn(context ? drawSheet(context, image, form) : ['Prévia indisponível neste navegador.'])
+  }, [image, form])
+  function update(next: Draft) {
+    confirmSheet(false)
+    set(next)
+  }
+  function input(key: string, label: string) {
+    return (
+      <label>
+        {label}
+        <input
+          autoComplete="off"
+          value={form[key] ?? ''}
+          onChange={(e) => update({ ...form, [key]: e.target.value })}
+        />
+      </label>
+    )
+  }
+  const allowed = !!image && checked && !errors.length
+  function output(print: boolean) {
+    if (!allowed || !canvas.current) return
+    const url = canvas.current.toDataURL('image/png')
+    if (print) {
+      const target = window.open('', '_blank')
+      if (!target) {
+        window.alert('Permita abrir a janela de impressão.')
+        return
+      }
+      target.opener = null
+      const doc = target.document
+      doc.title = 'Simulação • Equipe 027'
+      const style = doc.createElement('style')
+      style.textContent =
+        '@page{size:A4 landscape;margin:0}body{margin:0}img{display:block;width:297mm;height:210mm}'
+      doc.head.append(style)
+      const img = doc.createElement('img')
+      img.onload = () => {
+        target.onafterprint = () => target.close()
+        target.print()
+      }
+      img.src = url
+      doc.body.append(img)
+    } else {
+      const a = document.createElement('a')
+      a.download = 'receituario-simulacao.png'
+      a.href = url
+      a.click()
+    }
+  }
+  return (
+    <section className="qe docs">
+      <header>
+        <h1>Receituário</h1>
+        <p>Simulação com dados fictícios. A ferramenta não valida a prescrição.</p>
+      </header>
+      <div className="qe-grid">
+        <div className="qe-stack">
+          <div className="qe-card">
+            <h2>Identificação</h2>
+            {input('nome', 'Nome fictício')}
+            {input('endereco', 'Endereço fictício')}
+            <div className="qe-actions">
+              <button
+                disabled={!dirty}
+                onClick={() => {
+                  if (window.confirm('Limpar o receituário atual?')) {
+                    save(form)
+                    update({})
+                  }
+                }}
+              >
+                Limpar ficha
+              </button>
+              {undo && (
+                <button
+                  onClick={() => {
+                    if (!dirty || window.confirm('Substituir o conteúdo atual?')) {
+                      update(undo)
+                      save(null)
+                    }
+                  }}
+                >
+                  Desfazer limpeza
+                </button>
+              )}
+              <Link to="/controlados">Consultar controlados</Link>
+            </div>
+          </div>
+          <div className="qe-card">
+            <h2>Medicamentos</h2>
+            {medications.map((key, i) => (
+              <div className="qe-stack rx-item" key={key}>
+                {input(key, fields[key].label)}
+                {input(key + 'Pos', 'Posologia ' + (i + 1))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="qe-card rx-review">
+          <h2>Conferência das duas vias</h2>
+          <div className="qe-actions">
+            <p>A4 paisagem · 297 × 210 mm</p>
+            <button aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+              {zoom ? 'Ver folha inteira' : 'Ampliar vias'}
+            </button>
+          </div>
+          <div
+            className={zoom ? 'rx-scroll rx-zoom' : 'rx-scroll'}
+            tabIndex={0}
+            role="region"
+            aria-label="Visualização das vias"
+          >
+            <canvas
+              ref={canvas}
+              width={width}
+              height={height}
+              aria-label="Duas vias idênticas do preenchimento, sem validade"
+            />
+          </div>
+          <details>
+            <summary>Conferir conteúdo em texto</summary>
+            {Object.keys(fields).map(
+              (key) =>
+                form[key]?.trim() && (
+                  <p key={key}>
+                    <strong>{fields[key].label}</strong> {form[key]} {form[key + 'Pos']}
+                  </p>
+                ),
+            )}
+          </details>
+          <div role="status">
+            {errors.map((e) => (
+              <p key={e}>{e}</p>
+            ))}
+          </div>
+          <label className="rx-check">
+            <input
+              type="checkbox"
+              disabled={!!errors.length}
+              checked={checked}
+              onChange={(e) => confirmSheet(e.target.checked)}
+            />
+            Conferi o preenchimento e a legibilidade nas duas vias.
+          </label>
+          <div className="qe-actions">
+            <button className="qe-primary" disabled={!allowed} onClick={() => output(true)}>
+              Imprimir
+            </button>
+            <button disabled={!allowed} onClick={() => output(false)}>
+              Exportar PNG
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

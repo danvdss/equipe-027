@@ -19,7 +19,10 @@ import './quickexam.css'
 import './clinical.css'
 
 type Props = {
-  module: Exclude<ActiveModule, { kind: 'lab' | 'renewal' } | { specialty: true }>
+  module: Exclude<
+    ActiveModule,
+    { kind: 'lab' | 'renewal' | 'rx' | 'catalog' } | { specialty: true }
+  >
   onDraft: (path: string, active: boolean) => void
 }
 const labels: Record<string, string> = {
