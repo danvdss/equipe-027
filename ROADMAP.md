@@ -689,3 +689,35 @@ A partir de e218d8c, os 14 destinos do painel abrem na demonstração React. Ess
 - **MIG-09.** Cada via permite ajuste de posição de −3 a +3 mm em cada eixo. A escala do texto varia de 90% a 105%. Alterar ou restaurar a calibração exige nova conferência. Permanecem pendentes a impressão física, fundos alternativos e a quebra de linhas.
 - **Recuperação.** As onze fichas com revisão compartilhada e os exames permitem recuperar a última limpeza na mesma sessão ou descartar a cópia. O receituário mantém a opção de desfazer. Substituir um preenchimento novo exige confirmação. O encerramento da sessão e a recarga descartam os dados. Persistência e histórico longitudinal continuam fora do escopo da demonstração.
 - **Verificações locais.** Passaram 234 testes do legado, três caracterizações, 294 testes do Vitest, dois testes de isolamento, 25 cenários Chromium e 12 de autenticação simulada. Conferidos tipos, lint, formatação, pacotes de demonstração e offline. Um exemplo fictício de evolução gerou uma página A4 em PDF. A recarga do HTML offline descartou o exemplo. Sem publicação na produção.
+
+### MIG-08 e MIG-15 · Solicitações e reversão local · 19/12/2026
+
+- **Exames.** A busca por teclado admite nomes e sinônimos na solicitação. A lista inicial representa exames mencionados pelo paciente. O usuário escolhe explicitamente o destino para registrar uma solicitação profissional. Valores digitados junto ao nome na busca de pedidos geram aviso. Avaliação e solicitação mantêm achados, condutas, encaminhamento, texto manual e recuperação independentes. A abertura depende de confirmação. Oito casos com confirmação comparam diretamente os dois fluxos e quatro locais com a composição do legado.
+- **Distribuição.** O ensaio em `migration/rollback-smoke.mjs` alterna dois builds locais sob /equipe-027/ e verifica a versão carregada após recarga. Compara a candidata ao commit 2bc6776, abre os 14 destinos e volta ao pacote anterior em 390 e 1366 px. A recarga passa pelo acesso e pela navegação do painel. Esse ensaio não cobre reversão do banco nem do serviço hospedado.
+
+### Estimativa de progresso técnico · 19/12/2026
+
+O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro pontos. Zero indica trabalho ainda não iniciado, um indica levantamento, dois indicam entrega parcial, três indicam fluxo principal demonstrado com testes e pendências, quatro indicam evidência dos critérios técnicos previstos para a etapa. A estimativa não mede horas restantes, aprovação profissional ou autorização de produção.
+
+| Etapa | Pontos | Evidência ou principal lacuna |
+|---|---:|---|
+| MIG-00 | 4 | Inventário, matriz, riscos, linha de base e caracterizações documentados |
+| MIG-01 | 4 | Build, rotas relativas, erros, configuração, CI isolada e recarga em subdiretório |
+| MIG-02 | 3 | Domínios e testes de equivalência, com adaptadores ainda dependentes do legado |
+| MIG-03 | 3 | Identidade, temas e controles testados. Restam diferenças visuais |
+| MIG-04 | 3 | Fluxos simulados de autenticação. Falta revogação e validação com contas reais autorizadas |
+| MIG-05 | 3 | 14 de 14 destinos na simulação. Falta conferir permissões por perfil |
+| MIG-06 | 3 | Formulários e recuperação em memória. Faltam curvas de crescimento e equivalência completa |
+| MIG-07 | 3 | Comparações automáticas por contexto. Faltam ampliação do corpus e homologação |
+| MIG-08 | 3 | Entrada rápida, coletas, pedido e avaliação. Falta fechar a equivalência dos cenários combinados |
+| MIG-09 | 3 | Catálogo, calibração e saída simulada. Falta impressão física e personalização integral |
+| MIG-10 | 2 | Evolução rápida pública. Projeto-TO privado e documentos completos pendentes |
+| MIG-11 | 2 | Verificação local do pacote e sessão. Faltam evidências administrativas de RLS e autorização |
+| MIG-12 | 2 | Movimento e preferência por redução implementados em parte dos controles |
+| MIG-13 | 2 | Verificações automáticas e medições parciais. Faltam leitor de tela e métricas completas |
+| MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
+| MIG-15 | 3 | Prévia e reversão local ensaiadas. Faltam homologação e validação no ambiente de destino |
+| MIG-16 | 0 | Legado preservado até estabilização e aceite |
+| **Total** | **46 de 68** | **67,6% de avanço técnico estimado** |
+
+Verificação local em 19/12/2026 com 580 testes aprovados, sendo 234 do legado, três caracterizações, 303 Vitest, dois de isolamento, 26 cenários Chromium e 12 de autenticação simulada. O arquivo JS inicial mediu 87.706 bytes com gzip em ambos os builds do ensaio. A comparação exclui módulos carregados sob demanda.

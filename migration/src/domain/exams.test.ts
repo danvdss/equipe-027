@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { blankVisit, composeVisit, guides } from './labVisit'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { expect, it } from 'vitest'
@@ -188,4 +189,52 @@ it('preserva coletas adicionais em ordem de inclusão', () => {
       'extraUnit:1': '%',
     }),
   )
+})
+for (const mode of ['request', 'evaluation'] as const) {
+  for (const location of ['Na unidade', 'No domicílio', 'À beira do leito', '']) {
+    it('compara motivo, encaminhamento e condutas para ' + mode + ' ' + location, () => {
+      const visit = {
+        ...blankVisit(),
+        location,
+        reason: 'Outro motivo',
+        other: 'Motivo fictício',
+        referral: 'Solicitada',
+        guides: [guides[mode][0]],
+        conduct: 'Conduta fictícia',
+      }
+      const input =
+        mode === 'request'
+          ? { mode, mentioned: 'Glicemia', ordered: 'Creatinina' }
+          : { mode, lab: '', findings: 'Achado simulado' }
+      const result = composeVisit(input, visit, true)
+      const expected = legacy.compose({
+        labMode: mode === 'request' ? 'solicitacao' : 'avaliacao',
+        recordSetting: location,
+        labReason: visit.reason,
+        labOtherReason: visit.other,
+        labMedicalAssessment: visit.referral,
+        labEvaluationReferral: visit.referral,
+        labRequestedExams: 'Glicemia',
+        labOrdered: 'Creatinina',
+        labFindings: 'Achado simulado',
+        'c:labGuides': visit.guides,
+        labConduct: visit.conduct,
+      })
+      expect(result).toBe(expected)
+    })
+  }
+}
+it('não presume pedido, execução ou encaminhamento e exclui condutas de outra ficha', () => {
+  const input = { mode: 'request' as const, mentioned: 'TSH', ordered: '' }
+  expect(composeVisit(input, { ...blankVisit(), guides: guides.evaluation }, false)).toBe(
+    'Exames mencionados: TSH.',
+  )
+  expect(composeVisit({ ...input, mentioned: '' }, blankVisit(), false)).toBe('')
+  expect(
+    composeVisit(
+      { mode: 'evaluation', findings: '', lab: '' },
+      { ...blankVisit(), guides: guides.request },
+      false,
+    ),
+  ).toBe('')
 })

@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { RequestForm, VisitFields } from './LabVisit'
+import { blankVisit, composeVisit, started } from '../domain/labVisit'
+import { Activity, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Pencil, Trash2, Undo2 } from 'lucide-react'
 import { catalog, composeLab, splitResult, type Exam, type ExamResult } from '../domain/exams'
 import { ExamForm } from './ExamForm'
@@ -22,6 +24,52 @@ export default function QuickExam({
 }: {
   onDraft?: (path: string, active: boolean) => void
 }) {
+  const [mode, switchMode] = useState<'initial' | 'evaluation' | 'request'>('initial')
+  const request = mode === 'request'
+  const [evaluationDirty, trackEvaluation] = useState(false)
+  const [requestDirty, trackRequest] = useState(false)
+  useEffect(
+    () => onDraft?.('/exames', evaluationDirty || requestDirty),
+    [onDraft, evaluationDirty, requestDirty],
+  )
+  return (
+    <div className="qe clinical">
+      <h1>Exames laboratoriais</h1>
+      <p className="qe-caption">
+        As duas fichas mantêm rascunhos separados até recarregar a página.
+      </p>
+      <div className="qe-actions" role="group" aria-label="Tipo de atendimento">
+        <button
+          aria-pressed={!request}
+          className={!request ? 'qe-primary' : ''}
+          onClick={() => {
+            if (request) switchMode('evaluation')
+          }}
+        >
+          Avaliação de exames
+        </button>
+        <button
+          aria-pressed={request}
+          className={request ? 'qe-primary' : ''}
+          onClick={() => switchMode('request')}
+        >
+          Solicitação de exames
+        </button>
+      </div>
+      {mode !== 'initial' && (
+        <Activity mode={request ? 'visible' : 'hidden'}>
+          <RequestForm report={trackRequest} />
+        </Activity>
+      )}
+      <Activity mode={!request ? 'visible' : 'hidden'}>
+        <Evaluation reportDraft={trackEvaluation} />
+      </Activity>
+    </div>
+  )
+}
+function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) {
+  const [visit, setVisit] = useState(blankVisit)
+  const [findings, setFindings] = useState('')
   const { usage, recent, track } = useExamUsage()
   const [recover, saveRecovery] = useState<{ restore: () => void } | null>(null)
   const [date, setDate] = useState('')
@@ -38,7 +86,8 @@ export default function QuickExam({
   const [confirmed, setConfirmed] = useState(false)
   const [fields, setFields] = useState<Details>({})
   const reports = composeDetails({ ...fields, date }, true)
-  const generated = composeLab(items, date, confirmed, reports)
+  const lab = composeLab(items, date, false, reports)
+  const generated = composeVisit({ mode: 'evaluation', lab, findings }, visit, confirmed)
   function changeDetails(next: Details) {
     setFields(next)
     if (!items.length && !composeDetails(next, true).length) setConfirmed(false)
@@ -65,13 +114,15 @@ export default function QuickExam({
   }
   const locked = editing !== null
   const draft = !!(
+    started(visit) ||
+    findings.trim() ||
     date ||
     items.length ||
     manual?.trim() ||
     Object.values(fields).some((x) => x.trim()) ||
     locked
   )
-  useEffect(() => onDraft?.('/exames', draft), [draft, onDraft])
+  useEffect(() => reportDraft(draft), [draft, reportDraft])
 
   const matches = items.filter((item) => item.exam.key === editing?.exam.key)
   useLayoutEffect(() => {
@@ -154,10 +205,6 @@ export default function QuickExam({
         }
       }}
     >
-      <h1>Exames laboratoriais</h1>
-      <p className="qe-caption">
-        Avaliação de exames · O rascunho é apagado ao recarregar a página.
-      </p>
       <div className="qe-grid">
         <div className="qe-stack">
           <section
@@ -393,6 +440,26 @@ export default function QuickExam({
             />
             Paciente solicitou avaliação dos exames
           </label>
+          <details>
+            <summary>Achados, contexto e condutas</summary>
+            <div className="qe-stack">
+              <label>
+                Achados documentados no laudo
+                <textarea
+                  rows={2}
+                  value={findings}
+                  autoComplete="off"
+                  onChange={(e) => setFindings(e.target.value)}
+                />
+              </label>
+              <VisitFields
+                mode="evaluation"
+                visit={visit}
+                confirmed={confirmed}
+                change={setVisit}
+              />
+            </div>
+          </details>
           <label>
             Evolução
             <textarea
@@ -407,7 +474,7 @@ export default function QuickExam({
           </label>
           <CopyReview
             value={manual ?? generated}
-            pending={locked || !date || !!reportError || !generated}
+            pending={locked || !date || !!reportError || (!lab && !findings.trim())}
             select={() => {
               review.current?.focus()
               review.current?.select()
@@ -453,6 +520,8 @@ export default function QuickExam({
                   return
                 saveRecovery({
                   restore: () => {
+                    setVisit(visit)
+                    setFindings(findings)
                     setDate(date)
                     setItems(items)
                     setManual(manual)
@@ -462,6 +531,8 @@ export default function QuickExam({
                     setShowGenerated(showGenerated)
                   },
                 })
+                setVisit(blankVisit())
+                setFindings('')
                 setDate('')
                 setItems([])
                 setManual(null)

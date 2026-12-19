@@ -15,6 +15,14 @@ npm run dev
 
 Abra o endereço local exibido pelo Vite. A prévia funciona sem arquivo de ambiente. O prefixo `E027_PUBLIC_` destina-se somente a configuração pública. Nunca use dados clínicos ou segredos em variáveis expostas ao navegador.
 
+## Exames laboratoriais
+
+**Avaliação de exames** mantém resultados, coletas, achados do laudo e condutas. Em **Solicitação de exames**, escolha o destino antes de buscar pelo nome ou sinônimo e confirmar com Enter. A lista inicial registra o que o paciente mencionou. A lista de solicitações profissionais exige seleção explícita. Cada modo tem revisão e recuperação independentes. O texto de abertura só aparece após confirmação.
+
+## Ensaio de reversão da MIG-08
+
+Compile em diretórios separados a demonstração do commit 2bc6776 e a candidata. No diretório migration da candidata execute `node rollback-smoke.mjs /caminho/da/versao/anterior/migration/dist` com Chromium instalado ou indicado por `E027_BROWSER`. O script serve os pacotes apenas em loopback no subdiretório /equipe-027/. Confere o retorno ao acesso após recarga, abre os módulos, verifica a presença do novo fluxo na candidata e o retorno à versão anterior. O ensaio não altera hospedagem nem banco.
+
 ## Fichas de especialidades
 
 O Vite usa os trechos de composição do legado selecionados em `specialty-source.mjs`. Mudanças nos delimitadores exigem revisão da integração. O gerador `node specialty-schema.mjs` lê os formulários locais com jsdom. Execute-o após alterações nesses campos e confira o diff de `src/domain/specialty/schema.json`. O comando `npm test` verifica a sincronização antes do Vitest.
@@ -56,12 +64,12 @@ Para inspecionar manualmente o resultado após a compilação, execute `npm run 
 
 ## Acesso, simulação e homologação
 
-| Comando em migration                       | Resultado                                                                           |
-| ------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `npm run build`                            | Demonstração em dist. O SDK de autenticação não entra no pacote.                    |
-| `npm run build:offline`                    | HTML autônomo em dist-offline/Equipe027-TO.html com fontes e licenças incorporadas. |
-| `npm run build:mock` e `npm run test:auth` | SDK real em dist-mock com respostas fictícias do Playwright. Usa porta 4174.        |
-| `npm run build:connected`                  | Aplicação protegida em dist-connected. Exige configuração explícita.                |
+| Comando em migration                       | Resultado                                                                               |
+| ------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `npm run build`                            | Demonstração em dist. O SDK de autenticação não entra no pacote.                        |
+| `npm run build:offline`                    | HTML autônomo em dist-offline/Equipe027-Exames.html com fontes e licenças incorporadas. |
+| `npm run build:mock` e `npm run test:auth` | SDK real em dist-mock com respostas fictícias do Playwright. Usa porta 4174.            |
+| `npm run build:connected`                  | Aplicação protegida em dist-connected. Exige configuração explícita.                    |
 
 No ambiente autorizado de homologação, copie .env.example para .env.connected.local. Informe o endereço HTTPS do projeto Supabase sem barra final, a chave **publicável** e a URL exata da aplicação com o caminho de hospedagem. Para uma prévia local, use por exemplo `http://127.0.0.1:4175/` e rode `npm run preview -- --mode connected --host 127.0.0.1 --port 4175 --strictPort`. O endereço de retorno deve constar na lista autorizada do provedor para a recuperação. A aplicação bloqueia uma origem ou caminho diferente. Não use chaves de serviço.
 

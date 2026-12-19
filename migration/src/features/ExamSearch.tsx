@@ -5,6 +5,7 @@ import { parseExam, type Exam } from '../domain/exams'
 import { ExamShortcuts } from './ExamShortcuts'
 
 interface SearchProps {
+  namesOnly?: boolean
   currentExam?: Exam
   usage: Record<string, number>
   recent: string[]
@@ -15,6 +16,7 @@ interface SearchProps {
 }
 
 export function ExamSearch({
+  namesOnly,
   currentExam,
   inputRef,
   disabled,
@@ -34,6 +36,11 @@ export function ExamSearch({
   function choose(index: number) {
     const exam = hits[index]
     if (!exam) return
+    if (namesOnly && value !== undefined) {
+      setWarning('Use apenas o nome do exame. Registre valores em Avaliação.')
+      setVisible(false)
+      return
+    }
     if (exam.key === 'Hemograma' && value !== undefined) {
       setVisible(false)
       setWarning('Escolha Hemograma completo e informe cada componente.')
@@ -46,7 +53,7 @@ export function ExamSearch({
     setCursor(null)
   }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing) return
+    if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey) return
     if (event.key === 'Escape') {
       event.preventDefault()
       setVisible(false)
@@ -83,7 +90,7 @@ export function ExamSearch({
           aria-expanded={open}
           aria-activedescendant={open && active >= 0 ? id + '-' + active : undefined}
           ref={inputRef}
-          placeholder="Ex. glicada ou glicada 7,2"
+          placeholder={namesOnly ? 'Ex. glicada' : 'Ex. glicada ou glicada 7,2'}
           autoComplete="off"
           spellCheck={false}
           disabled={disabled}
@@ -129,14 +136,16 @@ export function ExamSearch({
         ))}
       </ul>
       {warning && <p role="alert">{warning}</p>}
-      <ExamShortcuts
-        active={currentExam ?? hits[active]}
-        disabled={disabled}
-        usage={usage}
-        recent={recent}
-        onChoose={onChoose}
-        onSequence={onSequence}
-      />
+      {!namesOnly && (
+        <ExamShortcuts
+          active={currentExam ?? hits[active]}
+          disabled={disabled}
+          usage={usage}
+          recent={recent}
+          onChoose={onChoose}
+          onSequence={onSequence}
+        />
+      )}
     </div>
   )
 }

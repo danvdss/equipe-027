@@ -780,3 +780,48 @@ test('recuperação de exames permite cancelar a substituição e descartar a c�
   await page.getByText('Descartar recuperação').click()
   await expect(page.getByText('Recuperar rascunho')).toHaveCount(0)
 })
+
+test('solicitação e avaliação separam narrativas, listas, recuperação e busca por teclado', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('./')
+  await demo(page, true)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const enter = async (text: string) => {
+    await search(page).fill(text)
+    await search(page).press('Enter')
+  }
+  await enter('glicada 6,4')
+  await page.getByText('Achados, contexto e condutas').click()
+  await page.getByRole('textbox', { name: 'Achados documentados no laudo' }).fill('Laudo simulado')
+  await expect(narrative(page)).toHaveValue(/6,4%.*Laudo simulado/s)
+  await button('Solicitação de exames').click()
+  await expect(narrative(page)).toHaveValue('')
+  await enter('glicada 7,1')
+  await expect(page.getByText(/Use apenas o nome/)).toBeVisible()
+  await enter('glicada')
+  await expect(search(page)).toBeFocused()
+  await enter('glicada')
+  await expect(page.getByText('Exame já incluído nesta lista.')).toBeVisible()
+  await expect(narrative(page)).toHaveValue('Exames mencionados: Hemoglobina glicada.')
+  await page.getByRole('combobox', { name: 'Adicionar exame à lista' }).selectOption('ordered')
+  await enter('creat')
+  await expect(narrative(page)).toHaveValue(
+    /Exames mencionados: Hemoglobina glicada.\nExames solicitados: Creatinina\./,
+  )
+  await page.getByRole('checkbox', { name: 'Paciente solicitou exames', exact: true }).check()
+  await page.getByRole('combobox', { name: 'Motivo do atendimento' }).selectOption('Rotina')
+  await expect(narrative(page)).toHaveValue(/para solicitar exames de rotina/)
+  await scan(page, 'solicitacao-320')
+  await narrative(page).fill('Revisão de pedido')
+  await page.getByRole('textbox', { name: 'Exames mencionados pelo paciente' }).fill('Exemplo')
+  await expect(button('Copiar revisão')).toBeDisabled()
+  page.once('dialog', (d) => d.accept())
+  await button('Limpar este rascunho').click()
+  await button('Recuperar rascunho').click()
+  await expect(narrative(page)).toHaveValue('Revisão de pedido')
+  await button('Avaliação de exames').click()
+  await expect(narrative(page)).toHaveValue(/6,4%.*Laudo simulado/s)
+  await expect(narrative(page)).not.toHaveValue(/pedido|Creatinina/)
+})
