@@ -75,6 +75,51 @@ export const activeModules = [
     description: 'Registro conjunto das duas condições.',
     kind: 'both',
   },
+  {
+    name: 'Pré-natal',
+    icon: ScanHeart,
+    keywords: 'gestação gestante cartão',
+    path: '/pre-natal',
+    kind: 'prenatal',
+    specialty: true,
+    description: 'Registre a datação, os exames por trimestre e o seguimento.',
+  },
+  {
+    name: 'Puericultura',
+    icon: Baby,
+    keywords: 'infância pediatria crescimento curvas vacinação',
+    path: '/puericultura',
+    kind: 'child',
+    specialty: true,
+    description: 'Acompanhe crescimento, rotina e desenvolvimento.',
+  },
+  {
+    name: 'DIU',
+    icon: Venus,
+    keywords: 'contracepção dispositivo intrauterino',
+    path: '/diu',
+    kind: 'diu',
+    specialty: true,
+    description: 'Documente a avaliação ou a inserção do dispositivo.',
+  },
+  {
+    name: 'Implanon',
+    icon: Syringe,
+    keywords: 'implante contracepção subdérmico',
+    path: '/implante',
+    kind: 'implante',
+    specialty: true,
+    description: 'Registre a avaliação e a solicitação do implante.',
+  },
+  {
+    name: 'Citopatológico / DNA-HPV',
+    icon: Microscope,
+    keywords: 'coleta papanicolau citologia',
+    path: '/citopatologico',
+    kind: 'cervical',
+    specialty: true,
+    description: 'Registre a coleta, a amostra e o retorno.',
+  },
 ] as const
 
 export type ActiveModule = (typeof activeModules)[number]
@@ -82,11 +127,6 @@ export type ActiveModule = (typeof activeModules)[number]
 export const legacyModules: Module[] = [
   { name: 'Terapia Ocupacional', icon: Blocks, keywords: 'TO ocupação atividade participação' },
 
-  { name: 'Pré-natal', icon: ScanHeart, keywords: 'gestação gestante cartão' },
-  { name: 'Puericultura', icon: Baby, keywords: 'infância pediatria crescimento curvas vacinação' },
-  { name: 'Citopatológico / DNA-HPV', icon: Microscope, keywords: 'coleta papanicolau citologia' },
-  { name: 'DIU', icon: Venus, keywords: 'contracepção dispositivo intrauterino' },
-  { name: 'Implanon', icon: Syringe, keywords: 'implante contracepção subdérmico' },
   { name: 'Receituário', icon: FilePenLine, keywords: 'receita prescrição impressão' },
   { name: 'Catálogo de controlados', icon: BookOpen, keywords: 'medicamentos' },
 ]

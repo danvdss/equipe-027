@@ -1,0 +1,312 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import type { ActiveModule } from '../components/modules'
+import {
+  exams,
+  labFields,
+  prefix,
+  reviewSpecialty,
+  sections,
+  visible,
+  type Field,
+  type Lab,
+  type Values,
+} from '../domain/specialty'
+import ClinicalReview, { type Manual } from './ClinicalReview'
+import './quickexam.css'
+import './clinical.css'
+import './specialty.css'
+
+type Props = {
+  module: Extract<ActiveModule, { specialty: true }>
+  onDraft: (path: string, active: boolean) => void
+}
+const help = {
+  prenatal: 'Selecione a referência de datação e registre os exames no trimestre correspondente.',
+  child:
+    'Separe o relato do responsável das observações da consulta. Os marcos não classificam o desenvolvimento.',
+  diu: 'Selecione a modalidade do atendimento. A ficha não determina elegibilidade.',
+  implante: 'Registro de avaliação e solicitação do implante. Não atesta inserção.',
+  cervical: 'Indique a situação da coleta e, quando aplicável, o destino da amostra.',
+}
+const groupLabels: Record<string, string> = {
+  'c:pnRenew': 'Medicamentos considerados para renovação',
+  'c:pnUsing': 'Medicamentos em uso informado',
+  'c:pnExams': 'Exames solicitados por trimestre',
+  'c:pnGuides': 'Orientações realizadas',
+  'c:pnProcedures': 'Procedimentos e ações',
+  'c:implantGuides': 'Orientações realizadas',
+  'c:implantActions': 'Ações registradas',
+  'c:diuGuides': 'Orientações realizadas',
+  'c:cxGuides': 'Orientações realizadas',
+  'c:pcCare': 'Ações e acompanhamento',
+}
+function filled(field: Field, values: Values) {
+  const v = values[field.key]
+  return Array.isArray(v) ? !!field.value && v.includes(field.value) : !!v?.trim()
+}
+export default function SpecialtyForm({ module: { kind, path, name }, onDraft }: Props) {
+  const id = useId()
+  const [values, setValues] = useState<Values>({})
+  const [labs, setLabs] = useState<Lab[]>([])
+  const [trimester, setTrimester] = useState('1')
+  const [picker, setPicker] = useState('')
+  const next = useRef(1)
+  const [manual, setManual] = useState<Manual | null>(null)
+  const editor = useRef<HTMLTextAreaElement>(null)
+  const draft =
+    !!labs.length ||
+    manual !== null ||
+    Object.values(values).some((v) => (Array.isArray(v) ? v.length : v.trim()))
+  useEffect(() => onDraft(path, draft), [draft, path, onDraft])
+  const view = sections(kind)
+    .map((s) => ({ ...s, fields: s.fields.filter((f) => visible(kind, f, values)) }))
+    .filter((s) => s.fields.length || s.title === 'Resultados de exames por trimestre')
+  const { errors, warnings, text, summary } = reviewSpecialty(kind, values, labs)
+  function control(f: Field) {
+    const { key, title, type, value } = f
+    const current = values[key] ?? ''
+    const change = (v: string | string[]) => setValues({ ...values, [key]: v })
+    if (type === 'checkbox' && value) {
+      const selected = Array.isArray(current) ? current : []
+      const checked = selected.includes(value)
+      return (
+        <button
+          type="button"
+          className="specialty-option"
+          key={key + value}
+          name={key}
+          aria-pressed={checked}
+          onClick={() =>
+            change(checked ? selected.filter((x) => x !== value) : [...selected, value])
+          }
+        >
+          {checked && <span aria-hidden="true">✓</span>}
+          {title}
+        </button>
+      )
+    }
+    const props = {
+      name: key,
+      value: String(current),
+      'aria-invalid': !!errors[key],
+      onChange: (
+        event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+      ) => change(event.target.value),
+    }
+    return (
+      <label key={key}>
+        {title}
+        {type === 'select' ? (
+          <select {...props}>
+            <option value="">Não informado</option>
+            {f.options?.map(([v, label]) => (
+              <option key={v} value={v}>
+                {label}
+              </option>
+            ))}
+          </select>
+        ) : type === 'textarea' ? (
+          <textarea {...props} rows={2} />
+        ) : (
+          <input
+            {...props}
+            type={type === 'number' ? 'text' : type}
+            inputMode={type === 'number' ? 'decimal' : undefined}
+          />
+        )}
+      </label>
+    )
+  }
+  function examList() {
+    return (
+      <div className="qe-stack">
+        <div className="qe-pair">
+          <label>
+            Trimestre
+            <select value={trimester} onChange={(e) => setTrimester(e.target.value)}>
+              {[1, 2, 3].map((t) => (
+                <option key={t} value={t}>
+                  {t}º trimestre
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Exame
+            <select value={picker} onChange={(e) => setPicker(e.target.value)}>
+              <option value="">Escolher exame</option>
+              {exams.map((x) => (
+                <option key={x.kind} value={x.kind}>
+                  {x.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <button
+          type="button"
+          disabled={!picker}
+          onClick={() => {
+            const lab = { id: next.current++, trimester, kind: picker }
+            setLabs([...labs, lab])
+            requestAnimationFrame(() =>
+              document
+                .getElementById(id + prefix(lab))
+                ?.querySelector('select')
+                ?.focus(),
+            )
+          }}
+        >
+          Adicionar exame
+        </button>
+        {labs.map((lab) => {
+          const { title, fields } = labFields(lab)
+          return (
+            <fieldset id={id + prefix(lab)} key={lab.id} className="renew-row qe-stack">
+              <legend>
+                {lab.trimester}º trimestre · {title} · registro {lab.id}
+              </legend>
+              {fields.map(control)}
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    fields.some((f) => filled(f, values)) &&
+                    !window.confirm('Excluir este registro de exame?')
+                  )
+                    return
+                  const keep = { ...values }
+                  for (const f of fields) delete keep[f.key]
+                  setValues(keep)
+                  setLabs(labs.filter((x) => x.id !== lab.id))
+                }}
+              >
+                Remover exame {lab.id}
+              </button>
+            </fieldset>
+          )
+        })}
+      </div>
+    )
+  }
+  return (
+    <div
+      className="qe clinical specialty"
+      onKeyDown={(event) => {
+        if (event.ctrlKey && event.key === 'Enter' && !event.nativeEvent.isComposing) {
+          event.preventDefault()
+          editor.current?.focus()
+        }
+      }}
+    >
+      <h1>{name}</h1>
+      <p className="qe-caption">{help[kind]} Rascunho apagado ao sair ou recarregar.</p>
+      <div className="qe-grid">
+        <form className="qe-stack" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
+          <div className="specialty-jump">
+            <label>
+              Ir à seção
+              <select
+                value=""
+                onChange={(e) => {
+                  const panel = document.getElementById(
+                    id + e.target.value,
+                  ) as HTMLDetailsElement | null
+                  if (panel) {
+                    panel.open = true
+                    panel.querySelector('summary')?.focus()
+                    panel.scrollIntoView({ block: 'start' })
+                  }
+                }}
+              >
+                <option value="">Escolher seção</option>
+                {view.map((s, i) => (
+                  <option key={s.title} value={'section' + i}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" onClick={() => editor.current?.focus()}>
+              Ir à revisão
+            </button>
+          </div>
+          {view.map((section, i) => {
+            const inputs = section.fields
+            const groups = [...new Set(inputs.map((f) => f.group).filter(Boolean))]
+            const count = inputs.length
+              ? inputs.filter((f) => filled(f, values)).length
+              : labs.length
+            return (
+              <details
+                className="qe-card specialty-panel"
+                id={id + 'section' + i}
+                key={section.title}
+                open={i === 0 || (kind === 'prenatal' && i === 1)}
+              >
+                <summary>
+                  <span>{section.title}</span>
+                  {count > 0 && <small>{count}</small>}
+                </summary>
+                <div className="qe-stack">
+                  {inputs
+                    .filter((f) => !f.group)
+                    .map((field, index, list) => {
+                      if (!groupLabels[field.key]) return control(field)
+                      if (list[index - 1]?.key === field.key) return null
+                      return (
+                        <fieldset className="qe-stack renew-row" key={field.key}>
+                          <legend>{groupLabels[field.key]}</legend>
+                          {list.filter((f) => f.key === field.key).map(control)}
+                        </fieldset>
+                      )
+                    })}
+                  {groups.map((group) => (
+                    <details key={group} className="motor-panel">
+                      <summary>{group}</summary>
+                      <div className="qe-stack">
+                        {inputs.filter((f) => f.group === group).map(control)}
+                      </div>
+                    </details>
+                  ))}
+                  {!inputs.length && examList()}
+                </div>
+              </details>
+            )
+          })}
+        </form>
+        <div className="specialty-output qe-stack">
+          {summary && (
+            <p className="specialty-summary" role="status">
+              {summary}
+            </p>
+          )}
+          {warnings.length > 0 && (
+            <div className="qe-warning" role="status">
+              <strong>Pontos para conferir</strong>
+              {warnings.map((w, i) => (
+                <p key={i}>{w}</p>
+              ))}
+            </div>
+          )}
+          <ClinicalReview
+            editor={editor}
+            name={name}
+            draft={draft}
+            text={text}
+            manual={manual}
+            errors={errors}
+            setManual={setManual}
+            clear={() => {
+              setValues({})
+              setLabs([])
+              setPicker('')
+              setTrimester('1')
+              next.current = 1
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}

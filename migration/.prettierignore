@@ -8,3 +8,4 @@ package-lock.json
 dist-mock/
 dist-connected/
 dist-offline/
+src/domain/specialty/schema.json

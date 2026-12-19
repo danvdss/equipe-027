@@ -31,22 +31,27 @@ export default function ClinicalReview({
       {pending && (
         <div role="alert">
           <strong>Revise antes de copiar</strong>
-          {Object.entries(errors).map(([key, error]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={(event) => {
-                const root = event.currentTarget.closest('.clinical')
-                root
-                  ?.querySelector<HTMLElement>(
+          {Object.entries(errors).map(([key, error]) =>
+            key === '_form' ? (
+              <p key={key}>{error}</p>
+            ) : (
+              <button
+                key={key}
+                type="button"
+                onClick={(event) => {
+                  const root = event.currentTarget.closest('.clinical')
+                  const target = root?.querySelector<HTMLElement>(
                     key === 'state' ? '.clinical-options button' : '[name="' + key + '"]',
                   )
-                  ?.focus()
-              }}
-            >
-              {error}
-            </button>
-          ))}
+                  for (let n = target?.parentElement; n && n !== root; n = n.parentElement)
+                    if (n instanceof HTMLDetailsElement) n.open = true
+                  target?.focus()
+                }}
+              >
+                {error}
+              </button>
+            ),
+          )}
         </div>
       )}
       <label>

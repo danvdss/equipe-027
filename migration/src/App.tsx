@@ -16,6 +16,7 @@ import ModuleSearch from './components/ModuleSearch'
 import { activeModules, laboratory } from './components/modules'
 
 const RenewalForm = lazy(() => import('./features/RenewalForm'))
+const SpecialtyForm = lazy(() => import('./features/SpecialtyForm'))
 const ClinicalForm = lazy(() => import('./features/ClinicalForm'))
 const QuickExam = lazy(() => import('./features/QuickExam'))
 
@@ -154,6 +155,8 @@ export default function App() {
                   <QuickExam onDraft={trackDraft} />
                 ) : m.kind === 'renewal' ? (
                   <RenewalForm path={m.path} onDraft={trackDraft} />
+                ) : 'specialty' in m ? (
+                  <SpecialtyForm module={m} onDraft={trackDraft} />
                 ) : (
                   <ClinicalForm module={m} onDraft={trackDraft} />
                 )}

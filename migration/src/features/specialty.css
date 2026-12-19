@@ -1,0 +1,74 @@
+.specialty-jump {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+.specialty .specialty-panel {
+  display: block;
+  padding: 0;
+}
+.specialty-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 58px;
+  padding: 1rem 1.2rem;
+  font-size: 1.04rem;
+  letter-spacing: -0.02em;
+}
+.specialty-panel > summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 1.4rem;
+}
+.specialty-panel[open] > summary::after {
+  content: '−';
+}
+.specialty-panel summary small {
+  border-radius: 2rem;
+  background: var(--ui-action);
+  padding: 0.2rem 0.65rem;
+}
+.specialty-panel > .qe-stack {
+  padding: 0 1.2rem 1.2rem;
+  gap: 1rem;
+}
+.specialty-panel .motor-panel summary {
+  padding: 0.5rem 0;
+}
+.specialty-panel .specialty-option {
+  justify-content: flex-start;
+  text-align: left;
+  color: var(--ui-text);
+}
+.specialty-panel .specialty-option[aria-pressed='true'],
+.specialty-summary {
+  background: var(--ui-action);
+  color: var(--ui-brand);
+  border-color: currentColor;
+}
+.specialty-summary {
+  padding: 0.8rem 1.2rem;
+  border-radius: 1rem;
+  font-weight: 700;
+}
+.specialty-output .clinical-review {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+@container (min-width:52rem) {
+  .specialty-output {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: 0.25rem;
+  }
+}
+@container (max-width:25rem) {
+  .specialty-jump {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

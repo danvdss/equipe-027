@@ -1,0 +1,196 @@
+// @vitest-environment node
+import { runInNewContext } from 'node:vm'
+import { readFileSync } from 'node:fs'
+import { expect, it } from 'vitest'
+import { reviewSpecialty, activeData, sections, exams, type Values, type Kind } from './index'
+
+const read = (name: string) =>
+  readFileSync(new URL('../../../../' + name + '.js', import.meta.url), 'utf8')
+const app = read('app')
+const legacy = runInNewContext(
+  [
+    app.slice(0, app.indexOf('return {form,mount,compose,issues,age,bmi};')) +
+      'return {compose}})();',
+    app.slice(app.indexOf('const unique ='), app.indexOf('function toast(')),
+    ...['care', 'notes', 'prenatal', 'diu', 'implante'].map(read),
+    app.slice(
+      app.indexOf('function compose(raw, p,'),
+      app.indexOf(
+        '  const vals = (k) => d["c:" + k] ?? [];',
+        app.indexOf('function compose(raw, p,'),
+      ),
+    ) + '}\ncompose',
+  ].join('\n'),
+) as (d: Values, p: Kind) => string
+const examples: Record<Kind, Values[]> = {
+  prenatal: [
+    { igMethod: 'dum', visitDate: '2026-12-19', dum: '2026-10-10' },
+    {
+      igMethod: 'usg',
+      visitDate: '2026-12-19',
+      usgDate: '2026-12-12',
+      usgWeeks: '10',
+      usgDays: '0',
+    },
+    { complaintStatus: 'yes', pnComplaint: 'Gestante nega dor.' },
+    { protege1Status: 'available', protege1Result1: 'Exemplo' },
+    {
+      'c:pnGuides': ['Uso correto dos medicamentos prescritos'],
+      'c:pnExams': ['1º trimestre'],
+      returnStatus: 'scheduled',
+      returnDate: '2027-01-20',
+    },
+  ],
+  child: [
+    { pcBirth: '2025-12-01', recordDate: '2026-12-19', pcWeight: '10', pcLength: '80' },
+    {
+      pcDevReport: 'Relato fictício',
+      pcDevObserved: 'Observação fictícia',
+      pcMotor_headProne: 'Presente',
+      pcMotorSource_headProne: 'Observado nesta consulta',
+    },
+    {
+      pcMedicalDecision: 'Registro fictício',
+      pcConduct: 'Exemplo',
+      pcRequests: 'Pedido',
+      pcGuidance: 'Orientação',
+      pcCarePlan: 'Plano',
+    },
+  ],
+  diu: [
+    { mode: 'Avaliação/solicitação', reason: 'Solicitação' },
+    { mode: 'Inserção', outcome: 'Não realizada', notCompletedReason: 'Exemplo' },
+  ],
+  implante: [
+    { requestReason: 'Solicitação inicial', motivation: 'Relato de teste' },
+    { age: '24', requestStatus: 'Aguardando avaliação profissional' },
+  ],
+  cervical: [
+    { cxType: 'DNA-HPV oncogênico', cxStatus: 'Realizada', cxMethod: 'Autocoleta recebida' },
+    { cxStatus: 'Não realizada', cxComplaint: 'Exemplo' },
+  ],
+}
+for (const kind of Object.keys(examples) as Kind[]) {
+  it(kind + ' não presume atendimento em branco', () =>
+    expect(reviewSpecialty(kind, {}).text).toBe(''),
+  )
+  examples[kind].forEach((data, i) =>
+    it(kind + ' compara a narrativa com o legado ' + i, () => {
+      const out = reviewSpecialty(kind, data)
+      expect(out.errors).toEqual({})
+      expect(out.text).toBeTruthy()
+      expect(out.text).toBe(legacy(data, kind))
+    }),
+  )
+  it(kind + ' percorre cada campo isolado sem falha interna', () => {
+    for (const f of sections(kind).flatMap((s) => s.fields)) {
+      const data: Values = {
+        [f.key]: f.value
+          ? [f.value]
+          : (f.options?.[0]?.[0] ??
+            (f.type === 'date' ? '2026-12-01' : f.type === 'number' ? '1' : 'Exemplo')),
+      }
+      const out = reviewSpecialty(kind, data)
+      for (const error of Object.values(out.errors))
+        expect(error, f.key).not.toMatch(
+          /not defined|not a function|Cannot read|undefined|null is not/i,
+        )
+    }
+  })
+}
+it('recusa datas incompatíveis e preserva a referência ativa', () => {
+  expect(
+    reviewSpecialty('prenatal', { igMethod: 'dum', visitDate: '2026-01-01', dum: '2026-02-01' })
+      .errors._form,
+  ).toMatch(/posterior/)
+  expect(
+    reviewSpecialty('prenatal', {
+      igMethod: 'usg',
+      usgDate: '2026-01-01',
+      visitDate: '2026-01-02',
+      usgWeeks: '5',
+      usgDays: '7',
+    }).text,
+  ).toBe('')
+  const d = {
+    igMethod: 'none',
+    dum: '2026-02-01',
+    usgDays: '4',
+    protege3Status: 'pending',
+    protege3Result0: 'OCULTO',
+    medicineUse: 'no',
+    medicineOther: 'OCULTO',
+    returnStatus: 'advised',
+    returnDate: '2026-05-10',
+  }
+  expect(activeData('prenatal', d, [])).toEqual({
+    igMethod: 'none',
+    protege3Status: 'pending',
+    medicineUse: 'no',
+    returnStatus: 'advised',
+  })
+})
+it('separa registros repetidos nos três trimestres e compara com o original', () => {
+  for (const exam of exams) {
+    const labs = ['1', '1', '2', '3'].map((trimester, id) => ({ id, trimester, kind: exam.kind }))
+    const input: Values = {},
+      raw: Values = {}
+    for (const lab of labs) {
+      const prefix = 'pnLab_' + lab.trimester + '_' + lab.id
+      input[prefix + '_status'] = 'Solicitado'
+      raw[prefix + '_kind'] = lab.kind
+    }
+    const out = reviewSpecialty('prenatal', input, labs)
+    expect(out.errors).toEqual({})
+    expect(out.text).toBe(legacy({ ...input, ...raw }, 'prenatal'))
+  }
+})
+it('não declara implantação nem reaproveita amostra inativa', () => {
+  expect(
+    reviewSpecialty('diu', {
+      mode: 'Avaliação/solicitação',
+      reason: 'Avaliação',
+      outcome: 'Inserção concluída',
+      lot: 'OCULTO',
+    }).text,
+  ).not.toMatch(/OCULTO|inserção concluída/i)
+  expect(
+    reviewSpecialty('cervical', { cxStatus: 'Não realizada', cxKit: 'OCULTO' }).text,
+  ).not.toContain('OCULTO')
+  expect(reviewSpecialty('implante', { requestStatus: 'Inserção agendada' }).errors._form).toMatch(
+    /data/,
+  )
+})
+it('sinaliza conflitos na triagem, consentimento e laudo', () => {
+  expect(
+    reviewSpecialty('child', {
+      pcHeelStatus: 'Não realizado',
+      pcHeelDate: '2026-10-01',
+    }).warnings.join(' '),
+  ).toContain('pezinho')
+  expect(
+    reviewSpecialty('cervical', {
+      cxConsent: 'Não deseja realizar neste momento',
+      cxStatus: 'Realizada',
+    }).warnings.join(' '),
+  ).toContain('recusa')
+  expect(
+    reviewSpecialty(
+      'prenatal',
+      { pnLab_1_1_status: 'Não realizado', pnLab_1_1_result: 'Reagente' },
+      [{ id: 1, kind: 'vdrl', trimester: '1' }],
+    ).warnings.join(' '),
+  ).toContain('resultado preenchido')
+})
+it('DIU aceita vírgula decimal e preserva o rascunho original', () => {
+  const data = {
+    mode: 'Inserção',
+    reason: 'Inserção',
+    outcome: 'Inserção concluída',
+    hysterometry: '7,5',
+    threads: '2,5',
+  }
+  const normalized = { ...data, hysterometry: '7.5', threads: '2.5' }
+  expect(reviewSpecialty('diu', data).text).toBe(legacy(normalized, 'diu'))
+  expect(data.threads).toBe('2,5')
+})
