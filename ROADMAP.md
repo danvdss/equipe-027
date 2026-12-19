@@ -634,9 +634,15 @@ Reteste local com 40 testes Vitest, incluindo 11 comparações dos laudos, e 20 
 
 A prévia React permite combinar exames individuais, hemograma, EAS e EPF nos favoritos da sessão. Ao iniciar um conjunto, o hemograma se expande uma única vez por componente, respeitando a primeira posição selecionada. EAS e EPF usam uma cópia temporária do laudo. Confirmar aplica a etapa, pular ou encerrar descarta apenas a edição em curso. O bloqueio de cópia continua ativo durante a sequência. Os atalhos guardam as chaves dos exames, sem resultados.
 
-Ainda pendentes na MIG-08 estão as coletas adicionais dos laudos estruturados, o fluxo de solicitação e o fechamento integral da evolução. A prévia continua restrita a dados fictícios.
+Com as coletas adicionais dos laudos estruturados implementadas na rodada de 19/12, continuam pendentes na MIG-08 o fluxo de solicitação e o fechamento integral da evolução. A prévia continua restrita a dados fictícios.
 
 Validação local com 234 testes da raiz, três caracterizações, 41 testes Vitest e 21 cenários Chromium (12 de autenticação simulada e nove de painel e exames). A interação em 390 px revelou que o fechamento das sugestões deslocava a estrela antes do clique. O ajuste mantém o foco na busca ao marcar o favorito. O teste cobre EAS, creatinina e EPF em sequência, bloqueio de confirmação incompleta, descarte de alterações e retorno do foco. Build, tipos, lint, formatação e check da raiz aprovados.
+
+### MIG-08 e MIG-14 · Coletas repetidas de EAS e EPF · 19/12/2026
+
+A prévia React permite registrar coletas adicionais de EAS e EPF com campos próprios, data de coleta, método, amostra e observações. A data é obrigatória nas coletas adicionais e não pode repetir outra data do mesmo exame. Os laudos permanecem separados na narrativa, com a data de cada coleta, e o primeiro grupo mantém a forma anterior. É possível remover uma coleta adicional sem apagar os outros resultados. Os campos manuais continuam transcritos literalmente. A validação técnica não substitui a homologação profissional.
+
+Passaram 234 testes da raiz, três testes de caracterização do legado, 218 testes Vitest, 13 cenários E2E no Brave, build da prévia, tipos, lint, formatação dos cinco arquivos alterados, check da raiz e `git diff --check`. Os E2E cobrem quatro larguras de tela, navegação, composição e coletas com datas diferentes. A demonstração permanece limitada a dados fictícios; fluxo de solicitação e fechamento integral da evolução seguem pendentes.
 
 ### MIG-05, MIG-06 e MIG-07 · Quatro fichas clínicas na prévia · 18/12/2026
 
