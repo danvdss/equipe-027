@@ -20,7 +20,7 @@ if (
   chunks.length !== 1 ||
   css.length !== 1 ||
   notices.some((n) => !n) ||
-  /supabase\.co|sb_publishable_|sb_secret_|service_role|ot-embedded|projeto-to-embedded|sourceMappingURL=/.test(
+  /supabase\.co|sb_publishable_|sb_secret_|service_role|ot-embedded|projeto-to-embedded|mountProjetoTo|Abrir Projeto-TO|sourceMappingURL=/.test(
     chunks[0].code,
   )
 )
@@ -38,4 +38,4 @@ const html = asset('index.html')
       '</script></body>',
   )
 await mkdir('dist-offline', { recursive: true })
-await writeFile('dist-offline/Equipe027-Exames.html', html)
+await writeFile('dist-offline/Equipe027-Crescimento.html', html)

@@ -140,6 +140,13 @@ export function createGateway({ url, key, redirect }: Config): Gateway {
   }
 
   return {
+    async verifyIdentity() {
+      const expected = identity
+      if (!expected || ending) throw failure()
+      const id = await verify(expected, true)
+      if (ending || identity !== id) throw failure()
+      return id
+    },
     login: (username, password) =>
       run(async () => {
         const response = await request(new URL('/functions/v1/username-login', url), {

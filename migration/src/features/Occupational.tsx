@@ -1,3 +1,4 @@
+import { useAccess } from '../auth/AuthProvider'
 import { Activity, useEffect, useRef, useState } from 'react'
 import {
   absence,
@@ -16,6 +17,7 @@ import './documents.css'
 
 type Props = { path: string; onDraft: (path: string, dirty: boolean) => void }
 export default function Occupational({ path, onDraft }: Props) {
+  const { openProject } = useAccess()
   const [mode, choose] = useState('')
   const [session, track] = useState(false)
   const [missed, trackAbsence] = useState(false)
@@ -24,6 +26,11 @@ export default function Occupational({ path, onDraft }: Props) {
   return (
     <section className="qe docs clinical specialty">
       <h1>Terapia Ocupacional</h1>
+      {__PROJECT_PATH__ && openProject && (
+        <button type="button" className="qe-primary" onClick={openProject}>
+          Abrir Projeto-TO
+        </button>
+      )}
       <p>Evolução rápida · Registre apenas o que foi informado ou observado.</p>
       <label>
         Modalidade

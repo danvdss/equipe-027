@@ -22,7 +22,7 @@ test('prévia compilada não inclui mapas, módulo restrito ou conexões de prod
     assert.doesNotMatch(file.name, /\.map$|\.env|ot-embedded|projeto-to|supabase/i)
     if (!/\.(js|css|html)$/.test(file.name)) continue
     const body = readFileSync(resolve(file.parentPath, file.name), 'utf8')
-    assert.ok(!/supabase\.co|service_role|ot-embedded\/|projeto-to-embedded|sourceMappingURL=/.test(body),file.name)
+    assert.ok(!/supabase\.co|service_role|ot-embedded\/|projeto-to-embedded|mountProjetoTo|Abrir Projeto-TO|sourceMappingURL=/.test(body),file.name)
     if (file.name === 'index.html') assert.doesNotMatch(body, /(?:src|href)="\//)
   }
 })

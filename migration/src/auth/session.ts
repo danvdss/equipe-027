@@ -154,6 +154,19 @@ export function sessionController(factory: (() => Promise<Gateway>) | null) {
   return {
     start,
     submit,
+    async bridgeIdentity() {
+      const source = client
+      const ticket = serial
+      if (!source || current.screen !== 'workspace') return null
+      try {
+        const userId = await source.verifyIdentity()
+        return userId && ticket === serial && client === source && current.screen === 'workspace'
+          ? { userId }
+          : null
+      } catch {
+        return null
+      }
+    },
     state: () => current,
     subscribe(fn: () => void) {
       listeners.add(fn)

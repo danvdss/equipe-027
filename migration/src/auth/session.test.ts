@@ -6,6 +6,7 @@ const data = { username: 'exemplo', password: 'somente-teste', email: '', confir
 function fixture() {
   let expire = () => {}
   const gateway: Gateway = {
+    verifyIdentity: vi.fn(async () => 'usuario'),
     login: vi.fn(async () => 'usuario'),
     recover: vi.fn(async () => {}),
     accept: vi.fn(async () => {}),
@@ -82,4 +83,23 @@ describe('ciclo de sessão', () => {
     expect(takeCallback()).toBe('invalid')
     expect(location.href).toBe(location.origin + '/equipe-027/')
   })
+})
+it('a ponte só devolve a identidade da sessão ativa e rejeita verificações tardias', async () => {
+  const { session, gateway, expire } = fixture()
+  await session.start(null)
+  expect(await session.bridgeIdentity()).toBeNull()
+  await session.submit(data)
+  expect(await session.bridgeIdentity()).toEqual({ userId: 'usuario' })
+  let done!: (id: string) => void
+  vi.mocked(gateway.verifyIdentity).mockImplementationOnce(
+    () =>
+      new Promise<string>((resolve) => {
+        done = resolve
+      }),
+  )
+  const pending = session.bridgeIdentity()
+  expire()
+  done('usuario')
+  expect(await pending).toBeNull()
+  expect(await session.bridgeIdentity()).toBeNull()
 })

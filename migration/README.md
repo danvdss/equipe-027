@@ -27,7 +27,11 @@ Compile em diretórios separados a demonstração do commit 2bc6776 e a candidat
 
 O Vite usa os trechos de composição do legado selecionados em `specialty-source.mjs`. Mudanças nos delimitadores exigem revisão da integração. O gerador `node specialty-schema.mjs` lê os formulários locais com jsdom. Execute-o após alterações nesses campos e confira o diff de `src/domain/specialty/schema.json`. O comando `npm test` verifica a sincronização antes do Vitest.
 
-As fichas iniciam sem datas preenchidas. Valores de campos condicionais ficam no rascunho enquanto ocultos e saem da composição automática. As curvas de crescimento, o histórico persistente e a homologação clínica continuam pendentes.
+As fichas iniciam sem datas preenchidas. Valores de campos condicionais ficam no rascunho enquanto ocultos e saem da composição automática. O histórico persistente e a homologação clínica continuam pendentes.
+
+### Puericultura
+
+Na seção Crescimento, informe as datas de nascimento e atendimento, sexo registrado e medidas fictícias. Selecione o indicador, amplie ou abra as quatro curvas. As medidas usam o modelo local de growth.js. O build verifica os intervalos e hashes das 18 tabelas com growth-sources.json. A visualização respeita os bloqueios do legado, usa idade em dias e mostra a posição na escala mensal. As curvas não acrescentam interpretações ao texto. Consulte [CRESCIMENTO.md](../CRESCIMENTO.md) para a origem das referências.
 
 ## Terapia Ocupacional e recuperação
 
@@ -36,6 +40,12 @@ A rota `#/terapia-ocupacional` contém a evolução rápida pública. A composi�
 Atendimento e ausência têm rascunhos independentes. As modalidades com atendimento compartilham o mesmo preenchimento. Ao mudar de instrumento com dados, confirme a troca ou adicione outro. Confira a origem, a edição e as limitações antes da revisão.
 
 Depois de limpar uma ficha, use **Recuperar rascunho** na própria ficha ou descarte a cópia. Em Receituário use **Desfazer limpeza**. Só a última limpeza por contexto fica disponível na memória da aba. Recarregar, fechar ou sair encerra a recuperação. Nenhum histórico clínico é gravado no armazenamento local.
+
+### Integração do Projeto-TO
+
+Na demonstração pública e offline, apenas a evolução rápida está disponível. O teste de autenticação local serve o artefato verificado por interceptação do Playwright com identidade fictícia. No ambiente conectado, a compilação com a variável de processo `E027_PRIVATE_TO=1` ativa a opção **Abrir Projeto-TO**. A opção fica desligada por padrão. O build lê o manifesto e não distribui o arquivo privado.
+
+Antes da homologação conectada, verifique a versão com `npm run verify:to` na raiz e configure a entrega protegida do módulo na mesma origem, em `./ot-embedded/projeto-to-embedded.js` relativo à página. O servidor deve validar o acesso ao recurso. A confirmação da identidade no navegador não comprova autorização no servidor. A interface de integração entrega apenas a função de verificação do identificador. A validação de perfis e revogação no serviço real continua pendente.
 
 ## Receituário e catálogo
 
@@ -64,12 +74,12 @@ Para inspecionar manualmente o resultado após a compilação, execute `npm run 
 
 ## Acesso, simulação e homologação
 
-| Comando em migration                       | Resultado                                                                               |
-| ------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `npm run build`                            | Demonstração em dist. O SDK de autenticação não entra no pacote.                        |
-| `npm run build:offline`                    | HTML autônomo em dist-offline/Equipe027-Exames.html com fontes e licenças incorporadas. |
-| `npm run build:mock` e `npm run test:auth` | SDK real em dist-mock com respostas fictícias do Playwright. Usa porta 4174.            |
-| `npm run build:connected`                  | Aplicação protegida em dist-connected. Exige configuração explícita.                    |
+| Comando em migration                       | Resultado                                                                                    |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `npm run build`                            | Demonstração em dist. O SDK de autenticação não entra no pacote.                             |
+| `npm run build:offline`                    | HTML autônomo em dist-offline/Equipe027-Crescimento.html com fontes e licenças incorporadas. |
+| `npm run build:mock` e `npm run test:auth` | SDK real em dist-mock com respostas fictícias do Playwright. Usa porta 4174.                 |
+| `npm run build:connected`                  | Aplicação protegida em dist-connected. Exige configuração explícita.                         |
 
 No ambiente autorizado de homologação, copie .env.example para .env.connected.local. Informe o endereço HTTPS do projeto Supabase sem barra final, a chave **publicável** e a URL exata da aplicação com o caminho de hospedagem. Para uma prévia local, use por exemplo `http://127.0.0.1:4175/` e rode `npm run preview -- --mode connected --host 127.0.0.1 --port 4175 --strictPort`. O endereço de retorno deve constar na lista autorizada do provedor para a recuperação. A aplicação bloqueia uma origem ou caminho diferente. Não use chaves de serviço.
 

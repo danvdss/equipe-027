@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import type { ActiveModule } from '../components/modules'
 import {
   exams,
@@ -16,6 +16,7 @@ import './quickexam.css'
 import './clinical.css'
 import './specialty.css'
 
+const Growth = lazy(() => import('./Growth'))
 type Props = {
   module: Extract<ActiveModule, { specialty: true }>
   onDraft: (path: string, active: boolean) => void
@@ -270,6 +271,11 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
                     </details>
                   ))}
                   {!inputs.length && examList()}
+                  {kind === 'child' && inputs.some((f) => f.key === 'pcWeight') && (
+                    <Suspense fallback={<p role="status">Preparando curvas…</p>}>
+                      <Growth values={values} />
+                    </Suspense>
+                  )}
                 </div>
               </details>
             )

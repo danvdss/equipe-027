@@ -386,3 +386,35 @@
     transform: scale(0.98);
   }
 }
+.private-tools {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: #10202b;
+  color: #fff;
+  padding: 0;
+  overflow: auto;
+}
+.private-tools .private-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  background: #112c37;
+}
+.private-tools button {
+  border: 1px solid #96ddd1;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  color: #c5fff5;
+  cursor: pointer;
+}
+.private-tools > p,
+.private-tools > [role='alert'] {
+  padding: 1.5rem;
+}

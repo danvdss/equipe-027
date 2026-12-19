@@ -1,3 +1,4 @@
+import { growthAssets } from './growth-assets.ts'
 import { documentAssets } from './document-assets.ts'
 import { specialtyPlugin } from './specialty-source.mjs'
 import { readFileSync } from 'node:fs'
@@ -11,8 +12,21 @@ const local = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig(({ mode }) => {
   const config = accessConfig(mode)
+  const includeProject =
+    mode === 'mock' || (mode === 'connected' && process.env.E027_PRIVATE_TO === '1')
+  let projectPath: string | null = null
+  if (includeProject) {
+    const manifest = JSON.parse(readFileSync(local('../ot-embedded/bundle-manifest.json'), 'utf8'))
+    if (!/^[0-9a-f]{40}$/.test(manifest.commit) || manifest.asset !== 'projeto-to-embedded.js')
+      throw Error('Manifesto de TO inválido')
+    projectPath = './ot-embedded/projeto-to-embedded.js?v=' + manifest.commit.slice(0, 12)
+  }
   return {
-    define: { __AUTH_CONFIG__: JSON.stringify(config), __DEMO__: !config },
+    define: {
+      __PROJECT_PATH__: JSON.stringify(projectPath),
+      __AUTH_CONFIG__: JSON.stringify(config),
+      __DEMO__: !config,
+    },
     base: './',
     envPrefix: 'E027_PUBLIC_',
     resolve: { alias: { '@': local('./src') } },
@@ -22,6 +36,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       specialtyPlugin(),
       documentAssets(),
+      growthAssets(),
       react(),
       tailwindcss(),
       {

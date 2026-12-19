@@ -9,10 +9,17 @@ import {
 } from 'react'
 import { HashRouter } from 'react-router-dom'
 import Login from './Login'
+import PrivateTools from '../features/PrivateTools'
 import type { sessionController } from './session'
 
 const Workspace = lazy(() => import('../App'))
-type Controls = { dark: boolean; onTheme: () => void; logout: () => void; offline: boolean }
+type Controls = {
+  openProject?: () => void
+  dark: boolean
+  onTheme: () => void
+  logout: () => void
+  offline: boolean
+}
 const Context = createContext<Controls | null>(null)
 
 export function useAccess() {
@@ -47,8 +54,33 @@ export function AuthProvider({ session }: { session: ReturnType<typeof sessionCo
         onSecondary={session.secondary}
       />
     )
+  return <ProtectedWorkspace dark={dark} onTheme={onTheme} session={session} offline={offline} />
+}
+function ProtectedWorkspace({
+  dark,
+  onTheme,
+  session,
+  offline,
+}: {
+  dark: boolean
+  onTheme: () => void
+  session: ReturnType<typeof sessionController>
+  offline: boolean
+}) {
+  const [open, setOpen] = useState(false)
   return (
-    <Context.Provider value={{ dark, onTheme, logout: session.logout, offline }}>
+    <Context.Provider
+      value={{
+        dark,
+        onTheme,
+        logout: session.logout,
+        offline,
+        openProject: __PROJECT_PATH__ ? () => setOpen(true) : undefined,
+      }}
+    >
+      {__PROJECT_PATH__ && open && (
+        <PrivateTools verify={session.bridgeIdentity} close={() => setOpen(false)} />
+      )}
       <HashRouter>
         <Suspense fallback={<p role="status">Abrindo painel…</p>}>
           <Workspace />

@@ -707,17 +707,25 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-03 | 3 | Identidade, temas e controles testados. Restam diferenças visuais |
 | MIG-04 | 3 | Fluxos simulados de autenticação. Falta revogação e validação com contas reais autorizadas |
 | MIG-05 | 3 | 14 de 14 destinos na simulação. Falta conferir permissões por perfil |
-| MIG-06 | 3 | Formulários e recuperação em memória. Faltam curvas de crescimento e equivalência completa |
+| MIG-06 | 3 | Formulários, recuperação em memória e quatro curvas de crescimento. Falta equivalência completa |
 | MIG-07 | 3 | Comparações automáticas por contexto. Faltam ampliação do corpus e homologação |
 | MIG-08 | 3 | Entrada rápida, coletas, pedido e avaliação. Falta fechar a equivalência dos cenários combinados |
 | MIG-09 | 3 | Catálogo, calibração e saída simulada. Falta impressão física e personalização integral |
-| MIG-10 | 2 | Evolução rápida pública. Projeto-TO privado e documentos completos pendentes |
+| MIG-10 | 3 | Evolução rápida e Projeto-TO integrado com autenticação simulada. Faltam homologação e documentos completos |
 | MIG-11 | 2 | Verificação local do pacote e sessão. Faltam evidências administrativas de RLS e autorização |
 | MIG-12 | 2 | Movimento e preferência por redução implementados em parte dos controles |
 | MIG-13 | 2 | Verificações automáticas e medições parciais. Faltam leitor de tela e métricas completas |
 | MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
 | MIG-15 | 3 | Prévia e reversão local ensaiadas. Faltam homologação e validação no ambiente de destino |
 | MIG-16 | 0 | Legado preservado até estabilização e aceite |
-| **Total** | **46 de 68** | **67,6% de avanço técnico estimado** |
+| **Total** | **47 de 68** | **69,1% de avanço técnico estimado** |
 
 Verificação local em 19/12/2026 com 580 testes aprovados, sendo 234 do legado, três caracterizações, 303 Vitest, dois de isolamento, 26 cenários Chromium e 12 de autenticação simulada. O arquivo JS inicial mediu 87.706 bytes com gzip em ambos os builds do ensaio. A comparação exclui módulos carregados sob demanda.
+
+### 19/12/2026 — Integração do Projeto-TO e curvas de crescimento
+
+A partir de 55000ea, a MIG-10 passou de dois para três pontos pelo teste de integração do pacote real com identidade simulada. A estimativa passou de 67,6% para 69,1% com os mesmos pesos. A prévia offline mantém apenas a evolução rápida de TO. A liberação do módulo privado depende de hospedagem protegida, conferência dos perfis e políticas RLS e homologação com contas autorizadas.
+
+- MIG-10 e MIG-11 — Verificação de identidade, falha e nova tentativa, cancelamento durante o carregamento, confirmação de descarte e preservação do rascunho rápido ao voltar. O pacote privado fica fora da distribuição pública.
+- MIG-06 e MIG-13 — Quatro curvas locais na puericultura com ampliação em telas pequenas. O build confere 18 tabelas. As comparações com o legado usam dados sintéticos em sete transições de idade para ambos os sexos. Ainda falta validação clínica.
+- MIG-14 — 600 testes locais aprovados (234 do legado, três caracterizações, 319 Vitest, dois de isolamento, 27 cenários Chromium e 15 de autenticação simulada). Prévia offline verificada com os quatro indicadores. Sem alteração de produção.

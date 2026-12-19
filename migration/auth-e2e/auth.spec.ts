@@ -211,3 +211,96 @@ test('Sair da página durante o login impede acesso tardio', async ({ page, serv
   await expect(panel(page)).toHaveCount(0)
   expect(server.calls).not.toContain('GET /auth/v1/user')
 })
+
+test('Projeto-TO revalida a identidade, tenta novamente e mantém a evolução rápida', async ({
+  page,
+  server,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  let requests = 0
+  await page.route('**/ot-embedded/projeto-to-embedded.js*', async (route) => {
+    requests++
+    if (requests === 1) return route.fulfill({ status: 503, body: '' })
+    return route.fulfill({
+      contentType: 'text/javascript',
+      path: '../ot-embedded/projeto-to-embedded.js',
+    })
+  })
+  await page.goto('./')
+  await fillLogin(page)
+  await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+  await page.locator('[name=otDemand]:visible').fill('Exemplo inicial')
+  expect(requests).toBe(0)
+  server.confirmed = false
+  await button(page, 'Abrir Projeto-TO').click()
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Não foi possível abrir')
+  expect(requests).toBe(0)
+  server.confirmed = true
+  await button(page, 'Tentar novamente').click()
+  await expect.poll(() => requests).toBe(1)
+  await button(page, 'Tentar novamente').click()
+  await expect(page.locator('.projeto-to-host .brand-motion')).toBeVisible()
+  expect(requests).toBe(2)
+  const host = page.locator('.projeto-to-host')
+  await host.getByRole('button', { name: 'Entrar na plataforma' }).click()
+  await expect(host.getByText('Nova evolução / Limpar', { exact: false }).first()).toBeVisible()
+  await button(page, 'Voltar à evolução rápida').click()
+  await expect(page.locator('.projeto-to-host')).toHaveCount(0)
+  await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Exemplo inicial')
+})
+
+test('fechar enquanto o pacote chega impede montagem tardia', async ({ page }) => {
+  let release!: () => void
+  const paused = new Promise<void>((done) => {
+    release = done
+  })
+  await page.route('**/ot-embedded/projeto-to-embedded.js*', async (route) => {
+    await paused
+    await route.fulfill({
+      contentType: 'text/javascript',
+      body: 'export function mountProjetoTo(){ document.body.dataset.stale="true" }',
+    })
+  })
+  await page.goto('./')
+  await fillLogin(page)
+  await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+  const pending = page.waitForRequest('**/ot-embedded/projeto-to-embedded.js*')
+  await button(page, 'Abrir Projeto-TO').click()
+  const req = await pending
+  await button(page, 'Voltar à evolução rápida').click()
+  release()
+  await (await req.response())?.finished()
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+  )
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect(page.locator('body')).not.toHaveAttribute('data-stale', 'true')
+})
+test('ponte privada envia só o identificador, confirma descarte e encerra a instância', async ({
+  page,
+}) => {
+  await page.route('**/ot-embedded/projeto-to-embedded.js*', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `
+ export function mountProjetoTo(host,options){
+ const keys=Object.keys(options).join(',')
+ options.verifyShellIdentity().then(identity=>{host.textContent=keys+' '+Object.keys(identity).join(',')})
+ return {hasUnsavedChanges:()=>true,unmount(force){if(force)document.body.dataset.ended="true"}}
+ }`,
+    }),
+  )
+  await page.goto('./')
+  await fillLogin(page)
+  await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+  await button(page, 'Abrir Projeto-TO').click()
+  await expect(page.getByText('verifyShellIdentity userId', { exact: true })).toBeVisible()
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  page.once('dialog', (dialog) => dialog.accept())
+  await button(page, 'Voltar à evolução rápida').click()
+  await expect(page.locator('body')).toHaveAttribute('data-ended', 'true')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
