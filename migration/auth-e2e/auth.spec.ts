@@ -242,10 +242,13 @@ test('Projeto-TO revalida a identidade, tenta novamente e mantém a evolução r
   await button(page, 'Tentar novamente').click()
   await expect.poll(() => requests).toBe(1)
   await button(page, 'Tentar novamente').click()
-  await expect(page.locator('.projeto-to-host .brand-motion')).toBeVisible()
+  await expect(
+    page.locator('.projeto-to-host').getByText('Nova evolução / Limpar', { exact: false }).first(),
+  ).toBeVisible()
   expect(requests).toBe(2)
   const host = page.locator('.projeto-to-host')
-  await host.getByRole('button', { name: 'Entrar na plataforma' }).click()
+  await expect(host.locator('input[type=password]')).toHaveCount(0)
+  expect(server.calls.filter((c) => c === loginCall)).toHaveLength(1)
   await expect(host.getByText('Nova evolução / Limpar', { exact: false }).first()).toBeVisible()
   await button(page, 'Voltar à evolução rápida').click()
   await expect(page.locator('.projeto-to-host')).toHaveCount(0)
@@ -341,7 +344,7 @@ test('TO nega pacote divergente antes de executar JavaScript e preserva a ficha'
   await button(page, 'Voltar à evolução rápida').click()
   await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Amostra')
 })
-test('TO exige concessão explícita e encerra o módulo quando ela é retirada', async ({
+test('TO usa a sessão da equipe e encerra o módulo quando a conta perde confirmação', async ({
   page,
   server,
 }) => {
@@ -353,19 +356,21 @@ test('TO exige concessão explícita e encerra o módulo quando ela é retirada'
       path: '../ot-embedded/projeto-to-embedded.js',
     })
   })
-  server.projectAllowed = false
   await page.goto('./')
   await fillLogin(page)
   await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
   await page.locator('[name=otDemand]:visible').fill('Amostra')
+  server.confirmed = false
   await button(page, 'Abrir Projeto-TO').click()
   const alert = page.getByRole('dialog').getByRole('alert')
   await expect(alert).toBeVisible()
   expect(loads).toBe(0)
-  server.projectAllowed = true
+  server.confirmed = true
   await button(page, 'Tentar novamente').click()
-  await expect(page.locator('.projeto-to-host .brand-motion')).toBeVisible()
-  server.projectAllowed = false
+  await expect(
+    page.locator('.projeto-to-host').getByText('Nova evolução / Limpar', { exact: false }).first(),
+  ).toBeVisible()
+  server.confirmed = false
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await expect(alert).toBeVisible()
   await expect(page.locator('.projeto-to-host')).toHaveCount(0)

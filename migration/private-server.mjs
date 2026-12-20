@@ -1,3 +1,4 @@
+import { deliverProject } from './private-access.mjs'
 // Servidor de homologação atrás de TLS. Sem acesso ao restante do repositório.
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
@@ -63,31 +64,7 @@ export function privateServer(env, request = fetch, dir = local('./dist-connecte
       if (!asset || req.method !== 'GET') return deny(404)
       return res.writeHead(200, { 'Content-Type': asset.type }).end(asset.data)
     }
-    if (req.method !== 'POST') return deny(405)
-    if (req.headers.origin !== target.origin) return deny(403)
-    const authorization = req.headers.authorization
-    if (!authorization || !/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(authorization)) return deny(401)
-    try {
-      const response = await request(url + '/auth/v1/user', {
-        headers: { authorization, apikey: key },
-        cache: 'no-store',
-        redirect: 'error',
-        signal: AbortSignal.timeout(10000),
-      })
-      if (!response.ok) return deny([401, 403].includes(response.status) ? 401 : 503)
-      const user = await response.json()
-      if (
-        !user?.id ||
-        user.role !== 'authenticated' ||
-        !user.email_confirmed_at ||
-        user.is_anonymous ||
-        user.app_metadata?.projeto_to !== true
-      )
-        return deny(403)
-      return res.writeHead(200, { 'Content-Type': 'application/octet-stream' }).end(bytes)
-    } catch {
-      return deny(503)
-    }
+    return deliverProject(req, res, { origin: target.origin, url, key, bytes }, request)
   })
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

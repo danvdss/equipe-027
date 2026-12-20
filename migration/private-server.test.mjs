@@ -15,7 +15,7 @@ const member = {
   id: 'simulado',
   email_confirmed_at: '2026-01-01',
   role: 'authenticated',
-  app_metadata: { projeto_to: true },
+  aud: 'authenticated',
 }
 const route = '/api/projeto-to'
 async function fixture(t, auth) {
@@ -52,8 +52,8 @@ for (const [name, change] of Object.entries({
   unconfirmed: { email_confirmed_at: null },
   anonymous: { is_anonymous: true },
   role: { role: 'anon' },
-  own: { app_metadata: {}, user_metadata: { projeto_to: true } },
-  string: { app_metadata: { projeto_to: 'true' } },
+  own: { id: null, user_metadata: { projeto_to: true } },
+  audience: { aud: 'another' },
 })) {
   test('nega autorização inválida · ' + name, async (t) => {
     const { get } = await fixture(t, () => Response.json({ ...member, ...change }))
@@ -63,7 +63,7 @@ for (const [name, change] of Object.entries({
     assert.match(response.headers.get('cache-control'), /no-store/)
   })
 }
-test('confere identidade em cada solicitação e respeita remoção de permissão e expiração', async (t) => {
+test('confere identidade em cada solicitação e respeita perda de confirmação e expiração', async (t) => {
   let active = member
   const { get, calls } = await fixture(t, () =>
     active ? Response.json(active) : new Response(null, { status: 401 }),
@@ -76,7 +76,7 @@ test('confere identidade em cada solicitação e respeita remoção de permissã
     Buffer.from(await response.arrayBuffer()),
     readFileSync('../ot-embedded/projeto-to-embedded.js'),
   )
-  active = { ...member, app_metadata: {} }
+  active = { ...member, email_confirmed_at: null }
   assert.equal((await get()).status, 403)
   active = null
   assert.equal((await get()).status, 401)

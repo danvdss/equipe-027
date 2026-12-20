@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 type Identity = () => Promise<{ userId: string } | null>
-type Instance = { unmount: (force: boolean) => boolean | void; hasUnsavedChanges?: () => boolean }
+type Instance = {
+  host?: HTMLElement
+  unmount: (force: boolean) => boolean | void
+  hasUnsavedChanges?: () => boolean
+}
 type Project = {
   mountProjetoTo: (node: HTMLElement, options: { verifyShellIdentity: Identity }) => Instance
 }
@@ -26,6 +30,7 @@ export default function PrivateTools({
   }, [])
   useEffect(() => {
     const node = root.current!
+    let entry: MutationObserver | undefined
     let live = true
     const check = async () => {
       if (!live) return null
@@ -53,6 +58,24 @@ export default function PrivateTools({
         const instance = project.mountProjetoTo(node, { verifyShellIdentity: check })
         if (typeof instance?.unmount !== 'function') throw Error()
         current.current = instance
+        // O cliente incorporado ainda apresenta uma capa antes da área de trabalho.
+        // Avançar apenas uma vez. A própria ação do módulo revalida a identidade.
+        const shadow = instance.host?.shadowRoot
+        if (shadow) {
+          const enter = () => {
+            if (!live) return
+            const action = Array.from(
+              shadow.querySelectorAll<HTMLButtonElement>('.embedded-shell.heritage-home button'),
+            ).find((b) => b.textContent?.trim() === 'Entrar na plataforma')
+            if (action) {
+              entry?.disconnect()
+              action.click()
+            }
+          }
+          entry = new MutationObserver(enter)
+          entry.observe(shadow, { childList: true, subtree: true })
+          enter()
+        }
         set('ready')
       } catch {
         if (live) {
@@ -63,6 +86,7 @@ export default function PrivateTools({
     }
     void start()
     return () => {
+      entry?.disconnect()
       live = false
       const instance = current.current
       current.current = null

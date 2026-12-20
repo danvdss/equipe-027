@@ -105,7 +105,7 @@ export function createGateway({ url, key, redirect }: Config): Gateway {
       data.user.id !== expected ||
       (confirmed && !data.user.email_confirmed_at) ||
       (project &&
-        (data.user.app_metadata?.projeto_to !== true ||
+        (data.user.aud !== 'authenticated' ||
           data.user.role !== 'authenticated' ||
           data.user.is_anonymous))
     )

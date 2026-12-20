@@ -8,7 +8,7 @@ import './login.css'
 const labels = {
   login: [
     'Acesse sua conta',
-    'Use o nome de usuário recebido no convite.',
+    'Use seu usuário e senha da Equipe 027. O mesmo acesso vale para o Projeto-TO.',
     'Entrar',
     'Esqueci minha senha',
   ],
@@ -152,7 +152,7 @@ function AccessForm({
     >
       <div className="access-badge">
         {demo ? <FlaskConical /> : <LockKeyhole />}
-        {demo ? 'Demonstração local' : 'Acesso por convite'}
+        {demo ? 'Demonstração local' : 'Homologação · Equipe 027'}
       </div>
       <h1 id="access-title">{demo ? 'Explore o sistema' : title}</h1>
       <p>{demo ? 'Use apenas dados fictícios. Esta prévia não aceita credenciais.' : hint}</p>

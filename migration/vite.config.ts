@@ -42,6 +42,12 @@ export default defineConfig(({ mode }) => {
       documentAssets(),
       growthAssets(),
       react(),
+      {
+        name: 'connected-title',
+        transformIndexHtml(html) {
+          return config ? html.replace('Equipe 027 · Simulação', 'Equipe 027 · Homologação') : html
+        },
+      },
       tailwindcss(),
       {
         name: 'asset-licenses',

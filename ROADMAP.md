@@ -716,7 +716,7 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-12 | 4 | Marca, navegação, controles e feedback com redução e digitação testada |
 | MIG-13 | 3 | Testes de teclado, contraste e métricas de laboratório. Faltam leitor de tela e métricas em uso real |
 | MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
-| MIG-15 | 3 | Prévia e reversão local ensaiadas. Faltam homologação e validação no ambiente de destino |
+| MIG-15 | 3 | Homologação conectada na Vercel. Faltam aceite, sessão real e reversão no destino |
 | MIG-16 | 0 | Legado preservado até estabilização e aceite |
 | **Total** | **51 de 68** | **75% de avanço técnico estimado** |
 
@@ -751,3 +751,12 @@ A estimativa passou de 47 para 51 pontos em 68. A pontuação de movimento consi
 - MIG-04. Conferidas configurações públicas reais de Auth com cadastro desativado e confirmação de e-mail exigida. A função de login está ativa. O preflight da origem atual respondeu 204. Compilação conectada com a chave publicável conferida. Ainda faltam entrada com duas contas autorizadas para o teste, recuperação e revogação no serviço real.
 - MIG-10/11. O servidor de homologação valida o usuário no Supabase por solicitação e exige concessão administrativa explícita. A variante React privada bloqueia acesso estático, nega perfis sem permissão, verifica o hash antes de importar e reavalia o acesso ao voltar à aba e em intervalos de um minuto em primeiro plano. Oito testes do servidor e 17 cenários de autenticação simulada passaram. No navegador com o servidor local e provedor simulado, a mesma solicitação foi negada sem permissão e autorizada após concessão fictícia, com montagem do cliente real.
 - MIG-15. A publicação conectada exige hospedagem com servidor, origem autorizada, definição dos perfis e transição do cliente estático legado. A saída de sessão e a retirada da permissão precisam ser conferidas no ambiente de destino. Sem mudanças no serviço, nas contas, na assinatura ou no Pages. Mantidos 51 de 68 pontos até validação real.
+
+### 19/12/2026 — Equipe 027 na Vercel com sessão única
+
+A [versão de homologação](https://equipe-027.vercel.app/) reúne o painel e o Projeto-TO. Por decisão do responsável, a sessão confirmada da Equipe 027 dá acesso às ferramentas de TO. Esta decisão substitui a exigência anterior de concessão individual. Nenhuma conta foi criada ou alterada.
+
+- MIG-04 e MIG-10. A função username-login v6 inclui a nova origem e mantém as origens anteriores. A mesma identidade é revalidada pelo Supabase antes de servir o cliente de TO. A abertura segue diretamente para as ferramentas. No navegador com provedor simulado, houve uma única solicitação de login, sem senha adicional. Passaram 17 testes de autenticação simulada e oito do servidor.
+- MIG-11. Verificação de autenticação, audiência, confirmação do e-mail e rejeição de acesso anônimo. Sem chave administrativa na aplicação. O cadastro continua fechado. O alerta sobre senhas vazadas permanece pendente. A distribuição estática do cliente anterior continua no ambiente legado.
+- MIG-15. Implantação manual no projeto equipe-027, com public separado da função Node. A raiz respondeu 200, a solicitação sem sessão recebeu 401 e o caminho estático antigo do módulo recebeu 404 na Vercel. O preflight de login retornou 204 tanto na nova origem quanto no Pages. Não houve alteração do projeto Vercel projeto-to. O endereço anterior continua ativo.
+- Critérios de saída. Validar entrada e saída com contas reais, confirmar os retornos de recuperação, ensaiar reversão na hospedagem e concluir a homologação profissional e física antes da substituição do legado. Manter dados fictícios nesta fase.

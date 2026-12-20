@@ -23,7 +23,8 @@
     "build:offline": "node offline.mjs",
     "test:homolog": "playwright test --config playwright.homolog.config.ts",
     "serve:connected": "node private-server.mjs",
-    "test:private": "node --test private-server.test.mjs"
+    "test:private": "node --test private-server.test.mjs",
+    "stage:vercel": "npm run typecheck && node vercel-stage.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.22",
