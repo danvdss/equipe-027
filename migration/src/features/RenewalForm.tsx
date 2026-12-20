@@ -1,3 +1,4 @@
+import Anamnesis from './Anamnesis'
 import { FormTitle } from './FormTitle'
 import { useEffect, useRef, useState, useId, type ChangeEvent } from 'react'
 import {
@@ -44,7 +45,8 @@ export default function RenewalForm({ path, onDraft }: Props) {
   const [notice, message] = useState('')
   const { started, text, errors } = reviewRenewal(data)
   const batch = batchCandidates(data)
-  const draft = started || manual !== null
+  const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
+  const draft = Object.values(anamnesis).some(Boolean) || started || manual !== null
   const editor = useRef<HTMLTextAreaElement>(null)
   const id = useId()
   useEffect(() => onDraft(path, draft), [draft, onDraft, path])
@@ -252,6 +254,17 @@ export default function RenewalForm({ path, onDraft }: Props) {
       ))}
       <div className="qe-grid">
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>
+          <Anamnesis
+            kind={'renewal'}
+            values={anamnesis}
+            update={setAnamnesis}
+            text={text}
+            manual={manual}
+            insert={(value) => {
+              setManual(value)
+              editor.current?.focus()
+            }}
+          />
           {medications('req')}
           {medications('muc')}
           <section className="qe-card">
@@ -355,10 +368,12 @@ export default function RenewalForm({ path, onDraft }: Props) {
           manual={manual}
           setManual={setManual}
           snapshot={() => () => {
+            setAnamnesis(anamnesis)
             set(data)
             message('Rascunho recuperado.')
           }}
           clear={() => {
+            setAnamnesis({})
             set(blankRenewal())
             message('')
           }}

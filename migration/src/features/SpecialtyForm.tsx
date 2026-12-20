@@ -1,3 +1,4 @@
+import Anamnesis from './Anamnesis'
 import { SectionTitle } from './SectionTitle'
 import { FormTitle } from './FormTitle'
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -56,7 +57,9 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
   const next = useRef(1)
   const [manual, setManual] = useState<Manual | null>(null)
   const editor = useRef<HTMLTextAreaElement>(null)
+  const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
   const draft =
+    Object.values(anamnesis).some(Boolean) ||
     !!labs.length ||
     manual !== null ||
     Object.values(values).some((v) => (Array.isArray(v) ? v.length : v.trim()))
@@ -213,6 +216,17 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
       <p className="qe-caption">{help[kind]} Rascunho apagado ao sair ou recarregar.</p>
       <div className="qe-grid">
         <form className="qe-stack" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
+          <Anamnesis
+            kind={kind}
+            values={anamnesis}
+            update={setAnamnesis}
+            text={text}
+            manual={manual}
+            insert={(value) => {
+              setManual(value)
+              editor.current?.focus()
+            }}
+          />
           <div className="specialty-jump">
             <label>
               Ir à seção
@@ -312,6 +326,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             snapshot={() => {
               const counter = next.current
               return () => {
+                setAnamnesis(anamnesis)
                 setValues(values)
                 setLabs(labs)
                 setPicker(picker)
@@ -320,6 +335,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
               }
             }}
             clear={() => {
+              setAnamnesis({})
               setValues({})
               setLabs([])
               setPicker('')

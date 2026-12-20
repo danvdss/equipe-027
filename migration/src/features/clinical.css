@@ -103,3 +103,15 @@
   color: var(--ui-brand);
   font-weight: 750;
 }
+.anamnesis summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.anamnesis label {
+  display: grid;
+  gap: 0.35rem;
+}
+.anamnesis a {
+  color: inherit;
+  text-decoration: underline;
+}

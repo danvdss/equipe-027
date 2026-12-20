@@ -1011,6 +1011,8 @@ for (const width of [320, 1366]) {
     const dialog = page.getByRole('dialog', { name: 'Localizar campo' })
     const box = dialog.getByRole('searchbox')
     async function capture() {
+      // O fundo translúcido precisa exibir a mesma parte do formulário nas três capturas.
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
       await trigger.click()
       await box.fill('FictícioSemIndexação')
       await expect(dialog.locator('li')).toHaveCount(0)
@@ -1132,4 +1134,33 @@ test('prévia isola o texto da evolução na impressão e na exportação', asyn
   await page.emulateMedia({ media: 'screen' })
   await page.keyboard.press('Escape')
   await expect(page.locator('.clinical-print')).toHaveCount(0)
+})
+test('anamnese por módulo só entra no editor sob comando e acompanha a recuperação', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await demo(page)
+  const link = (name: string) => page.getByRole('link', { name, exact: true })
+  await link('Hipertensão').click()
+  const panel = page.locator('.anamnesis:visible')
+  await panel.locator('summary').first().click()
+  const field = panel.getByLabel('Barreiras ao cuidado')
+  await field.fill('Relato fictício')
+  await narrative(page).fill('Edição anterior')
+  await panel.getByText('Inserir anamnese no editor').click()
+  await expect(narrative(page)).toHaveValue(
+    'Edição anterior\n\nBarreiras ao cuidado: Relato fictício',
+  )
+  await link('Painel').click()
+  await link('Evolução geral').click()
+  await expect(panel.getByLabel('Barreiras ao cuidado')).toHaveCount(0)
+  await expect(narrative(page)).toHaveValue('')
+  await link('Painel').click()
+  await link('Hipertensão').click()
+  page.once('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'Limpar este rascunho' }).click()
+  await expect(field).toHaveValue('')
+  await page.getByRole('button', { name: 'Recuperar rascunho' }).click()
+  await expect(field).toHaveValue('Relato fictício')
+  await expect(narrative(page)).toHaveValue(/Relato fictício/)
 })

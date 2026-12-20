@@ -1,3 +1,4 @@
+import Anamnesis from './Anamnesis'
 import { FormTitle } from './FormTitle'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -60,7 +61,9 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
   const [manual, setManual] = useState<{ value: string; source: string } | null>(null)
   const [finding, setFinding] = useState('')
   const [context, setContext] = useState('')
-  const draft = isDirty || manual !== null || !!(finding || context)
+  const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
+  const draft =
+    Object.values(anamnesis).some(Boolean) || isDirty || manual !== null || !!(finding || context)
   useEffect(() => onDraft(path, draft), [draft, path, onDraft])
   const editor = useRef<HTMLTextAreaElement>(null)
   const id = useId()
@@ -150,6 +153,17 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
       </div>
       <div className="qe-grid">
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>
+          <Anamnesis
+            kind={kind}
+            values={anamnesis}
+            update={setAnamnesis}
+            text={text}
+            manual={manual}
+            insert={(value) => {
+              setManual(value)
+              editor.current?.focus()
+            }}
+          />
           <section className="qe-card">
             <h2>Atendimento</h2>
             <div className="qe-pair">
@@ -299,12 +313,14 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
           snapshot={() => {
             const saved = structuredClone(data)
             return () => {
+              setAnamnesis(anamnesis)
               reset(saved, { keepDefaultValues: true })
               setFinding(finding)
               setContext(context)
             }
           }}
           clear={() => {
+            setAnamnesis({})
             reset(blank())
             setFinding('')
             setContext('')

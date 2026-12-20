@@ -826,3 +826,5 @@ O critério de migração passa a ser a equivalência dos fluxos de trabalho. Ma
 | Demais fichas | Somente o que já tem evidência na matriz | Conferir anamnese estruturada e seguimento de condições crônicas, condutas, formulários, receituário e instrumentos de TO em cada fluxo |
 
 Em cada etapa, comparar a interface em execução com os complementos carregados, além do HTML básico. Conferir conteúdo gerado, campos condicionais, ações e atalhos, rascunho, limpeza e separação de atendimentos. Preservar a autenticação compartilhada e a proteção do Projeto-TO. O domínio principal permanece na revisão autorizada f025673 em homologação.
+
+**Anamnese estruturada de enhancements.js.** Recuperados os cinco campos comuns nas fichas de evolução, renovação e especialidades, mais cinco de seguimento nas telas de hipertensão, diabetes e atendimento combinado. A inserção depende de uma ação explícita e preserva a edição existente. Conferir cada ficha com a versão antiga, incluindo fontes de consulta e texto gerado. Teste de regressão para troca de módulo, limpeza e recuperação em hipertensão.
