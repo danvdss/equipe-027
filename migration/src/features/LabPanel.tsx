@@ -129,6 +129,7 @@ export default function LabPanel({
       <details
         onToggle={(e) => setCategoriesOpen(e.currentTarget.open)}
         ref={groups}
+        data-sheet="Preenchimento por categorias"
         className="qe-card"
       >
         <summary>Preenchimento por categorias</summary>
@@ -172,7 +173,11 @@ export default function LabPanel({
           </fieldset>
         )}
       </details>
-      <details onToggle={(e) => setComparisonOpen(e.currentTarget.open)} className="qe-card">
+      <details
+        data-sheet="Painel de exames"
+        onToggle={(e) => setComparisonOpen(e.currentTarget.open)}
+        className="qe-card"
+      >
         <summary>Painel de exames</summary>
         {comparisonOpen && (
           <fieldset disabled={locked} className="qe-stack">

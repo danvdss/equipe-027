@@ -1,0 +1,74 @@
+.qe .sheet-navigation {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.qe .sheet-navigation select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.sheet-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.qe .sheet-links button {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+  color: var(--ui-brand);
+  border-radius: 0.8rem;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.89rem;
+  font-weight: 700;
+}
+.qe .sheet-links button:is(:hover, :focus-visible) {
+  background: var(--ui-action);
+  border-color: var(--ui-brand);
+}
+.qe .sheet-block {
+  display: block;
+  padding: 0;
+}
+.qe [data-sheet] {
+  scroll-margin-block-start: 5.5rem;
+}
+.qe-grid {
+  counter-reset: form-index;
+}
+.qe-grid details[data-sheet].specialty-panel {
+  counter-increment: form-index;
+}
+.qe-grid details[data-sheet] > .form-section-title:before {
+  content: counter(form-index, decimal-leading-zero) / '';
+  color: var(--ui-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-links button svg,
+  .form-section-title .fold {
+    transition: transform 0.18s ease-out;
+  }
+  .sheet-links button:hover svg {
+    transform: translate(2px, 2px);
+  }
+  .specialty-panel[open] > .qe-stack {
+    animation: sheet-in 0.18s ease-out;
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0.6;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { SectionNav } from './SectionNav'
 import ParagraphMerge from './ParagraphMerge'
 import LiveStrip from './LiveStrip'
 import ReviewEditor from './ReviewEditor'
@@ -41,7 +42,7 @@ export default function QuickExam({
   )
   return (
     <div className="qe clinical">
-      <FormTitle kind="lab" title="Exames laboratoriais" />
+      <FormTitle searchable kind="lab" title="Exames laboratoriais" />
       <p className="qe-caption">
         As duas fichas mantêm rascunhos separados até recarregar a página.
       </p>
@@ -241,7 +242,9 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
           pending={stale || !!reportError || locked || !date}
         />
         <div className="qe-stack">
+          <SectionNav structure={report ? 'editing' : 'list'} kind="lab" editor={review} />
           <section
+            data-sheet="Entrada rápida"
             className="qe-card"
             onKeyDown={(event) => {
               if (locked && event.key === 'Escape' && !event.nativeEvent.isComposing) {
@@ -389,7 +392,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
               generalDate={date}
             />
           )}
-          <section className="qe-card">
+          <section className="qe-card" data-sheet="Resultados">
             <div className="qe-actions">
               <h2>Resultados ({items.length})</h2>
               {previous && (
@@ -477,6 +480,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
             Data geral da coleta
             <input
               type="date"
+              name="collectionDate"
               disabled={locked}
               value={date}
               onChange={(event) => {
@@ -504,19 +508,21 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
           <label className="qe-confirm">
             <input
               type="checkbox"
+              name="evaluationConfirmed"
               checked={confirmed}
               disabled={!items.length && !reports.length}
               onChange={(event) => setConfirmed(event.target.checked)}
             />
             Paciente solicitou avaliação dos exames
           </label>
-          <details>
+          <details data-sheet="Achados, contexto e condutas">
             <summary>Achados, contexto e condutas</summary>
             <div className="qe-stack">
               <label>
                 Achados documentados no laudo
                 <textarea
                   rows={2}
+                  name="findings"
                   value={findings}
                   autoComplete="off"
                   onChange={(e) => setFindings(e.target.value)}

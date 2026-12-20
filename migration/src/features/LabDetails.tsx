@@ -139,7 +139,7 @@ function DetailGroup({
   }
 
   return (
-    <details id={id} className="qe-detail">
+    <details id={id} className="qe-detail" data-field-group={group + ' · Coleta ' + (index + 1)}>
       <summary ref={summary}>
         <span>
           <strong>
@@ -320,7 +320,7 @@ export default function LabDetails(props: LabProps) {
       : ''
 
   return (
-    <section className="qe-card">
+    <section className="qe-card" data-sheet="Laudos detalhados">
       <h2>Laudos detalhados</h2>
       {collectionWarning && (
         <p className="qe-warning" role="alert">

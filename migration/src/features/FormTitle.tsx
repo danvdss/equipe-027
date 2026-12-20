@@ -35,7 +35,11 @@ function destinations(root: Element) {
     const title = container?.querySelector(
       ':scope > legend,:scope > summary span,:scope > summary,:scope > h2',
     )
-    const group = title?.querySelector('span')?.textContent ?? title?.textContent ?? ''
+    const group =
+      container?.getAttribute('data-field-group') ??
+      title?.querySelector('span')?.textContent ??
+      title?.textContent ??
+      ''
     entries.push({ label, group, ...indexLabel(label, group), target })
   }
   return entries

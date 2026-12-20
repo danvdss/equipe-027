@@ -1,3 +1,4 @@
+import { SectionNav } from './SectionNav'
 import { focusError } from './LiveIssues'
 import { useWritingAid } from './WritingAid'
 import LiveStrip from './LiveStrip'
@@ -255,34 +256,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
               editor.current?.focus()
             }}
           />
-          <div className="specialty-jump">
-            <label>
-              Ir à seção
-              <select
-                value=""
-                onChange={(e) => {
-                  const panel = document.getElementById(
-                    id + e.target.value,
-                  ) as HTMLDetailsElement | null
-                  if (panel) {
-                    panel.open = true
-                    panel.querySelector('summary')?.focus()
-                    panel.scrollIntoView({ block: 'start' })
-                  }
-                }}
-              >
-                <option value="">Escolher seção</option>
-                {view.map((s, i) => (
-                  <option key={s.title} value={'section' + i}>
-                    {s.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="button" onClick={() => editor.current?.focus()}>
-              Ir à revisão
-            </button>
-          </div>
+          <SectionNav structure={view.map((s) => s.title).join('|')} kind={kind} editor={editor} />
           {view.map((section, i) => {
             const inputs = section.fields
             const groups = [...new Set(inputs.map((f) => f.group).filter(Boolean))]
@@ -292,6 +266,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             return (
               <details
                 className="qe-card specialty-panel"
+                data-sheet={section.title}
                 id={id + 'section' + i}
                 key={section.title}
                 open={i === 0 || (kind === 'prenatal' && i === 1)}

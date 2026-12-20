@@ -854,3 +854,10 @@ Em cada etapa, comparar a interface em execução com os complementos carregados
 - Permanecem em homologação a impressão em papel, a equivalência das narrativas e dos fluxos por especialidade e a revisão profissional. Comparar também o comportamento das fichas privadas do Projeto-TO. Usar apenas dados fictícios.
 
 - Na sessão de TO, a anamnese estruturada é opcional. Os campos entram no editor apenas por ação do usuário, acompanham a recuperação da sessão e ficam separados do registro de ausência. O contador inclui também ajudas nas tarefas adicionais e sinais antes e depois.
+
+### 20/12/2026 — Navegação dos formulários da versão anterior
+
+- Doze módulos com seletor de seção, atalhos por ficha e acesso ao editor. DIU alterna entre decisão e inserção conforme as seções disponíveis. A ficha de ausência de TO mantém somente os destinos pertinentes.
+- Evolução geral, hipertensão, diabetes, acompanhamento combinado e renovação usam seções recolhíveis com ícones, numeração e contadores. Os blocos dessas fichas iniciam abertos para preservar o preenchimento direto. A busca reabre a seção do campo selecionado.
+- Exames inclui busca por rótulos de laudos e condutas, respeitando a ficha ativa. Os atalhos e o índice não incluem o conteúdo das respostas. A entrada rápida de exames continua independente.
+- A equivalência visual e documental completa e a validação em impressora continuam em aberto. Manter a identificação de homologação e somente dados fictícios.

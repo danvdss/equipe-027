@@ -1,3 +1,4 @@
+import { SectionNav } from './SectionNav'
 import Anamnesis from './Anamnesis'
 import { instruments as catalog } from '../domain/instruments'
 import { instrumentStatus } from '../domain/otRules'
@@ -313,36 +314,7 @@ function Encounter({
             }}
           />
         )}
-        <div className="specialty-jump">
-          <label>
-            Ir à seção
-            <select
-              value=""
-              onChange={(e) => {
-                const panel = e.target
-                  .closest('.qe-stack')
-                  ?.querySelector<HTMLDetailsElement>('[data-ot-panel="' + e.target.value + '"]')
-                if (!panel) return
-                panel.open = true
-                panel.querySelector('summary')?.focus()
-                panel.scrollIntoView({ block: 'start' })
-              }}
-            >
-              <option value="">Escolher seção</option>
-              {sections.map(({ title }, i) =>
-                i === 0 || absent === (i === 1) ? (
-                  <option key={i} value={i}>
-                    {title}
-                  </option>
-                ) : null,
-              )}
-              {!absent && <option value="observations">Sinais antes e depois</option>}
-            </select>
-          </label>
-          <button type="button" onClick={() => editor.current?.focus()}>
-            Ir à revisão
-          </button>
-        </div>
+        <SectionNav kind="ot" editor={editor} />
         {sections.map(({ title, fields }, i) => {
           if (i !== 0 && absent !== (i === 1)) return null
           const keys = new Set(fields.map((f) => f.key))
@@ -359,6 +331,7 @@ function Encounter({
             <details
               className="qe-card specialty-panel"
               key={title}
+              data-sheet={title}
               data-ot-panel={i}
               open={
                 i <= 2 ||
@@ -405,7 +378,11 @@ function Encounter({
           )
         })}
         {!absent && (
-          <details className="qe-card specialty-panel" data-ot-panel="observations">
+          <details
+            className="qe-card specialty-panel"
+            data-sheet="Sinais antes e depois"
+            data-ot-panel="observations"
+          >
             <SectionTitle
               title="Sinais antes e depois"
               count={observations.filter((f) => String(data[f.key] ?? '').trim()).length}

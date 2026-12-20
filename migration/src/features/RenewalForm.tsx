@@ -1,3 +1,4 @@
+import { SectionNav, FormSection } from './SectionNav'
 import { renewalDraft } from '../domain/liveDraft'
 import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
@@ -56,9 +57,12 @@ export default function RenewalForm({ path, onDraft }: Props) {
   const id = useId()
   useEffect(() => onDraft(path, draft), [draft, onDraft, path])
   function focus(group: Group, index: number) {
-    requestAnimationFrame(() =>
-      document.getElementById(id + group + '_' + (index + 1) + '_name')?.focus(),
-    )
+    requestAnimationFrame(() => {
+      const input = document.getElementById(id + group + '_' + (index + 1) + '_name')
+      const parent = input?.closest('details')
+      if (parent) parent.open = true
+      input?.focus()
+    })
   }
   function control(
     name: string,
@@ -116,8 +120,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
     const other = requested ? 'muc' : 'req'
     const rows = data[group]
     return (
-      <section className="qe-card">
-        <h2>{requested ? 'Medicamentos solicitados' : 'MUC · Medicamentos em uso'}</h2>
+      <FormSection title={requested ? 'Medicamentos solicitados' : 'MUC · Medicamentos em uso'}>
         <p className="qe-caption">
           {requested
             ? 'Registre o pedido e o resultado de cada item separadamente.'
@@ -224,7 +227,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
         >
           {requested ? 'Adicionar solicitação' : 'Adicionar medicamento em uso'}
         </button>
-      </section>
+      </FormSection>
     )
   }
   return (
@@ -247,11 +250,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
         Rascunho temporário. A ficha registra a decisão informada e não emite receita. Sair ou
         recarregar apaga os dados.
       </p>
-      <div className="clinical-jump">
-        <button type="button" onClick={() => editor.current?.focus()}>
-          Ir à revisão
-        </button>
-      </div>
+
       <p className="sr-only" role="status">
         {notice}
       </p>
@@ -270,6 +269,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
           pending={Object.keys(errors).length > 0}
         />
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>
+          <SectionNav kind="renewal" editor={editor} />
           <Anamnesis
             kind={'renewal'}
             values={anamnesis}
@@ -283,8 +283,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
           />
           {medications('req')}
           {medications('muc')}
-          <section className="qe-card">
-            <h2>Avaliação e decisão médica</h2>
+          <FormSection title="Avaliação e decisão médica">
             <div className="qe-pair">
               {field('medicalRequested', 'Avaliação médica solicitada', ['Sim', 'Não'])}
               {field('medicalDone', 'Avaliação médica realizada', ['Sim', 'Não'])}
@@ -323,9 +322,8 @@ export default function RenewalForm({ path, onDraft }: Props) {
             {field('renewPhysician', 'Médico responsável / registro')}
             {field('prescriptionDate', 'Data da prescrição renovada', 'date')}
             {field('renewAssessment', 'Registro da avaliação / conduta médica', 'area')}
-          </section>
-          <section className="qe-card">
-            <h2>Informações do atendimento</h2>
+          </FormSection>
+          <FormSection title="Informações do atendimento">
             {field('recordDate', 'Data do atendimento', 'date')}
             {field('recordSetting', 'Local', [
               'Na unidade',
@@ -344,9 +342,8 @@ export default function RenewalForm({ path, onDraft }: Props) {
               'Receita e relato conferidos',
             ])}
             {field('renewOther', 'Outras informações relevantes', 'area')}
-          </section>
-          <section className="qe-card">
-            <h2>Orientações e retorno</h2>
+          </FormSection>
+          <FormSection title="Orientações e retorno">
             <div className="clinical-options">
               {guides.map((v) => (
                 <button
@@ -373,7 +370,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
             {field('followStatus', 'Retorno', ['Orientado', 'Agendado'])}
             {field('followDate', 'Data do retorno', 'date')}
             {field('followDetails', 'Finalidade / horário / local')}
-          </section>
+          </FormSection>
         </form>
         <ClinicalReview
           name="Renovação"

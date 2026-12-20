@@ -58,14 +58,6 @@
   }
 }
 
-.clinical-jump {
-  margin-top: 1rem;
-}
-@container (min-width:52rem) {
-  .clinical-jump {
-    display: none;
-  }
-}
 .clinical-review [role='alert'] button {
   display: block;
   text-align: left;

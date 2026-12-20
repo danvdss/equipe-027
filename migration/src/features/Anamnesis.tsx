@@ -66,7 +66,7 @@ export default function Anamnesis({ kind, values, update, text, manual, insert }
   }
   const current = manual?.value ?? text
   return (
-    <details className="qe-card anamnesis">
+    <details className="qe-card anamnesis" data-sheet="Anamnese estruturada">
       <summary>Anamnese estruturada</summary>
       <p>
         Registre apenas o que foi informado. Use o botão ao final para inserir o texto na evolução.

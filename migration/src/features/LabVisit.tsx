@@ -1,3 +1,4 @@
+import { SectionNav } from './SectionNav'
 import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
 import { useEffect, useRef, useState } from 'react'
@@ -30,7 +31,11 @@ export function VisitFields({
         <>
           <label>
             Local do atendimento
-            <select value={v.location} onChange={(e) => change({ ...v, location: e.target.value })}>
+            <select
+              name="v_location"
+              value={v.location}
+              onChange={(e) => change({ ...v, location: e.target.value })}
+            >
               <option value="">Não informado</option>
               {Object.keys(locations).map((l) => (
                 <option key={l}>{l}</option>
@@ -39,7 +44,11 @@ export function VisitFields({
           </label>
           <label>
             Motivo do atendimento
-            <select value={v.reason} onChange={(e) => change({ ...v, reason: e.target.value })}>
+            <select
+              name="v_reason"
+              value={v.reason}
+              onChange={(e) => change({ ...v, reason: e.target.value })}
+            >
               <option value="">Não informado</option>
               <option>Rotina</option>
               <option>Outro motivo</option>
@@ -50,6 +59,7 @@ export function VisitFields({
               Descreva o motivo
               <input
                 autoComplete="off"
+                name="v_other"
                 value={v.other}
                 onChange={(e) => change({ ...v, other: e.target.value })}
               />
@@ -59,7 +69,11 @@ export function VisitFields({
       )}
       <label>
         Solicitação de avaliação médica
-        <select value={v.referral} onChange={(e) => change({ ...v, referral: e.target.value })}>
+        <select
+          name="v_referral"
+          value={v.referral}
+          onChange={(e) => change({ ...v, referral: e.target.value })}
+        >
           <option value="">Não informado</option>
           <option>Solicitada</option>
           <option>Não solicitada</option>
@@ -71,6 +85,7 @@ export function VisitFields({
           <label key={g} className="qe-confirm">
             <input
               type="checkbox"
+              name="labGuide"
               checked={v.guides.includes(g)}
               onChange={(e) =>
                 change({
@@ -88,6 +103,7 @@ export function VisitFields({
         <textarea
           rows={2}
           autoComplete="off"
+          name="v_conduct"
           value={v.conduct}
           onChange={(e) => change({ ...v, conduct: e.target.value })}
         />
@@ -135,11 +151,13 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
     >
       <LiveStrip editor={editor} text={text} manual={!!manual} pending={false} />
       <div className="qe-stack">
-        <section className="qe-card">
+        <SectionNav kind="request" editor={editor} />
+        <section className="qe-card" data-sheet="Pedido de exames">
           <h2>Pedido de exames</h2>
           <label className="qe-confirm">
             <input
               type="checkbox"
+              name="requestConfirmed"
               checked={form.confirmed}
               onChange={(e) => set({ ...form, confirmed: e.target.checked })}
             />
@@ -190,6 +208,7 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
             <textarea
               autoComplete="off"
               rows={3}
+              name="form_mentioned"
               value={form.mentioned}
               onChange={(e) => set({ ...form, mentioned: e.target.value })}
             />
@@ -199,12 +218,13 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
             <textarea
               autoComplete="off"
               rows={3}
+              name="form_ordered"
               value={form.ordered}
               onChange={(e) => set({ ...form, ordered: e.target.value })}
             />
           </label>
         </section>
-        <section className="qe-card">
+        <section className="qe-card" data-sheet="Contexto e condutas">
           <h2>Contexto e condutas</h2>
           <VisitFields
             mode="request"

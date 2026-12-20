@@ -1,3 +1,4 @@
+import { SectionNav, FormSection } from './SectionNav'
 import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
@@ -157,11 +158,7 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
         Rascunho temporário deste módulo. Sair ou recarregar apaga os dados. Ctrl + Enter abre a
         revisão.
       </p>
-      <div className="clinical-jump">
-        <button type="button" onClick={() => editor.current?.focus()}>
-          Ir à revisão
-        </button>
-      </div>
+
       <div className="qe-grid">
         <LiveStrip
           editor={editor}
@@ -170,6 +167,7 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
           pending={Object.keys(errors).length > 0}
         />
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>
+          <SectionNav kind={kind} editor={editor} />
           <Anamnesis
             kind={kind}
             values={anamnesis}
@@ -181,8 +179,7 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
               editor.current?.focus()
             }}
           />
-          <section className="qe-card">
-            <h2>Atendimento</h2>
+          <FormSection title="Atendimento">
             <div className="qe-pair">
               {field('recordDate', 'Data do atendimento', 'date')}
               {field('encounterSetting', 'Local')}
@@ -198,68 +195,66 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
                 {errors.state && <p role="alert">{errors.state}</p>}
               </>
             )}
-          </section>
-          <section className="qe-card">
-            <h2>{general ? 'Sinais vitais' : 'Avaliação rápida'}</h2>
+          </FormSection>
+          <FormSection title={general ? 'Sinais vitais' : 'Avaliação rápida'}>
             <div className="clinical-measures">
               {measureKeys(kind).map((k) => (
                 <div key={k}>{field(k, measures[k])}</div>
               ))}
             </div>
-            {general ? (
-              <>
-                <h3>Avaliação</h3>
-                {chips('evaluation')}
-                {field('observations', 'Observações adicionais', 'area')}
-                <details>
-                  <summary>Preencher com roteiro</summary>
-                  <div className="qe-stack">
-                    <p className="qe-caption">
-                      O roteiro só entra na evolução ao acrescentar os dados às observações.
-                    </p>
-                    <label>
-                      Achado registrado
-                      <input value={finding} onChange={(e) => setFinding(e.target.value)} />
-                    </label>
-                    <label>
-                      Fonte ou contexto
-                      <input value={context} onChange={(e) => setContext(e.target.value)} />
-                    </label>
-                    <button
-                      type="button"
-                      disabled={!finding.trim() && !context.trim()}
-                      onClick={() => {
-                        const addition = [
-                          finding.trim() && sentence('Achado: ' + finding.trim()),
-                          context.trim() && sentence('Fonte / contexto: ' + context.trim()),
-                        ]
-                          .filter(Boolean)
-                          .join(' ')
-                        setValue(
-                          'observations',
-                          [data.observations, addition].filter(Boolean).join('\n'),
-                          { shouldDirty: true },
-                        )
-                        setFinding('')
-                        setContext('')
-                      }}
-                    >
-                      Acrescentar às observações
-                    </button>
-                  </div>
-                </details>
-              </>
-            ) : (
+            {!general && (
               <>
                 {field('adherence', 'Adesão ao tratamento')}
                 {field('adherenceBarriers', 'Barreiras à adesão relatadas')}
               </>
             )}
-          </section>
+          </FormSection>
+          {general && (
+            <FormSection title="Avaliação">
+              {chips('evaluation')}
+              {field('observations', 'Observações adicionais', 'area')}
+              <details>
+                <summary>Preencher com roteiro</summary>
+                <div className="qe-stack">
+                  <p className="qe-caption">
+                    O roteiro só entra na evolução ao acrescentar os dados às observações.
+                  </p>
+                  <label>
+                    Achado registrado
+                    <input value={finding} onChange={(e) => setFinding(e.target.value)} />
+                  </label>
+                  <label>
+                    Fonte ou contexto
+                    <input value={context} onChange={(e) => setContext(e.target.value)} />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={!finding.trim() && !context.trim()}
+                    onClick={() => {
+                      const addition = [
+                        finding.trim() && sentence('Achado: ' + finding.trim()),
+                        context.trim() && sentence('Fonte / contexto: ' + context.trim()),
+                      ]
+                        .filter(Boolean)
+                        .join(' ')
+                      setValue(
+                        'observations',
+                        [data.observations, addition].filter(Boolean).join('\n'),
+                        { shouldDirty: true },
+                      )
+                      setFinding('')
+                      setContext('')
+                    }}
+                  >
+                    Acrescentar às observações
+                  </button>
+                </div>
+              </details>
+            </FormSection>
+          )}
           {general ? (
             generalActionGroups.map(([title, options], i) => (
-              <section key={title} className="qe-card">
-                <h2>{title}</h2>
+              <FormSection key={title} title={title}>
                 {chips('actions', options)}
                 {i === 0 && data.actions.includes('Medicação administrada') && (
                   <>
@@ -272,32 +267,23 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
                     {field('adminNotes', 'Observações da administração')}
                   </>
                 )}
-              </section>
+              </FormSection>
             ))
           ) : (
             <>
-              <section className="qe-card">
-                <h2>Ações e avaliação no acompanhamento</h2>
+              <FormSection title="Ações e avaliação no acompanhamento">
                 {chips('actions')}
-              </section>
-              <section className="qe-card">
-                <h2>Orientações realizadas</h2>
-                {chips('guides')}
-              </section>
-              <section className="qe-card">
-                <h2>Exames solicitados</h2>
+              </FormSection>
+              <FormSection title="Orientações realizadas">{chips('guides')}</FormSection>
+              <FormSection title="Exames solicitados">
                 {chips('examFlag')}
                 {chips('exams')}
                 {field('otherExams', 'Outros exames solicitados')}
-              </section>
-              <section className="qe-card">
-                <h2>Retorno</h2>
-                {chips('returns')}
-              </section>
+              </FormSection>
+              <FormSection title="Retorno">{chips('returns')}</FormSection>
             </>
           )}
-          <section className="qe-card">
-            <h2>Avaliação médica, renovação e encaminhamento</h2>
+          <FormSection title="Avaliação médica, renovação e encaminhamento">
             <div className="qe-pair">
               {field('medicalRequested', 'Avaliação médica solicitada')}
               {field('medicalDone', 'Avaliação médica realizada')}
@@ -307,9 +293,8 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
               field('renewedDetails', 'Medicamentos renovados / orientação médica', 'area')}
             {field('referralStatus', 'Situação do encaminhamento')}
             {field('referralDetails', 'Detalhes do encaminhamento')}
-          </section>
-          <section className="qe-card">
-            <h2>Seguimento</h2>
+          </FormSection>
+          <FormSection title="Seguimento">
             <div className="qe-pair">
               {field('followStatus', 'Situação do retorno')}
               {field('followDate', 'Data do retorno', 'date')}
@@ -317,7 +302,7 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
             {field('followDetails', 'Detalhes do seguimento')}
             {field('carePlan', 'Plano pactuado', 'area')}
             {field('otherActions', 'Outras condutas', 'area')}
-          </section>
+          </FormSection>
         </form>
         <ClinicalReview
           conflicts={conflicts}
