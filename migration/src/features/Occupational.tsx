@@ -1,3 +1,4 @@
+import Anamnesis from './Anamnesis'
 import { instruments as catalog } from '../domain/instruments'
 import { instrumentStatus } from '../domain/otRules'
 import { focusError } from './LiveIssues'
@@ -72,6 +73,7 @@ function Encounter({
   choose?: (mode: string) => void
   report: (dirty: boolean) => void
 }) {
+  const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
   const [data, set] = useState<Values>({})
   const [tasks, setTasks] = useState([1])
   const [tests, setTests] = useState<Rows[]>([])
@@ -85,6 +87,7 @@ function Encounter({
   const { text, errors, warnings, conflicts } = reviewOT(values)
   const draft =
     aid.dirty ||
+    Object.values(anamnesis).some(Boolean) ||
     !!(manual || tests.length || tasks.length > 1 || Object.values(data).some((v) => v.length))
   useEffect(() => report(draft), [draft, report])
   function field(f: Field) {
@@ -297,6 +300,19 @@ function Encounter({
         pending={Object.keys(errors).length > 0}
       />
       <div className="qe-stack">
+        {!absent && (
+          <Anamnesis
+            kind="ot"
+            values={anamnesis}
+            update={setAnamnesis}
+            text={text}
+            manual={manual}
+            insert={(value) => {
+              edits.edit(value)
+              editor.current?.focus()
+            }}
+          />
+        )}
         <div className="specialty-jump">
           <label>
             Ir à seção
@@ -331,7 +347,9 @@ function Encounter({
           if (i !== 0 && absent !== (i === 1)) return null
           const keys = new Set(fields.map((f) => f.key))
           const count = Object.entries(values).reduce((n, [key, v]) => {
-            const original = key.replace(/^(otTask|otTest)_\d+_/, '$1_1_').replace(/_r\d+_/, '_r1_')
+            const original = key
+              .replace(/^(c:)?(otTask|otTest)_\d+_/, '$1$2_1_')
+              .replace(/_r\d+_/, '_r1_')
             return active(key, values) && keys.has(original)
               ? n + (Array.isArray(v) ? v.length : Number(!!v.trim()))
               : n
@@ -388,7 +406,10 @@ function Encounter({
         })}
         {!absent && (
           <details className="qe-card specialty-panel" data-ot-panel="observations">
-            <SectionTitle title="Sinais antes e depois" />
+            <SectionTitle
+              title="Sinais antes e depois"
+              count={observations.filter((f) => String(data[f.key] ?? '').trim()).length}
+            />
             <div className="qe-stack">{observations.map(field)}</div>
           </details>
         )}
@@ -448,6 +469,7 @@ function Encounter({
           edits={edits}
           snapshot={() => () => {
             aid.restore()
+            setAnamnesis(anamnesis)
             choose?.(mode)
             set(data)
             setTasks(tasks)
@@ -455,6 +477,7 @@ function Encounter({
           }}
           clear={() => {
             aid.clear()
+            setAnamnesis({})
             choose?.('')
             set({})
             setTasks([1])

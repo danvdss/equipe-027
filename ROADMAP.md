@@ -852,3 +852,5 @@ Em cada etapa, comparar a interface em execução com os complementos carregados
 - TO recupera o catálogo de instrumentos e referências, contagens, abertura do perfil, revisão do seguimento e acesso aos campos pendentes. O motor de pontuação só foi testado com itens fictícios. Nenhum questionário restrito foi incorporado.
 - Especialidades recuperam a navegação dos avisos e o resumo da solicitação do implante.
 - Permanecem em homologação a impressão em papel, a equivalência das narrativas e dos fluxos por especialidade e a revisão profissional. Comparar também o comportamento das fichas privadas do Projeto-TO. Usar apenas dados fictícios.
+
+- Na sessão de TO, a anamnese estruturada é opcional. Os campos entram no editor apenas por ação do usuário, acompanham a recuperação da sessão e ficam separados do registro de ausência. O contador inclui também ajudas nas tarefas adicionais e sinais antes e depois.
