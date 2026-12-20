@@ -178,3 +178,58 @@
     transition: border-color var(--response);
   }
 }
+
+.qe .field-finder li button {
+  min-height: 3.5rem;
+  gap: 0.65rem;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.qe .field-finder li button > span {
+  margin-inline-end: auto;
+  min-width: 0;
+}
+.field-finder kbd {
+  display: none;
+}
+.qe .field-finder :is(li button:focus-visible, li button:hover),
+.qe .field-finder:has(input:focus) li:first-child button {
+  background: var(--ui-action);
+  box-shadow: inset 3px 0 var(--ui-brand);
+}
+@media (hover: hover) and (min-width: 600px) {
+  .field-finder:has(input:focus) li:first-child kbd {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.42rem;
+    border: 1px solid var(--ui-line);
+    border-radius: 6px;
+    color: var(--ui-text);
+    background: var(--ui-card);
+    font: inherit;
+    font-size: 0.8rem;
+  }
+  .field-finder:has(input:focus) li:first-child button > svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .field-finder li button > svg {
+    transition: transform var(--response);
+  }
+  .field-finder li button:is(:focus-visible, :hover) > svg {
+    transform: translateX(3px);
+  }
+  .qe .field-finder li button {
+    transition:
+      background-color var(--response),
+      box-shadow var(--response);
+  }
+  .qe .specialty-panel:focus-within > summary > svg:first-child {
+    transform: scale(1.08);
+  }
+  .qe .specialty-panel > summary > svg:first-child {
+    transition: transform var(--response);
+  }
+}

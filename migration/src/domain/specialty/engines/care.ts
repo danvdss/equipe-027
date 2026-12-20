@@ -1,4 +1,6 @@
-import { sentence } from './format.js'
+import { scalar, selections } from './values'
+import type { Values as Data } from '../index'
+import { sentence } from './format'
 
 const numeric = [
   'fc',
@@ -19,23 +21,23 @@ const numeric = [
   'painScore',
 ]
 
-const value = (d, k) => String(d[k] ?? '').trim()
+const value = (d: Data, k: string) => String(d[k] ?? '').trim()
 
-function normalize(raw) {
-  const d = {}
+function normalize(raw: Data) {
+  const d: Data = {}
   for (const [k, v] of Object.entries(raw))
     d[k] = Array.isArray(v) ? [...new Set(v)] : typeof v === 'string' ? v.trim() : v
   for (const k of ['pa', 'pnPa']) if (d[k]) d[k] = String(d[k]).replace(/\s+/g, '')
   return d
 }
 
-function error(key, message) {
+function error(key: string, message: string) {
   const e = new Error(message)
-  e.field = key
+  Object.assign(e, { field: key })
   throw e
 }
 
-function date(key, v) {
+function date(key: string, v: string) {
   const n = Date.parse(v + 'T00:00:00Z')
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(v) ||
@@ -45,20 +47,21 @@ function date(key, v) {
     error(key, 'Confira a data informada.')
 }
 
-function validate(d, p) {
+function validate(d: Data, p: string) {
   for (const [k, v] of Object.entries(d))
-    if (v && (/Date$/.test(k) || ['date', 'dum', 'expiry', 'rxDate'].includes(k))) date(k, v)
+    if (v && (/Date$/.test(k) || ['date', 'dum', 'expiry', 'rxDate'].includes(k)))
+      date(k, String(v))
   for (const k of numeric)
     if (value(d, k)) {
-      if (!/^\d+(?:[.,]\d+)?$/.test(d[k]))
+      if (!/^\d+(?:[.,]\d+)?$/.test(scalar(d, k)))
         error(k, 'Informe um número válido, com ponto ou vírgula decimal.')
-      const n = Number(d[k].replace(',', '.'))
+      const n = Number(scalar(d, k).replace(',', '.'))
       if (['spo', 'a1c'].includes(k) && n > 100) error(k, 'O percentual deve ficar entre 0 e 100.')
       if (['pain', 'painScore'].includes(k) && n > 10)
         error(k, 'A intensidade de dor deve ficar entre 0 e 10.')
     }
   for (const k of ['pa', 'pnPa'])
-    if (value(d, k) && !/^\d{1,3}\/\d{1,3}$/.test(d[k]))
+    if (value(d, k) && !/^\d{1,3}\/\d{1,3}$/.test(scalar(d, k)))
       error(k, 'Informe a pressão no formato 120/80, em mmHg.')
   if (d.returnStatus === 'scheduled' && !value(d, 'returnDate'))
     error('returnDate', 'Informe a data da consulta agendada ou selecione agendamento orientado.')
@@ -68,7 +71,7 @@ function validate(d, p) {
     p === 'diu' &&
     d.mode === 'Inserção' &&
     d.outcome === 'Inserção concluída' &&
-    ['Inserção adiada', 'Paciente optou por não prosseguir'].includes(d.plan)
+    ['Inserção adiada', 'Paciente optou por não prosseguir'].includes(scalar(d, 'plan'))
   )
     error(
       'plan',
@@ -83,9 +86,11 @@ function validate(d, p) {
   if (
     d.referralStatus &&
     d.referralStatus !== 'Realizado' &&
-    [...(d['c:actions'] || []), ...(d['c:returns'] || []), ...(d['c:pnProcedures'] || [])].includes(
-      'Encaminhamento realizado',
-    )
+    [
+      ...selections(d, 'actions'),
+      ...selections(d, 'returns'),
+      ...selections(d, 'pnProcedures'),
+    ].includes('Encaminhamento realizado')
   )
     error('referralStatus', 'Confira as situações incompatíveis do encaminhamento.')
   if (d.adminDrug && !d.adminDose) error('adminDose', 'Registre a dose da medicação administrada.')
@@ -99,8 +104,8 @@ function validate(d, p) {
   return d
 }
 
-function warnings(d, p) {
-  const a = []
+function warnings(d: Data, p: string) {
+  const a: { key: string; text: string }[] = []
   if (p === 'diu' && d.mode === 'Inserção' && d.outcome === 'Inserção concluída')
     for (const [k, l] of [
       ['deviceType', 'tipo de DIU'],
@@ -117,7 +122,9 @@ function warnings(d, p) {
   if (
     p === 'diu' &&
     d.outcome === 'Inserção concluída' &&
-    ['Gestação confirmada', 'Não foi possível afastar gestação'].includes(d.pregnancyAssessment)
+    ['Gestação confirmada', 'Não foi possível afastar gestação'].includes(
+      scalar(d, 'pregnancyAssessment'),
+    )
   )
     a.push({
       key: 'pregnancyAssessment',
@@ -145,7 +152,7 @@ function warnings(d, p) {
   return a
 }
 
-function conductBlocks(groups) {
+function conductBlocks(groups: Record<string, string[]>) {
   const titles = {
     procedureStatus: 'Situação do procedimento',
     performed: 'Procedimentos e ações realizados',
@@ -163,7 +170,7 @@ function conductBlocks(groups) {
   })
 }
 
-function renewalParts(d, names = []) {
+function renewalParts(d: Data, names: string[] = []) {
   const requests = [],
     medical = []
   if (d.medicalRequested === 'Sim') requests.push('Solicitada avaliação médica')
@@ -191,10 +198,10 @@ function renewalParts(d, names = []) {
   return { requests, medical }
 }
 
-function referralText(d, performed = false) {
-  const status = d.referralStatus
+function referralText(d: Data, performed = false) {
+  const status = scalar(d, 'referralStatus')
   const detail = value(d, 'referralDetails')
-  const labels = {
+  const labels: Record<string, string> = {
     Realizado: 'Encaminhamento realizado',
     Solicitado: 'Encaminhamento solicitado',
     Planejado: 'Encaminhamento planejado',
@@ -208,7 +215,7 @@ function referralText(d, performed = false) {
   return status || performed || detail ? label + (detail ? ': ' + detail : '') : ''
 }
 
-function locationOpening(d, subject = 'Paciente') {
+function locationOpening(d: Data, subject = 'Paciente') {
   switch (d.recordSetting) {
     case 'Na unidade':
       return subject + ' comparece à unidade'
@@ -221,7 +228,7 @@ function locationOpening(d, subject = 'Paciente') {
   }
 }
 
-function decorate(text, d, p) {
+function decorate(text: string, d: Data, p: string) {
   if (p === 'lab') return text
   // Legacy opening only: never rewrite a location inside the user-entered narrative.
   const result = ['renewal', 'diu', 'implante'].includes(p)
@@ -231,14 +238,16 @@ function decorate(text, d, p) {
     : text
   const start = []
   if (d.recordDate)
-    start.push('Atendimento em ' + d.recordDate.split('-').reverse().join('/') + '.')
+    start.push('Atendimento em ' + scalar(d, 'recordDate').split('-').reverse().join('/') + '.')
 
   const tail = []
   if (d.followStatus)
     tail.push(
       'Retorno ' +
-        d.followStatus.toLowerCase() +
-        (d.followDate ? ' para ' + d.followDate.split('-').reverse().join('/') : '') +
+        scalar(d, 'followStatus').toLowerCase() +
+        (scalar(d, 'followDate')
+          ? ' para ' + scalar(d, 'followDate').split('-').reverse().join('/')
+          : '') +
         (d.followDetails ? ': ' + d.followDetails : '') +
         '.',
     )

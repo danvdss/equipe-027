@@ -1,21 +1,31 @@
-import { Care } from './care.js'
-import { Narrative } from './narrative.js'
-const val = (d, k) => String(d[k] ?? '').trim()
+import { scalar, selections } from './values'
+import type { Values as Data } from '../index'
+import { Care } from './care'
+import { Narrative } from './narrative'
+const val = (d: Data, k: string) => String(d[k] ?? '').trim()
 const yn = ['Sim', 'Não', 'Não sabe informar']
-const procedure = (d) => d.mode === 'Inserção'
-const attempted = (d) =>
-  procedure(d) && ['Inserção concluída', 'Tentativa interrompida'].includes(d.outcome)
-const completed = (d) => procedure(d) && d.outcome === 'Inserção concluída'
-const f = (key, label, type = 'text', options = [], when = null) => ({
+const procedure = (d: Data) => d.mode === 'Inserção'
+const attempted = (d: Data) =>
+  procedure(d) && ['Inserção concluída', 'Tentativa interrompida'].includes(scalar(d, 'outcome'))
+const completed = (d: Data) => procedure(d) && d.outcome === 'Inserção concluída'
+type Predicate = (data: Data) => boolean
+type DiuField = ReturnType<typeof f>
+const f = (
+  key: string,
+  label: string,
+  type = 'text',
+  options: string[] = [],
+  when: Predicate | null = null,
+) => ({
   key,
   label,
   type,
   options,
   when,
 })
-const sel = (k, l, o, w) => f(k, l, 'select', o, w)
-const area = (k, l, w) => f(k, l, 'textarea', [], w)
-const groups = [
+const sel = (k: string, l: string, o: string[], w?: Predicate) => f(k, l, 'select', o, w)
+const area = (k: string, l: string, w?: Predicate) => f(k, l, 'textarea', [], w)
+const groups: [string, DiuField[], Predicate?][] = [
   [
     'Atendimento',
     [
@@ -56,7 +66,7 @@ const groups = [
       sel('delivery', 'Vias de parto', ['Vaginal', 'Cesárea', 'Vaginal e cesárea']),
       sel('recentEvent', 'Parto / abortamento recente', ['Não', 'Pós-parto', 'Pós-abortamento']),
       f('eventDate', 'Data do parto / abortamento', 'date', [], (d) =>
-        ['Pós-parto', 'Pós-abortamento'].includes(d.recentEvent),
+        ['Pós-parto', 'Pós-abortamento'].includes(scalar(d, 'recentEvent')),
       ),
       sel('breastfeeding', 'Amamentação', [
         'Não',
@@ -101,10 +111,10 @@ const groups = [
         'Inconclusivo',
       ]),
       f('testDate', 'Data do teste de gravidez', 'date', [], (d) =>
-        ['Negativo', 'Positivo', 'Inconclusivo'].includes(d.pregnancyTest),
+        ['Negativo', 'Positivo', 'Inconclusivo'].includes(scalar(d, 'pregnancyTest')),
       ),
       f('testType', 'Tipo de teste / valor conforme laudo', 'text', [], (d) =>
-        ['Negativo', 'Positivo', 'Inconclusivo'].includes(d.pregnancyTest),
+        ['Negativo', 'Positivo', 'Inconclusivo'].includes(scalar(d, 'pregnancyTest')),
       ),
     ],
   ],
@@ -246,7 +256,9 @@ const groups = [
       area(
         'notCompletedReason',
         'Motivo da interrupção / não realização',
-        (d) => procedure(d) && ['Tentativa interrompida', 'Não realizada'].includes(d.outcome),
+        (d) =>
+          procedure(d) &&
+          ['Tentativa interrompida', 'Não realizada'].includes(scalar(d, 'outcome')),
       ),
       sel(
         'removal',
@@ -314,7 +326,7 @@ const groups = [
     ],
   ],
 ]
-const guides = {
+const guides: Record<string, string> = {
   requestFlow: 'como acompanhar a solicitação de inserção',
   afterInsertion: 'seguimento após a inserção realizada',
   interrupted: 'próximos passos após a tentativa interrompida',
@@ -329,26 +341,26 @@ const guides = {
   removal: 'possibilidade de retirada a pedido e retorno da fertilidade',
   followup: 'acompanhamento e retorno conforme orientação do serviço',
 }
-function guideActive(key, d) {
+function guideActive(key: string, d: Data) {
   if (key === 'requestFlow') return d.mode === 'Avaliação/solicitação'
   if (key === 'afterInsertion') return completed(d)
   if (key === 'interrupted') return procedure(d) && d.outcome === 'Tentativa interrompida'
   return true
 }
 const fields = groups.flatMap((g) => g[1])
-const active = (field, d) => !field.when || field.when(d)
-function clean(raw) {
+const active = (field: DiuField, d: Data) => !field.when || field.when(d)
+function clean(raw: Data) {
   const d = { ...raw }
   for (const field of fields) if (!active(field, raw)) delete d[field.key]
   return d
 }
-function validate(raw) {
+function validate(raw: Data) {
   const d = clean(raw)
-  if (!['Avaliação/solicitação', 'Inserção'].includes(d.mode))
+  if (!['Avaliação/solicitação', 'Inserção'].includes(scalar(d, 'mode')))
     throw Error('Selecione avaliação/solicitação ou inserção.')
   if (
     !fields.some((x) => x.key !== 'mode' && active(x, d) && val(d, x.key)) &&
-    !(d['c:diuGuides'] || []).some((key) => guides[key] && guideActive(key, d))
+    !selections(d, 'diuGuides').some((key) => guides[key] && guideActive(key, d))
   )
     throw Error('Preencha ao menos uma informação do atendimento.')
   for (const x of fields) {
@@ -405,10 +417,10 @@ function validate(raw) {
   if (
     completed(d) &&
     (d.consent === 'Paciente não consentiu' ||
-      ['Prefere outro método', 'Não deseja prosseguir'].includes(d.choice))
+      ['Prefere outro método', 'Não deseja prosseguir'].includes(scalar(d, 'choice')))
   )
     throw Error('Revise a inserção concluída e a decisão / consentimento registrados.')
-  if (procedure(d) && ['Avaliação', 'Solicitação'].includes(d.reason))
+  if (procedure(d) && ['Avaliação', 'Solicitação'].includes(scalar(d, 'reason')))
     throw Error('Confira o motivo do atendimento no modo Inserção.')
   if (!procedure(d) && d.reason === 'Inserção')
     throw Error('Use o modo Inserção para registrar esse atendimento.')
@@ -416,17 +428,17 @@ function validate(raw) {
     throw Error('Descreva as intercorrências e as medidas adotadas.')
   return d
 }
-function compose(raw, partial = false) {
+function compose(raw: Data, partial = false) {
   const d = partial ? clean(raw) : validate(raw),
     paragraphs = []
-  const date = (v) => v.split('-').reverse().join('/')
-  const sentence = (s) => s.replace(/[.\s]+$/, '') + '.'
+  const date = (v: string) => v.split('-').reverse().join('/')
+  const sentence = (s: string) => s.replace(/[.\s]+$/, '') + '.'
   paragraphs.push(
     Care.locationOpening(d) +
       (d.recordSetting === 'Na unidade' ? ' para atendimento' : '') +
       ' relacionado ao dispositivo intrauterino (DIU).',
   )
-  const conduct = {
+  const conduct: Record<string, string[]> = {
     procedureStatus: [],
     performed: [],
     requests: [],
@@ -437,7 +449,7 @@ function compose(raw, partial = false) {
   }
   groups.forEach(([title, fs, when], i) => {
     if (when && !when(d)) return
-    let parts = []
+    const parts = []
     if (i === 1) {
       const gpa = ['g', 'p', 'a'].filter((k) => val(d, k)).map((k) => k.toUpperCase() + d[k])
       if (gpa.length) parts.push('Histórico obstétrico referido: ' + gpa.join(' '))
@@ -532,7 +544,7 @@ function compose(raw, partial = false) {
         label = 'Intensidade da dor'
         v += '/10'
       }
-      const narrative = {
+      const narrative: Record<string, Record<string, string>> = {
         choice: {
           'Deseja o DIU': 'Paciente manifesta desejo de utilizar DIU',
           'Deseja mais tempo para decidir': 'Paciente deseja mais tempo para decidir',
@@ -557,7 +569,7 @@ function compose(raw, partial = false) {
       parts.push(narrative[x.key]?.[v] || Narrative.field(x.key, label, v, d))
     }
     if (i === groups.length - 1) {
-      const gs = (d['c:diuGuides'] || [])
+      const gs = selections(d, 'diuGuides')
         .filter((k) => guides[k] && guideActive(k, d))
         .map((k) => guides[k])
       if (gs.length) conduct.guidance.push('Realizadas orientações sobre ' + gs.join('; '))
@@ -578,9 +590,9 @@ function compose(raw, partial = false) {
     conduct.followup.push(
       [
         d.contraceptiveReturnStatus
-          ? 'Retorno ' + d.contraceptiveReturnStatus.toLowerCase()
+          ? 'Retorno ' + scalar(d, 'contraceptiveReturnStatus').toLowerCase()
           : 'Retorno informado (situação não especificada)',
-        d.returnDate ? 'data: ' + date(d.returnDate) : '',
+        scalar(d, 'returnDate') ? 'data: ' + date(scalar(d, 'returnDate')) : '',
         val(d, 'returnPlace'),
       ]
         .filter(Boolean)
@@ -591,7 +603,7 @@ function compose(raw, partial = false) {
 }
 
 // Preparar os critérios uma vez evita buscas lineares repetidas a cada tecla.
-const visibility = new Map()
+const visibility = new Map<string, Predicate>()
 for (const [, fieldsInGroup, applies] of groups) {
   for (const field of fieldsInGroup) {
     visibility.set(field.key, (data) => (!applies || applies(data)) && active(field, data))
@@ -600,6 +612,6 @@ for (const [, fieldsInGroup, applies] of groups) {
 
 export const DIU = {
   compose,
-  visible: (key, data) => !visibility.has(key) || visibility.get(key)(data),
+  visible: (key: string, data: Data) => visibility.get(key)?.(data) ?? true,
   guideActive,
 }

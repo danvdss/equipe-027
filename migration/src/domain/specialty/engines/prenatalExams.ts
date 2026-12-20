@@ -1,6 +1,8 @@
-import { sentence } from './format.js'
+import { scalar } from './values'
+import type { Values as Data, Issue } from '../index'
+import { sentence } from './format'
 const reactive = ['Não reagente', 'Reagente', 'Indeterminado', 'Inválido']
-const catalog = {
+const catalog: Record<string, [string, [string, string, string[]?][]]> = {
   hemogram: [
     'Hemograma',
     [
@@ -162,20 +164,20 @@ const catalog = {
     ],
   ],
 }
-const value = (d, k) => String(d[k] ?? '').trim()
-function records(d) {
+const value = (d: Data, k: string) => String(d[k] ?? '').trim()
+function records(d: Data) {
   return [
     ...new Set(
       Object.keys(d)
         .map((k) => k.match(/^(pnLab_[123]_\d+)_/)?.[1])
-        .filter(Boolean),
+        .filter((k) => k !== undefined),
     ),
   ].sort((a, b) => +a.split('_')[1] - +b.split('_')[1] || +a.split('_')[2] - +b.split('_')[2])
 }
-function compose(d) {
-  const by = {}
+function compose(d: Data) {
+  const by: Record<string, string[]> = {}
   for (const p of records(d)) {
-    const c = catalog[d[p + '_kind']]
+    const c = catalog[scalar(d, p + '_kind')]
     if (!c) continue
     const status = value(d, p + '_status'),
       date = value(d, p + '_date'),
@@ -201,16 +203,20 @@ function compose(d) {
     .map(([t, rows]) => `Exames do ${t}º trimestre: ` + rows.map(sentence).join(' '))
     .join('\n\n')
 }
-function issues(d) {
-  const out = []
-  const add = (message, keys) =>
+function issues(d: Data) {
+  const out: Issue[] = []
+  const add = (message: string, keys: string[]) =>
     out.push({ message, keys, values: keys.map((k) => value(d, k)).filter(Boolean) })
   for (const p of records(d)) {
-    const kind = d[p + '_kind'],
+    const kind = scalar(d, p + '_kind'),
       c = catalog[kind]
     if (!c) continue
     const trimester = p.split('_')[1],
-      index = { hbv: 4, hcv: 5, htlv: 6 }[kind],
+      index = new Map([
+        ['hbv', 4],
+        ['hcv', 5],
+        ['htlv', 6],
+      ]).get(kind),
       protege = 'protege' + trimester
     if (
       index !== undefined &&
@@ -225,7 +231,7 @@ function issues(d) {
           ': mesmo resultado e data também registrados no Protege. Confira se é a mesma coleta antes de remover a repetição.',
         [p + '_result', protege + 'Result' + index],
       )
-    const k = (x) => p + '_' + x,
+    const k = (x: string) => p + '_' + x,
       results = c[1]
         .filter(
           ([key]) =>
@@ -235,7 +241,7 @@ function issues(d) {
     if (
       results.length &&
       ['Solicitado', 'Coletado / realizado, aguardando resultado', 'Não realizado'].includes(
-        d[k('status')],
+        scalar(d, k('status')),
       )
     )
       add(
@@ -249,7 +255,11 @@ function issues(d) {
       const s = value(d, k(key))
       if (!s) continue
       const dt = new Date(s + 'T12:00:00Z')
-      if (isNaN(dt) || dt.toISOString().slice(0, 10) !== s || +s.slice(0, 4) < 1900)
+      if (
+        Number.isNaN(dt.getTime()) ||
+        dt.toISOString().slice(0, 10) !== s ||
+        +s.slice(0, 4) < 1900
+      )
         add('Confira a data do exame.', [k(key)])
       else if (d.visitDate && s > d.visitDate)
         add('Exame ou laudo com data posterior à consulta. Confira o registro.', [
@@ -270,7 +280,11 @@ function issues(d) {
       ])
     if (kind === 'vdrl' && d[k('result')] === 'Não reagente' && value(d, k('titer')))
       add('VDRL não reagente com titulação registrada. Confira o laudo.', [k('result'), k('titer')])
-    if (kind === 'usg' && value(d, k('days')) && (!/^\d+$/.test(d[k('days')]) || +d[k('days')] > 6))
+    if (
+      kind === 'usg' &&
+      value(d, k('days')) &&
+      (!/^\d+$/.test(scalar(d, k('days'))) || +scalar(d, k('days')) > 6)
+    )
       add('Na idade gestacional da USG, informe dias entre 0 e 6.', [k('days')])
   }
   return out

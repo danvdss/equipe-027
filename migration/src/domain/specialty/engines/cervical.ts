@@ -1,10 +1,12 @@
-import { Care } from './care.js'
+import { scalar, selections } from './values'
+import type { Values as Data, Issue } from '../index'
+import { Care } from './care'
 
-import { Narrative } from './narrative.js'
+import { Narrative } from './narrative'
 
-import { parseRecordDate, sentence } from './format.js'
+import { parseRecordDate, sentence } from './format'
 
-const groups = [
+const groups: [string, [string, string, (string | string[])?][]][] = [
   [
     'Atendimento',
     [
@@ -168,14 +170,15 @@ const groups = [
   ],
 ]
 
-const val = (d, k) => String(d[k] ?? '').trim()
+const val = (d: Data, k: string) => String(d[k] ?? '').trim()
 
-const sampled = (d) => ['Realizada', 'Interrompida com amostra obtida'].includes(d.cxStatus)
+const sampled = (d: Data) =>
+  ['Realizada', 'Interrompida com amostra obtida'].includes(scalar(d, 'cxStatus'))
 
-function active(k, d) {
+function active(k: string, d: Data) {
   if (['cxEvent', 'cxEventDetails', 'cxAfter'].includes(k))
     return ['Realizada', 'Interrompida com amostra obtida', 'Interrompida sem amostra'].includes(
-      d.cxStatus,
+      scalar(d, 'cxStatus'),
     )
   if (k.startsWith('cxCyto')) return sampled(d) && d.cxType === 'Citopatológico do colo do útero'
   if (k === 'cxMethod') return sampled(d) && d.cxType === 'DNA-HPV oncogênico'
@@ -185,15 +188,15 @@ function active(k, d) {
   return true
 }
 
-function guideActive(text, d) {
+function guideActive(text: string, d: Data) {
   if (text === 'Discutida a possibilidade de nova tentativa de coleta')
-    return ['Interrompida sem amostra', 'Não realizada'].includes(d.cxStatus)
+    return ['Interrompida sem amostra', 'Não realizada'].includes(scalar(d, 'cxStatus'))
   if (text === 'Orientada sobre possíveis desconfortos após a coleta')
     return sampled(d) || d.cxStatus === 'Interrompida sem amostra'
   return true
 }
 
-function compose(d) {
+function compose(d: Data) {
   if (
     !Object.keys(d).some(
       (k) =>
@@ -225,7 +228,7 @@ function compose(d) {
         ),
       )
     if (title === 'Orientações e retorno')
-      parts.unshift(...(d['c:cxGuides'] || []).filter((text) => guideActive(text, d)))
+      parts.unshift(...selections(d, 'cxGuides').filter((text) => guideActive(text, d)))
     if (parts.length) {
       const heading =
         title === 'Amostra e procedimento' && !sampled(d)
@@ -239,9 +242,9 @@ function compose(d) {
   return out.join('\n\n')
 }
 
-function issues(d) {
-  const a = [],
-    add = (message, keys) =>
+function issues(d: Data) {
+  const a: Issue[] = [],
+    add = (message: string, keys: string[]) =>
       a.push({ message, keys, values: keys.map((k) => val(d, k)).filter(Boolean) })
   if (d.cxComplaintState === 'Sem queixas relatadas' && val(d, 'cxComplaint'))
     add('Ausência de queixas e queixa descrita: revise o contexto ou a seleção.', [
@@ -269,7 +272,7 @@ function issues(d) {
     ])
   if (
     d.cxExam === 'Realizado' &&
-    ['Não visualizado', 'Ausente após histerectomia'].includes(d.cxCervix) &&
+    ['Não visualizado', 'Ausente após histerectomia'].includes(scalar(d, 'cxCervix')) &&
     val(d, 'cxAspect')
   )
     add('Aspecto do colo preenchido sem colo visualizado. Confira os achados.', [
@@ -304,14 +307,14 @@ function issues(d) {
   if (
     sampled(d) &&
     val(d, 'cxDispatchDate') &&
-    ['Aguardando transporte', 'Não encaminhada'].includes(d.cxDispatch)
+    ['Aguardando transporte', 'Não encaminhada'].includes(scalar(d, 'cxDispatch'))
   )
     add(
       'Há data de encaminhamento, mas a amostra consta como não enviada. Confira a situação do transporte.',
       ['cxDispatch', 'cxDispatchDate'],
     )
 
-  const dates = {}
+  const dates: Record<string, Date | null> = {}
   for (const k of [
     'recordDate',
     'cxDum',
@@ -321,7 +324,7 @@ function issues(d) {
     'cxReturnDate',
   ]) {
     if (!active(k, d) || !val(d, k)) continue
-    dates[k] = parseRecordDate(d[k])
+    dates[k] = parseRecordDate(scalar(d, k))
     if (!dates[k]) add('Confira a data informada.', [k])
   }
   for (const k of ['cxDum', 'cxPreviousDate', 'cxDate']) {

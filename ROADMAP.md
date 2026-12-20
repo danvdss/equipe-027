@@ -695,7 +695,7 @@ A partir de e218d8c, os 14 destinos do painel abrem na demonstração React. Ess
 - **Exames.** A busca por teclado admite nomes e sinônimos na solicitação. A lista inicial representa exames mencionados pelo paciente. O usuário escolhe explicitamente o destino para registrar uma solicitação profissional. Valores digitados junto ao nome na busca de pedidos geram aviso. Avaliação e solicitação mantêm achados, condutas, encaminhamento, texto manual e recuperação independentes. A abertura depende de confirmação. Oito casos com confirmação comparam diretamente os dois fluxos e quatro locais com a composição do legado.
 - **Distribuição.** O ensaio em `migration/rollback-smoke.mjs` alterna dois builds locais sob /equipe-027/ e verifica a versão carregada após recarga. Compara a candidata ao commit 2bc6776, abre os 14 destinos e volta ao pacote anterior em 390 e 1366 px. A recarga passa pelo acesso e pela navegação do painel. Esse ensaio não cobre reversão do banco nem do serviço hospedado.
 
-### Estimativa de progresso técnico · 19/12/2026
+### Estimativa de progresso técnico · 20/12/2026
 
 O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro pontos. Zero indica trabalho ainda não iniciado, um indica levantamento, dois indicam entrega parcial, três indicam fluxo principal demonstrado com testes e pendências, quatro indicam evidência dos critérios técnicos previstos para a etapa. A estimativa não mede horas restantes, aprovação profissional ou autorização de produção.
 
@@ -703,7 +703,7 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 |---|---:|---|
 | MIG-00 | 4 | Inventário, matriz, riscos, linha de base e caracterizações documentados |
 | MIG-01 | 4 | Build, rotas relativas, erros, configuração, CI isolada e recarga em subdiretório |
-| MIG-02 | 3 | Build sem os scripts do cliente anterior. Contrato TS das cinco especialidades, regras internas em JS ainda sem tipagem estrita |
+| MIG-02 | 4 | Compilação independente, cinco motores e funções comuns em TypeScript estrito com testes de equivalência |
 | MIG-03 | 4 | Ícones comuns, controles de ficha e revisão, busca, teclado, temas e movimento adaptado |
 | MIG-04 | 3 | Entrada com contas reais confirmada pelo usuário. Faltam saída, recuperação e revogação no ambiente conectado |
 | MIG-05 | 4 | Perfil único da equipe, 14 destinos acessados por teclado em duas contas simuladas, filtros, atalhos e isolamento |
@@ -718,7 +718,7 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
 | MIG-15 | 3 | Homologação conectada na Vercel. Reversão ensaiada no endereço secundário. Sessão compartilhada confirmada. Falta aceite final |
 | MIG-16 | 0 | Legado preservado até estabilização e aceite |
-| **Total** | **53 de 68** | **77,9% de avanço técnico estimado** |
+| **Total** | **54 de 68** | **79,4% de avanço técnico estimado** |
 
 Verificação local em 19/12/2026 com 580 testes aprovados, sendo 234 do legado, três caracterizações, 303 Vitest, dois de isolamento, 26 cenários Chromium e 12 de autenticação simulada. O arquivo JS inicial mediu 87.706 bytes com gzip em ambos os builds do ensaio. A comparação exclui módulos carregados sob demanda.
 
@@ -801,3 +801,9 @@ A [versão de homologação](https://equipe-027.vercel.app/) reúne o painel e o
 - MIG-02 e MIG-06. Na próxima candidata, os cinco motores usam módulos JavaScript independentes com contrato TypeScript. O build isolado gerou 30 arquivos sem os scripts da aplicação anterior. O código de referência é usado para testes e conferência de esquemas. A tipagem estrita das implementações internas ainda está pendente.
 - MIG-07. Comparação automatizada de textos, avisos e bloqueios por campo e opção. Conferidos 21 tipos de exame em três trimestres e a visibilidade das opções do DIU. O código de puericultura deixou de conter uma condição inativa de coleta cervical. A equivalência de software não comprova adequação clínica.
 - MIG-03 (+1). Componente de título com ícones dos 14 módulos, seções com expansão animada, estados de revisão e busca de campos em dez fichas. A busca abre seções fechadas e usa somente rótulos, sem guardar o texto da busca. Conferidos dois temas, teclado e sete fichas em quatro larguras. Estimativa de 53 pontos em 68. O restante inclui a conferência física, profissional, de acessibilidade e de gestão das sessões e a transição do cliente anterior.
+
+### 20/12/2026 — Formulários em homologação e motores em TypeScript
+
+- MIG-15. O domínio equipe-027.vercel.app recebeu a revisão f025673 na implantação dpl_DmdH2yCreT1wgRtAgs3sSTT5qRXD. Conferidos 31 arquivos públicos, cabeçalhos, bloqueio de TO sem sessão e origem autorizada para login. A versão anterior é dpl_Cy17eWz7MG26sZvgSG6GfWSKNpcP. Manter dados fictícios.
+- MIG-02 (+1) e MIG-07. A candidata substitui os arquivos JavaScript de regras e a declaração separada por módulos TypeScript estritos. Os testes comparam textos, avisos e bloqueios por campo também em fichas com dados combinados. A equivalência com o código anterior ainda requer revisão profissional.
+- MIG-03. A busca local classifica primeiro o nome exato, depois o início do nome, os demais trechos e as seções. Empates conservam a ordem do formulário. Destaque da ação de Enter, foco visível e transições adaptadas à preferência de movimento.

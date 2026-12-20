@@ -2,7 +2,7 @@
 import { runInNewContext } from 'node:vm'
 import { it, expect } from 'vitest'
 import { sources } from '../../../specialty-source.mjs'
-import * as current from './engines/index.js'
+import * as current from './engines'
 import { sections, type Kind, type Values, exams, labFields, prefix } from './index'
 
 type Engines = typeof current
@@ -79,3 +79,38 @@ it('compara a composição dos exames nos três trimestres', () => {
       )
     }
 })
+
+const contexts: Record<Kind, Values> = {
+  child: { pcBirth: '2025-12-01', pcWeight: '10', pcLength: '80' },
+  prenatal: { igMethod: 'dum', dum: '2026-10-10', 'c:pnExams': ['1º trimestre'] },
+  cervical: {
+    cxType: 'DNA-HPV oncogênico',
+    cxStatus: 'Realizada',
+    cxMethod: 'Autocoleta recebida',
+  },
+  diu: { mode: 'Inserção', outcome: 'Não realizada', notCompletedReason: 'Exemplo' },
+  implante: { requestReason: 'Solicitação inicial', age: '24' },
+}
+
+for (const kind of Object.keys(contexts) as Kind[]) {
+  it('preserva dados combinados, datas e seleções repetidas em ' + kind, () => {
+    const fields = sections(kind).flatMap((section) => section.fields)
+    const context = { recordDate: '2026-12-20', visitDate: '2026-12-20', ...contexts[kind] }
+    expect(snapshot(current, kind, context).text).toBeTruthy()
+    for (const field of fields) {
+      const choice = field.options?.find(([value]) => value)?.[0]
+      const input: Values = {
+        ...context,
+        [field.key]: field.value
+          ? [field.value, field.value]
+          : (choice ??
+            (field.type === 'date'
+              ? '2026-12-18'
+              : field.type === 'number'
+                ? '2'
+                : '  Registro de teste  ')),
+      }
+      expect(snapshot(current, kind, input), field.key).toEqual(snapshot(previous, kind, input))
+    }
+  })
+}

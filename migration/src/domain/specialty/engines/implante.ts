@@ -1,6 +1,8 @@
-import { Care } from './care.js'
+import { scalar, selections } from './values'
+import type { Values as Data } from '../index'
+import { Care } from './care'
 
-import { Narrative } from './narrative.js'
+import { Narrative } from './narrative'
 
 const triage = [
   ['breast', 'Câncer de mama pessoal', 'câncer de mama pessoal'],
@@ -26,7 +28,7 @@ const tests = [
   ['hc', 'Hepatite C (anti-HCV)'],
 ]
 
-const guides = {
+const guides: Record<string, string> = {
   choice: 'opções contraceptivas e escolha livre e informada',
   effect: 'eficácia e duração do implante conforme orientação vigente',
   bleeding:
@@ -40,7 +42,7 @@ const guides = {
   process: 'fluxo local da solicitação, inserção por profissional habilitado e acompanhamento',
 }
 
-const actions = {
+const actions: Record<string, string> = {
   preference: 'Registrada a preferência expressa pela pessoa após discussão das opções',
   pending: 'Esclarecido como acompanhar a solicitação do implante',
   assessment: 'Realizada avaliação clínica para solicitação do implante',
@@ -51,15 +53,15 @@ const actions = {
   support: 'Articulado apoio da equipe/rede de cuidado conforme necessidade identificada',
 }
 
-const v = (d, k) => String(d[k] ?? '').trim()
+const v = (d: Data, k: string) => String(d[k] ?? '').trim()
 
-const choices = (d, k) => (Array.isArray(d['c:' + k]) ? d['c:' + k] : [])
+const choices = selections
 
-const fmt = (x) => x.split('-').reverse().join('/')
+const fmt = (x: string) => x.split('-').reverse().join('/')
 
-const finish = (x) => (x ? x.replace(/[.\s]+$/, '') + '.' : '')
+const finish = (x: string) => (x ? x.replace(/[.\s]+$/, '') + '.' : '')
 
-function activeAction(key, status) {
+function activeAction(key: string, status: string) {
   if (key !== 'pending') return true
   return [
     'Cadastro preenchido; ainda não enviado',
@@ -71,7 +73,7 @@ function activeAction(key, status) {
   ].includes(status)
 }
 
-function validate(d) {
+function validate(d: Data) {
   const ranges = {
     age: 120,
     menarche: 120,
@@ -108,7 +110,7 @@ function validate(d) {
     if (!v(d, k)) continue
     const n = Date.parse(d[k] + 'T00:00:00Z')
     if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(d[k]) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(scalar(d, k)) ||
       !Number.isFinite(n) ||
       new Date(n).toISOString().slice(0, 10) !== d[k]
     )
@@ -139,27 +141,27 @@ function validate(d) {
   if (d.requestStatus === 'Inserção agendada' && !v(d, 'returnDate'))
     throw Error('Informe a data da inserção agendada.')
   if (
-    (['Paciente não consentiu neste momento'].includes(d.consent) &&
+    (['Paciente não consentiu neste momento'].includes(scalar(d, 'consent')) &&
       d.requestStatus === 'Inserção agendada') ||
-    (['Não deseja prosseguir no momento', 'Prefere outro método'].includes(d.decision) &&
+    (['Não deseja prosseguir no momento', 'Prefere outro método'].includes(scalar(d, 'decision')) &&
       d.requestStatus === 'Inserção agendada')
   )
     throw Error('Revise o agendamento e a decisão / consentimento registrados.')
 }
 
-function compose(d, partial = false) {
+function compose(d: Data, partial = false) {
   if (!partial) validate(d)
-  const groups = []
-  const push = (a) => {
+  const groups: string[] = []
+  const push = (a: string[]) => {
     if (a.length) groups.push(a.map(finish).join(' '))
   }
-  const item = (a, k, label) => {
+  const item = (a: string[], k: string, label: string) => {
     if (v(d, k)) a.push(Narrative.field(k, label, v(d, k), d))
   }
-  const date = (a, k, label) => {
-    if (v(d, k)) a.push(label + ': ' + fmt(d[k]))
+  const date = (a: string[], k: string, label: string) => {
+    if (v(d, k)) a.push(label + ': ' + fmt(scalar(d, k)))
   }
-  const yn = (a, k, yes, no, unknown) => {
+  const yn = (a: string[], k: string, yes: string, no: string, unknown: string) => {
     if (d[k] === 'Sim') a.push(yes)
     else if (d[k] === 'Não') a.push(no)
     else if (d[k] === 'Não sabe informar') a.push(unknown)
@@ -174,7 +176,7 @@ function compose(d, partial = false) {
   item(intro, 'requestReason', 'Finalidade')
   item(intro, 'motivation', 'Demanda e motivo da escolha')
   push(intro)
-  const m = []
+  const m: string[] = []
   if (v(d, 'menarche')) m.push('Refere menarca aos ' + d.menarche + ' anos')
   if (v(d, 'sexarche')) m.push('Refere sexarca aos ' + d.sexarche + ' anos')
   item(m, 'cycle', 'Padrão menstrual referido')
@@ -191,7 +193,7 @@ function compose(d, partial = false) {
   )
   item(m, 'menstrualNotes', 'Observações menstruais')
   push(m)
-  const o = []
+  const o: string[] = []
   const gpa = ['g', 'p', 'a'].filter((k) => v(d, k)).map((k) => k.toUpperCase() + d[k])
   if (gpa.length) o.push('Histórico obstétrico referido: ' + gpa.join(' '))
   item(o, 'delivery', 'Via(s) de parto referida(s)')
@@ -217,7 +219,7 @@ function compose(d, partial = false) {
   }
   item(o, 'breastfeeding', 'Amamentação')
   push(o)
-  const s = []
+  const s: string[] = []
   item(s, 'sexualActivity', 'Atividade sexual atual')
   item(s, 'partners', 'Parcerias referidas')
   item(s, 'condom', 'Uso de preservativos')
@@ -260,12 +262,12 @@ function compose(d, partial = false) {
   item(s, 'pregnancyBasis', 'Fundamentação da avaliação de gestação')
   item(s, 'pregnancyAssessment', 'Avaliação profissional quanto à possibilidade de gestação')
   item(s, 'pregnancyTest', 'Teste de gravidez')
-  if (['Negativo', 'Positivo', 'Inconclusivo'].includes(d.pregnancyTest)) {
+  if (['Negativo', 'Positivo', 'Inconclusivo'].includes(scalar(d, 'pregnancyTest'))) {
     date(s, 'pregnancyTestDate', 'Data do teste de gravidez')
     item(s, 'pregnancyTestType', 'Tipo/valor do teste')
   }
   push(s)
-  const h = []
+  const h: string[] = []
   for (const [k, , label] of triage) {
     if (d[k] === 'Nega') h.push('Nega ' + label)
     else if (d[k] === 'Refere atual') h.push('Refere ' + label + ' atual')
@@ -286,7 +288,7 @@ function compose(d, partial = false) {
   item(h, 'interactions', 'Revisão de interações')
   item(h, 'interactionNotes', 'Observações sobre interações')
   push(h)
-  const e = []
+  const e: string[] = []
   if (d.stiHistory === 'Nega') e.push('Nega histórico de IST')
   else if (d.stiHistory === 'Refere') {
     e.push('Refere histórico de IST')
@@ -302,7 +304,7 @@ function compose(d, partial = false) {
           label +
           ': ' +
           (v(d, k) || 'resultado não informado') +
-          (v(d, k + 'Date') ? ' (data: ' + fmt(d[k + 'Date']) + ')' : ''),
+          (v(d, k + 'Date') ? ' (data: ' + fmt(scalar(d, k + 'Date')) + ')' : ''),
       )
   }
   item(e, 'testNotes', 'Observações e condutas relativas aos testes')
@@ -310,8 +312,8 @@ function compose(d, partial = false) {
   if (v(d, 'weight')) e.push('Peso: ' + d.weight + ' kg')
   item(e, 'physical', 'Exame físico')
   push(e)
-  const c = []
-  const conduct = {
+  const c: string[] = []
+  const conduct: Record<string, string[]> = {
     performed: [],
     requests: [],
     medical: [],
@@ -335,7 +337,7 @@ function compose(d, partial = false) {
     item(c, 'scoreNotes', 'Resultado e necessidades de apoio')
   }
   push(c)
-  const kinds = {
+  const kinds: Record<string, string> = {
     preference: 'performed',
     pending: 'guidance',
     assessment: 'performed',
@@ -346,13 +348,13 @@ function compose(d, partial = false) {
     support: 'performed',
   }
   choices(d, 'implantActions')
-    .filter((k) => actions[k] && activeAction(k, d.requestStatus))
+    .filter((k) => actions[k] && activeAction(k, scalar(d, 'requestStatus')))
     .forEach((k) => conduct[kinds[k]].push(actions[k]))
   if (d.requestStatus) {
     const key = [
       'Cadastro preenchido; ainda não enviado',
       'Solicitação enviada / inserida na regulação',
-    ].includes(d.requestStatus)
+    ].includes(scalar(d, 'requestStatus'))
       ? 'requests'
       : 'followup'
     conduct[key].push('Situação da solicitação: ' + d.requestStatus)
@@ -382,21 +384,24 @@ function compose(d, partial = false) {
     conduct.medical.push('Não houve renovação de medicamentos neste atendimento')
   if (v(d, 'medicalDecision'))
     conduct.medical.push('Decisão médica registrada: ' + d.medicalDecision)
-  if (v(d, 'conduct')) conduct.record.push(d.conduct)
+  if (v(d, 'conduct')) conduct.record.push(scalar(d, 'conduct'))
   if (d.contraceptiveReturnStatus || d.returnDate || d.returnPlace) {
-    const status = d.contraceptiveReturnStatus
-      ? 'Retorno ' + d.contraceptiveReturnStatus.toLowerCase()
+    const status = scalar(d, 'contraceptiveReturnStatus')
+      ? 'Retorno ' + scalar(d, 'contraceptiveReturnStatus').toLowerCase()
       : d.requestStatus === 'Inserção agendada'
         ? 'Data informada para inserção agendada'
         : 'Retorno informado (situação não especificada)'
     conduct.followup.push(
-      [status + (d.returnDate ? ': ' + fmt(d.returnDate) : ''), v(d, 'returnPlace')]
+      [
+        status + (scalar(d, 'returnDate') ? ': ' + fmt(scalar(d, 'returnDate')) : ''),
+        v(d, 'returnPlace'),
+      ]
         .filter(Boolean)
         .join('; '),
     )
   }
   groups.push(...Care.conductBlocks(conduct))
-  const end = []
+  const end: string[] = []
   item(end, 'contact', 'Contato informado pela paciente')
   item(end, 'contactPreference', 'Preferência segura de contato')
   item(end, 'professional', 'Profissional responsável')

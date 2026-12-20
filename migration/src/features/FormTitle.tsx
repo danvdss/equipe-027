@@ -1,16 +1,13 @@
 import { useId, useRef, useState } from 'react'
-import { ArrowRight, Search, X } from 'lucide-react'
+import { CornerDownLeft, ArrowRight, Search, X } from 'lucide-react'
 import { activeModules, type ActiveModule } from '../components/modules'
 import './formTitle.css'
 
-type Destination = { label: string; group: string; terms: string; target: HTMLElement }
-function normalize(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
+import { indexLabel, searchFields } from './fieldSearch'
+type Destination = ReturnType<typeof indexLabel> & {
+  label: string
+  group: string
+  target: HTMLElement
 }
 
 // Apenas rótulos estáticos. Nunca indexar conteúdo digitado, opções ou texto de revisão.
@@ -36,7 +33,7 @@ function destinations(root: Element) {
       ':scope > legend,:scope > summary span,:scope > summary,:scope > h2',
     )
     const group = title?.querySelector('span')?.textContent ?? title?.textContent ?? ''
-    entries.push({ label, group, terms: normalize(label + ' ' + group), target })
+    entries.push({ label, group, ...indexLabel(label, group), target })
   }
   return entries
 }
@@ -55,8 +52,7 @@ export function FormTitle({
   const input = useRef<HTMLInputElement>(null)
   const [entries, setEntries] = useState<Destination[]>([])
   const [query, setQuery] = useState('')
-  const terms = normalize(query).split(' ').filter(Boolean)
-  const matches = entries.filter((e) => terms.every((t) => e.terms.includes(t)))
+  const matches = searchFields(entries, query)
   function choose(entry: Destination) {
     modal.current?.close()
     const el = entry.target
@@ -141,8 +137,11 @@ export function FormTitle({
             </header>
             <input
               type="search"
+              enterKeyHint="go"
+              spellCheck={false}
               ref={input}
               autoComplete="off"
+              aria-describedby={id + '-status'}
               aria-label="Nome do campo ou seção"
               placeholder="Nome do campo ou seção"
               value={query}
@@ -157,14 +156,14 @@ export function FormTitle({
                 }
               }}
             />
-            <p role="status">
+            <p role="status" id={id + '-status'}>
               {matches.length === 0
                 ? 'Nenhum campo encontrado.'
                 : matches.length === 1
                   ? '1 campo encontrado'
                   : matches.length + ' campos encontrados'}
             </p>
-            <ul>
+            <ul aria-label="Resultados da busca">
               {matches.map((entry, index) => (
                 <li key={index}>
                   <button type="button" onClick={() => choose(entry)}>
@@ -172,6 +171,12 @@ export function FormTitle({
                       {entry.label}
                       {entry.group && <small>{entry.group}</small>}
                     </span>
+                    {index === 0 && (
+                      <kbd aria-hidden="true">
+                        <CornerDownLeft size={14} />
+                        Enter
+                      </kbd>
+                    )}
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </li>

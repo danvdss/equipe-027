@@ -1,4 +1,4 @@
-import { Care, ChildCare, Cervical, Prenatal, DIU, Implante, inspect } from './engines/index.js'
+import { Care, ChildCare, Cervical, Prenatal, DIU, Implante, inspect } from './engines'
 import schema from './schema.json'
 const engines = {
   prenatal: Prenatal,
@@ -8,6 +8,7 @@ const engines = {
   cervical: Cervical,
 }
 export type Kind = keyof typeof engines
+export type Issue = { message: string; keys: string[]; values: string[] }
 export type Values = Record<string, string | string[]>
 export type Field = {
   key: string

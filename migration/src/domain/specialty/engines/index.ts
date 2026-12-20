@@ -1,12 +1,14 @@
-import { ChildCare } from './child.js'
-import { Cervical } from './cervical.js'
-import { PrenatalExams } from './prenatalExams.js'
+import { scalar, selections } from './values'
+import type { Values as Data } from '../index'
+import { ChildCare } from './child'
+import { Cervical } from './cervical'
+import { PrenatalExams } from './prenatalExams'
 export { ChildCare, Cervical }
-export { Care } from './care.js'
-export { Prenatal } from './prenatal.js'
-export { DIU } from './diu.js'
-export { Implante } from './implante.js'
-export function inspect(d, p) {
+export { Care } from './care'
+export { Prenatal } from './prenatal'
+export { DIU } from './diu'
+export { Implante } from './implante'
+export function inspect(d: Data, p: string) {
   const issues =
     p === 'child'
       ? ChildCare.issues(d)
@@ -15,8 +17,9 @@ export function inspect(d, p) {
         : p === 'prenatal'
           ? PrenatalExams.issues(d)
           : []
-  const add = (message, keys, values = []) => issues.push({ message, keys, values })
-  const states = [...(d['c:state'] || []), ...(d['c:evaluation'] || [])]
+  const add = (message: string, keys: string[], values: string[] = []) =>
+    issues.push({ message, keys, values })
+  const states = [...selections(d, 'state'), ...selections(d, 'evaluation')]
   if (
     states.includes('Sem queixas no momento') &&
     (d.complaint ||
@@ -30,7 +33,7 @@ export function inspect(d, p) {
         'Queixa principal',
         'Refere queixas',
         'Apresenta queixa',
-        d.complaint,
+        scalar(d, 'complaint'),
       ].filter(Boolean),
     )
   for (const pair of [
@@ -74,7 +77,7 @@ export function inspect(d, p) {
       add(
         'Confira as situações incompatíveis do encaminhamento.',
         ['referralStatus', ...groups],
-        [d.referralStatus, 'Encaminhamento realizado'],
+        [scalar(d, 'referralStatus'), 'Encaminhamento realizado'],
       )
   }
   if (d.g && ((d.p && +d.p > +d.g) || (d.a && +d.a > +d.g) || (d.p && d.a && +d.p + +d.a > +d.g)))
@@ -84,14 +87,14 @@ export function inspect(d, p) {
       'a',
     ])
   if (d.outcome === 'Inserção concluída') {
-    if (['Inserção adiada', 'Paciente optou por não prosseguir'].includes(d.plan))
+    if (['Inserção adiada', 'Paciente optou por não prosseguir'].includes(scalar(d, 'plan')))
       add(
         'A inserção concluída contradiz o planejamento informado. Revise o resultado ou o planejamento.',
         ['outcome', 'plan'],
       )
     if (
       d.consent === 'Paciente não consentiu' ||
-      ['Prefere outro método', 'Não deseja prosseguir'].includes(d.choice)
+      ['Prefere outro método', 'Não deseja prosseguir'].includes(scalar(d, 'choice'))
     )
       add(
         'A inserção concluída está incompatível com a decisão ou o consentimento. Confira o registro do atendimento.',
@@ -101,7 +104,7 @@ export function inspect(d, p) {
   if (
     d.requestStatus === 'Inserção agendada' &&
     (d.consent === 'Paciente não consentiu neste momento' ||
-      ['Não deseja prosseguir no momento', 'Prefere outro método'].includes(d.decision))
+      ['Não deseja prosseguir no momento', 'Prefere outro método'].includes(scalar(d, 'decision')))
   )
     add(
       'Agendamento incompatível com a decisão ou o consentimento registrados. Revise os campos.',

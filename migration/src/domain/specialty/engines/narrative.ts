@@ -1,4 +1,5 @@
-const labels = {
+import type { Values as Data } from '../index'
+const labels: Record<string, string> = {
   cxDum: 'DUM',
   cxPreviousResult: 'Exame anterior',
   cxFindings: 'Achados ao exame',
@@ -17,7 +18,7 @@ const labels = {
   complicationDetails: 'Intercorrências e medidas adotadas',
   otherHistory: 'Outros antecedentes',
 }
-function field(key, label, value, d = {}) {
+function field(key: string, label: string, value: string, d: Data = {}) {
   if (key === 'cxStatus') {
     const type =
       d.cxType === 'Citopatológico do colo do útero'
@@ -31,7 +32,7 @@ function field(key, label, value, d = {}) {
           : 'Realizada coleta para ') + type
       : 'Situação da coleta: ' + value.toLowerCase()
   }
-  const phrases = {
+  const phrases: Record<string, Record<string, string>> = {
     cxExam: {
       Realizado: 'Realizado exame especular',
       'Não realizado': 'Exame especular não realizado',

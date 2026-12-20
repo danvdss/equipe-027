@@ -1,6 +1,8 @@
-import { Care } from './care.js'
-import { Narrative } from './narrative.js'
-import { parseRecordDate, sentence } from './format.js'
+import { scalar } from './values'
+import type { Values as Data, Issue } from '../index'
+import { Care } from './care'
+import { Narrative } from './narrative'
+import { parseRecordDate, sentence } from './format'
 const screens = [
   'Fenilcetonúria',
   'Hipotireoidismo congênito',
@@ -10,22 +12,23 @@ const screens = [
   'Deficiência de biotinidase',
   'Toxoplasmose IgM',
 ]
-const v = (d, k) => String(d[k] ?? '').trim()
-const num = (s) => (/^\d+(?:[.,]\d+)?$/.test(String(s)) ? Number(String(s).replace(',', '.')) : NaN)
+const v = (d: Data, k: string) => String(d[k] ?? '').trim()
+const num = (s: string) =>
+  /^\d+(?:[.,]\d+)?$/.test(String(s)) ? Number(String(s).replace(',', '.')) : NaN
 const date = parseRecordDate
-const fmt = (s) => (date(s) ? s.split('-').reverse().join('/') : s)
-function age(d) {
+const fmt = (s: string) => (date(s) ? s.split('-').reverse().join('/') : s)
+function age(d: Data) {
   const b = date(v(d, 'pcBirth')),
     a = date(v(d, 'recordDate'))
   if (!b || !a || a < b) return ''
-  const days = Math.round((a - b) / 86400000)
+  const days = Math.round((a.getTime() - b.getTime()) / 86400000)
   if (days < 7) return `${days} dia${days === 1 ? '' : 's'}`
   if (days < 28) {
     const w = Math.floor(days / 7),
       r = days % 7
     return `${w} semana${w === 1 ? '' : 's'}` + (r ? ` e ${r} dia${r === 1 ? '' : 's'}` : '')
   }
-  let months =
+  const months =
     (a.getUTCFullYear() - b.getUTCFullYear()) * 12 +
     a.getUTCMonth() -
     b.getUTCMonth() -
@@ -34,9 +37,9 @@ function age(d) {
     ? `${months} mês(es) completos`
     : `${Math.floor(months / 12)} ano(s) e ${months % 12} mês(es) completos`
 }
-function bmi(d) {
-  const w = num(d.pcWeight),
-    h = num(d.pcLength)
+function bmi(d: Data) {
+  const w = num(scalar(d, 'pcWeight')),
+    h = num(scalar(d, 'pcLength'))
   return w > 0 && h > 0 ? (w / (h / 100) ** 2).toFixed(2).replace('.', ',') : ''
 }
 // Descriptions summarized for documentation, not a validated screening instrument.
@@ -118,16 +121,16 @@ const reflexItems = [
     'FCM–Unicamp',
   ],
 ]
-function motorText(d) {
-  const lines = [],
-    put = (k, l) => {
+function motorText(d: Data) {
+  const lines: string[] = [],
+    put = (k: string, l: string) => {
       if (v(d, k)) lines.push(l + ': ' + v(d, k))
     }
   put('pcMotorAgeBasis', 'Idade de referência adotada')
   if (v(d, 'pcMotorCorrected'))
     lines.push('Idade corrigida informada: ' + d.pcMotorCorrected + ' meses')
   put('pcMotorEarly', 'Observação motora inicial')
-  function rows(items) {
+  function rows(items: (string | number)[][]) {
     return items
       .map((item) => {
         const id = item[0],
@@ -155,9 +158,9 @@ function motorText(d) {
   put('pcMotorPlan', 'Conduta motora')
   return lines.map(sentence).join(' ')
 }
-function motorIssues(d) {
-  const out = [],
-    add = (message, keys) =>
+function motorIssues(d: Data) {
+  const out: Issue[] = [],
+    add = (message: string, keys: string[]) =>
       out.push({ message, keys, values: keys.map((k) => v(d, k)).filter(Boolean) })
   if (d.pcMotorLoss === 'Relatada / observada')
     add(
@@ -171,46 +174,62 @@ function motorIssues(d) {
     ])
   if (
     v(d, 'pcMotorCorrected') &&
-    (!Number.isFinite(num(d.pcMotorCorrected)) || num(d.pcMotorCorrected) < 0)
+    (!Number.isFinite(num(scalar(d, 'pcMotorCorrected'))) || num(scalar(d, 'pcMotorCorrected')) < 0)
   )
     add('Confira a idade corrigida informada.', ['pcMotorCorrected'])
   return out
 }
 
-function issues(d) {
-  const a = [],
-    add = (message, keys) =>
+function issues(d: Data) {
+  const a: Issue[] = [],
+    add = (message: string, keys: string[]) =>
       a.push({ message, keys, values: keys.map((k) => v(d, k)).filter(Boolean) })
   for (const k of ['recordDate', 'pcBirth', 'pcHeelDate', 'pcHeelReport', 'pcReturnDate'])
-    if (v(d, k) && !date(d[k])) add('Confira a data e o ano informado.', [k])
-  if (date(d.pcBirth) && date(d.recordDate) && d.pcBirth > d.recordDate)
+    if (v(d, k) && !date(scalar(d, k))) add('Confira a data e o ano informado.', [k])
+  if (
+    date(scalar(d, 'pcBirth')) &&
+    date(scalar(d, 'recordDate')) &&
+    scalar(d, 'pcBirth') > scalar(d, 'recordDate')
+  )
     add('Nascimento posterior ao atendimento. Confira as datas.', ['pcBirth', 'recordDate'])
   for (const k of ['pcHeelDate', 'pcHeelReport'])
-    if (date(d[k]) && date(d.pcBirth) && d[k] < d.pcBirth)
+    if (date(scalar(d, k)) && date(scalar(d, 'pcBirth')) && scalar(d, k) < scalar(d, 'pcBirth'))
       add('Data de triagem anterior ao nascimento.', ['pcBirth', k])
-  if (date(d.pcHeelReport) && date(d.pcHeelDate) && d.pcHeelReport < d.pcHeelDate)
+  if (
+    date(scalar(d, 'pcHeelReport')) &&
+    date(scalar(d, 'pcHeelDate')) &&
+    scalar(d, 'pcHeelReport') < scalar(d, 'pcHeelDate')
+  )
     add('Resultado anterior à coleta. Confira as datas.', ['pcHeelDate', 'pcHeelReport'])
   for (const k of ['pcHeelDate', 'pcHeelReport'])
-    if (date(d[k]) && date(d.recordDate) && d[k] > d.recordDate)
+    if (
+      date(scalar(d, k)) &&
+      date(scalar(d, 'recordDate')) &&
+      scalar(d, k) > scalar(d, 'recordDate')
+    )
       add('Triagem com data posterior ao atendimento. Confira o registro.', ['recordDate', k])
   if (d.pcReturnStatus === 'Agendado' && !v(d, 'pcReturnDate'))
     add('Informe a data do retorno agendado.', ['pcReturnStatus', 'pcReturnDate'])
-  if (date(d.pcReturnDate) && date(d.recordDate) && d.pcReturnDate < d.recordDate)
+  if (
+    date(scalar(d, 'pcReturnDate')) &&
+    date(scalar(d, 'recordDate')) &&
+    scalar(d, 'pcReturnDate') < scalar(d, 'recordDate')
+  )
     add('Retorno anterior ao atendimento.', ['pcReturnDate', 'recordDate'])
   for (const k of ['pcWeight', 'pcLength', 'pcHead', 'pcChest', 'pcBirthWeight', 'pcBirthLength'])
-    if (v(d, k) && !(num(d[k]) > 0))
+    if (v(d, k) && !(num(scalar(d, k)) > 0))
       add('A medida deve ser um número maior que zero. Confira a unidade.', [k])
   for (const k of ['pcApgar1', 'pcApgar5', 'pcGestDays', 'pcGestWeeks', 'pcPrenatalVisits'])
     if (
       v(d, k) &&
-      (!Number.isInteger(num(d[k])) ||
-        num(d[k]) < 0 ||
-        (['pcApgar1', 'pcApgar5'].includes(k) && num(d[k]) > 10) ||
-        (k === 'pcGestDays' && num(d[k]) > 6) ||
-        (k === 'pcGestWeeks' && (num(d[k]) < 1 || num(d[k]) > 45)))
+      (!Number.isInteger(num(scalar(d, k))) ||
+        num(scalar(d, k)) < 0 ||
+        (['pcApgar1', 'pcApgar5'].includes(k) && num(scalar(d, k)) > 10) ||
+        (k === 'pcGestDays' && num(scalar(d, k)) > 6) ||
+        (k === 'pcGestWeeks' && (num(scalar(d, k)) < 1 || num(scalar(d, k)) > 45)))
     )
       add('Confira o valor inteiro e a faixa indicada no campo.', [k])
-  if (d.pcPrenatal === 'Não' && num(d.pcPrenatalVisits) > 0)
+  if (scalar(d, 'pcPrenatal') === 'Não' && num(scalar(d, 'pcPrenatalVisits')) > 0)
     add('Pré-natal não realizado com consultas informadas.', ['pcPrenatal', 'pcPrenatalVisits'])
   const conflictingDates = ['pcHeelDate', 'pcHeelReport'].filter(
     (k) =>
@@ -225,8 +244,11 @@ function issues(d) {
     )
   const resultKeys = screens
     .map((_, i) => 'pcScreen' + i)
-    .filter((k) => v(d, k) && !['Pendente', 'Não consta no laudo'].includes(d[k]))
-  if (['Não realizado', 'Aguardando resultado'].includes(d.pcHeelStatus) && resultKeys.length)
+    .filter((k) => v(d, k) && !['Pendente', 'Não consta no laudo'].includes(scalar(d, k)))
+  if (
+    ['Não realizado', 'Aguardando resultado'].includes(scalar(d, 'pcHeelStatus')) &&
+    resultKeys.length
+  )
     add(
       'Situação do teste e resultados preenchidos podem se referir a etapas diferentes. Confira o laudo.',
       ['pcHeelStatus', ...resultKeys],
@@ -243,7 +265,7 @@ function issues(d) {
     ])
   return a.concat(motorIssues(d))
 }
-function compose(d) {
+function compose(d: Data) {
   if (!Object.keys(d).some((k) => k.startsWith('pc') && v(d, k)) && !d['c:pcCare']?.length)
     return ''
   const out = [
@@ -252,15 +274,16 @@ function compose(d) {
       (d.pcReason ? ' — ' + d.pcReason : '') +
       '.',
   ]
-  const block = (title, items) => {
+  const block = (title: string, items: string[]) => {
     const parts = items.filter(Boolean)
     if (parts.length) {
       out.push(title + ': ' + parts.map(sentence).join(' '))
     }
   }
-  const f = (k, label) => (v(d, k) ? Narrative.field(k, label, v(d, k), d) : '')
-  const dt = (k, label) => (v(d, k) ? label + ': ' + fmt(d[k]) : '')
-  const m = (k, label, unit) => (v(d, k) ? label + ': ' + v(d, k) + ' ' + unit : '')
+  const f = (k: string, label: string) => (v(d, k) ? Narrative.field(k, label, v(d, k), d) : '')
+  const dt = (k: string, label: string) => (v(d, k) ? label + ': ' + fmt(scalar(d, k)) : '')
+  const m = (k: string, label: string, unit: string) =>
+    v(d, k) ? label + ': ' + v(d, k) + ' ' + unit : ''
   block('Identificação', [
     f('pcName', 'Nome'),
     dt('pcBirth', 'Nascimento'),
@@ -378,9 +401,9 @@ function compose(d) {
     followup.push(
       [
         d.pcReturnStatus
-          ? 'Retorno ' + d.pcReturnStatus.toLowerCase()
+          ? 'Retorno ' + scalar(d, 'pcReturnStatus').toLowerCase()
           : 'Retorno informado (situação não especificada)',
-        d.pcReturnDate ? 'data: ' + fmt(d.pcReturnDate) : '',
+        scalar(d, 'pcReturnDate') ? 'data: ' + fmt(scalar(d, 'pcReturnDate')) : '',
         v(d, 'pcReturn'),
       ]
         .filter(Boolean)
