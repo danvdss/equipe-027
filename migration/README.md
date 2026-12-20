@@ -31,11 +31,11 @@ As fichas iniciam sem datas preenchidas. Valores de campos condicionais ficam no
 
 ### Puericultura
 
-Na seção Crescimento, informe as datas de nascimento e atendimento, sexo registrado e medidas fictícias. Selecione o indicador, amplie ou abra as quatro curvas. As medidas usam o modelo local de growth.js. O build verifica os intervalos e hashes das 18 tabelas com growth-sources.json. A visualização respeita os bloqueios do legado, usa idade em dias e mostra a posição na escala mensal. As curvas não acrescentam interpretações ao texto. Consulte [CRESCIMENTO.md](../CRESCIMENTO.md) para a origem das referências.
+Na seção Crescimento, informe as datas de nascimento e atendimento, sexo registrado e medidas fictícias. Selecione o indicador, amplie ou abra as quatro curvas. As medidas usam o modelo TypeScript em `src/domain/growth.ts`. A referência `growth.js` participa somente dos testes comparativos. O build verifica os intervalos e hashes das 18 tabelas com growth-sources.json. A visualização respeita os bloqueios do legado, usa idade em dias e mostra a posição na escala mensal. As curvas não acrescentam interpretações ao texto. Consulte [CRESCIMENTO.md](../CRESCIMENTO.md) para a origem das referências.
 
 ## Terapia Ocupacional e recuperação
 
-A rota `#/terapia-ocupacional` contém a evolução rápida pública. A composição e os avisos vêm de funções do app.js. Os controles são gerados em `src/domain/occupational.json`. O Projeto-TO privado e os questionários restritos continuam fora do pacote. Os registros de antes e depois são descritivos. A impressão da evolução usa a versão revisada com marca de simulação.
+A rota `#/terapia-ocupacional` contém a evolução rápida pública. A composição, os bloqueios e os avisos usam `src/domain/otRules.ts`. Os testes comparam a saída com a referência `app.js`. Os controles são gerados em `src/domain/occupational.json`. O Projeto-TO privado e os questionários restritos continuam fora do pacote. Os registros de antes e depois são descritivos. A impressão da evolução usa a versão revisada com marca de simulação.
 
 Atendimento e ausência têm rascunhos independentes. As modalidades com atendimento compartilham o mesmo preenchimento. Ao mudar de instrumento com dados, confirme a troca ou adicione outro. Confira a origem, a edição e as limitações antes da revisão.
 
@@ -57,9 +57,9 @@ Após `npm run build:mock`, execute `npm run test:private` e `npm run test:auth`
 
 ## Receituário e catálogo
 
-O módulo de demonstração usa o fundo e as coordenadas do receituário original. Preencha nome e endereço fictícios e pelo menos um par de medicamento e posologia. Os campos usam uma linha cada. Confira as duas vias antes de imprimir ou exportar o PNG. Toda edição anula a conferência. A saída traz a marca de simulação. A impressão requer permissão para abrir a janela da folha. Em **Calibrar impressão**, ajuste cada via nos eixos horizontal e vertical em até 3 mm e altere a escala do texto entre 90% e 105%. A posição do fundo permanece fixa. A opção de restaurar retorna aos valores originais.
+O módulo usa a imagem `src/domain/sheet.png` e as coordenadas em `src/domain/sheet.ts`. A comparação com o modelo HTML anterior fica nos testes. Preencha nome e endereço fictícios e pelo menos um par de medicamento e posologia. Os campos usam uma linha cada. Confira as duas vias antes de imprimir ou exportar o PNG. Toda edição anula a conferência. A saída traz a marca de simulação. A impressão requer permissão para abrir a janela da folha. Em **Calibrar impressão**, ajuste cada via nos eixos horizontal e vertical em até 3 mm e altere a escala do texto entre 90% e 105%. A posição do fundo permanece fixa. A opção de restaurar retorna aos valores originais.
 
-O catálogo lê a edição local de 13/07/2026 na compilação. Mantém a verificação de integridade, filtros, sinônimos, exceções e adendos do legado. A busca não preenche a receita. Confira a vigência na fonte oficial. Os módulos são carregados sob demanda na versão web.
+O módulo TypeScript `src/domain/controlled.ts` lê a edição local de 13/07/2026 na compilação. Mantém a verificação de integridade, filtros, sinônimos, exceções e adendos do legado. A busca não preenche a receita. Confira a vigência na fonte oficial. Os módulos são carregados sob demanda na versão web.
 
 ## Verificação
 

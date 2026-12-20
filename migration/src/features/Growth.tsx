@@ -7,7 +7,7 @@ import {
   types,
   type Indicator,
   type Measurements,
-} from 'virtual:growth'
+} from '../domain/growth'
 import type { Values } from '../domain/specialty'
 import './growth.css'
 const indicators = Object.keys(types) as Indicator[]

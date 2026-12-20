@@ -2,7 +2,7 @@
 import { it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { model, pointIssue, rows, types, type Indicator } from 'virtual:growth'
+import { model, pointIssue, rows, types, type Indicator } from './growth'
 const read = (file: string) => readFileSync(new URL('../../../' + file, import.meta.url), 'utf8')
 const legacy = runInNewContext(
   read('growth-data.js') + '\n' + read('growth.js') + '\nGrowthCharts',
@@ -31,6 +31,9 @@ for (const pcSex of ['Masculino', 'Feminino']) {
       const current = model(data),
         original = legacy.model(data)
       expect(current.days).toBe(days)
+      expect(current.range).toEqual(original.range)
+      expect(current.values).toEqual(original.values)
+      expect(current.methodIssue).toBe(original.methodIssue)
       expect(current.values.bmi).toBeCloseTo(16)
       for (const k of Object.keys(types) as Indicator[]) {
         expect(rows(current, k)).toEqual(legacy.rows(original, k))

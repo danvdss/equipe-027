@@ -5,7 +5,7 @@ import type { Plugin } from 'vite'
 
 type Source = { table: string; months: [number, number]; sha256_extracted_rows: string }
 export function growthAssets(): Plugin {
-  const id = 'virtual:growth'
+  const id = 'virtual:growth-tables'
   return {
     name: 'growth-reference',
     resolveId(key) {
@@ -24,7 +24,11 @@ export function growthAssets(): Plugin {
       if (!raw) throw Error('Referência de crescimento ausente')
       const tables: Record<string, number[][]> = JSON.parse(raw[1])
       const sources: Source[] = JSON.parse(read('growth-sources.json'))
-      if (new Set(sources.map((s) => s.table)).size !== 18 || Object.keys(tables).length !== 18)
+      if (
+        sources.length !== 18 ||
+        new Set(sources.map((s) => s.table)).size !== 18 ||
+        Object.keys(tables).length !== 18
+      )
         throw Error('Confira o inventário de curvas')
       for (const s of sources) {
         const rows = tables[s.table]
@@ -37,20 +41,7 @@ export function growthAssets(): Plugin {
         )
           throw Error('Divergência na referência ' + s.table)
       }
-      const source = read('growth.js')
-      const start = source.indexOf('const DAYS_PER_MONTH='),
-        end = source.indexOf('function svg(')
-      if (start < 0 || end <= start) throw Error('Revisar funções de crescimento')
-      const rules = source.slice(start, end)
-      if (/\b(document|window|eval|fetch)\b/.test(rules))
-        throw Error('Modelo de crescimento deve ser local')
-      return (
-        'const GrowthReference=' +
-        JSON.stringify(tables) +
-        ';\n' +
-        rules +
-        '\nexport {model,rows,pointIssue,types,fmt}'
-      )
+      return 'export default ' + JSON.stringify(tables)
     },
   }
 }
