@@ -414,3 +414,24 @@ function compose(d: Data) {
 }
 
 export const ChildCare = { compose, issues, age, bmi }
+
+// As mesmas chaves identificam o item no formulário, na referência e na evolução.
+export const motorReferences = new Map<string, string>([
+  ...motorItems.map(
+    ([id, month]) =>
+      [
+        'pcMotor_' + id,
+        'Idade de referência: ' + month + ' meses · Zubler et al., Pediatrics (2022).',
+      ] as const,
+  ),
+  ...whoItems.map(
+    ([id, , window]) =>
+      [
+        'pcMotor_' + id,
+        'Janela observada: ' + window + ' meses · OMS, Acta Paediatrica (2006).',
+      ] as const,
+  ),
+  ...reflexItems.map(
+    ([id, , ref, source]) => ['pcMotor_' + id, ref + ' Fonte: ' + source + '.'] as const,
+  ),
+])

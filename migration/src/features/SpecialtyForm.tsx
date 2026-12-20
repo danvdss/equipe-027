@@ -1,3 +1,5 @@
+import { FormGuidance, FormReferences } from './FormGuidance'
+import { MotorAssessment } from './MotorAssessment'
 import { SectionNav } from './SectionNav'
 import { focusError } from './LiveIssues'
 import { useWritingAid } from './WritingAid'
@@ -273,6 +275,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
               >
                 <SectionTitle title={section.title} count={count} />
                 <div className="qe-stack section-fields">
+                  <FormGuidance kind={kind} title={section.title} />
                   {inputs
                     .filter((f) => !f.group)
                     .map((field, index, list) => {
@@ -285,14 +288,20 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
                         </fieldset>
                       )
                     })}
-                  {groups.map((group) => (
-                    <details key={group} className="motor-panel">
-                      <summary>{group}</summary>
-                      <div className="qe-stack">
-                        {inputs.filter((f) => f.group === group).map(control)}
-                      </div>
-                    </details>
-                  ))}
+                  {groups.map(
+                    (group) =>
+                      group && (
+                        <MotorAssessment
+                          key={group}
+                          group={group}
+                          fields={inputs.filter((f) => f.group === group)}
+                          values={values}
+                          control={control}
+                          change={(key, v) => setValues({ ...values, [key]: v })}
+                        />
+                      ),
+                  )}
+                  {groups.length > 0 && <FormReferences kind="child" />}
                   {!inputs.length && examList()}
                   {kind === 'child' && inputs.some((f) => f.key === 'pcWeight') && (
                     <Suspense fallback={<p role="status">Preparando curvas…</p>}>
@@ -303,6 +312,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
               </details>
             )
           })}
+          {kind !== 'child' && <FormReferences kind={kind} />}
         </form>
         <div className="specialty-output qe-stack">
           {summary && (

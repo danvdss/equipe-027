@@ -868,3 +868,11 @@ Em cada etapa, comparar a interface em execução com os complementos carregados
 - A prévia móvel acompanha o trecho alterado e permite comparar o texto gerado com a edição preservada. Os avisos indicam campos em conflito sem duplicar a mensagem já apresentada na ficha.
 - Início com favoritos da sessão organizáveis pela busca. Quatro atalhos com ícones no painel e nas fichas. O Drive original abre a área pessoal e o endereço da SBC retornou HTTP 503 na verificação.
 - Seguem abertas a comparação integral das narrativas e telas, a calibração em impressora e a validação clínica. Homologação apenas com dados fictícios.
+
+### 20/12/2026 — Marcos motores, textos de apoio e renovação
+
+- Puericultura recupera os 32 registros de marcos, janelas da OMS e reflexos em dez grupos. A situação vem sem seleção e pode ser limpa sem perder a fonte ou as observações. Busca por rótulo, navegação por teclado, contador e prévia móvel testados. O teste compara o texto combinado dos 32 registros com o cliente anterior.
+- Recuperados 25 textos de apoio em cinco especialidades, Terapia Ocupacional e renovação. Os textos e a bibliografia ficam fora da evolução. As seções animadas respeitam a preferência por movimento reduzido.
+- Referências em seis fichas. Substituído o endereço quebrado das diretrizes DNA-HPV pelo PDF do INCA de 2025. Das 15 referências, dez responderam com HTTP 200 após a correção. Na rede de teste, duas de coleta retornaram 503 e três de desenvolvimento motor retornaram 403. Manter a verificação externa em aberto.
+- Renovação e MUC recuperam os quatro atalhos originais e a busca com os 13 nomes. Somente o nome entra na primeira linha inteiramente vazia ou em uma nova linha. Não há preenchimento de dose, decisão ou disponibilidade de estoque.
+- Continuar comparando os demais fluxos, animações, documentos e o Projeto-TO privado. A validação clínica e a impressão em papel seguem pendentes. Homologação com dados fictícios.

@@ -15,6 +15,7 @@ type Destination = ReturnType<typeof indexLabel> & {
 // Apenas rótulos estáticos. Nunca indexar conteúdo digitado, opções ou texto de revisão.
 function destinations(root: Element) {
   const entries: Destination[] = []
+  const radioGroups = new Set<string>()
   for (const target of root.querySelectorAll<HTMLElement>(
     'input[name],select[name],textarea[name],button[name][aria-pressed]',
   )) {
@@ -23,6 +24,10 @@ function destinations(root: Element) {
       target.matches(':disabled,[type=hidden]')
     )
       continue
+    if (target instanceof HTMLInputElement && target.type === 'radio') {
+      if (radioGroups.has(target.name)) continue
+      radioGroups.add(target.name)
+    }
     const labelElement = target.closest('label') ?? target
     const label =
       target.dataset.fieldLabel ??
@@ -62,7 +67,9 @@ export function FormTitle({
   const matches = searchFields(entries, query)
   function choose(entry: Destination) {
     modal.current?.close()
-    const el = entry.target
+    const el =
+      entry.target.closest('.motor-options')?.querySelector<HTMLElement>('input:checked') ??
+      entry.target
     for (
       let node = el.parentElement;
       node && !node.classList.contains('qe');

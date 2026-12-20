@@ -1,0 +1,152 @@
+{
+  "notes": {
+    "prenatal/Idade gestacional": [
+      "Use a referência de datação adotada pela equipe. O cálculo não escolhe nem corrige a datação clínica."
+    ],
+    "prenatal/Resultados de exames por trimestre": [
+      "Adicione o exame, selecione a situação e transcreva os resultados. Repita para exames em outras datas. Cada trimestre é uma organização do registro, não uma solicitação automática de todos os exames. Não repita aqui um mesmo resultado já transcrito no Protege.",
+      "VDRL e teste rápido treponêmico são registros distintos; resultados diferentes não são classificados automaticamente como incoerentes. O TOTG registra as três medidas sem presumir diagnóstico. A USG registrada aqui não altera a referência de datação escolhida acima."
+    ],
+    "prenatal/Exames e Protege": [
+      "Exames e repetição dependem da avaliação e do protocolo local. Resultados reagentes exigem avaliação profissional conforme o fluxo do teste; esta tela não conclui diagnósticos nem prescreve condutas.",
+      "Transcreva os resultados do laudo. Campos vazios não entram no texto."
+    ],
+    "prenatal/Medicamentos": [
+      "Selecione os medicamentos. Confirme as etapas da avaliação e da renovação no detalhamento da conduta."
+    ],
+    "child/Triagens neonatais": [
+      "Transcreva apenas os resultados do laudo. Triagem não equivale a diagnóstico."
+    ],
+    "child/Vacinação": [
+      "Registre as datas efetivas. A plataforma não presume vacinação nem define o calendário."
+    ],
+    "child/Marcos motores · 0 a 24 meses": [
+      "Sem respostas pré-marcadas. “Ausente” registra a avaliação informada; não confirma atraso. Se não examinou e não obteve relato, use “Não avaliado”. Habilidades adquiridas não têm idade prevista para desaparecer. Os reflexos ficam separados abaixo.",
+      "Idades de acompanhamento (Pediatrics, 2022): referência para a maioria das crianças (≥75%), não idade exata de aparecimento nem prazo para esperar. Em prematuros, registre a idade utilizada; não há correção automática ou classificação de atraso."
+    ],
+    "child/Exame físico realizado": ["Campos vazios não geram achados normais nem negativas."],
+    "cervical/Atendimento": [
+      "O início identifica o exame selecionado e o local apenas quando informado. Na ausência de local, a abertura permanece neutra. A realização só é afirmada quando registrada. Campos inativos ficam preservados no rascunho, mas não entram no texto."
+    ],
+    "cervical/Orientações e retorno": ["Selecione apenas orientações realizadas."],
+    "diu/Contracepção e possibilidade de gestação": [
+      "Um teste negativo isolado não afasta gestação muito recente. Registre a avaliação profissional e sua fundamentação."
+    ],
+    "diu/Decisão e planejamento": [
+      "O formulário documenta a avaliação; não aprova ou recusa o método automaticamente. Considere o tipo de DIU, o modelo e o protocolo vigente."
+    ],
+    "diu/Orientações e retorno": ["Selecione apenas orientações efetivamente realizadas."],
+    "implante/Solicitação do implante": [
+      "Questionário para avaliação e solicitação de implante de etonogestrel (Implanon). Não registra inserção nem aprova elegibilidade automaticamente. Campos em branco são omitidos."
+    ],
+    "implante/Vida sexual e contracepção": [
+      "Teste negativo isolado não exclui gestação muito recente. Registre a avaliação profissional e sua fundamentação; o sistema não interpreta o teste."
+    ],
+    "implante/Antecedentes e medicamentos": [
+      "Distinguir doença atual, antecedente pessoal e familiar. Registrar possíveis interações, especialmente com indutores enzimáticos, para avaliação profissional. Nenhuma resposta isolada gera autorização ou recusa do método."
+    ],
+    "implante/IST, rastreamento e exame físico": [
+      "Registre rastreamento e testes quando disponíveis. Citopatológico e testes de IST não são exigidos por este formulário para gerar a solicitação."
+    ],
+    "implante/Orientações e decisão compartilhada": [
+      "Marque somente as orientações efetivamente realizadas."
+    ],
+    "implante/Conduta e cadastro da solicitação": [
+      "Transcreva o instrumento adotado pelo serviço. Não há cálculo automático, ponto de corte ou priorização presumida."
+    ],
+    "occupational/Intervenção realizada": [
+      "Selecione apenas o que foi realizado. Descreva atividade, finalidade e resposta nos campos abaixo."
+    ],
+    "occupational/Atividade e desempenho": [
+      "Seleções se referem à mesma etapa e momento. Para outro contexto, adicione outra tarefa."
+    ],
+    "renewal/meds": [
+      "Marque o resultado de cada medicamento. A solicitação, a avaliação e a renovação não são confirmadas automaticamente."
+    ]
+  },
+  "refs": {
+    "child": [
+      {
+        "url": "https://doi.org/10.1542/peds.2021-052138",
+        "title": "Zubler et al. Pediatrics. 2022;149(3):e2021052138. Tabela 6."
+      },
+      {
+        "url": "https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/motor-development-milestones/mm_windows_table.pdf",
+        "title": "WHO Motor Development Study. Acta Paediatr Suppl. 2006;450:86–95. Tabela OMS."
+      },
+      {
+        "url": "https://doi.org/10.1155/2012/191562",
+        "title": "Futagi, Toribe e Suzuki. International Journal of Pediatrics. 2012:191562."
+      },
+      {
+        "url": "https://www.fcm.unicamp.br/fcm/neuropediatria-conteudo-didatico/exame-neurologico/reflexos-primitivos",
+        "title": "FCM–Unicamp. Reflexos primitivos. Material didático acadêmico complementar (não é artigo de revista)."
+      },
+      {
+        "url": "https://www.scielo.br/j/anp/a/nMyVy6WXGgNyrTSFg7cY5cK/?lang=pt",
+        "title": "Olhweiler, Silva e Rotta. Arq Neuropsiquiatr. 2005. Estudo em prematuros: variação mesmo com idade corrigida."
+      }
+    ],
+    "cervical": [
+      {
+        "url": "https://www.inca.gov.br/publicacoes/formularios/requisicao-de-exame-citopatologico-colo-do-utero",
+        "title": "INCA · requisição citopatológica"
+      },
+      {
+        "url": "https://linhasdecuidado.saude.gov.br/portal/cancer-do-colo-do-utero/unidade-de-atencao-primaria/vigilancia-em-saude/tecnica-exame-citopatologico",
+        "title": "Ministério da Saúde · registro da coleta e acompanhamento"
+      },
+      {
+        "url": "https://ninho.inca.gov.br/jspui/bitstream/123456789/17858/3/Diretrizes%20para%20o%20Rastreamento%20do%20c%C3%A2ncer%20do%20colo%20do%20%C3%BAtero_2025_completo.pdf",
+        "title": "Diretrizes brasileiras · DNA-HPV (2025)"
+      }
+    ],
+    "diu": [
+      {
+        "url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-mulher/saude-sexual-e-reprodutiva/contracepcao/diu-de-cobre",
+        "title": "Ministério da Saúde — DIU de cobre"
+      },
+      {
+        "url": "https://www.saude.df.gov.br/documents/d/saude/protocolo-de-queixas-ginecologicas-e-planejamento-reprodutivo-com-insercao-de-dispositivo-intrauterino-diu-na-aps-2-pdf",
+        "title": "SES-DF — Planejamento reprodutivo e inserção de DIU (2023)"
+      }
+    ],
+    "implante": [
+      {
+        "url": "https://esppe.saude.pe.gov.br/pluginfile.php/279052/mod_folder/content/0/Manual%20para%20inser%C3%A7%C3%A3o%20do%20implante%20subd%C3%A9rmico.pdf?forcedownload=1",
+        "title": "Ministério da Saúde: manual de inserção, versão preliminar (2025)"
+      },
+      {
+        "url": "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2025/nota-tecnica-no-419-2025-dgci-desco-saps-ms.pdf/view",
+        "title": "Nota Técnica Conjunta 419/2025 — Ministério da Saúde"
+      }
+    ],
+    "prenatal": [
+      {
+        "url": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/g/gravidez/exames-e-vacinas",
+        "title": "Ministério da Saúde · exames do pré-natal"
+      },
+      {
+        "url": "https://www.gov.br/aids/pt-br/assuntos/transmissao-vertical",
+        "title": "Ministério da Saúde · testagem no pré-natal"
+      }
+    ],
+    "renewal": [
+      {
+        "url": "https://saude.lagarto.se.gov.br/lista-de-medicamentos",
+        "title": "Consultar lista municipal"
+      }
+    ]
+  },
+  "limits": {
+    "child": "Lista de apoio ao registro, sem escore, diagnóstico ou reprodução de uma escala validada. Ausência isolada deve ser interpretada no contexto da idade, oportunidade, fonte e exame. Perda de habilidade exige avaliação profissional, sem esperar a próxima faixa.",
+    "cervical": "Modelo documental elaborado a partir de referências oficiais, não transcrição de uma evolução padronizada nacional. A adequabilidade da amostra e o resultado pertencem ao laudo laboratorial. O protocolo local e as instruções do kit orientam a coleta. Não há definição automática de elegibilidade, periodicidade ou encaminhamento.",
+    "diu": "Registro para profissional habilitado, conforme protocolo local e instruções do dispositivo. A validade da embalagem é distinta do prazo de uso após inserção. Não há duração, elegibilidade ou resultados preenchidos automaticamente.",
+    "renewal": "A lista municipal não confirma o estoque atual na unidade."
+  },
+  "windows": [
+    "Percentis 1–99 em meses, não limites diagnósticos. Nem toda criança engatinha em quatro apoios.",
+    "Outras janelas: sentar sem apoio 3,8–9,2; andar com ajuda 6,0–13,7; andar sozinho 8,2–17,6 meses. A idade de referência da lista acima e a janela da OMS usam critérios distintos."
+  ],
+  "reflex": "Respostas reflexas, diferentes dos marcos voluntários. Referências aproximadas para nascidos a termo, com variação entre autores e condições do exame. As referências de nascimento não indicam a primeira manifestação intrauterina. A presença ou ausência isolada não define normalidade ou doença. Não executar manobras sem treinamento; registre apenas avaliação efetivamente realizada."
+}

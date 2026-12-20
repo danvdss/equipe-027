@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react'
+import { FormGuidance, FormReferences } from './FormGuidance'
 import { SectionNav, FormSection } from './SectionNav'
 import { renewalDraft } from '../domain/liveDraft'
 import LiveStrip from './LiveStrip'
@@ -43,8 +45,81 @@ const lists = {
 }
 type Mode = 'text' | 'area' | 'date' | string[]
 type Props = { path: string; onDraft: (path: string, active: boolean) => void }
+function DrugShortcuts({
+  group,
+  choose,
+  query,
+  filter,
+}: {
+  group: Group
+  choose: (drug: string) => void
+  query: string
+  filter: (text: string) => void
+}) {
+  const normalized = (name: string) =>
+    name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+  const entries = query.trim()
+    ? drugNames.filter((drug) => normalized(drug).includes(normalized(query)))
+    : drugNames.slice(4)
+  function option(drug: string) {
+    return (
+      <button type="button" key={drug} onClick={() => choose(drug)}>
+        <Plus size={16} aria-hidden="true" />
+        {drug}
+      </button>
+    )
+  }
+  return (
+    <div
+      className="drug-picker"
+      role="group"
+      aria-label={group === 'req' ? 'Atalhos para solicitação' : 'Atalhos para medicamentos em uso'}
+    >
+      <div className="drug-options">{drugNames.slice(0, 4).map(option)}</div>
+      <details>
+        <summary>Buscar outros medicamentos</summary>
+        <div className="qe-stack">
+          <label>
+            Filtrar nomes
+            <input
+              type="search"
+              placeholder="Digite parte do nome"
+              value={query}
+              onChange={(e) => filter(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.nativeEvent.isComposing ||
+                  e.ctrlKey ||
+                  e.metaKey ||
+                  e.altKey ||
+                  e.key !== 'Enter'
+                )
+                  return
+                e.preventDefault()
+                if (!e.repeat && entries.length === 1) choose(entries[0])
+              }}
+            />
+          </label>
+          <p className="qe-caption">
+            Concentração e quantidade são campos diferentes. Nenhuma dose é sugerida. A lista não
+            confirma estoque na unidade.
+          </p>
+          {entries.length ? (
+            <div className="drug-options">{entries.map(option)}</div>
+          ) : (
+            <p role="status">
+              Nenhum nome encontrado. Você pode preencher o medicamento manualmente.
+            </p>
+          )}
+          <FormReferences kind="renewal" />
+        </div>
+      </details>
+    </div>
+  )
+}
 export default function RenewalForm({ path, onDraft }: Props) {
   const [data, set] = useState(blankRenewal)
+  const [filters, setFilters] = useState({ req: '', muc: '' })
   const edits = useEdits<Manual | null>(null)
   const { current: manual, edit: setManual } = edits
   const [notice, message] = useState('')
@@ -133,6 +208,22 @@ export default function RenewalForm({ path, onDraft }: Props) {
             ? 'Registre o pedido e o resultado de cada item separadamente.'
             : 'Inclua só o uso informado. Copiar um medicamento não transfere a decisão médica.'}
         </p>
+        {requested && <FormGuidance kind="renewal" title="meds" />}
+        <DrugShortcuts
+          group={group}
+          query={filters[group]}
+          filter={(query) => setFilters({ ...filters, [group]: query })}
+          choose={(name) => {
+            const empty = rows.findIndex((r) => !filled(r))
+            const index = empty < 0 ? rows.length : empty
+            const items = rows.slice()
+            items[index] = { ...medicine(), name }
+            set({ ...data, [group]: items })
+            setFilters({ ...filters, [group]: '' })
+            message('Nome adicionado. Confira os demais campos.')
+            focus(group, index)
+          }}
+        />
         {rows.map((item, i) => {
           const prefix = group + '_' + (i + 1) + '_'
           function med(k: keyof Medicine, title: string, mode?: Mode) {
@@ -394,6 +485,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
           }}
           clear={() => {
             setAnamnesis({})
+            setFilters({ req: '', muc: '' })
             set(blankRenewal())
             message('')
           }}

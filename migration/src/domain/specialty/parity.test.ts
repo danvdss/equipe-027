@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { motorReferences } from './engines/child'
+import guidance from '../formGuidance.json'
 import { runInNewContext } from 'node:vm'
 import { it, expect } from 'vitest'
 import { sources } from '../../../specialty-source.mjs'
@@ -114,3 +116,35 @@ for (const kind of Object.keys(contexts) as Kind[]) {
     }
   })
 }
+
+it('preserva os 32 registros motores com fonte e observações sem misturar referências na evolução', () => {
+  const fields = sections('child').flatMap((s) => s.fields)
+  const statuses = fields.filter((f) => f.key.startsWith('pcMotor_'))
+  expect(statuses).toHaveLength(32)
+  expect([...motorReferences.keys()].sort()).toEqual(statuses.map((f) => f.key).sort())
+  const d: Values = {}
+  for (const f of statuses) {
+    const id = f.key.slice('pcMotor_'.length)
+    const source = fields.find((s) => s.key === 'pcMotorSource_' + id)!
+    const note = fields.find((s) => s.key === 'pcMotorNote_' + id)!
+    expect(source.group).toEqual(f.group)
+    expect(note.group).toEqual(f.group)
+    d[f.key] = 'Não avaliado'
+    d[source.key] = source.options![1][0]
+    d[note.key] = 'Exemplo ' + id
+  }
+  const now = snapshot(current, 'child', d)
+  expect(now).toEqual(snapshot(previous, 'child', d))
+  expect(now.text?.match(/Exemplo /g)).toHaveLength(32)
+  expect(now.text).not.toMatch(/Pediatrics|Futagi|Unicamp/)
+})
+it('mantém os textos de apoio vinculados às seções e referências externas em HTTPS', () => {
+  for (const kind of Object.keys(names) as Kind[]) {
+    const labels = sections(kind).map((s) => kind + '/' + s.title)
+    const keys = Object.keys(guidance.notes).filter((key) => key.startsWith(kind + '/'))
+    expect(keys.length).toBeGreaterThan(0)
+    for (const k of keys) expect(labels).toContain(k)
+  }
+  for (const list of Object.values(guidance.refs))
+    for (const item of list) expect(new URL(item.url).protocol).toBe('https:')
+})

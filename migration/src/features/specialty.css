@@ -171,3 +171,188 @@
     animation: confirm-choice 190ms ease-out;
   }
 }
+.form-hint,
+.form-refs,
+.motor-item {
+  min-width: 0;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--ui-line);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.form-hint {
+  display: flex;
+  gap: 0.65rem;
+  background: color-mix(in srgb, var(--ui-action) 50%, var(--ui-card));
+}
+.form-hint svg,
+.form-refs svg {
+  flex-shrink: 0;
+  color: var(--ui-brand);
+}
+.form-hint svg {
+  margin-block-start: 0.16rem;
+}
+.form-hint p,
+.form-refs ul,
+.form-refs p {
+  margin: 0;
+}
+.form-hint p + p,
+.form-refs li + li {
+  margin-block-start: 0.65rem;
+}
+.form-refs {
+  background: var(--ui-card);
+  padding-block: 0.3rem;
+}
+.form-refs > summary,
+.motor-panel > summary {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  font-weight: 700;
+  list-style: none;
+}
+.form-refs summary,
+.motor-panel summary {
+  min-height: 44px;
+  cursor: pointer;
+}
+.form-refs summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 1.3rem;
+}
+.form-refs[open] summary::after {
+  content: '−';
+}
+.form-refs ul {
+  padding-inline-start: 1rem;
+}
+.form-refs a {
+  color: var(--ui-brand);
+  text-underline-offset: 0.2em;
+}
+.form-refs a svg {
+  vertical-align: middle;
+  margin-left: 0.25rem;
+}
+.form-refs .qe-stack,
+.motor-panel > .qe-stack {
+  padding-block: 0.5rem 1rem;
+}
+.motor-panel {
+  border-top: 1px solid var(--ui-line);
+  min-width: 0;
+}
+.motor-panel > summary small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.motor-panel > summary svg {
+  flex: none;
+}
+.motor-panel[open] > summary svg {
+  transform: rotate(180deg);
+}
+.motor-item {
+  margin: 0;
+  padding: 0.65rem;
+}
+.motor-item legend {
+  font-weight: 700;
+  padding-inline: 0.3rem;
+  max-width: 100%;
+}
+.motor-item .qe-caption {
+  margin: 0 0 0.65rem;
+}
+.motor-options,
+.qe .motor-options label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.qe .motor-options label {
+  min-height: 44px;
+  border: 1px solid var(--ui-control);
+  border-radius: 12px;
+  padding: 0.5rem 0.68rem;
+  cursor: pointer;
+}
+.qe .motor-options input {
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--ui-brand);
+}
+.qe .motor-options label:has(:checked) {
+  background: var(--ui-action);
+  color: var(--ui-brand);
+  border-color: currentColor;
+}
+.qe .motor-options label:focus-within {
+  outline: 2px solid var(--ui-brand);
+  outline-offset: 2px;
+}
+.qe button.motor-clear {
+  background: transparent;
+  color: var(--ui-text);
+  text-decoration: underline;
+  border: 0;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .motor-panel[open] > .qe-stack,
+  .motor-item details[open] > .qe-stack,
+  .form-refs[open] > .qe-stack {
+    animation: show-fields var(--entry);
+  }
+  .motor-panel > summary svg {
+    transition: transform var(--entry);
+  }
+  .motor-options label {
+    transition:
+      background-color var(--response),
+      border-color var(--response);
+  }
+}
+.drug-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.qe .drug-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--ui-action);
+  color: var(--ui-brand);
+  padding: 0.5rem 0.7rem;
+  min-height: 44px;
+  border-radius: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.drug-picker summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.7rem;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .drug-picker details[open] > .qe-stack {
+    animation: show-fields var(--entry);
+  }
+  .drug-picker button svg {
+    transition: transform var(--response);
+  }
+  .drug-picker button:is(:hover, :focus-visible) svg {
+    transform: scale(1.15);
+  }
+}

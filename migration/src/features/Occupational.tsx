@@ -1,3 +1,4 @@
+import { FormGuidance } from './FormGuidance'
 import { SectionNav } from './SectionNav'
 import Anamnesis from './Anamnesis'
 import { instruments as catalog } from '../domain/instruments'
@@ -341,6 +342,7 @@ function Encounter({
             >
               <SectionTitle title={title} count={count} />
               <div className="qe-stack">
+                <FormGuidance kind="occupational" title={title} />
                 {task ? (
                   <>
                     {field(fields[0])}
