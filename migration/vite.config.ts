@@ -15,15 +15,19 @@ export default defineConfig(({ mode }) => {
   const includeProject =
     mode === 'mock' || (mode === 'connected' && process.env.E027_PRIVATE_TO === '1')
   let projectPath: string | null = null
+  let projectHash: string | null = null
   if (includeProject) {
     const manifest = JSON.parse(readFileSync(local('../ot-embedded/bundle-manifest.json'), 'utf8'))
     if (!/^[0-9a-f]{40}$/.test(manifest.commit) || manifest.asset !== 'projeto-to-embedded.js')
       throw Error('Manifesto de TO inválido')
-    projectPath = './ot-embedded/projeto-to-embedded.js?v=' + manifest.commit.slice(0, 12)
+    if (!/^[a-f0-9]{64}$/.test(manifest.sha256)) throw Error('Hash de TO inválido')
+    projectPath = './api/projeto-to'
+    projectHash = manifest.sha256
   }
   return {
     define: {
       __PROJECT_PATH__: JSON.stringify(projectPath),
+      __PROJECT_HASH__: JSON.stringify(projectHash),
       __AUTH_CONFIG__: JSON.stringify(config),
       __DEMO__: !config,
     },

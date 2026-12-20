@@ -154,6 +154,15 @@ export function sessionController(factory: (() => Promise<Gateway>) | null) {
   return {
     start,
     submit,
+    async projectBytes() {
+      const source = client
+      const ticket = serial
+      if (!source || current.screen !== 'workspace') throw Error('Sessão indisponível')
+      const data = await source.projectBytes()
+      if (ticket !== serial || client !== source || current.screen !== 'workspace')
+        throw Error('Sessão encerrada')
+      return data
+    },
     async bridgeIdentity() {
       const source = client
       const ticket = serial

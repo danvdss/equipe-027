@@ -18,6 +18,7 @@ export type LoginProps = {
   onDemo?: () => void
 }
 export interface Gateway {
+  projectBytes(): Promise<ArrayBuffer>
   verifyIdentity(): Promise<string>
   login(username: string, password: string): Promise<string>
   recover(email: string): Promise<void>

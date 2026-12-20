@@ -95,7 +95,7 @@ export function createGateway({ url, key, redirect }: Config): Gateway {
     }
   }
 
-  async function verify(expected: string, confirmed: boolean) {
+  async function verify(expected: string, confirmed: boolean, project = false) {
     active()
     const { data, error } = await auth.getUser()
     active()
@@ -103,7 +103,11 @@ export function createGateway({ url, key, redirect }: Config): Gateway {
       error ||
       !data.user?.id ||
       data.user.id !== expected ||
-      (confirmed && !data.user.email_confirmed_at)
+      (confirmed && !data.user.email_confirmed_at) ||
+      (project &&
+        (data.user.app_metadata?.projeto_to !== true ||
+          data.user.role !== 'authenticated' ||
+          data.user.is_anonymous))
     )
       throw failure(error?.status)
     return data.user.id
@@ -140,10 +144,41 @@ export function createGateway({ url, key, redirect }: Config): Gateway {
   }
 
   return {
+    async projectBytes() {
+      active()
+      const expected = identity
+      if (!__PROJECT_PATH__ || !expected || ending) throw failure()
+      const endpoint = new URL(__PROJECT_PATH__, redirect)
+      if (endpoint.origin !== location.origin) throw failure()
+      const { data, error } = await auth.getSession()
+      active()
+      if (
+        ending ||
+        identity !== expected ||
+        error ||
+        data.session?.user.id !== expected ||
+        !data.session.access_token
+      )
+        throw failure()
+      const result = await request(endpoint, {
+        method: 'POST',
+        mode: 'same-origin',
+        headers: { Authorization: 'Bearer ' + data.session.access_token },
+      })
+      if (
+        !result.ok ||
+        result.headers.get('content-type')?.split(';')[0] !== 'application/octet-stream'
+      )
+        throw failure()
+      const bytes = await result.arrayBuffer()
+      active()
+      if (ending || identity !== expected || bytes.byteLength > 2000000) throw failure()
+      return bytes
+    },
     async verifyIdentity() {
       const expected = identity
       if (!expected || ending) throw failure()
-      const id = await verify(expected, true)
+      const id = await verify(expected, true, true)
       if (ending || identity !== id) throw failure()
       return id
     },

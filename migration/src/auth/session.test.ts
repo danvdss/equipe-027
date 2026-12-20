@@ -6,6 +6,7 @@ const data = { username: 'exemplo', password: 'somente-teste', email: '', confir
 function fixture() {
   let expire = () => {}
   const gateway: Gateway = {
+    projectBytes: vi.fn(async () => new ArrayBuffer(1)),
     verifyIdentity: vi.fn(async () => 'usuario'),
     login: vi.fn(async () => 'usuario'),
     recover: vi.fn(async () => {}),
@@ -102,4 +103,18 @@ it('a ponte só devolve a identidade da sessão ativa e rejeita verificações t
   done('usuario')
   expect(await pending).toBeNull()
   expect(await session.bridgeIdentity()).toBeNull()
+})
+
+it('bloqueia download antes do login e descarta bytes após expiração', async () => {
+  const { session, gateway, expire } = fixture()
+  await session.start(null)
+  await expect(session.projectBytes()).rejects.toThrow()
+  expect(gateway.projectBytes).not.toHaveBeenCalled()
+  await session.submit(data)
+  const file = Promise.withResolvers<ArrayBuffer>()
+  gateway.projectBytes = () => file.promise
+  const pending = session.projectBytes()
+  expire()
+  file.resolve(new ArrayBuffer(1))
+  await expect(pending).rejects.toThrow()
 })

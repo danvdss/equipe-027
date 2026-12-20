@@ -79,7 +79,11 @@ function ProtectedWorkspace({
       }}
     >
       {__PROJECT_PATH__ && open && (
-        <PrivateTools verify={session.bridgeIdentity} close={() => setOpen(false)} />
+        <PrivateTools
+          download={session.projectBytes}
+          verify={session.bridgeIdentity}
+          close={() => setOpen(false)}
+        />
       )}
       <HashRouter>
         <Suspense fallback={<p role="status">Abrindo painel…</p>}>

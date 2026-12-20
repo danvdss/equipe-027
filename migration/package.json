@@ -21,7 +21,9 @@
     "build:connected": "npm run typecheck && vite build --mode connected",
     "test:auth": "playwright test --config playwright.auth.config.ts",
     "build:offline": "node offline.mjs",
-    "test:homolog": "playwright test --config playwright.homolog.config.ts"
+    "test:homolog": "playwright test --config playwright.homolog.config.ts",
+    "serve:connected": "node private-server.mjs",
+    "test:private": "node --test private-server.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.22",

@@ -44,6 +44,7 @@ jobs:
       - name: Validar autenticação com servidor simulado
         run: |
           npm run build:mock
+          npm run test:private
           npm run test:auth
       - name: Conferir pacote de homologação sem credenciais
         run: node preview-package.mjs verify

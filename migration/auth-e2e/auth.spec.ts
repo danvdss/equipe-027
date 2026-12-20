@@ -218,11 +218,14 @@ test('Projeto-TO revalida a identidade, tenta novamente e mantém a evolução r
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   let requests = 0
-  await page.route('**/ot-embedded/projeto-to-embedded.js*', async (route) => {
+  await page.route('**/api/projeto-to', async (route) => {
+    expect(route.request().method()).toBe('POST')
+    expect(!!route.request().headers().authorization?.startsWith('Bearer ')).toBe(true)
+    expect(route.request().postData()).toBeNull()
     requests++
     if (requests === 1) return route.fulfill({ status: 503, body: '' })
     return route.fulfill({
-      contentType: 'text/javascript',
+      contentType: 'application/octet-stream',
       path: '../ot-embedded/projeto-to-embedded.js',
     })
   })
@@ -254,17 +257,17 @@ test('fechar enquanto o pacote chega impede montagem tardia', async ({ page }) =
   const paused = new Promise<void>((done) => {
     release = done
   })
-  await page.route('**/ot-embedded/projeto-to-embedded.js*', async (route) => {
+  await page.route('**/api/projeto-to', async (route) => {
     await paused
     await route.fulfill({
-      contentType: 'text/javascript',
-      body: 'export function mountProjetoTo(){ document.body.dataset.stale="true" }',
+      contentType: 'application/octet-stream',
+      path: '../ot-embedded/projeto-to-embedded.js',
     })
   })
   await page.goto('./')
   await fillLogin(page)
   await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
-  const pending = page.waitForRequest('**/ot-embedded/projeto-to-embedded.js*')
+  const pending = page.waitForRequest('**/api/projeto-to')
   await button(page, 'Abrir Projeto-TO').click()
   const req = await pending
   await button(page, 'Voltar à evolução rápida').click()
@@ -275,22 +278,36 @@ test('fechar enquanto o pacote chega impede montagem tardia', async ({ page }) =
       new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
   )
   await expect(page.locator('dialog[open]')).toHaveCount(0)
-  await expect(page.locator('body')).not.toHaveAttribute('data-stale', 'true')
+  await expect(page.locator('.projeto-to-host')).toHaveCount(0)
 })
 test('ponte privada envia só o identificador, confirma descarte e encerra a instância', async ({
   page,
 }) => {
-  await page.route('**/ot-embedded/projeto-to-embedded.js*', (route) =>
+  await page.route('**/api/projeto-to', (route) =>
     route.fulfill({
-      contentType: 'text/javascript',
-      body: `
- export function mountProjetoTo(host,options){
+      contentType: 'application/octet-stream',
+      path: '../ot-embedded/projeto-to-embedded.js',
+    }),
+  )
+  // Espião do ciclo de vida instalado apenas no navegador do teste, após a validação dos bytes.
+  await page.addInitScript(() => {
+    const create = URL.createObjectURL.bind(URL)
+    URL.createObjectURL = (data) =>
+      data instanceof Blob && data.type === 'text/javascript'
+        ? create(
+            new Blob(
+              [
+                `export function mountProjetoTo(host,options){
  const keys=Object.keys(options).join(',')
  options.verifyShellIdentity().then(identity=>{host.textContent=keys+' '+Object.keys(identity).join(',')})
  return {hasUnsavedChanges:()=>true,unmount(force){if(force)document.body.dataset.ended="true"}}
  }`,
-    }),
-  )
+              ],
+              { type: data.type },
+            ),
+          )
+        : create(data)
+  })
   await page.goto('./')
   await fillLogin(page)
   await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
@@ -303,4 +320,56 @@ test('ponte privada envia só o identificador, confirma descarte e encerra a ins
   await button(page, 'Voltar à evolução rápida').click()
   await expect(page.locator('body')).toHaveAttribute('data-ended', 'true')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('TO nega pacote divergente antes de executar JavaScript e preserva a ficha', async ({
+  page,
+}) => {
+  await page.route('**/api/projeto-to', (route) =>
+    route.fulfill({
+      contentType: 'application/octet-stream',
+      body: 'document.body.dataset.unexpected="true"',
+    }),
+  )
+  await page.goto('./')
+  await fillLogin(page)
+  await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+  await page.locator('[name=otDemand]:visible').fill('Amostra')
+  await button(page, 'Abrir Projeto-TO').click()
+  await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible()
+  await expect(page.locator('body')).not.toHaveAttribute('data-unexpected', 'true')
+  await button(page, 'Voltar à evolução rápida').click()
+  await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Amostra')
+})
+test('TO exige concessão explícita e encerra o módulo quando ela é retirada', async ({
+  page,
+  server,
+}) => {
+  let loads = 0
+  await page.route('**/api/projeto-to', (route) => {
+    loads++
+    return route.fulfill({
+      contentType: 'application/octet-stream',
+      path: '../ot-embedded/projeto-to-embedded.js',
+    })
+  })
+  server.projectAllowed = false
+  await page.goto('./')
+  await fillLogin(page)
+  await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+  await page.locator('[name=otDemand]:visible').fill('Amostra')
+  await button(page, 'Abrir Projeto-TO').click()
+  const alert = page.getByRole('dialog').getByRole('alert')
+  await expect(alert).toBeVisible()
+  expect(loads).toBe(0)
+  server.projectAllowed = true
+  await button(page, 'Tentar novamente').click()
+  await expect(page.locator('.projeto-to-host .brand-motion')).toBeVisible()
+  server.projectAllowed = false
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(alert).toBeVisible()
+  await expect(page.locator('.projeto-to-host')).toHaveCount(0)
+  expect(loads).toBe(1)
+  await button(page, 'Voltar à evolução rápida').click()
+  await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Amostra')
 })

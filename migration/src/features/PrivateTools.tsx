@@ -4,8 +4,16 @@ type Instance = { unmount: (force: boolean) => boolean | void; hasUnsavedChanges
 type Project = {
   mountProjetoTo: (node: HTMLElement, options: { verifyShellIdentity: Identity }) => Instance
 }
-let attempts = 0
-export default function PrivateTools({ verify, close }: { verify: Identity; close: () => void }) {
+
+export default function PrivateTools({
+  verify,
+  close,
+  download,
+}: {
+  download: () => Promise<ArrayBuffer>
+  verify: Identity
+  close: () => void
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const root = useRef<HTMLDivElement>(null)
   const current = useRef<Instance | null>(null)
@@ -27,10 +35,19 @@ export default function PrivateTools({ verify, close }: { verify: Identity; clos
     async function start() {
       try {
         if (!__PROJECT_PATH__ || !(await check()) || !live) throw Error()
-        const url = new URL(__PROJECT_PATH__, location.href)
-        if (url.origin !== location.origin) throw Error()
-        if (attempts) url.searchParams.set('retry', String(attempts))
-        const project: Project = await import(/* @vite-ignore */ url.href)
+        const bytes = await download()
+        if (!live || !node.isConnected) return
+        const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (n) =>
+          n.toString(16).padStart(2, '0'),
+        ).join('')
+        if (hash !== __PROJECT_HASH__ || !(await check()) || !live) throw Error()
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }))
+        let project: Project
+        try {
+          project = await import(/* @vite-ignore */ url)
+        } finally {
+          URL.revokeObjectURL(url)
+        }
         if (!live || !node.isConnected) return
         if (!(await check()) || !live) throw Error()
         const instance = project.mountProjetoTo(node, { verifyShellIdentity: check })
@@ -39,7 +56,6 @@ export default function PrivateTools({ verify, close }: { verify: Identity; clos
         set('ready')
       } catch {
         if (live) {
-          attempts++
           node.replaceChildren()
           set('error')
         }
@@ -52,7 +68,32 @@ export default function PrivateTools({ verify, close }: { verify: Identity; clos
       current.current = null
       if (instance) queueMicrotask(() => instance.unmount(true))
     }
-  }, [retry, verify])
+  }, [retry, verify, download])
+  useEffect(() => {
+    if (state !== 'ready') return
+    let live = true
+    let checking = false
+    async function revalidate() {
+      if (!live || checking || document.hidden) return
+      checking = true
+      const valid = await verify()
+      checking = false
+      if (!live || valid) return
+      const instance = current.current
+      current.current = null
+      if (instance) instance.unmount(true)
+      set('error')
+    }
+    const timer = window.setInterval(revalidate, 60000)
+    document.addEventListener('visibilitychange', revalidate)
+    window.addEventListener('focus', revalidate)
+    return () => {
+      live = false
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', revalidate)
+      window.removeEventListener('focus', revalidate)
+    }
+  }, [state, verify])
   function leave() {
     if (
       current.current?.hasUnsavedChanges?.() &&
@@ -78,7 +119,10 @@ export default function PrivateTools({ verify, close }: { verify: Identity; clos
       {state === 'loading' && <p role="status">Verificando acesso ao Projeto-TO…</p>}
       {state === 'error' && (
         <div role="alert">
-          <p>Não foi possível abrir o Projeto-TO. A evolução rápida está disponível.</p>
+          <p>
+            Não foi possível abrir ou manter o Projeto-TO. Confira a conexão e a permissão de
+            acesso. A evolução rápida está disponível.
+          </p>
           <button
             onClick={() => {
               set('loading')

@@ -34,6 +34,7 @@ type Server = {
   loginStatus: number
   logoutStatus: number
   confirmed: boolean
+  projectAllowed: boolean
   holdLogin?: Promise<void>
   lifetime: number
   redirect?: string | null
@@ -47,6 +48,7 @@ export const test = base.extend<{ server: Server }>({
         loginStatus: 200,
         logoutStatus: 204,
         confirmed: true,
+        projectAllowed: true,
         lifetime: 3600,
       }
       const unexpected: string[] = []
@@ -87,6 +89,7 @@ export const test = base.extend<{ server: Server }>({
           case 'GET /auth/v1/user':
             return reply({
               ...user,
+              app_metadata: { projeto_to: server.projectAllowed },
               id,
               email_confirmed_at: server.confirmed ? user.email_confirmed_at : null,
             })
