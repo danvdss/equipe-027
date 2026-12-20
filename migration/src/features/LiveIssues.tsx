@@ -48,7 +48,13 @@ export function focusError(source: HTMLElement, key: string) {
   const first = destinations(grid, { message: '', keys: [key] })[0]
   if (first) reveal(first.field)
 }
-export default function LiveIssues({ conflicts }: { conflicts: Conflict[] }) {
+export default function LiveIssues({
+  conflicts,
+  shown,
+}: {
+  conflicts: Conflict[]
+  shown?: string[]
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState<{ message: string; fields: Destination[] }[]>([])
   const [undo, setUndo] = useState<Destination | null>(null)
@@ -67,6 +73,7 @@ export default function LiveIssues({ conflicts }: { conflicts: Conflict[] }) {
     <div ref={ref} className="live-links">
       {items.map(({ message, fields }, i) => (
         <div key={i} role="group" aria-label={message}>
+          {!shown?.includes(message) && <p>{message}</p>}
           {fields.map((dest, j) => (
             <div className="qe-actions" key={j}>
               <button type="button" onClick={() => reveal(dest.field)}>

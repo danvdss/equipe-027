@@ -13,8 +13,8 @@ const baseline = runInNewContext(
     read('care') +
     '\n' +
     read('notes') +
-    '\n((d,p)=>Care.decorate(Notes.compose(d,p),d,p))',
-) as (d: Record<string, unknown>, p: ClinicalKind) => string
+    '\n((d,p,partial)=>Care.decorate(Notes.compose(d,p,partial),d,p))',
+) as (d: Record<string, unknown>, p: ClinicalKind, partial?: boolean) => string
 it('confere as opções e a ordem do catálogo com app.js', () => {
   const names = Object.keys(catalog).filter((k) => k !== 'clinicalCatalog')
   const original = runInNewContext(
@@ -37,6 +37,20 @@ for (const kind of ['general', 'has', 'dm', 'both'] as const) {
     expect(result.errors).toEqual({})
     expect(result.text).toBe(baseline(source, kind))
   }
+  it(kind + ' preserva a redação anterior durante a digitação incompleta', () => {
+    const data = {
+      ...blank(),
+      complaint: 'Relato fictício',
+      followStatus: 'Agendado',
+      carePlan: 'Plano fictício',
+    }
+    const source: Record<string, unknown> = { ...data }
+    for (const k of Object.keys(groups) as Group[]) source['c:' + k] = data[k]
+    const result = review(kind, data)
+    expect(result.errors.followDate).toBeTruthy()
+    expect(result.text).toBe('')
+    expect(result.partial).toBe(baseline(source, kind, true))
+  })
   it(kind + ' inicia vazio e sem condutas', () => expect(review(kind, blank()).text).toBe(''))
   for (const [key, options] of Object.entries(groups))
     for (const option of options) {

@@ -188,15 +188,25 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
     const key = 'field' in e ? String(e.field) : '_form'
     errors[key] = e.message
   }
-  const partial =
-    !text && Object.keys(errors).length
-      ? partialSections(data, [
-          ...sections(kind),
-          ...labs.map((lab) => ({
-            ...labFields(lab),
-            title: lab.trimester + 'º trimestre · ' + labFields(lab).title,
-          })),
-        ])
-      : ''
+  let partial = ''
+  if (!text && Object.keys(errors).length) {
+    if (kind !== 'child' && kind !== 'cervical') {
+      try {
+        const body = engines[kind].compose(data, true)
+        if (body) partial = Care.decorate(body, data, kind)
+      } catch (e) {
+        // Como no cliente original, erros de preenchimento ainda podem exigir a lista de campos.
+        if (!(e instanceof Error) || e.name !== 'Error') throw e
+      }
+    }
+    if (!partial)
+      partial = partialSections(data, [
+        ...sections(kind),
+        ...labs.map((lab) => ({
+          ...labFields(lab),
+          title: lab.trimester + 'º trimestre · ' + labFields(lab).title,
+        })),
+      ])
+  }
   return { text, errors, warnings, warningTargets, summary, conflicts, partial }
 }

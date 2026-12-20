@@ -297,7 +297,7 @@ function Encounter({
       <LiveStrip
         editor={editor}
         text={text}
-        manual={!!manual}
+        manual={manual}
         pending={Object.keys(errors).length > 0}
       />
       <div className="qe-stack">
@@ -437,6 +437,7 @@ function Encounter({
         </button>
         <ClinicalReview
           conflicts={conflicts}
+          warnings={warnings.map((w) => w.text)}
           editor={editor}
           name={absent ? 'ausência' : 'Terapia Ocupacional'}
           draft={draft}

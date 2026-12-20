@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
-import type { reviewText } from '../domain/reviewText'
+import type { TextRange } from '../domain/reviewText'
 export default function LiveMirror({
   target,
   value,
-  issues,
+  ranges,
 }: {
   target: RefObject<HTMLTextAreaElement | null>
   value: string
-  issues: ReturnType<typeof reviewText>
+  ranges: TextRange[]
 }) {
   const mirror = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
@@ -46,7 +46,7 @@ export default function LiveMirror({
   }, [target, value])
   const pieces = []
   let start = 0
-  for (const range of issues.flatMap((issue) => issue.ranges).sort((a, b) => a.start - b.start)) {
+  for (const range of ranges) {
     if (range.start < start) continue
     pieces.push(
       value.slice(start, range.start),

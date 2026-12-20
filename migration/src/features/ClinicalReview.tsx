@@ -9,6 +9,7 @@ import ParagraphMerge from './ParagraphMerge'
 export type Manual = { value: string; source: string }
 type Props = {
   conflicts?: Conflict[]
+  warnings?: string[]
   editor: RefObject<HTMLTextAreaElement | null>
   name: string
   draft: boolean
@@ -24,6 +25,7 @@ export default function ClinicalReview({
   name,
   draft,
   conflicts,
+  warnings,
   text,
   errors,
   manual,
@@ -69,9 +71,10 @@ export default function ClinicalReview({
           )}
         </div>
       )}
-      {conflicts && draft && <LiveIssues conflicts={conflicts} />}
+      {conflicts && draft && <LiveIssues shown={warnings} conflicts={conflicts} />}
       <ReviewEditor
         scope={name}
+        terms={manual ? undefined : conflicts?.flatMap((c) => c.values ?? [])}
         editor={editor}
         controls={edits.controls}
         value={manual?.value ?? text}

@@ -163,7 +163,7 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
         <LiveStrip
           editor={editor}
           text={text}
-          manual={!!manual}
+          manual={manual}
           pending={Object.keys(errors).length > 0}
         />
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>

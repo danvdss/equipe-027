@@ -39,3 +39,36 @@ export function reviewText(value: string) {
   }
   return issues
 }
+
+export type TextRange = { start: number; end: number }
+// As opções dos formulários são literais. Uma frase maior prevalece sobre termos sobrepostos.
+export function markedRanges(
+  text: string,
+  issues: ReturnType<typeof reviewText>,
+  terms: readonly string[] = [],
+) {
+  const ranges = issues.flatMap((issue) => issue.ranges)
+  const sorted = [...new Set(terms.map((s) => s.trim()).filter(Boolean))].sort(
+    (a, b) => b.length - a.length,
+  )
+  if (sorted.length) {
+    const pattern = new RegExp(
+      sorted.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'),
+      'gi',
+    )
+    for (const match of text.matchAll(pattern)) {
+      const start = match.index,
+        end = start + match[0].length
+      if (/[\p{L}\p{N}]/u.test(text[start - 1] ?? '') || /[\p{L}\p{N}]/u.test(text[end] ?? ''))
+        continue
+      ranges.push({ start, end })
+    }
+  }
+  const result: TextRange[] = []
+  for (const range of ranges.sort((a, b) => a.start - b.start || b.end - a.end)) {
+    const last = result.at(-1)
+    if (last && range.start < last.end) last.end = Math.max(last.end, range.end)
+    else result.push({ ...range })
+  }
+  return result
+}

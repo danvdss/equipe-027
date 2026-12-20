@@ -1,13 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, Search, X } from 'lucide-react'
+import { ArrowRight, Search, X, Star } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { findModules } from './modules'
 
 export default function ModuleSearch({
   trigger,
+  onFavorite,
   favorites,
   recent,
 }: {
+  onFavorite: (path: string) => void
   trigger: React.Ref<HTMLButtonElement>
   favorites: string[]
   recent: string[]
@@ -20,7 +22,7 @@ export default function ModuleSearch({
 
   function move(direction: number) {
     const links = Array.from(dialog.current?.querySelectorAll('a') ?? [])
-    const index = links.findIndex((a) => a === document.activeElement)
+    const index = links.findIndex((a) => a.closest('li')?.contains(document.activeElement))
     const next = index === -1 && direction < 0 ? links.at(-1) : links[index + direction]
     if (next) next.focus()
     else input.current?.focus()
@@ -120,13 +122,36 @@ export default function ModuleSearch({
         </p>
         <ul>
           {matches.map(({ name, icon: Icon, path }) => (
-            <li key={name}>
+            <li className="module-result" key={name}>
               {path ? (
-                <Link to={path} onClick={() => dialog.current?.close()}>
-                  <Icon size={18} />
-                  {name}
-                  <ArrowRight size={18} />
-                </Link>
+                <>
+                  <Link to={path} onClick={() => dialog.current?.close()}>
+                    <Icon size={18} />
+                    {name}
+                    <ArrowRight size={18} />
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={'Favoritar ' + name}
+                    aria-pressed={favorites.includes(path)}
+                    onClick={(e) => {
+                      const target = e.currentTarget
+                      onFavorite(path)
+                      requestAnimationFrame(() => {
+                        if (dialog.current?.open && target.isConnected) {
+                          target.focus({ preventScroll: true })
+                          target.scrollIntoView({ block: 'nearest' })
+                        }
+                      })
+                    }}
+                  >
+                    <Star
+                      aria-hidden="true"
+                      size={18}
+                      fill={favorites.includes(path) ? 'currentColor' : 'none'}
+                    />
+                  </button>
+                </>
               ) : (
                 <div>
                   <Icon size={18} />

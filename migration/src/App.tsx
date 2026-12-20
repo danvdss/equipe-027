@@ -58,6 +58,9 @@ export default function App() {
   }
   const [recent, setRecent] = useState<string[]>([])
   const [favorites, setFavorites] = useState<string[]>([])
+  function toggleFavorite(path: string) {
+    setFavorites((prev) => (prev.includes(path) ? prev.filter((x) => x !== path) : [...prev, path]))
+  }
   const [drafts, setDrafts] = useState<string[]>([])
   const trackDraft = useCallback((path: string, active: boolean) => {
     setDrafts((prev) =>
@@ -132,7 +135,12 @@ export default function App() {
           <UserPlus size={20} />
           <span>Novo atendimento</span>
         </button>
-        <ModuleSearch trigger={searchTrigger} recent={recent} favorites={favorites} />
+        <ModuleSearch
+          onFavorite={toggleFavorite}
+          trigger={searchTrigger}
+          recent={recent}
+          favorites={favorites}
+        />
         <nav aria-label="Módulos">
           <NavLink
             onClick={() => {
@@ -250,11 +258,7 @@ export default function App() {
               drafts={drafts}
               recent={recent}
               favorites={favorites}
-              onFavorite={(path) =>
-                setFavorites((prev) =>
-                  prev.includes(path) ? prev.filter((x) => x !== path) : [...prev, path],
-                )
-              }
+              onFavorite={toggleFavorite}
             />
           )}
           {activeModules

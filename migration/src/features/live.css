@@ -27,7 +27,7 @@
     background: transparent;
     padding: 0.5rem;
   }
-  .live-strip[data-open='true'] button:first-child svg {
+  .live-strip[data-open='true'] > div:first-child button:first-child svg {
     transform: rotate(180deg);
   }
   .live-body {
@@ -124,5 +124,88 @@
     top: 1rem;
     max-height: calc(100dvh - 2rem);
     overflow: auto;
+  }
+}
+
+.review-header > span[role='status'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 2rem;
+  padding: 0.32rem 0.64rem;
+  margin-inline-start: auto;
+  background: var(--ui-surface);
+}
+.review-header > span[role='status']::before {
+  content: '';
+  background: currentColor;
+  width: 0.46rem;
+  height: 0.46rem;
+  border-radius: 50%;
+}
+.live-links [role='group'] {
+  border-inline-start: 3px solid var(--ui-warning);
+  padding: 0.25rem 0.75rem;
+}
+.live-links .qe-actions + .qe-actions {
+  margin-block-start: 0.4rem;
+}
+.live-body small {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.35;
+}
+.live-body small svg {
+  flex: none;
+}
+.live-strip[data-attention='true'] .live-body small {
+  color: var(--ui-warning);
+}
+.live-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem;
+  margin-block: 0.45rem;
+  padding: 0.18rem;
+  background: var(--ui-surface);
+  border-radius: 0.82rem;
+}
+.qe .live-strip .live-switch button {
+  font-size: 0.82rem;
+  min-height: 38px;
+  padding: 0.4rem 0.2rem;
+  line-height: 1.2;
+}
+.qe .live-strip .live-switch button[aria-pressed='true'] {
+  background: var(--v-solid);
+  color: var(--v-on);
+}
+@container (max-width:51.99rem) {
+  .qe-grid:has(.live-switch) :is(input, textarea, select, button, summary),
+  .qe-grid:has(.live-switch) [data-sheet] {
+    scroll-margin-block-start: calc(11rem + min(8rem, 20dvh));
+  }
+  .qe-grid:has(.live-strip[data-open='true']) [data-sheet]:not(:has(.live-switch)) {
+    scroll-margin-block-start: calc(11rem + min(8rem, 20dvh));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-strip > div:first-child button:first-child svg {
+    transition: transform 0.2s ease;
+  }
+  .live-body {
+    animation: live-open 0.18s ease-out;
+  }
+  @keyframes live-open {
+    from {
+      opacity: 0.4;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }

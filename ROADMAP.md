@@ -861,3 +861,10 @@ Em cada etapa, comparar a interface em execução com os complementos carregados
 - Evolução geral, hipertensão, diabetes, acompanhamento combinado e renovação usam seções recolhíveis com ícones, numeração e contadores. Os blocos dessas fichas iniciam abertos para preservar o preenchimento direto. A busca reabre a seção do campo selecionado.
 - Exames inclui busca por rótulos de laudos e condutas, respeitando a ficha ativa. Os atalhos e o índice não incluem o conteúdo das respostas. A entrada rápida de exames continua independente.
 - A equivalência visual e documental completa e a validação em impressora continuam em aberto. Manter a identificação de homologação e somente dados fictícios.
+
+### 20/12/2026 — Texto durante o preenchimento e atalhos da equipe
+
+- Recuperadas prévias parciais da evolução geral, hipertensão, diabetes, acompanhamento combinado, pré-natal, DIU e implante. Renovação preserva a distinção entre ações confirmadas e pendências. Os bloqueios de revisão permanecem.
+- A prévia móvel acompanha o trecho alterado e permite comparar o texto gerado com a edição preservada. Os avisos indicam campos em conflito sem duplicar a mensagem já apresentada na ficha.
+- Início com favoritos da sessão organizáveis pela busca. Quatro atalhos com ícones no painel e nas fichas. O Drive original abre a área pessoal e o endereço da SBC retornou HTTP 503 na verificação.
+- Seguem abertas a comparação integral das narrativas e telas, a calibração em impressora e a validação clínica. Homologação apenas com dados fictícios.

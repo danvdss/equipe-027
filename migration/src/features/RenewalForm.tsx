@@ -49,7 +49,14 @@ export default function RenewalForm({ path, onDraft }: Props) {
   const { current: manual, edit: setManual } = edits
   const [notice, message] = useState('')
   const { started, text: generated, errors } = reviewRenewal(data)
-  const text = Object.keys(errors).length ? renewalDraft(data) : generated
+  const text =
+    generated &&
+    !errors.followStatus &&
+    !Object.keys(errors).some((k) => /^(req|muc)_\d+_name$/.test(k))
+      ? generated
+      : started
+        ? renewalDraft(data)
+        : ''
   const batch = batchCandidates(data)
   const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
   const draft = Object.values(anamnesis).some(Boolean) || started || manual !== null
@@ -265,7 +272,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
         <LiveStrip
           editor={editor}
           text={text}
-          manual={!!manual}
+          manual={manual}
           pending={Object.keys(errors).length > 0}
         />
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>

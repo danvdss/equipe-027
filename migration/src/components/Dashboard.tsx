@@ -1,3 +1,4 @@
+import TeamLinks from './TeamLinks'
 import { useEffect, useRef, useState } from 'react'
 import { Plus, Search, ArrowUpRight, Clock3, FilePenLine, LayoutGrid, Star } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -130,6 +131,30 @@ export default function Dashboard({ search, drafts, favorites, recent, onFavorit
           </button>
         ))}
       </nav>
+      <section className="saved-modules" aria-label="Seus favoritos">
+        <header>
+          <h2>Seus favoritos</h2>
+          <button type="button" onClick={search} aria-haspopup="dialog">
+            <Star size={16} aria-hidden="true" />
+            Organizar
+          </button>
+        </header>
+        {favorites.length ? (
+          <div>
+            {favorites.map((path) => {
+              const item = activeModules.find((m) => m.path === path)
+              return item ? (
+                <button key={path} type="button" onClick={() => navigate(path)}>
+                  <item.icon size={18} aria-hidden="true" />
+                  {item.name}
+                </button>
+              ) : null
+            })}
+          </div>
+        ) : (
+          <p>Marque a estrela de um módulo para encontrá-lo aqui durante esta sessão.</p>
+        )}
+      </section>
       <div className="dash-title" tabIndex={-1}>
         <h2>Módulos de atendimento</h2>
         <small>
@@ -232,6 +257,7 @@ export default function Dashboard({ search, drafts, favorites, recent, onFavorit
           )
         })}
       </ul>
+      <TeamLinks home />
     </div>
   )
 }

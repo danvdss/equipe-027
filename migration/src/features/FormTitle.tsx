@@ -1,3 +1,4 @@
+import TeamLinks from '../components/TeamLinks'
 import { useId, useRef, useState } from 'react'
 import { CornerDownLeft, ArrowRight, Search, X } from 'lucide-react'
 import { plates } from '../components/Plates'
@@ -73,129 +74,132 @@ export function FormTitle({
     el.scrollIntoView({ block: 'center', behavior: 'instant' })
   }
   return (
-    <div className="form-heading">
-      <h1>
-        <span className="v-badge" aria-hidden="true">
-          {plates[kind]}
-        </span>
-        {title}
-      </h1>
-      {searchable && (
-        <>
-          <button
-            className="field-trigger"
-            title="Localizar campo"
-            type="button"
-            aria-label="Localizar campo"
-            aria-haspopup="dialog"
-            onClick={(e) => {
-              const root = e.currentTarget.closest('.qe')
-              if (!root) return
-              setEntries(destinations(root))
-              setQuery('')
-              modal.current?.showModal()
-              input.current?.focus()
-            }}
-          >
-            <Search size={18} aria-hidden="true" />
-            <span>Localizar campo</span>
-          </button>
-          <dialog
-            ref={modal}
-            aria-labelledby={id}
-            className="field-finder"
-            onClose={() => {
-              setEntries([])
-              setQuery('')
-            }}
-            onKeyDown={(e) => {
-              e.stopPropagation()
-              if (e.nativeEvent.isComposing) return
-              if (e.key === 'Escape') {
-                e.preventDefault()
-                modal.current?.close()
-                return
-              }
-              if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-              const list = Array.from(
-                e.currentTarget.querySelectorAll<HTMLButtonElement>('li button'),
-              )
-              if (!list.length) return
-              e.preventDefault()
-              const index = list.findIndex((b) => b === document.activeElement)
-              if (index === 0 && e.key === 'ArrowUp') input.current?.focus()
-              else
-                list[
-                  e.key === 'ArrowDown'
-                    ? (index + 1) % list.length
-                    : index < 0
-                      ? list.length - 1
-                      : index - 1
-                ].focus()
-            }}
-          >
-            <header>
-              <h2 id={id}>Localizar campo</h2>
-              <button
-                type="button"
-                aria-label="Fechar busca de campos"
-                onClick={() => modal.current?.close()}
-              >
-                <X aria-hidden="true" size={18} />
-              </button>
-            </header>
-            <input
-              type="search"
-              enterKeyHint="go"
-              spellCheck={false}
-              ref={input}
-              autoComplete="off"
-              aria-describedby={id + '-status'}
-              aria-label="Nome do campo ou seção"
-              placeholder="Nome do campo ou seção"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                modal.current?.querySelector('ul')?.scrollTo(0, 0)
+    <>
+      <div className="form-heading">
+        <h1>
+          <span className="v-badge" aria-hidden="true">
+            {plates[kind]}
+          </span>
+          {title}
+        </h1>
+        {searchable && (
+          <>
+            <button
+              className="field-trigger"
+              title="Localizar campo"
+              type="button"
+              aria-label="Localizar campo"
+              aria-haspopup="dialog"
+              onClick={(e) => {
+                const root = e.currentTarget.closest('.qe')
+                if (!root) return
+                setEntries(destinations(root))
+                setQuery('')
+                modal.current?.showModal()
+                input.current?.focus()
+              }}
+            >
+              <Search size={18} aria-hidden="true" />
+              <span>Localizar campo</span>
+            </button>
+            <dialog
+              ref={modal}
+              aria-labelledby={id}
+              className="field-finder"
+              onClose={() => {
+                setEntries([])
+                setQuery('')
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                  e.stopPropagation()
-                  if (!matches.length || e.repeat) return
+                e.stopPropagation()
+                if (e.nativeEvent.isComposing) return
+                if (e.key === 'Escape') {
                   e.preventDefault()
-                  choose(matches[0])
+                  modal.current?.close()
+                  return
                 }
+                if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+                const list = Array.from(
+                  e.currentTarget.querySelectorAll<HTMLButtonElement>('li button'),
+                )
+                if (!list.length) return
+                e.preventDefault()
+                const index = list.findIndex((b) => b === document.activeElement)
+                if (index === 0 && e.key === 'ArrowUp') input.current?.focus()
+                else
+                  list[
+                    e.key === 'ArrowDown'
+                      ? (index + 1) % list.length
+                      : index < 0
+                        ? list.length - 1
+                        : index - 1
+                  ].focus()
               }}
-            />
-            <p role="status" id={id + '-status'}>
-              {matches.length === 0
-                ? 'Nenhum campo encontrado.'
-                : matches.length === 1
-                  ? '1 campo encontrado'
-                  : matches.length + ' campos encontrados'}
-            </p>
-            <ul aria-label="Resultados da busca">
-              {matches.map((entry, index) => (
-                <li key={index}>
-                  <button type="button" onClick={() => choose(entry)}>
-                    <span>
-                      {entry.label}
-                      {entry.group && <small>{entry.group}</small>}
-                    </span>
-                    {index === 0 && (
-                      <kbd aria-hidden="true">
-                        <CornerDownLeft size={14} />
-                        Enter
-                      </kbd>
-                    )}
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </dialog>
-        </>
-      )}
-    </div>
+            >
+              <header>
+                <h2 id={id}>Localizar campo</h2>
+                <button
+                  type="button"
+                  aria-label="Fechar busca de campos"
+                  onClick={() => modal.current?.close()}
+                >
+                  <X aria-hidden="true" size={18} />
+                </button>
+              </header>
+              <input
+                type="search"
+                enterKeyHint="go"
+                spellCheck={false}
+                ref={input}
+                autoComplete="off"
+                aria-describedby={id + '-status'}
+                aria-label="Nome do campo ou seção"
+                placeholder="Nome do campo ou seção"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  modal.current?.querySelector('ul')?.scrollTo(0, 0)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                    e.stopPropagation()
+                    if (!matches.length || e.repeat) return
+                    e.preventDefault()
+                    choose(matches[0])
+                  }
+                }}
+              />
+              <p role="status" id={id + '-status'}>
+                {matches.length === 0
+                  ? 'Nenhum campo encontrado.'
+                  : matches.length === 1
+                    ? '1 campo encontrado'
+                    : matches.length + ' campos encontrados'}
+              </p>
+              <ul aria-label="Resultados da busca">
+                {matches.map((entry, index) => (
+                  <li key={index}>
+                    <button type="button" onClick={() => choose(entry)}>
+                      <span>
+                        {entry.label}
+                        {entry.group && <small>{entry.group}</small>}
+                      </span>
+                      {index === 0 && (
+                        <kbd aria-hidden="true">
+                          <CornerDownLeft size={14} />
+                          Enter
+                        </kbd>
+                      )}
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </dialog>
+          </>
+        )}
+      </div>
+      <TeamLinks />
+    </>
   )
 }

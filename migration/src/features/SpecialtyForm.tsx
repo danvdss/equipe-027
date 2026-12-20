@@ -241,7 +241,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
         <LiveStrip
           editor={editor}
           text={text}
-          manual={!!manual}
+          manual={manual}
           pending={Object.keys(errors).length > 0}
         />
         <form className="qe-stack" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
@@ -331,6 +331,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
           )}
           <ClinicalReview
             conflicts={conflicts}
+            warnings={warnings}
             editor={editor}
             name={name}
             draft={draft}

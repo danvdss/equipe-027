@@ -21,7 +21,7 @@ const legacy = runInNewContext(
       ),
     ) + '}\ncompose',
   ].join('\n'),
-) as (d: Values, p: Kind) => string
+) as (d: Values, p: Kind, partial?: boolean) => string
 const examples: Record<Kind, Values[]> = {
   prenatal: [
     { igMethod: 'dum', visitDate: '2026-12-19', dum: '2026-10-10' },
@@ -193,4 +193,20 @@ it('DIU aceita vírgula decimal e preserva o rascunho original', () => {
   const normalized = { ...data, hysterometry: '7.5', threads: '2.5' }
   expect(reviewSpecialty('diu', data).text).toBe(legacy(normalized, 'diu'))
   expect(data.threads).toBe('2,5')
+})
+
+it.each<[Kind, Values]>([
+  [
+    'prenatal',
+    { igMethod: 'dum', visitDate: '2026-01-02', dum: '2026-01-10', physicalOther: 'Exemplo' },
+  ],
+  ['implante', { age: '20', menarche: '21', requestReason: 'Solicitação inicial' }],
+  ['diu', { mode: 'Inserção', reason: 'Inserção' }],
+])('mantém a narrativa parcial do cliente anterior em %s', (kind, values) => {
+  const data = activeData(kind, values, [])
+  const result = reviewSpecialty(kind, values)
+  expect(result.text).toBe('')
+  expect(Object.keys(result.errors)).not.toHaveLength(0)
+  expect(result.partial).toBeTruthy()
+  expect(result.partial).toBe(legacy(data, kind, true))
 })

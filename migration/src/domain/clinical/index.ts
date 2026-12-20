@@ -178,10 +178,19 @@ export function review(kind: ClinicalKind, input: ClinicalData) {
       values: ['Encaminhamento realizado'],
     })
   const pending = Object.keys(errors).length > 0
+  // Uma decisão não confirmada ou uma data sem situação não pode desaparecer da prévia.
+  const fallback =
+    errors.encounterCustom ||
+    errors.encounterReason ||
+    errors.encounterSetting ||
+    (d.renewDone === 'Sim' && (errors.medicalDone || errors.medicalRequested)) ||
+    (d.followDate && !d.followStatus)
+  const narrative = fallback ? '' : compose(d, kind)
+
   return {
     errors,
     conflicts,
-    text: pending ? '' : compose(d, kind),
-    partial: pending ? clinicalDraft(d, measures) : '',
+    text: pending ? '' : narrative,
+    partial: pending ? narrative || clinicalDraft(d, measures) : '',
   }
 }

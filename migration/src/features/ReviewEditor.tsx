@@ -1,5 +1,5 @@
 import LiveMirror from './LiveMirror'
-import { reviewText } from '../domain/reviewText'
+import { reviewText, markedRanges } from '../domain/reviewText'
 import { useRef, useState, type RefObject } from 'react'
 import Templates from './Templates'
 import CopyReview from './CopyReview'
@@ -13,6 +13,7 @@ type Props = {
   change: (v: string, composing: boolean) => void
   controls: ReturnType<typeof useEdits>['controls']
   placeholder: string
+  terms?: string[]
   pending: boolean
 }
 export default function ReviewEditor({
@@ -23,9 +24,11 @@ export default function ReviewEditor({
   controls,
   placeholder,
   pending,
+  terms,
 }: Props) {
   const [highlight, toggle] = useState(true)
   const issues = reviewText(value)
+  const ranges = markedRanges(value, issues, terms)
   const [models, show] = useState(false)
   const [expanded, expand] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -102,14 +105,18 @@ export default function ReviewEditor({
               }
             }}
           />
-          {issues.length > 0 && highlight && (
-            <LiveMirror target={target} value={value} issues={issues} />
+          {ranges.length > 0 && highlight && (
+            <LiveMirror target={target} value={value} ranges={ranges} />
           )}
         </span>
       </label>
-      {issues.length > 0 && (
+      {ranges.length > 0 && (
         <aside className="review-alerts" aria-label="Conferência de texto">
-          <p>Possível incoerência no mesmo trecho. Confira o contexto.</p>
+          <p>
+            {issues.length
+              ? 'Possível incoerência no mesmo trecho. Confira o contexto.'
+              : 'Confira os trechos destacados e as opções assinaladas na ficha.'}
+          </p>
           <button type="button" onClick={() => toggle(!highlight)}>
             {highlight ? 'Texto sem realce' : 'Ativar realce'}
           </button>

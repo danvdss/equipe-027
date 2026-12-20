@@ -238,8 +238,8 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
         <LiveStrip
           editor={review}
           text={generated}
-          manual={manual !== null}
-          pending={stale || !!reportError || locked || !date}
+          manual={revision}
+          pending={!!reportError || locked || (!!generated && !date)}
         />
         <div className="qe-stack">
           <SectionNav structure={report ? 'editing' : 'list'} kind="lab" editor={review} />
@@ -460,12 +460,17 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
         <section className="qe-card exam-review">
           <header className="review-header">
             <h2>Registro dos exames</h2>
-            <span role="status" data-attention={!!reportError || (!!generated && !date)}>
-              {manual !== null
-                ? 'Edição manual'
-                : reportError || (generated && !date)
-                  ? 'Texto parcial'
-                  : 'Automático'}
+            <span
+              role="status"
+              data-attention={stale || locked || !!reportError || (!!generated && !date)}
+            >
+              {reportError || locked || (generated && !date)
+                ? 'Texto parcial'
+                : stale
+                  ? 'Ver alterações'
+                  : manual !== null
+                    ? 'Edição manual'
+                    : 'Automático'}
             </span>
           </header>
           {reportError && (

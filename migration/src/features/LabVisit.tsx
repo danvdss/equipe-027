@@ -149,7 +149,7 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
         }
       }}
     >
-      <LiveStrip editor={editor} text={text} manual={!!manual} pending={false} />
+      <LiveStrip editor={editor} text={text} manual={manual} pending={false} />
       <div className="qe-stack">
         <SectionNav kind="request" editor={editor} />
         <section className="qe-card" data-sheet="Pedido de exames">

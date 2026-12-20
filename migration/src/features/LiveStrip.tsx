@@ -1,6 +1,32 @@
-import { useRef, useState, type RefObject } from 'react'
-import { ChevronDown, FilePenLine } from 'lucide-react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { ChevronDown, FilePenLine, CircleAlert, PencilLine, Activity } from 'lucide-react'
+import type { Manual } from './ClinicalReview'
 import './live.css'
+
+function Preview({ value, empty }: { value: string; empty: string }) {
+  const box = useRef<HTMLParagraphElement>(null)
+  const last = useRef('')
+  useLayoutEffect(() => {
+    const el = box.current
+    const previous = last.current
+    last.current = value
+    if (!el || !value || !el.firstChild) return
+    let i = 0
+    while (i < value.length && value[i] === previous[i]) i++
+    const range = document.createRange()
+    range.setStart(el.firstChild, Math.min(i, Math.max(0, value.length - 1)))
+    range.collapse(true)
+    const point = range.getBoundingClientRect()
+    const bounds = el.getBoundingClientRect()
+    if (point.height && (point.top < bounds.top || point.bottom > bounds.bottom))
+      el.scrollTop += point.top - bounds.top - el.clientHeight / 3
+  }, [value])
+  return (
+    <p ref={box} tabIndex={0}>
+      {value || empty}
+    </p>
+  )
+}
 
 export default function LiveStrip({
   text,
@@ -9,29 +35,33 @@ export default function LiveStrip({
   editor,
 }: {
   text: string
-  manual: boolean
+  manual: Manual | null
   pending: boolean
   editor: RefObject<HTMLTextAreaElement | null>
 }) {
   const [open, setOpen] = useState(false)
-  const last = useRef('')
-  // Siga o trecho modificado, inclusive quando um parágrafo anterior é atualizado.
-  function position(el: HTMLParagraphElement | null) {
-    if (!el || !open || !text || !el.firstChild || last.current === text) return
-    let i = 0
-    while (i < text.length && text[i] === last.current[i]) i++
-    const range = document.createRange()
-    range.setStart(el.firstChild, Math.max(0, i - 1))
-    range.collapse(true)
-    const point = range.getBoundingClientRect()
-    if (point.height)
-      el.scrollTop += point.top - el.getBoundingClientRect().top - el.clientHeight / 3
-    last.current = text
-  }
+  const [showManual, choose] = useState(false)
+  const stale = manual !== null && manual.source !== text
+  const editing = manual !== null && showManual
+  const Icon = pending || stale ? CircleAlert : manual ? PencilLine : Activity
+  const status = pending
+    ? 'Prévia parcial · confira os campos'
+    : stale
+      ? 'Formulário alterado · edição preservada'
+      : manual
+        ? 'Edição manual preservada'
+        : 'Automático'
   return (
-    <div className="live-strip" data-open={open}>
+    <div className="live-strip" data-open={open} data-attention={pending || stale}>
       <div>
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => {
+            choose(false)
+            setOpen(!open)
+          }}
+        >
           <ChevronDown size={16} aria-hidden="true" /> Evolução em tempo real
         </button>
         <button
@@ -39,8 +69,9 @@ export default function LiveStrip({
           aria-label="Abrir editor da evolução"
           onClick={() => {
             setOpen(false)
-            editor.current?.focus({ preventScroll: true })
-            editor.current?.scrollIntoView({ block: 'center' })
+            const target = editor.current
+            target?.focus({ preventScroll: true })
+            target?.scrollIntoView({ block: 'center' })
           }}
         >
           <FilePenLine size={17} aria-hidden="true" />
@@ -48,16 +79,25 @@ export default function LiveStrip({
       </div>
       {open && (
         <div className="live-body">
-          <small>
-            {pending
-              ? 'Prévia parcial · confira os campos'
-              : manual
-                ? 'Texto gerado · edição manual preservada'
-                : 'Automático'}
+          <small role="status">
+            <Icon size={15} aria-hidden="true" />
+            {status}
           </small>
-          <p tabIndex={0} ref={position}>
-            {text || 'Aguardando preenchimento.'}
-          </p>
+          {manual && (
+            <div className="live-switch" role="group" aria-label="Versão da evolução">
+              <button type="button" aria-pressed={!editing} onClick={() => choose(false)}>
+                Texto gerado
+              </button>
+              <button type="button" aria-pressed={editing} onClick={() => choose(true)}>
+                Minha edição
+              </button>
+            </div>
+          )}
+          <Preview
+            key={editing ? 'manual' : 'auto'}
+            value={editing ? manual.value : text}
+            empty={editing ? 'Edição vazia.' : 'Aguardando preenchimento.'}
+          />
         </div>
       )}
     </div>
