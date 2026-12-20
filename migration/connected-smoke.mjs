@@ -40,13 +40,16 @@ assert.equal(config.outputDirectory, 'public')
 assert.ok(headers['Content-Security-Policy'].includes(backend))
 const { default: handler } = await import(pathToFileURL(join(path, 'api/projeto-to.mjs')).href)
 const failures = []
+let confirmed = true,
+  recoveryRequested = false,
+  changed = false
 let session = null
 let logins = 0,
   downloads = 0,
   signouts = 0
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
-function login() {
-  logins++
+function login(recovery = false) {
+  if (!recovery) logins++
   const now = Math.floor(Date.now() / 1000)
   const id = 'ac9f4318-61e3-41c4-a733-157b496a074' + logins
   const user = {
@@ -116,15 +119,30 @@ try {
         const cors = {
           'Access-Control-Allow-Origin': site,
           'Access-Control-Allow-Headers': req.headers()['access-control-request-headers'] || '*',
-          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
         }
         if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
         const call = req.method() + ' ' + url.pathname
         if (call === 'POST /functions/v1/username-login' && !session)
           return route.fulfill({ headers: cors, json: login() })
+        if (call === 'POST /auth/v1/recover') {
+          assert.equal(url.searchParams.get('redirect_to'), site + '/')
+          assert.equal(req.postDataJSON().email, 'teste@example.invalid')
+          recoveryRequested = true
+          return route.fulfill({ headers: cors, json: {} })
+        }
         if (authorized(req.headers().authorization)) {
-          if (call === 'GET /auth/v1/user')
+          if (call === 'PUT /auth/v1/user') {
+            assert.ok(recoveryRequested)
+            assert.equal(req.postDataJSON().password, 'somente-fixture-nova')
+            changed = true
             return route.fulfill({ headers: cors, json: session.user })
+          }
+          if (call === 'GET /auth/v1/user')
+            return route.fulfill({
+              headers: cors,
+              json: confirmed ? session.user : { ...session.user, email_confirmed_at: null },
+            })
           if (call === 'POST /auth/v1/logout') {
             session = null
             signouts++
@@ -204,7 +222,19 @@ try {
               .first(),
           ).toBeVisible()
           await expect(page.locator('input[type=password]')).toHaveCount(0)
-          await button('Voltar à evolução rápida').click()
+          if (account === 'segunda') {
+            confirmed = false
+            await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+            await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible()
+            await expect(page.locator('.projeto-to-host')).toHaveCount(0)
+            await button('Tentar novamente').click()
+            await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible()
+            assert.equal(downloads, logins)
+            confirmed = true
+          }
+          if (account === 'primeira') await page.keyboard.press('Escape')
+          else await button('Voltar à evolução rápida').click()
+          await expect(button('Abrir Projeto-TO')).toBeFocused()
           await expect(field).toHaveValue('TESTE-027-' + account)
         }
         await link('Painel').click()
@@ -213,6 +243,11 @@ try {
       assert.equal(logins, before + 1)
       assert.equal(downloads, logins)
       await button('Sair').click()
+      await expect(button('Entrar')).toBeEnabled()
+      await page.goBack()
+      await expect(button('Entrar')).toBeVisible()
+      await expect(page.locator('.dashboard,.projeto-to-host,[name=otDemand]')).toHaveCount(0)
+      await page.goto(site + '/')
       await expect(button('Entrar')).toBeEnabled()
       assert.equal(signouts, logins)
       assert.equal(session, null)
@@ -231,6 +266,31 @@ try {
         '14 destinos, uma autenticação, receituário, TO, saída e isolamento OK',
       )
     }
+    recoveryRequested = changed = false
+    await button('Esqueci minha senha').click()
+    await page.getByLabel('E-mail de recuperação').fill('teste@example.invalid')
+    await button('Enviar link').click()
+    await expect(page.getByText(/se houver/i)).toBeVisible()
+    assert.ok(recoveryRequested)
+    const reset = await context.newPage()
+    reset.setDefaultTimeout(10000)
+    const tokens = login(true)
+    await reset.goto(site + '/#' + new URLSearchParams({ ...tokens, type: 'recovery' }))
+    await reset.getByLabel('Nova senha', { exact: true }).fill('somente-fixture-nova')
+    assert.equal(reset.url(), site + '/')
+    await expect(reset.locator('.dashboard')).toHaveCount(0)
+    await reset.getByLabel('Confirme a senha', { exact: true }).fill('somente-fixture-nova')
+    await reset.getByRole('button', { name: 'Salvar senha' }).click()
+    await expect(reset.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled()
+    assert.ok(changed)
+    assert.equal(session, null)
+    assert.deepEqual(failures, [])
+    console.log(
+      width,
+      'recuperação, redirecionamento, descarte de sessão e perda de confirmação OK',
+    )
+    assert.equal(signouts, logins + 1)
+    logins = downloads = signouts = 0
     await context.close()
   }
 } finally {

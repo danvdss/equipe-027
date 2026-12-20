@@ -73,6 +73,42 @@ for (const kind of ['general', 'has', 'dm', 'both'] as const) {
         })
       }
   })
+  it(kind + ' cruza avaliação, renovação, encaminhamento e acompanhamento', () => {
+    let comparisons = 0
+    for (const medicalRequested of ['', 'Sim', 'Não'])
+      for (const medicalDone of ['', 'Sim', 'Não'])
+        for (const renewDone of ['', 'Sim', 'Não'])
+          for (const referralStatus of [
+            '',
+            'Planejado',
+            'Realizado',
+            'Solicitado',
+            'Não realizado',
+          ])
+            for (const followStatus of ['', 'Agendado', 'Orientado']) {
+              const fields = {
+                complaint: 'Relato fictício',
+                medicalRequested,
+                medicalDone,
+                renewDone,
+                referralStatus,
+                followStatus,
+                followDate: followStatus === 'Agendado' ? '2027-01-02' : '',
+                renewedDetails: renewDone === 'Sim' ? 'Item fictício' : '',
+                recordDate: '2026-12-20',
+              }
+              if (
+                (medicalRequested === 'Não' && medicalDone === 'Sim') ||
+                (renewDone === 'Sim' && medicalDone !== 'Sim')
+              ) {
+                const result = review(kind, { ...blank(), ...fields })
+                expect(result.text).toBe('')
+                expect(Object.keys(result.errors).length).toBeGreaterThan(0)
+              } else compare(fields)
+              comparisons++
+            }
+    expect(comparisons).toBe(405)
+  })
   it(kind + ' mantém pedido separado de avaliação realizada', () =>
     compare({ medicalRequested: 'Sim', medicalDone: 'Não', renewDone: 'Não' }),
   )

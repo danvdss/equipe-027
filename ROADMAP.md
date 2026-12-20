@@ -708,15 +708,15 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-04 | 3 | Entrada com contas reais confirmada pelo usuário. Faltam saída, recuperação e revogação no ambiente conectado |
 | MIG-05 | 4 | Perfil único da equipe, 14 destinos acessados por teclado em duas contas simuladas, filtros, atalhos e isolamento |
 | MIG-06 | 3 | Formulários, recuperação em memória e quatro curvas de crescimento. Falta equivalência completa |
-| MIG-07 | 3 | Comparações automáticas por contexto. Faltam ampliação do corpus e homologação |
-| MIG-08 | 3 | Entrada rápida, coletas, pedido e avaliação. Falta fechar a equivalência dos cenários combinados |
+| MIG-07 | 3 | Comparações automáticas por contexto. 1.620 combinações adicionais verificadas. Falta homologação profissional |
+| MIG-08 | 3 | Entrada rápida, coletas, pedido e avaliação. 288 cenários combinados comparados. Falta aceite profissional |
 | MIG-09 | 3 | Catálogo, calibração e saída simulada. Falta impressão física e personalização integral |
-| MIG-10 | 3 | Evolução rápida e Projeto-TO integrado com autenticação simulada. Faltam homologação e documentos completos |
-| MIG-11 | 3 | Pacote isolado e inventário administrativo. Faltam autorização real e revisão do alerta de autenticação |
+| MIG-10 | 3 | Evolução rápida e Projeto-TO integrado com login único confirmado pela equipe. Faltam homologação e documentos completos |
+| MIG-11 | 3 | Pacote isolado e inventário administrativo. Acesso real confirmado. Faltam revogação supervisionada e revisão do alerta de autenticação |
 | MIG-12 | 4 | Marca, navegação, controles e feedback com redução e digitação testada |
 | MIG-13 | 3 | Testes de teclado, contraste e métricas de laboratório. Faltam leitor de tela e métricas em uso real |
 | MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
-| MIG-15 | 3 | Homologação conectada na Vercel. Reversão ensaiada no endereço secundário. Faltam aceite e confirmação da sessão compartilhada com TO em uso real |
+| MIG-15 | 3 | Homologação conectada na Vercel. Reversão ensaiada no endereço secundário. Sessão compartilhada confirmada. Falta aceite final |
 | MIG-16 | 0 | Legado preservado até estabilização e aceite |
 | **Total** | **52 de 68** | **76,5% de avanço técnico estimado** |
 
@@ -773,3 +773,10 @@ A [versão de homologação](https://equipe-027.vercel.app/) reúne o painel e o
 
 - MIG-04. O usuário confirmou que conseguiu entrar com as contas reais existentes. Evidência por relato, sem coleta de identificadores ou senhas. A pontuação permanece em 3 de 4 até concluir os demais testes de sessão.
 - MIG-10 e MIG-15. Para confirmar o login único em uso real, verificar se as ferramentas do Projeto-TO abrem a partir da Equipe 027 sem solicitar nova autenticação. O aceite clínico e a autorização de publicação continuam pendentes.
+
+### 20/12/2026 — Login único confirmado e testes de regressão
+
+- MIG-04, MIG-10 e MIG-15. O usuário confirmou a entrada no Projeto-TO a partir da Equipe 027 com conta real, sem nova autenticação. A confirmação cobre a abertura das ferramentas. Permanecem pendentes a saída e a troca de conta, a recuperação por e-mail e a revogação supervisionada no serviço real.
+- MIG-13 e MIG-14. Corrigida a perda de foco ao desmontar o diálogo de TO. O teste conectado verificou o retorno ao botão de abertura por Esc e pelo botão de voltar, inclusive após perda simulada de confirmação. O navegador não exibiu o painel após voltar no histórico depois da saída. A recuperação simulada conferiu o endereço de retorno, a remoção dos tokens da URL, a troca de senha e o encerramento da sessão em 390 e 1366 px.
+- MIG-07 e MIG-08. Quatro contextos com 405 combinações cada de avaliação, renovação, encaminhamento e retorno. Os casos válidos foram comparados com o legado e os incompatíveis bloquearam o texto. Outros 288 cenários de solicitação e avaliação de exames foram comparados com o legado. A equivalência técnica não substitui a validação clínica.
+- A estimativa continua em 52/68. Permanecem os critérios profissionais, físicos e de acessibilidade e os itens de migração parcial da matriz. Manter o cliente anterior disponível.

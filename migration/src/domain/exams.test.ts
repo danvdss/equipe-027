@@ -238,3 +238,51 @@ it('não presume pedido, execução ou encaminhamento e exclui condutas de outra
     ),
   ).toBe('')
 })
+
+it('cruza modalidade, local, motivo, avaliação médica e orientações com o legado', () => {
+  let comparisons = 0
+  for (const mode of ['request', 'evaluation'] as const)
+    for (const location of ['Na unidade', 'No domicílio', 'À beira do leito', ''])
+      for (const reason of ['', 'Rotina', 'Outro motivo'])
+        for (const referral of ['', 'Solicitada', 'Não solicitada'])
+          for (const selected of [
+            [],
+            [guides.common[0]],
+            [guides[mode][0]],
+            [guides.common[1], guides[mode][1]],
+          ]) {
+            const visit = {
+              location,
+              reason,
+              other: 'Cenário fictício',
+              referral,
+              guides: selected,
+              conduct: 'Rever anotação',
+            }
+            const input =
+              mode === 'request'
+                ? { mode, mentioned: 'Glicemia', ordered: 'TSH' }
+                : {
+                    mode,
+                    lab: composeLab([{ exam: searchExams('glicada')[0], value: '0', unit: '%' }]),
+                    findings: 'Exemplo',
+                  }
+            const expected = legacy.compose({
+              labMode: mode === 'request' ? 'solicitacao' : 'avaliacao',
+              recordSetting: location,
+              labReason: reason,
+              labOtherReason: visit.other,
+              labMedicalAssessment: mode === 'request' ? referral : 'Solicitada',
+              labEvaluationReferral: mode === 'evaluation' ? referral : 'Não solicitada',
+              labRequestedExams: 'Glicemia',
+              labOrdered: 'TSH',
+              labFindings: 'Exemplo',
+              'lab:HbA1c': '0',
+              'c:labGuides': selected,
+              labConduct: visit.conduct,
+            })
+            expect(composeVisit(input, visit, true), JSON.stringify({ mode, visit })).toBe(expected)
+            comparisons++
+          }
+  expect(comparisons).toBe(288)
+})

@@ -124,6 +124,8 @@ export default function PrivateTools({
       !window.confirm('Fechar o Projeto-TO e descartar as alterações desta ferramenta?')
     )
       return
+    // Fechar antes da desmontagem permite que o navegador devolva o foco ao acionador.
+    dialog.current?.close()
     close()
   }
   return (
