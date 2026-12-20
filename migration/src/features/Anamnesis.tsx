@@ -56,6 +56,7 @@ export default function Anamnesis({ kind, values, update, text, manual, insert }
         {label}
         <textarea
           name={'anamnesis_' + label}
+          data-field-label={`Anamnese · ${label}`}
           rows={2}
           value={values[label] ?? ''}
           onChange={(event) => update({ ...values, [label]: event.target.value })}

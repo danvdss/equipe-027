@@ -980,6 +980,7 @@ for (const [moduleName, term, field] of [
   ['Citopatológico / DNA-HPV', 'queixas', 'cxComplaintState'],
   ['Terapia Ocupacional', 'demanda', 'otDemand'],
   ['Evolução geral', 'queixa', 'complaint'],
+  ['Evolução geral', 'queixa principal', 'anamnesis_Queixa principal'],
 ] as const) {
   test('atalho de campo em tela estreita · ' + moduleName + ' · ' + term, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 })
