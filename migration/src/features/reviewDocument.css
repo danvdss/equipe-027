@@ -1,0 +1,37 @@
+.review-document pre,
+.clinical-print {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    400 12pt/1.5 Arial,
+    sans-serif;
+  color: #111;
+  background: white;
+  margin: 0;
+}
+.review-document pre {
+  padding: 1rem;
+  margin-block: 1rem;
+  max-height: 45dvh;
+  overflow: auto;
+  border-radius: 6px;
+}
+.clinical-print {
+  display: none;
+}
+@media print {
+  body:has(> .clinical-print) > :not(.clinical-print),
+  .review-document,
+  .review-document::backdrop {
+    display: none !important;
+  }
+  body:has(> .clinical-print) {
+    background: white;
+    margin: 0;
+    overflow: visible;
+  }
+  body > .clinical-print {
+    display: block;
+    overflow: visible;
+  }
+}

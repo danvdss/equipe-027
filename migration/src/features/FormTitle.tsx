@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { CornerDownLeft, ArrowRight, Search, X } from 'lucide-react'
-import { activeModules, type ActiveModule } from '../components/modules'
+import { plates } from '../components/Plates'
+import { type ActiveModule } from '../components/modules'
 import './formTitle.css'
 
 import { indexLabel, searchFields } from './fieldSearch'
@@ -48,7 +49,6 @@ export function FormTitle({
   title: string
   searchable?: boolean
 }) {
-  const Icon = activeModules.find((m) => m.kind === kind)!.icon
   const id = useId()
   const modal = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -71,7 +71,9 @@ export function FormTitle({
   return (
     <div className="form-heading">
       <h1>
-        <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
+        <span className="v-badge" aria-hidden="true">
+          {plates[kind]}
+        </span>
         {title}
       </h1>
       {searchable && (

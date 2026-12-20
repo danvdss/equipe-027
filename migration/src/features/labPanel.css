@@ -1,0 +1,64 @@
+.lab-legacy fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.lab-legacy summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.7rem 0;
+  line-height: 1.4;
+}
+.lab-legacy details details {
+  border-top: 1px solid var(--ui-line);
+}
+.lab-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 0.65rem;
+}
+.lab-columns > * {
+  min-width: 0;
+}
+.lab-range {
+  padding: 1rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.lab-range [data-state='alerts'] {
+  color: var(--ui-warning);
+}
+.lab-range [data-state='within'],
+.lab-range a {
+  color: var(--ui-brand);
+}
+.lab-range a {
+  text-decoration: underline;
+}
+.lab-scale {
+  position: relative;
+  margin: 0.5rem;
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--ui-line) 20%,
+    var(--ui-brand) 20% 80%,
+    var(--ui-line) 80%
+  );
+}
+.lab-scale i {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ui-text);
+  border: 2px solid var(--ui-card);
+  transform: translate(-50%, -50%);
+}

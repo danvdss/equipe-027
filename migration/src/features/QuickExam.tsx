@@ -1,3 +1,5 @@
+import LabPanel from './LabPanel'
+import { blankPanel, hasPanel } from '../domain/labPanel'
 import { FormTitle } from './FormTitle'
 import { RequestForm, VisitFields } from './LabVisit'
 import { blankVisit, composeVisit, started } from '../domain/labVisit'
@@ -69,6 +71,9 @@ export default function QuickExam({
   )
 }
 function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) {
+  const [panel, setPanel] = useState(blankPanel)
+  const [inserted, setInserted] = useState(false)
+  const [panelVersion, setPanelVersion] = useState(0)
   const [visit, setVisit] = useState(blankVisit)
   const [findings, setFindings] = useState('')
   const { usage, recent, track } = useExamUsage()
@@ -115,6 +120,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
   }
   const locked = editing !== null
   const draft = !!(
+    hasPanel(panel) ||
     started(visit) ||
     findings.trim() ||
     date ||
@@ -175,7 +181,14 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
   }
 
   function save(result: ExamResult) {
-    track(result.exam.key)
+    if (catalog.includes(result.exam)) track(result.exam.key)
+    if (
+      panel.extra.trim() &&
+      [result.exam.title, result.exam.key].some(
+        (x) => x.toLowerCase() === panel.extra.trim().toLowerCase(),
+      )
+    )
+      setPanel({ ...panel, extra: '' })
     const index = editing?.index
     if (index === undefined) update([...items, result], 'Resultado adicionado.')
     else
@@ -321,6 +334,33 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
               </p>
             )}
           </section>
+          <LabPanel
+            key={panelVersion}
+            panel={panel}
+            change={setPanel}
+            items={items}
+            locked={locked}
+            review={() => review.current?.focus()}
+            edit={(exam, index) => {
+              setEditing({
+                exam,
+                index,
+                duplicate: index === undefined && items.some((item) => item.exam.key === exam.key),
+              })
+            }}
+            insert={(text) => {
+              const current = manual ?? generated
+              if (current.split('\n').includes(text)) return
+              setInserted(true)
+              setManual([current, text].filter(Boolean).join('\n'))
+              review.current?.focus()
+            }}
+            setItems={(next) => {
+              setPrevious(items)
+              setItems(next)
+              if (!next.length && !reports.length) setConfirmed(false)
+            }}
+          />
           {!report && (
             <LabDetails
               disabled={locked}
@@ -475,7 +515,12 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
           </label>
           <CopyReview
             value={manual ?? generated}
-            pending={locked || !date || !!reportError || (!lab && !findings.trim())}
+            pending={
+              locked ||
+              !date ||
+              !!reportError ||
+              (!lab && !findings.trim() && !(inserted && manual?.trim()))
+            }
             select={() => {
               review.current?.focus()
               review.current?.select()
@@ -496,6 +541,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                 <button
                   onClick={() => {
                     if (window.confirm('Substituir a edição manual pelo texto gerado?')) {
+                      setInserted(false)
                       setManual(null)
                       setShowGenerated(false)
                     }
@@ -521,6 +567,8 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                   return
                 saveRecovery({
                   restore: () => {
+                    setInserted(inserted)
+                    setPanel(panel)
                     setVisit(visit)
                     setFindings(findings)
                     setDate(date)
@@ -532,6 +580,9 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                     setShowGenerated(showGenerated)
                   },
                 })
+                setInserted(false)
+                setPanel(blankPanel())
+                setPanelVersion((v) => v + 1)
                 setVisit(blankVisit())
                 setFindings('')
                 setDate('')

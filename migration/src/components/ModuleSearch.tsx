@@ -4,9 +4,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { findModules } from './modules'
 
 export default function ModuleSearch({
+  trigger,
   favorites,
   recent,
 }: {
+  trigger: React.Ref<HTMLButtonElement>
   favorites: string[]
   recent: string[]
 }) {
@@ -50,6 +52,7 @@ export default function ModuleSearch({
     <>
       <button
         type="button"
+        ref={trigger}
         className="nav-action search-trigger"
         title="Buscar módulos"
         aria-label="Buscar módulos"

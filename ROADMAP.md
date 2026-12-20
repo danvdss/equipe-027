@@ -812,3 +812,17 @@ A [versão de homologação](https://equipe-027.vercel.app/) reúne o painel e o
 
 - MIG-03, MIG-06 e MIG-09. A busca passou de dez para doze fichas. A renovação separa solicitações e medicamentos em uso pelo grupo e pelo número do item. O receituário permite localizar as oito posologias e abrir os controles de calibração por nome, sem incluir o ajuste numérico na busca. Os atalhos da ficha ficam suspensos enquanto a janela de busca está aberta.
 - MIG-14. Em 320 e 1366 px, o teste compara capturas do mesmo diálogo nos temas escuro, claro e escuro novamente. Exige que a imagem mude ao trocar de tema e seja idêntica ao voltar. Também confere foco, preservação do preenchimento e exclusão de valores digitados da busca. O ensaio verifica estabilidade dentro da mesma execução. Na comparação com a revisão 1720fec, as capturas dos cabeçalhos de puericultura, pré-natal e TO ficaram idênticas em ambas as larguras. Renovação e receituário ganharam o botão de busca. A comparação não cobre telas inteiras.
+
+### 20/12/2026 — Prioridade definida pela equipe · recuperar a versão anterior em React
+
+O critério de migração passa a ser a equivalência dos fluxos de trabalho. Manter novas funções e propostas visuais em espera. A pontuação de engenharia acima não representa o percentual de funções recuperadas. Não declarar uma ficha concluída por ter uma rota React.
+
+| Referência no cliente anterior | O que voltou na candidata React | Conferência restante |
+| --- | --- | --- |
+| viva.js e viva.css | Abertura, gravuras SVG originais dos 14 módulos, oito movimentos, ordem, atalhos, filtros por área, navegação superior e barra inferior no celular | Conferir login, tipografia, espaçamentos e navegação interna com a equipe |
+| app.js e quickexam.js | Avaliação por categorias sincronizada com entrada rápida, exame avulso, revisão, dados de coleta e laudos EAS e EPF | Conferir todos os grupos, repetições, atalhos e equivalência da evolução |
+| enhancements.js | Painel de exames com filtros, limites do laudo, conferências de unidade, faixa e jejum, marcador visual e inserção explícita de exames complementares | Conferir fontes e aplicabilidade dos valores ilustrativos com responsáveis. Não liberar uso clínico |
+| workflow.js | Histórico temporário, novo atendimento com confirmação, prévia, impressão e arquivo de texto | Comparar modelos reutilizáveis, desfazer e refazer edição, modos de visualização e atalhos do editor |
+| Demais fichas | Somente o que já tem evidência na matriz | Conferir anamnese estruturada e seguimento de condições crônicas, condutas, formulários, receituário e instrumentos de TO em cada fluxo |
+
+Em cada etapa, comparar a interface em execução com os complementos carregados, além do HTML básico. Conferir conteúdo gerado, campos condicionais, ações e atalhos, rascunho, limpeza e separação de atendimentos. Preservar a autenticação compartilhada e a proteção do Projeto-TO. O domínio principal permanece na revisão autorizada f025673 em homologação.

@@ -1,12 +1,16 @@
-import { useState } from 'react'
+import ReviewDocument from './ReviewDocument'
+import { SaveReview } from '../components/SessionHistory'
+import { useContext, useState } from 'react'
 import { Copy } from 'lucide-react'
 
 type Props = { value: string; pending: boolean; select: () => void }
 
 export default function CopyReview({ value, pending, select }: Props) {
+  const save = useContext(SaveReview)
   const [status, setStatus] = useState<{ source: string; message: string } | null>(null)
   async function copy() {
     if (pending || !value.trim()) return
+    save?.(value)
     try {
       await navigator.clipboard.writeText(value)
       setStatus({ source: value, message: 'Texto da revisão copiado.' })
@@ -24,6 +28,19 @@ export default function CopyReview({ value, pending, select }: Props) {
         <Copy size={17} aria-hidden="true" />
         Copiar revisão
       </button>
+      {save && (
+        <button
+          type="button"
+          disabled={pending || !value.trim()}
+          onClick={() => {
+            save(value)
+            setStatus({ source: value, message: 'Texto guardado no histórico desta sessão.' })
+          }}
+        >
+          Salvar no histórico
+        </button>
+      )}
+      <ReviewDocument disabled={pending || !value.trim()} value={value} />
       <span className="qe-caption" role="status">
         {!pending && status?.source === value ? status.message : ''}
       </span>
