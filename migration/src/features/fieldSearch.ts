@@ -21,7 +21,12 @@ export function searchFields<T extends ReturnType<typeof indexLabel>>(entries: T
   const words = phrase.split(' ')
   const buckets: T[][] = [[], [], [], []]
   for (const entry of entries) {
-    if (!words.every((word) => entry.terms.includes(word))) continue
+    if (
+      !words.every((word) =>
+        /^\d+$/.test(word) ? entry.terms.split(' ').includes(word) : entry.terms.includes(word),
+      )
+    )
+      continue
     const rank =
       entry.name === phrase
         ? 0

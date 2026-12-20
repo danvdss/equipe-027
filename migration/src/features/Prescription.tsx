@@ -44,6 +44,7 @@ export default function Prescription({
       <label>
         {label}
         <input
+          name={key}
           autoComplete="off"
           value={form[key] ?? ''}
           onChange={(e) => update({ ...form, [key]: e.target.value })}
@@ -85,7 +86,7 @@ export default function Prescription({
   return (
     <section className="qe docs">
       <header>
-        <FormTitle kind="rx" title="Receituário" />
+        <FormTitle kind="rx" title="Receituário" searchable />
         <p>Simulação com dados fictícios. A ferramenta não valida a prescrição.</p>
       </header>
       <div className="qe-grid">
@@ -157,6 +158,8 @@ export default function Prescription({
                     {title} · {cal[k]} {scale ? '%' : 'mm'}
                     <input
                       type="range"
+                      name={k}
+                      data-field-label={title}
                       aria-label={title}
                       min={scale ? 90 : -3}
                       max={scale ? 105 : 3}

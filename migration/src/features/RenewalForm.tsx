@@ -230,7 +230,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
         }
       }}
     >
-      <FormTitle kind="renewal" title="Renovação de medicamentos" />
+      <FormTitle kind="renewal" title="Renovação de medicamentos" searchable />
       <p className="qe-caption">
         Rascunho temporário. A ficha registra a decisão informada e não emite receita. Sair ou
         recarregar apaga os dados.
@@ -323,6 +323,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
                 <button
                   key={v}
                   type="button"
+                  name="renewGuide"
                   aria-pressed={data.guides.includes(v)}
                   onClick={() =>
                     set({

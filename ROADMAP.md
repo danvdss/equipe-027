@@ -715,7 +715,7 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-11 | 3 | Pacote isolado e inventário administrativo. Acesso real confirmado. Faltam revogação supervisionada e revisão do alerta de autenticação |
 | MIG-12 | 4 | Marca, navegação, controles e feedback com redução e digitação testada |
 | MIG-13 | 3 | Testes de teclado, contraste e métricas de laboratório. Faltam leitor de tela e métricas em uso real |
-| MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
+| MIG-14 | 3 | Suítes de integração e equivalência executadas. Comparação visual da busca de renovação nos dois temas. Falta ampliar a comparação entre versões para telas completas |
 | MIG-15 | 3 | Homologação conectada na Vercel. Reversão ensaiada no endereço secundário. Sessão compartilhada confirmada. Falta aceite final |
 | MIG-16 | 0 | Legado preservado até estabilização e aceite |
 | **Total** | **54 de 68** | **79,4% de avanço técnico estimado** |
@@ -807,3 +807,8 @@ A [versão de homologação](https://equipe-027.vercel.app/) reúne o painel e o
 - MIG-15. O domínio equipe-027.vercel.app recebeu a revisão f025673 na implantação dpl_DmdH2yCreT1wgRtAgs3sSTT5qRXD. Conferidos 31 arquivos públicos, cabeçalhos, bloqueio de TO sem sessão e origem autorizada para login. A versão anterior é dpl_Cy17eWz7MG26sZvgSG6GfWSKNpcP. Manter dados fictícios.
 - MIG-02 (+1) e MIG-07. A candidata substitui os arquivos JavaScript de regras e a declaração separada por módulos TypeScript estritos. Os testes comparam textos, avisos e bloqueios por campo também em fichas com dados combinados. A equivalência com o código anterior ainda requer revisão profissional.
 - MIG-03. A busca local classifica primeiro o nome exato, depois o início do nome, os demais trechos e as seções. Empates conservam a ordem do formulário. Destaque da ação de Enter, foco visível e transições adaptadas à preferência de movimento.
+
+### 20/12/2026 — Busca de campos na renovação e no receituário
+
+- MIG-03, MIG-06 e MIG-09. A busca passou de dez para doze fichas. A renovação separa solicitações e medicamentos em uso pelo grupo e pelo número do item. O receituário permite localizar as oito posologias e abrir os controles de calibração por nome, sem incluir o ajuste numérico na busca. Os atalhos da ficha ficam suspensos enquanto a janela de busca está aberta.
+- MIG-14. Em 320 e 1366 px, o teste compara capturas do mesmo diálogo nos temas escuro, claro e escuro novamente. Exige que a imagem mude ao trocar de tema e seja idêntica ao voltar. Também confere foco, preservação do preenchimento e exclusão de valores digitados da busca. O ensaio verifica estabilidade dentro da mesma execução. Na comparação com a revisão 1720fec, as capturas dos cabeçalhos de puericultura, pré-natal e TO ficaram idênticas em ambas as larguras. Renovação e receituário ganharam o botão de busca. A comparação não cobre telas inteiras.

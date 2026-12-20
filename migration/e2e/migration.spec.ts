@@ -971,6 +971,9 @@ test('busca só em rótulos, abre seções, usa setas e preserva o rascunho', as
 })
 
 for (const [moduleName, term, field] of [
+  ['Receituário', 'posologia 8', 'medicamento8Pos'],
+  ['Receituário', 'direita vertical', 'rightY'],
+  ['Renovação', 'muc quantidade', 'muc_1_dose'],
   ['Pré-natal', 'uterina', 'au'],
   ['DIU', 'menstrual', 'dum'],
   ['Implanon', 'menarca', 'menarche'],
@@ -978,7 +981,7 @@ for (const [moduleName, term, field] of [
   ['Terapia Ocupacional', 'demanda', 'otDemand'],
   ['Evolução geral', 'queixa', 'complaint'],
 ] as const) {
-  test('atalho de campo em tela estreita · ' + moduleName, async ({ page }) => {
+  test('atalho de campo em tela estreita · ' + moduleName + ' · ' + term, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 })
     await page.goto('./')
     await demo(page)
@@ -991,5 +994,49 @@ for (const [moduleName, term, field] of [
     await expect(target).toBeFocused()
     await expect(target).toBeInViewport()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  })
+}
+
+for (const width of [320, 1366]) {
+  test('Renovação mantém a busca e a aparência ao reabrir · ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./')
+    await demo(page)
+    await page.getByRole('link', { name: 'Renovação', exact: true }).click()
+    const first = page.locator('[name=req_1_name]')
+    await first.fill('FictícioSemIndexação')
+    await page.getByRole('button', { name: 'Adicionar solicitação' }).click()
+    const trigger = page.getByRole('button', { name: 'Localizar campo' })
+    const dialog = page.getByRole('dialog', { name: 'Localizar campo' })
+    const box = dialog.getByRole('searchbox')
+    async function capture() {
+      await trigger.click()
+      await box.fill('FictícioSemIndexação')
+      await expect(dialog.locator('li')).toHaveCount(0)
+      await box.press('Control+Enter')
+      await expect(box).toBeFocused()
+      await box.fill('solic 2 frequ')
+      await expect(dialog.locator('li')).toHaveCount(1)
+      await expect(dialog.locator('li')).toContainText('Solicitação · 2')
+      await page.mouse.move(0, 0)
+      await page.evaluate(() => document.fonts.ready)
+      expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+      return dialog.screenshot({ animations: 'disabled', caret: 'hide' })
+    }
+    const dark = await capture()
+    await box.press('Escape')
+    await page.getByRole('button', { name: 'Usar tema claro' }).click()
+    const light = await capture()
+    expect(light.equals(dark)).toBe(false)
+    await box.press('Escape')
+    await page.getByRole('button', { name: 'Usar tema escuro' }).click()
+    const restored = await capture()
+    for (const [name, body] of Object.entries({ dark, light, restored }))
+      await test.info().attach(name, { body, contentType: 'image/png' })
+    expect(restored.equals(dark)).toBe(true)
+    await box.press('Enter')
+    await expect(page.locator('[name=req_2_frequency]')).toBeFocused()
+    await expect(first).toHaveValue('FictícioSemIndexação')
   })
 }

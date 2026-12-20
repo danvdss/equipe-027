@@ -22,11 +22,13 @@ function destinations(root: Element) {
     )
       continue
     const labelElement = target.closest('label') ?? target
-    const label = Array.from(labelElement.childNodes)
-      .filter((n) => n.nodeType === Node.TEXT_NODE)
-      .map((n) => n.textContent)
-      .join(' ')
-      .trim()
+    const label =
+      target.dataset.fieldLabel ??
+      Array.from(labelElement.childNodes)
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => n.textContent)
+        .join(' ')
+        .trim()
     if (!label) continue
     const container = target.closest('fieldset,details,.qe-card')
     const title = container?.querySelector(
@@ -101,6 +103,7 @@ export function FormTitle({
               setQuery('')
             }}
             onKeyDown={(e) => {
+              e.stopPropagation()
               if (e.nativeEvent.isComposing) return
               if (e.key === 'Escape') {
                 e.preventDefault()
@@ -150,7 +153,9 @@ export function FormTitle({
                 modal.current?.querySelector('ul')?.scrollTo(0, 0)
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing && matches.length) {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.stopPropagation()
+                  if (!matches.length || e.repeat) return
                   e.preventDefault()
                   choose(matches[0])
                 }

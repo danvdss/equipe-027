@@ -22,3 +22,8 @@ it('mantém o atalho menstrual da DUM e respeita o nome completo de cada campo',
   expect(searchFields([date, cycle], 'regularidade menstrual')).toEqual([cycle])
   expect(searchFields([date, cycle], 'DUM')).toEqual([date])
 })
+it('distingue números de item em grupos repetidos', () => {
+  const rows = [10, 1, 11].map((n) => indexLabel('Frequência', 'Solicitação · ' + n))
+  expect(searchFields(rows, 'solic 1 frequ')).toEqual([rows[1]])
+  expect(searchFields(rows, '10 frequência')).toEqual([rows[0]])
+})

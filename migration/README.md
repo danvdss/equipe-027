@@ -29,7 +29,7 @@ A interface React consome os esquemas versionados de `src/domain/specialty/schem
 
 O comando `npm test` usa `specialty-source.mjs` como referência de compatibilidade. Para atualizar deliberadamente os esquemas a partir de uma mudança no cliente antigo, use `node specialty-schema.mjs` e confira os dois arquivos gerados antes de integrá-los. Mudanças futuras nos esquemas próprios devem manter ou revisar explicitamente os testes comparativos.
 
-**Localizar campo** pesquisa os rótulos e títulos de seção das fichas de especialidade, evolução geral, hipertensão, diabetes, acompanhamento conjunto e TO. A ordem prioriza o nome exato, o início do nome, palavras no rótulo e, por último, termos da seção. Use as setas para selecionar, Enter para abrir a seção e Esc para cancelar. A pesquisa é local e ignora os valores preenchidos.
+**Localizar campo** pesquisa os rótulos e títulos de seção das fichas de especialidade, evolução geral, hipertensão, diabetes, acompanhamento conjunto, TO, renovação de medicamentos e receituário. Para ir direto ao segundo pedido, digite `solic 2 frequ`. Para conferir a última posologia, digite `posologia 8`. Números devem coincidir por inteiro. A ordem prioriza o nome exato, o início do nome, palavras no rótulo e, por último, termos da seção. Use as setas para selecionar, Enter para abrir a seção e Esc para cancelar. A pesquisa é local e ignora os valores preenchidos.
 
 As fichas iniciam sem datas preenchidas. Valores de campos condicionais ficam no rascunho enquanto ocultos e saem da composição automática. O histórico persistente e a homologação clínica continuam pendentes.
 
