@@ -1,3 +1,4 @@
+import LiveStrip from './LiveStrip'
 import ReviewEditor from './ReviewEditor'
 import { useEdits } from './useEdits'
 import LabPanel from './LabPanel'
@@ -223,6 +224,12 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
       }}
     >
       <div className="qe-grid">
+        <LiveStrip
+          editor={review}
+          text={generated}
+          manual={manual !== null}
+          pending={!!reportError || locked || !date}
+        />
         <div className="qe-stack">
           <section
             className="qe-card"
@@ -437,8 +444,17 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
             </ul>
           </section>
         </div>
-        <section className="qe-card">
-          <h2>Revisão</h2>
+        <section className="qe-card exam-review">
+          <header className="review-header">
+            <h2>Registro dos exames</h2>
+            <span role="status" data-attention={!!reportError || (!!generated && !date)}>
+              {manual !== null
+                ? 'Edição manual'
+                : reportError || (generated && !date)
+                  ? 'Texto parcial'
+                  : 'Automático'}
+            </span>
+          </header>
           {reportError && (
             <p className="qe-warning" role="status">
               Rascunho pendente. {reportError}
@@ -552,7 +568,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                     }
                   }}
                 >
-                  Usar texto gerado
+                  Retomar automático
                 </button>
               </div>
               {showGenerated && (

@@ -10,3 +10,4 @@ dist-connected/
 dist-offline/
 src/domain/specialty/schema.json
 src/domain/occupational.json
+src/domain/growth-tables.json

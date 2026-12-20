@@ -14,16 +14,13 @@ export function growthAssets(): Plugin {
     load(key) {
       if (key !== '\0' + id) return
       const read = (name: string) => {
-        const path = fileURLToPath(new URL('../' + name, import.meta.url))
+        const path = fileURLToPath(new URL(name, import.meta.url))
         this.addWatchFile(path)
         return readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
       }
-      const raw = read('growth-data.js').match(
-        /const GrowthReference = Object\.freeze\((\{.*\})\);/,
-      )
-      if (!raw) throw Error('Referência de crescimento ausente')
-      const tables: Record<string, number[][]> = JSON.parse(raw[1])
-      const sources: Source[] = JSON.parse(read('growth-sources.json'))
+      // Tabelas extraídas sem transformação. A origem e os hashes ficam no manifesto compartilhado.
+      const tables: Record<string, number[][]> = JSON.parse(read('./src/domain/growth-tables.json'))
+      const sources: Source[] = JSON.parse(read('../growth-sources.json'))
       if (
         sources.length !== 18 ||
         new Set(sources.map((s) => s.table)).size !== 18 ||

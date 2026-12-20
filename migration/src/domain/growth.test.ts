@@ -55,3 +55,9 @@ it('não posiciona dados inválidos ou incompletos', () => {
   }
   expect(pointIssue(model({ ...d, pcMeasure: '' }), 'bmi')).toContain('medição')
 })
+it('mantém todas as linhas das 18 tabelas sem carregar o script anterior no aplicativo', () => {
+  const data = JSON.parse(read('migration/src/domain/growth-tables.json'))
+  const original = runInNewContext(read('growth-data.js') + '\nGrowthReference')
+  expect(Object.keys(data)).toHaveLength(18)
+  expect(data).toEqual(JSON.parse(JSON.stringify(original)))
+})

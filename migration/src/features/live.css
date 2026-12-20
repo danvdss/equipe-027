@@ -1,0 +1,128 @@
+.live-strip {
+  display: none;
+}
+@container (max-width:51.99rem) {
+  .live-strip {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-line);
+    border-radius: 1rem;
+    box-shadow: 0 4px 18px #06182220;
+    min-width: 0;
+  }
+  .live-strip > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0.15rem;
+  }
+  .qe .live-strip button {
+    border: 0;
+    font-size: 0.9rem;
+    color: var(--ui-brand);
+    background: transparent;
+    padding: 0.5rem;
+  }
+  .live-strip[data-open='true'] button:first-child svg {
+    transform: rotate(180deg);
+  }
+  .live-body {
+    padding: 0 0.85rem 0.7rem;
+  }
+  .live-body small {
+    color: var(--ui-muted);
+  }
+  .live-body p {
+    font-size: 0.91rem;
+    line-height: 1.48;
+    white-space: pre-wrap;
+    overflow: auto;
+    max-height: min(8rem, 20dvh);
+    overflow-wrap: anywhere;
+    margin-top: 0.35rem;
+  }
+  .qe-grid :is(input, textarea, select, button) {
+    scroll-margin-top: 4rem;
+  }
+  .qe-grid:has(.live-strip[data-open='true']) :is(input, textarea, select, button) {
+    scroll-margin-top: calc(7rem + min(8rem, 20dvh));
+  }
+}
+.live-links:empty {
+  display: none;
+}
+.live-links:not(:empty) {
+  display: grid;
+  gap: 0.6rem;
+}
+.live-links p {
+  font-size: 0.92rem;
+  margin-bottom: 0.4rem;
+}
+.qe .live-links button {
+  font-size: 0.86rem;
+}
+.qe .live-conflict,
+.qe [aria-invalid='true'] {
+  outline: 2px solid var(--ui-warning);
+  outline-offset: 2px;
+}
+.qe .live-conflict:focus-visible,
+.qe [aria-invalid='true']:focus-visible {
+  outline-color: var(--ui-brand);
+  outline-width: 3px;
+}
+.live-input {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.qe .live-input textarea {
+  display: block;
+  margin: 0;
+}
+.live-input .live-mirror {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: transparent;
+  box-sizing: border-box;
+}
+.live-mirror mark {
+  color: transparent;
+  background: transparent;
+  box-shadow: inset 0 -0.3em #efaa4266;
+  border-bottom: 2px solid var(--ui-warning);
+}
+@media (forced-colors: active) {
+  .live-mirror {
+    display: none;
+  }
+}
+.writing-aid details {
+  margin-top: 0.5rem;
+}
+.writing-aid summary {
+  color: var(--ui-brand);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.writing-aid .qe-stack {
+  padding: 0.85rem 0;
+}
+@container (min-width:52rem) {
+  .exam-review {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+  }
+}

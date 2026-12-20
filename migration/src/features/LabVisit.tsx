@@ -1,3 +1,4 @@
+import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -132,6 +133,7 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
         }
       }}
     >
+      <LiveStrip editor={editor} text={text} manual={!!manual} pending={false} />
       <div className="qe-stack">
         <section className="qe-card">
           <h2>Pedido de exames</h2>

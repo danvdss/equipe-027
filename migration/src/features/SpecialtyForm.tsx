@@ -1,3 +1,5 @@
+import { useWritingAid } from './WritingAid'
+import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
 import { SectionTitle } from './SectionTitle'
@@ -56,11 +58,13 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
   const [trimester, setTrimester] = useState('1')
   const [picker, setPicker] = useState('')
   const next = useRef(1)
+  const aid = useWritingAid()
   const edits = useEdits<Manual | null>(null)
   const { current: manual, edit: setManual } = edits
   const editor = useRef<HTMLTextAreaElement>(null)
   const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
   const draft =
+    aid.dirty ||
     Object.values(anamnesis).some(Boolean) ||
     !!labs.length ||
     manual !== null ||
@@ -73,10 +77,15 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
         .filter((s) => s.fields.length || s.title === 'Resultados de exames por trimestre'),
     [kind, values],
   )
-  const { errors, warnings, text, summary } = useMemo(
-    () => reviewSpecialty(kind, values, labs),
-    [kind, values, labs],
-  )
+  const {
+    errors,
+    warnings,
+    text: generated,
+    summary,
+    partial,
+    conflicts,
+  } = useMemo(() => reviewSpecialty(kind, values, labs), [kind, values, labs])
+  const text = generated || partial
   function control(f: Field) {
     const { key, title, type, value } = f
     const current = values[key] ?? ''
@@ -90,6 +99,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
           className="specialty-option"
           key={key + value}
           name={key}
+          data-choice={value}
           aria-pressed={checked}
           onClick={() =>
             change(checked ? selected.filter((x) => x !== value) : [...selected, value])
@@ -108,7 +118,10 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
         event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
       ) => change(event.target.value),
     }
-    return (
+    return aid.wrap(
+      key,
+      String(current),
+      change,
       <label key={key} className={type === 'textarea' ? 'wide-field' : undefined}>
         {title}
         {type === 'select' ? (
@@ -129,7 +142,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             inputMode={type === 'number' ? 'decimal' : undefined}
           />
         )}
-      </label>
+      </label>,
     )
   }
   function examList() {
@@ -217,6 +230,12 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
       <FormTitle kind={kind} title={name} searchable />
       <p className="qe-caption">{help[kind]} Rascunho apagado ao sair ou recarregar.</p>
       <div className="qe-grid">
+        <LiveStrip
+          editor={editor}
+          text={text}
+          manual={!!manual}
+          pending={Object.keys(errors).length > 0}
+        />
         <form className="qe-stack" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
           <Anamnesis
             kind={kind}
@@ -318,6 +337,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             </div>
           )}
           <ClinicalReview
+            conflicts={conflicts}
             editor={editor}
             name={name}
             draft={draft}
@@ -328,6 +348,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             snapshot={() => {
               const counter = next.current
               return () => {
+                aid.restore()
                 setAnamnesis(anamnesis)
                 setValues(values)
                 setLabs(labs)
@@ -337,6 +358,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
               }
             }}
             clear={() => {
+              aid.clear()
               setAnamnesis({})
               setValues({})
               setLabs([])

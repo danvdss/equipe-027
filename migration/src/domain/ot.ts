@@ -40,7 +40,8 @@ export function reviewOT(values: Values) {
     if (value.length && active(key, values)) data[key] = value
   }
   const errors: Record<string, string> = {}
-  for (const issue of issues(data)) errors[issue.keys[0]] = issue.message
+  const conflicts = issues(data)
+  for (const issue of conflicts) errors[issue.keys[0]] = issue.message
   for (const key of Object.keys(data)) {
     const prefix = key.match(/^otTest_\d+_/)?.[0]
     if (prefix && !data[prefix + 'name'])
@@ -66,5 +67,5 @@ export function reviewOT(values: Values) {
       }
     } else text = [text, notes].filter(Boolean).join('\n\n')
   }
-  return { text, errors, warnings: text ? warnings(data) : [] }
+  return { text, errors, conflicts, warnings: text ? warnings(data) : [] }
 }

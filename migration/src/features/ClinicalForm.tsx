@@ -1,3 +1,4 @@
+import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
 import { FormTitle } from './FormTitle'
@@ -58,7 +59,8 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
   } = useForm<ClinicalData>({ defaultValues: blank() })
   const data = watch()
   const groups = groupsFor(kind)
-  const { text, errors } = review(kind, data)
+  const { text: generated, partial, errors, conflicts } = review(kind, data)
+  const text = generated || partial
   const edits = useEdits<{ value: string; source: string } | null>(null)
   const { current: manual, edit: setManual } = edits
   const [finding, setFinding] = useState('')
@@ -115,6 +117,8 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
           return (
             <button
               key={option}
+              data-choice={option}
+              data-group={key}
               type="button"
               aria-pressed={selected}
               onClick={() =>
@@ -154,6 +158,12 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
         </button>
       </div>
       <div className="qe-grid">
+        <LiveStrip
+          editor={editor}
+          text={text}
+          manual={!!manual}
+          pending={Object.keys(errors).length > 0}
+        />
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>
           <Anamnesis
             kind={kind}
@@ -305,6 +315,7 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
           </section>
         </form>
         <ClinicalReview
+          conflicts={conflicts}
           editor={editor}
           name={name}
           draft={draft}

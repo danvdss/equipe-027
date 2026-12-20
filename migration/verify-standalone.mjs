@@ -15,7 +15,6 @@ try {
     'MANROPE-OFL.txt',
     'equipe-027.svg',
     'controlados-dados.json',
-    'growth-data.js',
     'growth-sources.json',
   ]) {
     cpSync(resolve('..', name), join(dir, name))
@@ -42,6 +41,7 @@ try {
   const { files } = inspect(join(app, 'dist'))
   assert.ok(Object.keys(files).some((name) => name.includes('SpecialtyForm')))
   assert.ok(!existsSync(join(dir, 'app.js')))
+  assert.ok(!existsSync(join(dir, 'growth-data.js')))
   console.log('Build independente verificado, ' + Object.keys(files).length + ' arquivos')
 } finally {
   rmSync(dir, { recursive: true, force: true })

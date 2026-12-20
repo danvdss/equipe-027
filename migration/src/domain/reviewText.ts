@@ -10,7 +10,13 @@ const pairs = [
 ] as const
 const negated = /(?:não|nega|negou|sem)\s*(?:(?:estar|ser)\s*)?$/i
 export function reviewText(value: string) {
-  const issues: { first: string; second: string; start: number; end: number }[] = []
+  const issues: {
+    first: string
+    second: string
+    ranges: { start: number; end: number }[]
+    start: number
+    end: number
+  }[] = []
   for (const part of value.matchAll(/[^\n]+/g)) {
     const line = part[0]
     if (context.test(line)) continue
@@ -20,6 +26,10 @@ export function reviewText(value: string) {
       if (!left || !right || negated.test(line.slice(Math.max(0, right.index - 15), right.index)))
         continue
       issues.push({
+        ranges: [left, right].map((m) => ({
+          start: part.index + m.index,
+          end: part.index + m.index + m[0].length,
+        })),
         first: left[0],
         second: right[0],
         start: part.index + Math.min(left.index, right.index),

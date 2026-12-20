@@ -1,3 +1,5 @@
+import { focusError, default as LiveIssues } from './LiveIssues'
+import type { Conflict } from '../domain/liveDraft'
 import ReviewEditor from './ReviewEditor'
 import type { useEdits } from './useEdits'
 import { FileCheck2, RotateCcw, Trash2 } from 'lucide-react'
@@ -6,6 +8,7 @@ import CopyReview from './CopyReview'
 import ParagraphMerge from './ParagraphMerge'
 export type Manual = { value: string; source: string }
 type Props = {
+  conflicts?: Conflict[]
   editor: RefObject<HTMLTextAreaElement | null>
   name: string
   draft: boolean
@@ -20,6 +23,7 @@ export default function ClinicalReview({
   editor,
   name,
   draft,
+  conflicts,
   text,
   errors,
   manual,
@@ -36,18 +40,16 @@ export default function ClinicalReview({
     <section className="qe-card clinical-review">
       <header className="review-header">
         <FileCheck2 size={21} aria-hidden="true" />
-        <h2>Revisão</h2>
-        {draft && (
-          <span data-attention={pending || stale}>
-            {pending
-              ? 'Conferir campos'
-              : stale
-                ? 'Ver alterações'
-                : manual
-                  ? 'Edição manual'
-                  : 'Rascunho'}
-          </span>
-        )}
+        <h2>Evolução em tempo real</h2>
+        <span role="status" data-attention={pending || stale}>
+          {pending
+            ? 'Texto parcial'
+            : stale
+              ? 'Ver alterações'
+              : manual
+                ? 'Edição manual'
+                : 'Automático'}
+        </span>
       </header>
       {pending && (
         <div role="alert">
@@ -59,15 +61,7 @@ export default function ClinicalReview({
               <button
                 key={key}
                 type="button"
-                onClick={(event) => {
-                  const root = event.currentTarget.closest('.clinical')
-                  const target = root?.querySelector<HTMLElement>(
-                    key === 'state' ? '.clinical-options button' : '[name="' + key + '"]',
-                  )
-                  for (let n = target?.parentElement; n && n !== root; n = n.parentElement)
-                    if (n instanceof HTMLDetailsElement) n.open = true
-                  target?.focus()
-                }}
+                onClick={(event) => focusError(event.currentTarget, key)}
               >
                 {error}
               </button>
@@ -75,6 +69,7 @@ export default function ClinicalReview({
           )}
         </div>
       )}
+      {conflicts && draft && <LiveIssues conflicts={conflicts} />}
       <ReviewEditor
         scope={name}
         editor={editor}
@@ -117,7 +112,6 @@ export default function ClinicalReview({
             )}
             <button
               type="button"
-              disabled={!text || pending}
               onClick={() => {
                 if (window.confirm('Substituir a edição manual pelo texto gerado?')) {
                   setPrevious(manual)
@@ -125,7 +119,7 @@ export default function ClinicalReview({
                 }
               }}
             >
-              Usar texto gerado
+              Retomar automático
             </button>
           </div>
         </>

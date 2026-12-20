@@ -1,3 +1,4 @@
+import { partialSections } from '../liveDraft'
 import { Care, ChildCare, Cervical, Prenatal, DIU, Implante, inspect } from './engines'
 import schema from './schema.json'
 const engines = {
@@ -144,7 +145,8 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
         'encounterReason',
       ].includes(k),
   )
-  if (!meaningful) return { text, errors, warnings, summary }
+  if (!meaningful) return { text, errors, warnings, summary, conflicts: [], partial: '' }
+  const conflicts = inspect(data, kind)
   try {
     if (kind === 'prenatal') {
       if (data.igMethod === 'usg' && data.usgDays && !data.usgDate && !data.usgWeeks)
@@ -159,7 +161,7 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
         .filter(Boolean)
         .join(' / ')
     }
-    for (const issue of inspect(data, kind)) warnings.push(issue.message)
+    for (const issue of conflicts) warnings.push(issue.message)
     for (const issue of Care.warningList(data, kind)) warnings.push(issue.text)
     if (kind !== 'child' && kind !== 'cervical') Care.validate(data, kind)
     text = engines[kind].compose(data)
@@ -169,5 +171,15 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
     const key = 'field' in e ? String(e.field) : '_form'
     errors[key] = e.message
   }
-  return { text, errors, warnings, summary }
+  const partial =
+    !text && Object.keys(errors).length
+      ? partialSections(data, [
+          ...sections(kind),
+          ...labs.map((lab) => ({
+            ...labFields(lab),
+            title: lab.trimester + 'º trimestre · ' + labFields(lab).title,
+          })),
+        ])
+      : ''
+  return { text, errors, warnings, summary, conflicts, partial }
 }

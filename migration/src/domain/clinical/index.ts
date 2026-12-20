@@ -1,3 +1,4 @@
+import { clinicalDraft, type Conflict } from '../liveDraft'
 import { z } from 'zod'
 import { clinicalCatalog, generalState, evaluation, returns } from './catalog'
 import { compose } from './compose'
@@ -156,5 +157,31 @@ export function review(kind: ClinicalKind, input: ClinicalData) {
     errors.state = 'Selecione apenas um estado geral.'
   if (d.state.includes('Deambulando') && d.state.includes('Restrito ao leito'))
     errors.state = 'Confira a mobilidade registrada.'
-  return { errors, text: Object.keys(errors).length ? '' : compose(d, kind) }
+  const conflicts: Conflict[] = []
+  if (errors.complaint)
+    conflicts.push({
+      message: errors.complaint,
+      keys: ['complaint', 'state', 'evaluation'],
+      values: ['Sem queixas no momento', 'Queixa principal', 'Refere queixas', 'Apresenta queixa'],
+    })
+  for (const pair of [
+    ['Bom estado geral', 'Regular estado geral'],
+    ['Deambulando', 'Restrito ao leito'],
+  ]) {
+    if (pair.every((v) => d.state.includes(v)))
+      conflicts.push({ message: 'Confira as opções incompatíveis.', keys: ['state'], values: pair })
+  }
+  if (errors.referralStatus)
+    conflicts.push({
+      message: errors.referralStatus,
+      keys: ['referralStatus', 'actions', 'returns'],
+      values: ['Encaminhamento realizado'],
+    })
+  const pending = Object.keys(errors).length > 0
+  return {
+    errors,
+    conflicts,
+    text: pending ? '' : compose(d, kind),
+    partial: pending ? clinicalDraft(d, measures) : '',
+  }
 }

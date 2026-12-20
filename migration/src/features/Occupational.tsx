@@ -1,3 +1,5 @@
+import { useWritingAid } from './WritingAid'
+import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
 import { SectionTitle } from './SectionTitle'
 import { FormTitle } from './FormTitle'
@@ -70,19 +72,17 @@ function Encounter({
   const [data, set] = useState<Values>({})
   const [tasks, setTasks] = useState([1])
   const [tests, setTests] = useState<Rows[]>([])
+  const aid = useWritingAid()
   const edits = useEdits<Manual | null>(null)
   const { current: manual } = edits
   const next = useRef(2)
   const editor = useRef<HTMLTextAreaElement>(null)
   const absent = mode === absence
   const values = { ...data, otMode: mode }
-  const { text, errors, warnings } = reviewOT(values)
-  const draft = !!(
-    manual ||
-    tests.length ||
-    tasks.length > 1 ||
-    Object.values(data).some((v) => v.length)
-  )
+  const { text, errors, warnings, conflicts } = reviewOT(values)
+  const draft =
+    aid.dirty ||
+    !!(manual || tests.length || tasks.length > 1 || Object.values(data).some((v) => v.length))
   useEffect(() => report(draft), [draft, report])
   function field(f: Field) {
     const { title, key, type, value, options } = f
@@ -126,6 +126,7 @@ function Encounter({
         <button
           key={key + value}
           name={key}
+          data-choice={value}
           className="specialty-option"
           type="button"
           aria-pressed={yes}
@@ -145,7 +146,10 @@ function Encounter({
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
       ) => change(e.target.value),
     }
-    return (
+    return aid.wrap(
+      key,
+      String(raw),
+      change,
       <label key={key}>
         {title}
         {type === 'select' ? (
@@ -166,7 +170,7 @@ function Encounter({
             {...props}
           />
         )}
-      </label>
+      </label>,
     )
   }
   function remove(prefix: string, done: () => void) {
@@ -255,6 +259,12 @@ function Encounter({
         }
       }}
     >
+      <LiveStrip
+        editor={editor}
+        text={text}
+        manual={!!manual}
+        pending={Object.keys(errors).length > 0}
+      />
       <div className="qe-stack">
         <div className="specialty-jump">
           <label>
@@ -382,6 +392,7 @@ function Encounter({
           Imprimir evolução simulada
         </button>
         <ClinicalReview
+          conflicts={conflicts}
           editor={editor}
           name={absent ? 'ausência' : 'Terapia Ocupacional'}
           draft={draft}
@@ -390,12 +401,14 @@ function Encounter({
           manual={manual}
           edits={edits}
           snapshot={() => () => {
+            aid.restore()
             choose?.(mode)
             set(data)
             setTasks(tasks)
             setTests(tests)
           }}
           clear={() => {
+            aid.clear()
             choose?.('')
             set({})
             setTasks([1])

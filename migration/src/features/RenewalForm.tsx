@@ -1,3 +1,5 @@
+import { renewalDraft } from '../domain/liveDraft'
+import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
 import { FormTitle } from './FormTitle'
@@ -45,7 +47,8 @@ export default function RenewalForm({ path, onDraft }: Props) {
   const edits = useEdits<Manual | null>(null)
   const { current: manual, edit: setManual } = edits
   const [notice, message] = useState('')
-  const { started, text, errors } = reviewRenewal(data)
+  const { started, text: generated, errors } = reviewRenewal(data)
+  const text = Object.keys(errors).length ? renewalDraft(data) : generated
   const batch = batchCandidates(data)
   const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
   const draft = Object.values(anamnesis).some(Boolean) || started || manual !== null
@@ -255,6 +258,12 @@ export default function RenewalForm({ path, onDraft }: Props) {
         </datalist>
       ))}
       <div className="qe-grid">
+        <LiveStrip
+          editor={editor}
+          text={text}
+          manual={!!manual}
+          pending={Object.keys(errors).length > 0}
+        />
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>
           <Anamnesis
             kind={'renewal'}

@@ -1,3 +1,4 @@
+import LiveMirror from './LiveMirror'
 import { reviewText } from '../domain/reviewText'
 import { useRef, useState, type RefObject } from 'react'
 import Templates from './Templates'
@@ -72,24 +73,29 @@ export default function ReviewEditor({
       </div>
       <label>
         Evolução
-        <textarea
-          ref={target}
-          autoComplete="off"
-          spellCheck={false}
-          rows={10}
-          value={value}
-          placeholder={placeholder}
-          onChange={(e) => change(e.target.value, !!(e.nativeEvent as InputEvent).isComposing)}
-          onCompositionEnd={controls.finish}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || (!e.ctrlKey && !e.metaKey) || e.altKey) return
-            const k = e.key.toLowerCase()
-            if (k === 'z' || k === 'y') {
-              e.preventDefault()
-              move(k === 'z' && !e.shiftKey)
-            }
-          }}
-        />
+        <span className="live-input">
+          <textarea
+            ref={target}
+            autoComplete="off"
+            spellCheck={false}
+            rows={10}
+            value={value}
+            placeholder={placeholder}
+            onChange={(e) => change(e.target.value, !!(e.nativeEvent as InputEvent).isComposing)}
+            onCompositionEnd={controls.finish}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || (!e.ctrlKey && !e.metaKey) || e.altKey) return
+              const k = e.key.toLowerCase()
+              if (k === 'z' || k === 'y') {
+                e.preventDefault()
+                move(k === 'z' && !e.shiftKey)
+              }
+            }}
+          />
+          {issues.length > 0 && highlight && (
+            <LiveMirror target={target} value={value} issues={issues} />
+          )}
+        </span>
       </label>
       {issues.length > 0 && (
         <aside className="review-alerts" aria-label="Conferência de texto">
