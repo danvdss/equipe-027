@@ -792,3 +792,5 @@ A [versão de homologação](https://equipe-027.vercel.app/) reúne o painel e o
 ### 20/12/2026 — Cálculos das curvas em TypeScript
 
 - MIG-02 e MIG-06. O modelo de crescimento passou para `migration/src/domain/growth.ts`. O adaptador `growth-assets.ts` valida as 18 tabelas e fornece apenas dados. O build deixou de extrair funções de `growth.js`. Os testes usam a versão anterior como referência para os quatro indicadores, limites de idade, forma de medição e avisos. A mudança preserva o conteúdo das curvas.
+
+- MIG-13. Em 320 px, o foco inicial do navegador deslocava o cabeçalho para fora da tela. O painel agora recebe foco sem rolagem automática e a navegação inicia no topo. Conferidos o controle Sair e a largura útil em 320, 390, 930 e 1366 px. A prévia offline percorreu 14 módulos e as quatro curvas em 390 e 1366 px.

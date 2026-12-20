@@ -50,7 +50,9 @@ export default function App() {
 
   useLayoutEffect(() => {
     document.title = (current?.name ?? 'Painel') + ' · Equipe 027'
-    main.current?.focus()
+    // O foco automático após o login pode deslocar o cabeçalho para fora da tela.
+    main.current?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [current])
 
   if (!current && pathname !== '/') return <Navigate replace to="/" />

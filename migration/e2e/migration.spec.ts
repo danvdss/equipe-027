@@ -47,6 +47,8 @@ for (const width of [320, 390, 768, 1366]) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('./')
     await demo(page)
+    await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeInViewport()
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
     await scan(page, 'painel-escuro')
     await page.getByRole('button', { name: 'Usar tema claro' }).click()
     await expect(page.getByRole('button', { name: 'Usar tema escuro' })).toBeVisible()
