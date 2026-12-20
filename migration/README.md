@@ -25,7 +25,11 @@ Compile em diretórios separados a demonstração do commit 2bc6776 e a candidat
 
 ## Fichas de especialidades
 
-O Vite usa os trechos de composição do legado selecionados em `specialty-source.mjs`. Mudanças nos delimitadores exigem revisão da integração. O gerador `node specialty-schema.mjs` lê os formulários locais com jsdom. Execute-o após alterações nesses campos e confira o diff de `src/domain/specialty/schema.json`. O comando `npm test` verifica a sincronização antes do Vitest.
+A interface React consome os esquemas versionados de `src/domain/specialty/schema.json`. As regras de pré-natal, puericultura, DIU, implante e citopatológico estão em módulos ES locais em `src/domain/specialty/engines/`. A API é tipada em `index.d.ts` e consumida por `src/domain/specialty/index.ts`. O Vite não lê os programas da interface anterior para compor as fichas. O teste `node verify-standalone.mjs` compila o cliente em uma pasta temporária sem eles.
+
+O comando `npm test` usa `specialty-source.mjs` como referência de compatibilidade. Para atualizar deliberadamente os esquemas a partir de uma mudança no cliente antigo, use `node specialty-schema.mjs` e confira os dois arquivos gerados antes de integrá-los. Mudanças futuras nos esquemas próprios devem manter ou revisar explicitamente os testes comparativos.
+
+**Localizar campo** pesquisa os rótulos e títulos de seção das fichas de especialidade, evolução geral, hipertensão, diabetes, acompanhamento conjunto e TO. Use as setas para selecionar, Enter para abrir a seção e Esc para cancelar. A pesquisa é local e ignora os valores preenchidos.
 
 As fichas iniciam sem datas preenchidas. Valores de campos condicionais ficam no rascunho enquanto ocultos e saem da composição automática. O histórico persistente e a homologação clínica continuam pendentes.
 

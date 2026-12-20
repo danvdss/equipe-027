@@ -1,3 +1,4 @@
+import { FileCheck2, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type RefObject } from 'react'
 import CopyReview from './CopyReview'
 import ParagraphMerge from './ParagraphMerge'
@@ -30,7 +31,21 @@ export default function ClinicalReview({
   const stale = manual !== null && manual.source !== text
   return (
     <section className="qe-card clinical-review">
-      <h2>Revisão</h2>
+      <header className="review-header">
+        <FileCheck2 size={21} aria-hidden="true" />
+        <h2>Revisão</h2>
+        {draft && (
+          <span data-attention={pending || stale}>
+            {pending
+              ? 'Conferir campos'
+              : stale
+                ? 'Ver alterações'
+                : manual
+                  ? 'Edição manual'
+                  : 'Rascunho'}
+          </span>
+        )}
+      </header>
       {pending && (
         <div role="alert">
           <strong>Revise antes de copiar</strong>
@@ -147,6 +162,7 @@ export default function ClinicalReview({
           }
         }}
       >
+        <Trash2 size={17} aria-hidden="true" />
         Limpar este rascunho
       </button>
       {recovery && (
@@ -167,6 +183,7 @@ export default function ClinicalReview({
                 save(null)
               }}
             >
+              <RotateCcw size={17} aria-hidden="true" />
               Recuperar rascunho
             </button>
             <button type="button" onClick={() => save(null)}>

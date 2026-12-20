@@ -1,5 +1,4 @@
 import { growthAssets } from './growth-assets.ts'
-import { specialtyPlugin } from './specialty-source.mjs'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
@@ -37,7 +36,6 @@ export default defineConfig(({ mode }) => {
       fs: { allow: [local('.'), local('../manrope.woff2'), local('../equipe-027.svg')] },
     },
     plugins: [
-      specialtyPlugin(),
       growthAssets(),
       react(),
       {

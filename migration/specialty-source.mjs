@@ -1,3 +1,4 @@
+// Referência de testes e conferência de esquemas. Não importada pela aplicação.
 // Select only the documentary functions shared with the legacy app. Fail closed on changed boundaries.
 import { readFileSync } from 'node:fs'
 const read = (file) =>
@@ -90,22 +91,6 @@ export function sources() {
     rules,
     get occupational() {
       return occupational()
-    },
-  }
-}
-export function specialtyPlugin() {
-  const id = 'virtual:equipe-specialty'
-  return {
-    name: 'equipe-specialty',
-    resolveId(name) {
-      if (name === id) return '\0' + name
-    },
-    load(name) {
-      if (name !== '\0' + id) return
-      return (
-        sources().rules +
-        '\nexport {inspect,Care,ChildCare,Cervical,Prenatal,PrenatalExams,DIU,Implante}'
-      )
     },
   }
 }

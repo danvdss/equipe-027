@@ -1,3 +1,4 @@
+import { FormTitle } from './FormTitle'
 import { RequestForm, VisitFields } from './LabVisit'
 import { blankVisit, composeVisit, started } from '../domain/labVisit'
 import { Activity, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -34,7 +35,7 @@ export default function QuickExam({
   )
   return (
     <div className="qe clinical">
-      <h1>Exames laboratoriais</h1>
+      <FormTitle kind="lab" title="Exames laboratoriais" />
       <p className="qe-caption">
         As duas fichas mantêm rascunhos separados até recarregar a página.
       </p>

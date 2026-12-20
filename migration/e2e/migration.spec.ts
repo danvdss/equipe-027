@@ -935,3 +935,61 @@ test('Receituário isolado em duas abas sem gravação de dados da ficha', async
   await enter(second)
   await second.close()
 })
+
+test('busca só em rótulos, abre seções, usa setas e preserva o rascunho', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Puericultura', exact: true }).click()
+  const name = page.locator('[name=pcName]')
+  await name.fill('AmostraSemIndexacao')
+  const trigger = page.getByRole('button', { name: 'Localizar campo' })
+  const box = page.getByRole('searchbox', { name: 'Nome do campo ou seção' })
+  await trigger.click()
+  await expect(box).toBeFocused()
+  await box.fill('AmostraSemIndexacao')
+  await expect(page.getByText('Nenhum campo encontrado.')).toBeVisible()
+  await box.fill('perimetro')
+  const dialog = page.getByRole('dialog', { name: 'Localizar campo' })
+  await expect(dialog.locator('li button')).toHaveCount(3)
+  await scan(page, 'busca-de-campo')
+  await box.press('ArrowDown')
+  await expect(dialog.locator('li button').first()).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('[name=pcChest]')).toBeFocused()
+  await trigger.click()
+  await box.fill('cefalico')
+  await box.press('Enter')
+  await expect(page.locator('[name=pcHead]')).toBeFocused()
+  await expect(name).toHaveValue('AmostraSemIndexacao')
+  await trigger.click()
+  await expect(box).toHaveValue('')
+  await box.press('Escape')
+  await expect(trigger).toBeFocused()
+})
+
+for (const [moduleName, term, field] of [
+  ['Pré-natal', 'uterina', 'au'],
+  ['DIU', 'menstrual', 'dum'],
+  ['Implanon', 'menarca', 'menarche'],
+  ['Citopatológico / DNA-HPV', 'queixas', 'cxComplaintState'],
+  ['Terapia Ocupacional', 'demanda', 'otDemand'],
+  ['Evolução geral', 'queixa', 'complaint'],
+] as const) {
+  test('atalho de campo em tela estreita · ' + moduleName, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto('./')
+    await demo(page)
+    await page.getByRole('link', { name: moduleName, exact: true }).click()
+    await page.getByRole('button', { name: 'Localizar campo' }).click()
+    const box = page.getByRole('searchbox', { name: 'Nome do campo ou seção' })
+    await box.fill(term)
+    await box.press('Enter')
+    const target = page.locator('[name="' + field + '"]:visible')
+    await expect(target).toBeFocused()
+    await expect(target).toBeInViewport()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  })
+}

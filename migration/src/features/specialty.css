@@ -17,14 +17,6 @@
   font-size: 1.04rem;
   letter-spacing: -0.02em;
 }
-.specialty-panel > summary::after {
-  content: '+';
-  margin-left: auto;
-  font-size: 1.4rem;
-}
-.specialty-panel[open] > summary::after {
-  content: '−';
-}
 .specialty-panel summary small {
   border-radius: 2rem;
   background: var(--ui-action);
@@ -70,5 +62,112 @@
 @container (max-width:25rem) {
   .specialty-jump {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+.specialty .specialty-panel {
+  border-radius: 16px;
+  box-shadow: none;
+  scroll-margin-block-start: 1rem;
+}
+.specialty .specialty-panel[open] {
+  border-color: color-mix(in srgb, var(--ui-brand) 40%, var(--ui-line));
+}
+.specialty-panel > .form-section-title {
+  color: var(--ui-text);
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+.specialty-panel > .form-section-title::-webkit-details-marker {
+  display: none;
+}
+.form-section-title > svg {
+  color: var(--ui-brand);
+  flex: none;
+}
+.form-section-title > span {
+  margin-right: auto;
+}
+.form-section-title .fold {
+  color: var(--ui-muted);
+}
+.specialty-panel[open] > .form-section-title .fold {
+  transform: rotate(180deg);
+}
+.specialty-panel[open] > .form-section-title {
+  border-bottom: 1px solid var(--ui-line);
+  border-radius: 16px 16px 0 0;
+  margin-bottom: 1.1rem;
+  color: var(--ui-brand);
+}
+.specialty-panel > summary:hover {
+  background: var(--ui-surface);
+}
+.specialty .specialty-panel small {
+  background: var(--ui-action);
+  color: var(--ui-brand);
+  font-variant-numeric: tabular-nums;
+  min-width: 1.75rem;
+  text-align: center;
+}
+.specialty-form .section-fields {
+  container-type: inline-size;
+}
+.specialty-form .section-fields > label {
+  align-self: end;
+}
+.specialty-form .section-fields:has(> label) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.specialty-form .section-fields > :is(:not(label), .wide-field, label:has(select)) {
+  grid-column: 1/-1;
+}
+.specialty-form .section-fields > label:only-child {
+  grid-column: 1/-1;
+}
+.specialty-form .qe-stack:has(> .specialty-panel) {
+  gap: 0.8rem;
+}
+.specialty .specialty-option {
+  font-weight: 600;
+  border-radius: 10px;
+}
+.specialty .specialty-jump select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.specialty-jump label {
+  min-width: 0;
+}
+@container (max-width:25rem) {
+  .specialty-panel > .form-section-title {
+    font-size: 0.96rem;
+    padding: 0.88rem;
+    gap: 0.5rem;
+  }
+  .specialty-panel > .qe-stack {
+    padding-inline: 0.85rem;
+  }
+}
+@keyframes show-fields {
+  from {
+    transform: translateY(-4px);
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .specialty-panel[open] > .qe-stack {
+    animation: show-fields var(--entry);
+  }
+  .specialty .fold {
+    transition: transform var(--entry);
+  }
+  .specialty-panel {
+    transition: border-color var(--response);
+  }
+  .specialty-option[aria-pressed='true'] > span {
+    animation: confirm-choice 190ms ease-out;
   }
 }

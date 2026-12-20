@@ -35,6 +35,8 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - name: Compilar sem a aplicação anterior
+        run: node verify-standalone.mjs
       - name: Conferir isolamento do pacote de demonstração
         working-directory: .
         run: node --test scripts/migration-isolation.test.cjs

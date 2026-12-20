@@ -1,3 +1,4 @@
+import { FormTitle } from './FormTitle'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -33,7 +34,7 @@ export default function ControlledCatalog() {
   return (
     <section className="qe qe-stack docs">
       <header>
-        <h1>Catálogo de controlados</h1>
+        <FormTitle kind="catalog" title="Catálogo de controlados" />
         <p>
           Base local de {data.publicacao} · {data.norma}
         </p>

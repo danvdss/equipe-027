@@ -1,3 +1,4 @@
+import { FormTitle } from './FormTitle'
 import { useEffect, useRef, useState, useId, type ChangeEvent } from 'react'
 import {
   batchCandidates,
@@ -229,7 +230,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
         }
       }}
     >
-      <h1>Renovação de medicamentos</h1>
+      <FormTitle kind="renewal" title="Renovação de medicamentos" />
       <p className="qe-caption">
         Rascunho temporário. A ficha registra a decisão informada e não emite receita. Sair ou
         recarregar apaga os dados.

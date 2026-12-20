@@ -1,3 +1,4 @@
+import { FormTitle } from './FormTitle'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { ActiveModule } from '../components/modules'
@@ -137,7 +138,7 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
         }
       }}
     >
-      <h1>{name}</h1>
+      <FormTitle kind={kind} title={name} searchable />
       <p className="qe-caption">
         Rascunho temporário deste módulo. Sair ou recarregar apaga os dados. Ctrl + Enter abre a
         revisão.

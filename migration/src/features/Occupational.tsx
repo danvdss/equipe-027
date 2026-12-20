@@ -1,3 +1,5 @@
+import { SectionTitle } from './SectionTitle'
+import { FormTitle } from './FormTitle'
 import { useAccess } from '../auth/AuthProvider'
 import { Activity, useEffect, useRef, useState } from 'react'
 import {
@@ -25,7 +27,7 @@ export default function Occupational({ path, onDraft }: Props) {
   useEffect(() => onDraft(path, session || missed), [path, onDraft, session, missed])
   return (
     <section className="qe docs clinical specialty">
-      <h1>Terapia Ocupacional</h1>
+      <FormTitle kind="ot" title="Terapia Ocupacional" searchable />
       {__PROJECT_PATH__ && openProject && (
         <button type="button" className="qe-primary" onClick={openProject}>
           Abrir Projeto-TO
@@ -292,7 +294,7 @@ function Encounter({
               data-ot-panel={i}
               open={i <= 2}
             >
-              <summary>{title}</summary>
+              <SectionTitle title={title} />
               <div className="qe-stack">
                 {task ? (
                   <>
@@ -332,7 +334,7 @@ function Encounter({
         })}
         {!absent && (
           <details className="qe-card specialty-panel" data-ot-panel="observations">
-            <summary>Sinais antes e depois</summary>
+            <SectionTitle title="Sinais antes e depois" />
             <div className="qe-stack">{observations.map(field)}</div>
           </details>
         )}

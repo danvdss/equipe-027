@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
+import { SectionTitle } from './SectionTitle'
+import { FormTitle } from './FormTitle'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ActiveModule } from '../components/modules'
 import {
   exams,
@@ -59,10 +61,17 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
     manual !== null ||
     Object.values(values).some((v) => (Array.isArray(v) ? v.length : v.trim()))
   useEffect(() => onDraft(path, draft), [draft, path, onDraft])
-  const view = sections(kind)
-    .map((s) => ({ ...s, fields: s.fields.filter((f) => visible(kind, f, values)) }))
-    .filter((s) => s.fields.length || s.title === 'Resultados de exames por trimestre')
-  const { errors, warnings, text, summary } = reviewSpecialty(kind, values, labs)
+  const view = useMemo(
+    () =>
+      sections(kind)
+        .map((s) => ({ ...s, fields: s.fields.filter((f) => visible(kind, f, values)) }))
+        .filter((s) => s.fields.length || s.title === 'Resultados de exames por trimestre'),
+    [kind, values],
+  )
+  const { errors, warnings, text, summary } = useMemo(
+    () => reviewSpecialty(kind, values, labs),
+    [kind, values, labs],
+  )
   function control(f: Field) {
     const { key, title, type, value } = f
     const current = values[key] ?? ''
@@ -95,7 +104,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
       ) => change(event.target.value),
     }
     return (
-      <label key={key}>
+      <label key={key} className={type === 'textarea' ? 'wide-field' : undefined}>
         {title}
         {type === 'select' ? (
           <select {...props}>
@@ -153,7 +162,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             requestAnimationFrame(() =>
               document
                 .getElementById(id + prefix(lab))
-                ?.querySelector('select')
+                ?.querySelector<HTMLElement>('input,select,textarea')
                 ?.focus(),
             )
           }}
@@ -192,7 +201,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
   }
   return (
     <div
-      className="qe clinical specialty"
+      className="qe clinical specialty specialty-form"
       onKeyDown={(event) => {
         if (event.ctrlKey && event.key === 'Enter' && !event.nativeEvent.isComposing) {
           event.preventDefault()
@@ -200,7 +209,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
         }
       }}
     >
-      <h1>{name}</h1>
+      <FormTitle kind={kind} title={name} searchable />
       <p className="qe-caption">{help[kind]} Rascunho apagado ao sair ou recarregar.</p>
       <div className="qe-grid">
         <form className="qe-stack" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
@@ -245,11 +254,8 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
                 key={section.title}
                 open={i === 0 || (kind === 'prenatal' && i === 1)}
               >
-                <summary>
-                  <span>{section.title}</span>
-                  {count > 0 && <small>{count}</small>}
-                </summary>
-                <div className="qe-stack">
+                <SectionTitle title={section.title} count={count} />
+                <div className="qe-stack section-fields">
                   {inputs
                     .filter((f) => !f.group)
                     .map((field, index, list) => {

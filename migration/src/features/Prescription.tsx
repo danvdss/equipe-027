@@ -1,3 +1,4 @@
+import { FormTitle } from './FormTitle'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { background, fields } from '../domain/sheet'
@@ -84,7 +85,7 @@ export default function Prescription({
   return (
     <section className="qe docs">
       <header>
-        <h1>Receituário</h1>
+        <FormTitle kind="rx" title="Receituário" />
         <p>Simulação com dados fictícios. A ferramenta não valida a prescrição.</p>
       </header>
       <div className="qe-grid">

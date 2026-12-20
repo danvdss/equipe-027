@@ -1,0 +1,81 @@
+// @vitest-environment node
+import { runInNewContext } from 'node:vm'
+import { it, expect } from 'vitest'
+import { sources } from '../../../specialty-source.mjs'
+import * as current from './engines/index.js'
+import { sections, type Kind, type Values, exams, labFields, prefix } from './index'
+
+type Engines = typeof current
+const previous = runInNewContext(
+  sources().rules + '\n;({Care,inspect,ChildCare,Cervical,Prenatal,DIU,Implante})',
+) as Engines
+const names = {
+  child: 'ChildCare',
+  prenatal: 'Prenatal',
+  diu: 'DIU',
+  implante: 'Implante',
+  cervical: 'Cervical',
+} as const
+function snapshot(e: Engines, kind: Kind, input: Values) {
+  const d = e.Care.normalize(input)
+  const engine = e[names[kind]]
+  const issues = e.inspect(d, kind)
+  const warnings = e.Care.warningList(d, kind)
+  const separate = kind === 'child' || kind === 'cervical'
+  try {
+    if (!separate) e.Care.validate(d, kind)
+    const text = engine.compose(d)
+    return { issues, warnings, text: text && !separate ? e.Care.decorate(text, d, kind) : text }
+  } catch (error) {
+    const err = error as { name: string; message: string; field?: string }
+    if (err.name !== 'Error') throw error
+    return { issues, warnings, error: err.message, field: err.field }
+  }
+}
+for (const kind of Object.keys(names) as Kind[]) {
+  it('compara textos, alertas e rejeições de cada opção em ' + kind, () => {
+    const fields = sections(kind).flatMap((s) => s.fields)
+    for (const f of fields) {
+      const options = f.value
+        ? [[f.value]]
+        : (f.options?.map((o) => o[0]) ??
+          (f.type === 'date'
+            ? ['2026-12-20', '2026-02-30']
+            : f.type === 'number'
+              ? ['0', '1', '-1']
+              : ['Texto fictício']))
+      for (const value of options) {
+        const d: Values = { [f.key]: value }
+        expect(snapshot(current, kind, d), f.key).toEqual(snapshot(previous, kind, d))
+      }
+    }
+  })
+}
+it('compara visibilidade das decisões condicionais nos dois modos do DIU', () => {
+  for (const mode of ['Inserção', 'Avaliação/solicitação'])
+    for (const outcome of ['Não realizada', 'Inserção concluída', '']) {
+      const d = { mode, outcome }
+      for (const f of sections('diu').flatMap((s) => s.fields)) {
+        const shown = (e: Engines) =>
+          f.value ? e.DIU.guideActive(f.value, d) : e.DIU.visible(f.key, d)
+        expect(shown(current), f.key).toBe(shown(previous))
+      }
+    }
+})
+it('compara a composição dos exames nos três trimestres', () => {
+  for (const exam of exams)
+    for (const trimester of ['1', '2', '3']) {
+      const lab = { id: 1, kind: exam.kind, trimester }
+      const d: Values = {
+        [prefix(lab) + '_kind']: exam.kind,
+        visitDate: '2026-12-20',
+        igMethod: 'dum',
+        dum: '2026-10-01',
+      }
+      for (const f of labFields(lab).fields)
+        d[f.key] = f.options?.[0]?.[0] ?? (f.type === 'date' ? '2026-12-15' : '1')
+      expect(snapshot(current, 'prenatal', d), exam.title).toEqual(
+        snapshot(previous, 'prenatal', d),
+      )
+    }
+})

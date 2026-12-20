@@ -703,8 +703,8 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 |---|---:|---|
 | MIG-00 | 4 | Inventário, matriz, riscos, linha de base e caracterizações documentados |
 | MIG-01 | 4 | Build, rotas relativas, erros, configuração, CI isolada e recarga em subdiretório |
-| MIG-02 | 3 | Domínios e testes de equivalência, com adaptadores ainda dependentes do legado |
-| MIG-03 | 3 | Identidade, temas e controles testados. Restam diferenças visuais |
+| MIG-02 | 3 | Build sem os scripts do cliente anterior. Contrato TS das cinco especialidades, regras internas em JS ainda sem tipagem estrita |
+| MIG-03 | 4 | Ícones comuns, controles de ficha e revisão, busca, teclado, temas e movimento adaptado |
 | MIG-04 | 3 | Entrada com contas reais confirmada pelo usuário. Faltam saída, recuperação e revogação no ambiente conectado |
 | MIG-05 | 4 | Perfil único da equipe, 14 destinos acessados por teclado em duas contas simuladas, filtros, atalhos e isolamento |
 | MIG-06 | 3 | Formulários, recuperação em memória e quatro curvas de crescimento. Falta equivalência completa |
@@ -718,7 +718,7 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
 | MIG-15 | 3 | Homologação conectada na Vercel. Reversão ensaiada no endereço secundário. Sessão compartilhada confirmada. Falta aceite final |
 | MIG-16 | 0 | Legado preservado até estabilização e aceite |
-| **Total** | **52 de 68** | **76,5% de avanço técnico estimado** |
+| **Total** | **53 de 68** | **77,9% de avanço técnico estimado** |
 
 Verificação local em 19/12/2026 com 580 testes aprovados, sendo 234 do legado, três caracterizações, 303 Vitest, dois de isolamento, 26 cenários Chromium e 12 de autenticação simulada. O arquivo JS inicial mediu 87.706 bytes com gzip em ambos os builds do ensaio. A comparação exclui módulos carregados sob demanda.
 
@@ -794,3 +794,10 @@ A [versão de homologação](https://equipe-027.vercel.app/) reúne o painel e o
 - MIG-02 e MIG-06. O modelo de crescimento passou para `migration/src/domain/growth.ts`. O adaptador `growth-assets.ts` valida as 18 tabelas e fornece apenas dados. O build deixou de extrair funções de `growth.js`. Os testes usam a versão anterior como referência para os quatro indicadores, limites de idade, forma de medição e avisos. A mudança preserva o conteúdo das curvas.
 
 - MIG-13. Em 320 px, o foco inicial do navegador deslocava o cabeçalho para fora da tela. O painel agora recebe foco sem rolagem automática e a navegação inicia no topo. Conferidos o controle Sair e a largura útil em 320, 390, 930 e 1366 px. A prévia offline percorreu 14 módulos e as quatro curvas em 390 e 1366 px.
+
+### 20/12/2026 — Novo painel em homologação e cinco especialidades independentes
+
+- MIG-15. O domínio equipe-027.vercel.app recebeu a revisão autorizada 7420f07, implantação dpl_Cy17eWz7MG26sZvgSG6GfWSKNpcP. Foram conferidos 28 arquivos, cabeçalhos, login por origem e bloqueio do módulo privado sem sessão. A revisão anterior está em dpl_3mDMW3QUwVJdboVC176xog4d3Pcr. Manter o aviso de homologação e dados fictícios.
+- MIG-02 e MIG-06. Na próxima candidata, os cinco motores usam módulos JavaScript independentes com contrato TypeScript. O build isolado gerou 30 arquivos sem os scripts da aplicação anterior. O código de referência é usado para testes e conferência de esquemas. A tipagem estrita das implementações internas ainda está pendente.
+- MIG-07. Comparação automatizada de textos, avisos e bloqueios por campo e opção. Conferidos 21 tipos de exame em três trimestres e a visibilidade das opções do DIU. O código de puericultura deixou de conter uma condição inativa de coleta cervical. A equivalência de software não comprova adequação clínica.
+- MIG-03 (+1). Componente de título com ícones dos 14 módulos, seções com expansão animada, estados de revisão e busca de campos em dez fichas. A busca abre seções fechadas e usa somente rótulos, sem guardar o texto da busca. Conferidos dois temas, teclado e sete fichas em quatro larguras. Estimativa de 53 pontos em 68. O restante inclui a conferência física, profissional, de acessibilidade e de gestão das sessões e a transição do cliente anterior.

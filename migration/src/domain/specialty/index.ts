@@ -1,12 +1,4 @@
-import {
-  Care,
-  ChildCare,
-  Cervical,
-  Prenatal,
-  DIU,
-  Implante,
-  inspect,
-} from 'virtual:equipe-specialty'
+import { Care, ChildCare, Cervical, Prenatal, DIU, Implante, inspect } from './engines/index.js'
 import schema from './schema.json'
 const engines = {
   prenatal: Prenatal,

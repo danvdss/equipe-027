@@ -1,0 +1,185 @@
+import { useId, useRef, useState } from 'react'
+import { ArrowRight, Search, X } from 'lucide-react'
+import { activeModules, type ActiveModule } from '../components/modules'
+import './formTitle.css'
+
+type Destination = { label: string; group: string; terms: string; target: HTMLElement }
+function normalize(text: string) {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+}
+
+// Apenas rótulos estáticos. Nunca indexar conteúdo digitado, opções ou texto de revisão.
+function destinations(root: Element) {
+  const entries: Destination[] = []
+  for (const target of root.querySelectorAll<HTMLElement>(
+    'input[name],select[name],textarea[name],button[name][aria-pressed]',
+  )) {
+    if (
+      target.closest('[hidden],[inert],dialog,.clinical-review,[style*="display: none"]') ||
+      target.matches(':disabled,[type=hidden]')
+    )
+      continue
+    const labelElement = target.closest('label') ?? target
+    const label = Array.from(labelElement.childNodes)
+      .filter((n) => n.nodeType === Node.TEXT_NODE)
+      .map((n) => n.textContent)
+      .join(' ')
+      .trim()
+    if (!label) continue
+    const container = target.closest('fieldset,details,.qe-card')
+    const title = container?.querySelector(
+      ':scope > legend,:scope > summary span,:scope > summary,:scope > h2',
+    )
+    const group = title?.querySelector('span')?.textContent ?? title?.textContent ?? ''
+    entries.push({ label, group, terms: normalize(label + ' ' + group), target })
+  }
+  return entries
+}
+export function FormTitle({
+  kind,
+  title,
+  searchable = false,
+}: {
+  kind: ActiveModule['kind']
+  title: string
+  searchable?: boolean
+}) {
+  const Icon = activeModules.find((m) => m.kind === kind)!.icon
+  const id = useId()
+  const modal = useRef<HTMLDialogElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const [entries, setEntries] = useState<Destination[]>([])
+  const [query, setQuery] = useState('')
+  const terms = normalize(query).split(' ').filter(Boolean)
+  const matches = entries.filter((e) => terms.every((t) => e.terms.includes(t)))
+  function choose(entry: Destination) {
+    modal.current?.close()
+    const el = entry.target
+    for (
+      let node = el.parentElement;
+      node && !node.classList.contains('qe');
+      node = node.parentElement
+    ) {
+      if (node instanceof HTMLDetailsElement) node.open = true
+    }
+    el.focus({ preventScroll: true })
+    el.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }
+  return (
+    <div className="form-heading">
+      <h1>
+        <Icon size={30} strokeWidth={1.6} aria-hidden="true" />
+        {title}
+      </h1>
+      {searchable && (
+        <>
+          <button
+            className="field-trigger"
+            title="Localizar campo"
+            type="button"
+            aria-label="Localizar campo"
+            aria-haspopup="dialog"
+            onClick={(e) => {
+              const root = e.currentTarget.closest('.qe')
+              if (!root) return
+              setEntries(destinations(root))
+              setQuery('')
+              modal.current?.showModal()
+              input.current?.focus()
+            }}
+          >
+            <Search size={18} aria-hidden="true" />
+            <span>Localizar campo</span>
+          </button>
+          <dialog
+            ref={modal}
+            aria-labelledby={id}
+            className="field-finder"
+            onClose={() => {
+              setEntries([])
+              setQuery('')
+            }}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return
+              if (e.key === 'Escape') {
+                e.preventDefault()
+                modal.current?.close()
+                return
+              }
+              if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+              const list = Array.from(
+                e.currentTarget.querySelectorAll<HTMLButtonElement>('li button'),
+              )
+              if (!list.length) return
+              e.preventDefault()
+              const index = list.findIndex((b) => b === document.activeElement)
+              if (index === 0 && e.key === 'ArrowUp') input.current?.focus()
+              else
+                list[
+                  e.key === 'ArrowDown'
+                    ? (index + 1) % list.length
+                    : index < 0
+                      ? list.length - 1
+                      : index - 1
+                ].focus()
+            }}
+          >
+            <header>
+              <h2 id={id}>Localizar campo</h2>
+              <button
+                type="button"
+                aria-label="Fechar busca de campos"
+                onClick={() => modal.current?.close()}
+              >
+                <X aria-hidden="true" size={18} />
+              </button>
+            </header>
+            <input
+              type="search"
+              ref={input}
+              autoComplete="off"
+              aria-label="Nome do campo ou seção"
+              placeholder="Nome do campo ou seção"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                modal.current?.querySelector('ul')?.scrollTo(0, 0)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing && matches.length) {
+                  e.preventDefault()
+                  choose(matches[0])
+                }
+              }}
+            />
+            <p role="status">
+              {matches.length === 0
+                ? 'Nenhum campo encontrado.'
+                : matches.length === 1
+                  ? '1 campo encontrado'
+                  : matches.length + ' campos encontrados'}
+            </p>
+            <ul>
+              {matches.map((entry, index) => (
+                <li key={index}>
+                  <button type="button" onClick={() => choose(entry)}>
+                    <span>
+                      {entry.label}
+                      {entry.group && <small>{entry.group}</small>}
+                    </span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </dialog>
+        </>
+      )}
+    </div>
+  )
+}
