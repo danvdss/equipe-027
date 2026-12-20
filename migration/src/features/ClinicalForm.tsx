@@ -1,3 +1,4 @@
+import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
 import { FormTitle } from './FormTitle'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -58,7 +59,8 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
   const data = watch()
   const groups = groupsFor(kind)
   const { text, errors } = review(kind, data)
-  const [manual, setManual] = useState<{ value: string; source: string } | null>(null)
+  const edits = useEdits<{ value: string; source: string } | null>(null)
+  const { current: manual, edit: setManual } = edits
   const [finding, setFinding] = useState('')
   const [context, setContext] = useState('')
   const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
@@ -309,7 +311,7 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
           text={text}
           errors={errors}
           manual={manual}
-          setManual={setManual}
+          edits={edits}
           snapshot={() => {
             const saved = structuredClone(data)
             return () => {

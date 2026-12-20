@@ -183,6 +183,19 @@ try {
       for (const name of names) {
         await link(name).press('Enter')
         await expect(page.locator('main h1:visible')).toContainText(name)
+        if (name === 'Evolução geral') {
+          await button('Modelos').click()
+          const dialog = page.getByRole('dialog', { name: 'Modelos de Evolução geral' })
+          await expect(dialog.getByRole('option')).toHaveCount(1)
+          if (account === 'primeira') {
+            await dialog.getByLabel('Nome do modelo').fill('Modelo da primeira conta')
+            await dialog.getByLabel('Demanda (opcional)').fill('TESTE-027-NÃO-PERSISTIR')
+            await button('Salvar modelo').click()
+            await expect(dialog.getByRole('option')).toHaveCount(2)
+          }
+          await page.keyboard.press('Escape')
+          await expect(dialog).not.toBeVisible()
+        }
         if (name === 'Receituário') {
           const field = (label) => page.getByLabel(label, { exact: true })
           await expect(field('Nome fictício')).toHaveValue('')

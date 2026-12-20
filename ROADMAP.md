@@ -828,3 +828,10 @@ O critério de migração passa a ser a equivalência dos fluxos de trabalho. Ma
 Em cada etapa, comparar a interface em execução com os complementos carregados, além do HTML básico. Conferir conteúdo gerado, campos condicionais, ações e atalhos, rascunho, limpeza e separação de atendimentos. Preservar a autenticação compartilhada e a proteção do Projeto-TO. O domínio principal permanece na revisão autorizada f025673 em homologação.
 
 **Anamnese estruturada de enhancements.js.** Recuperados os cinco campos comuns nas fichas de evolução, renovação e especialidades, mais cinco de seguimento nas telas de hipertensão, diabetes e atendimento combinado. A inserção depende de uma ação explícita e preserva a edição existente. Conferir cada ficha com a versão antiga, incluindo fontes de consulta e texto gerado. Teste de regressão para troca de módulo, limpeza e recuperação em hipertensão.
+
+### 20/12/2026 — Recuperação do editor do workflow.js
+
+- Modelos por conta, módulo e modalidade de exames. Criar, editar, duplicar, restaurar os títulos iniciais e acrescentar apenas seções preenchidas. Somente nome e títulos ficam no navegador. Não importar automaticamente o armazenamento compartilhado antigo, que não identifica a conta.
+- Histórico de até 80 alterações por ficha, com Ctrl/Cmd + Z, Ctrl/Cmd + Y e Ctrl/Cmd + Shift + Z. Limpar ou recuperar um rascunho reinicia a sequência de edição. Um novo atendimento descarta as pilhas anteriores.
+- Editor ampliado, retorno por Escape e ajuste de largura entre 32% e 55% no computador. As duas verificações textuais de workflow.js exibem trechos selecionáveis e realce opcional sem alterar o texto. Não há validação clínica.
+- Continuar a comparação do realce sobre o próprio texto, navegação entre pendências e ligação com campos de origem. Ctrl + Enter ainda abre a revisão conforme a interface React. No cliente anterior também acionava cópia no formulário. Conferir o comportamento de cópia com a revisão pendente antes de equiparar esse atalho. Ainda conferir todos os casos de exames, narrativas das especialidades, impressão e TO.

@@ -1,3 +1,4 @@
+import { useEdits } from './useEdits'
 import { useEffect, useRef, useState } from 'react'
 import {
   blankVisit,
@@ -97,7 +98,8 @@ const blank = () => ({ visit: blankVisit(), confirmed: false, mentioned: '', ord
 export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
   const [form, set] = useState(blank)
   const [target, choose] = useState<'mentioned' | 'ordered'>('mentioned')
-  const [manual, setManual] = useState<Manual | null>(null)
+  const edits = useEdits<Manual | null>(null)
+  const { current: manual } = edits
   const [notice, notify] = useState('')
   const [version, bump] = useState(0)
   const input = useRef<HTMLInputElement>(null)
@@ -217,7 +219,7 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
         text={text}
         errors={{}}
         manual={manual}
-        setManual={setManual}
+        edits={edits}
         snapshot={() => () => {
           reset()
           set(form)

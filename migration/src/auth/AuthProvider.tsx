@@ -14,6 +14,7 @@ import type { sessionController } from './session'
 
 const Workspace = lazy(() => import('../App'))
 type Controls = {
+  modelOwner: string
   openProject?: () => void
   dark: boolean
   onTheme: () => void
@@ -73,6 +74,7 @@ function ProtectedWorkspace({
       value={{
         dark,
         onTheme,
+        modelOwner: session.modelOwner(),
         logout: session.logout,
         offline,
         openProject: __PROJECT_PATH__ ? () => setOpen(true) : undefined,

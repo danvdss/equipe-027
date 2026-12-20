@@ -1,3 +1,5 @@
+import ReviewEditor from './ReviewEditor'
+import { useEdits } from './useEdits'
 import LabPanel from './LabPanel'
 import { blankPanel, hasPanel } from '../domain/labPanel'
 import { FormTitle } from './FormTitle'
@@ -81,7 +83,8 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
   const [date, setDate] = useState('')
   const [items, setItems] = useState<ExamResult[]>([])
   const [previous, setPrevious] = useState<ExamResult[] | null>(null)
-  const [manual, setManual] = useState<string | null>(null)
+  const edits = useEdits<string | null>(null)
+  const { current: manual, edit: setManual } = edits
   const [showGenerated, setShowGenerated] = useState(false)
   const [editing, setEditing] = useState<Edit | null>(null)
   const [message, setMessage] = useState('')
@@ -501,18 +504,20 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
               />
             </div>
           </details>
-          <label>
-            Evolução
-            <textarea
-              ref={review}
-              autoComplete="off"
-              spellCheck={false}
-              rows={8}
-              placeholder="Confirme um resultado para gerar o texto."
-              value={manual ?? generated}
-              onChange={(event) => setManual(event.target.value)}
-            />
-          </label>
+          <ReviewEditor
+            scope="Avaliação de exames"
+            editor={review}
+            controls={edits.controls}
+            value={manual ?? generated}
+            change={setManual}
+            placeholder="Confirme um resultado para gerar o texto."
+            pending={
+              locked ||
+              !date ||
+              !!reportError ||
+              (!lab && !findings.trim() && !(inserted && manual?.trim()))
+            }
+          />
           <CopyReview
             value={manual ?? generated}
             pending={
@@ -573,7 +578,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                     setFindings(findings)
                     setDate(date)
                     setItems(items)
-                    setManual(manual)
+                    edits.reset(manual)
                     setFields(fields)
                     setConfirmed(confirmed)
                     setPrevious(previous)
@@ -587,7 +592,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                 setFindings('')
                 setDate('')
                 setItems([])
-                setManual(null)
+                edits.reset(null)
                 setFields({})
                 setConfirmed(false)
                 setPrevious(null)

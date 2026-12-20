@@ -1,3 +1,4 @@
+import { useEdits } from './useEdits'
 import { SectionTitle } from './SectionTitle'
 import { FormTitle } from './FormTitle'
 import { useAccess } from '../auth/AuthProvider'
@@ -69,7 +70,8 @@ function Encounter({
   const [data, set] = useState<Values>({})
   const [tasks, setTasks] = useState([1])
   const [tests, setTests] = useState<Rows[]>([])
-  const [manual, setManual] = useState<Manual | null>(null)
+  const edits = useEdits<Manual | null>(null)
+  const { current: manual } = edits
   const next = useRef(2)
   const editor = useRef<HTMLTextAreaElement>(null)
   const absent = mode === absence
@@ -386,7 +388,7 @@ function Encounter({
           text={text}
           errors={errors}
           manual={manual}
-          setManual={setManual}
+          edits={edits}
           snapshot={() => () => {
             choose?.(mode)
             set(data)

@@ -1,3 +1,4 @@
+import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
 import { SectionTitle } from './SectionTitle'
 import { FormTitle } from './FormTitle'
@@ -55,7 +56,8 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
   const [trimester, setTrimester] = useState('1')
   const [picker, setPicker] = useState('')
   const next = useRef(1)
-  const [manual, setManual] = useState<Manual | null>(null)
+  const edits = useEdits<Manual | null>(null)
+  const { current: manual, edit: setManual } = edits
   const editor = useRef<HTMLTextAreaElement>(null)
   const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
   const draft =
@@ -322,7 +324,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             text={text}
             manual={manual}
             errors={errors}
-            setManual={setManual}
+            edits={edits}
             snapshot={() => {
               const counter = next.current
               return () => {

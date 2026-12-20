@@ -1,0 +1,64 @@
+.qe .editor-bar button {
+  font-size: 0.84rem;
+  padding: 0.48rem 0.7rem;
+}
+.qe .editor-width {
+  display: none;
+}
+@container (min-width:52rem) {
+  .qe .editor-width {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--ui-muted);
+  }
+  .qe .editor-width input {
+    flex: 1;
+    width: 0;
+    min-width: 3rem;
+    accent-color: var(--ui-brand);
+    padding: 0;
+  }
+  .qe-grid:has(.editor-width) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--review-width, 45%));
+  }
+}
+.qe .full-review {
+  width: min(95vw, 74rem);
+  max-height: 94dvh;
+  margin: auto;
+}
+.qe .full-review textarea {
+  min-height: 52dvh;
+}
+body:has(.full-review[open], .editor-models[open]) {
+  overflow: hidden;
+}
+.qe .editor-models {
+  width: min(96vw, 39rem);
+  max-height: 90dvh;
+}
+.editor-models label,
+.editor-models p,
+.editor-models .qe-actions {
+  margin-block: 0.85rem;
+}
+.editor-models p {
+  color: var(--ui-muted);
+  font-size: 0.93rem;
+}
+.review-alerts {
+  display: grid;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.qe .review-alerts button {
+  display: block;
+  white-space: normal;
+  text-align: left;
+}
+.review-alerts mark {
+  background: #ffe4ac;
+  color: #462500;
+}

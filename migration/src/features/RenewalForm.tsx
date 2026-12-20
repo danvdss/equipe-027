@@ -1,3 +1,4 @@
+import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
 import { FormTitle } from './FormTitle'
 import { useEffect, useRef, useState, useId, type ChangeEvent } from 'react'
@@ -41,7 +42,8 @@ type Mode = 'text' | 'area' | 'date' | string[]
 type Props = { path: string; onDraft: (path: string, active: boolean) => void }
 export default function RenewalForm({ path, onDraft }: Props) {
   const [data, set] = useState(blankRenewal)
-  const [manual, setManual] = useState<Manual | null>(null)
+  const edits = useEdits<Manual | null>(null)
+  const { current: manual, edit: setManual } = edits
   const [notice, message] = useState('')
   const { started, text, errors } = reviewRenewal(data)
   const batch = batchCandidates(data)
@@ -366,7 +368,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
           text={text}
           errors={errors}
           manual={manual}
-          setManual={setManual}
+          edits={edits}
           snapshot={() => () => {
             setAnamnesis(anamnesis)
             set(data)

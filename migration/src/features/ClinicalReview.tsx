@@ -1,3 +1,5 @@
+import ReviewEditor from './ReviewEditor'
+import type { useEdits } from './useEdits'
 import { FileCheck2, RotateCcw, Trash2 } from 'lucide-react'
 import { useState, type RefObject } from 'react'
 import CopyReview from './CopyReview'
@@ -10,7 +12,7 @@ type Props = {
   text: string
   errors: Partial<Record<string, string>>
   manual: Manual | null
-  setManual: (m: Manual | null) => void
+  edits: ReturnType<typeof useEdits<Manual | null>>
   snapshot: () => () => void
   clear: () => void
 }
@@ -21,10 +23,11 @@ export default function ClinicalReview({
   text,
   errors,
   manual,
-  setManual,
+  edits,
   clear,
   snapshot,
 }: Props) {
+  const setManual = edits.edit
   const [recovery, save] = useState<{ restore: () => void; manual: Manual | null } | null>(null)
   const [previous, setPrevious] = useState<Manual | null>(null)
   const pending = Object.keys(errors).length > 0
@@ -72,21 +75,18 @@ export default function ClinicalReview({
           )}
         </div>
       )}
-      <label>
-        Evolução
-        <textarea
-          autoComplete="off"
-          spellCheck={false}
-          rows={10}
-          ref={editor}
-          value={manual?.value ?? text}
-          placeholder="Registre uma informação do atendimento para gerar o texto."
-          onChange={(event) => {
-            setPrevious(null)
-            setManual({ value: event.target.value, source: manual?.source ?? text })
-          }}
-        />
-      </label>
+      <ReviewEditor
+        scope={name}
+        editor={editor}
+        controls={edits.controls}
+        value={manual?.value ?? text}
+        change={(value, composing) => {
+          setPrevious(null)
+          setManual({ value, source: manual?.source ?? text }, composing)
+        }}
+        placeholder="Registre uma informação do atendimento para gerar o texto."
+        pending={pending || stale}
+      />
       {manual && (
         <>
           <p className="qe-warning">
@@ -158,7 +158,7 @@ export default function ClinicalReview({
             save({ restore: snapshot(), manual })
             clear()
             setPrevious(null)
-            setManual(null)
+            edits.reset(null)
           }
         }}
       >
@@ -178,7 +178,7 @@ export default function ClinicalReview({
                 )
                   return
                 recovery.restore()
-                setManual(recovery.manual)
+                edits.reset(recovery.manual)
                 setPrevious(null)
                 save(null)
               }}
