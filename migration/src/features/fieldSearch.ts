@@ -9,7 +9,9 @@ function normalize(text: string) {
 
 export function indexLabel(label: string, group: string) {
   const name = normalize(label)
-  return { name, terms: name + ' ' + normalize(group) }
+  // A busca por “menstrual” também deve encontrar a data da última menstruação.
+  const keywords = name.includes('menstruacao') ? name + ' menstrual' : name
+  return { name, keywords, terms: keywords + ' ' + normalize(group) }
 }
 
 // Preserve a ordem da ficha em empates, inclusive em grupos de opções.
@@ -25,7 +27,7 @@ export function searchFields<T extends ReturnType<typeof indexLabel>>(entries: T
         ? 0
         : entry.name.startsWith(phrase)
           ? 1
-          : words.every((word) => entry.name.includes(word))
+          : words.every((word) => entry.keywords.includes(word))
             ? 2
             : 3
     buckets[rank].push(entry)

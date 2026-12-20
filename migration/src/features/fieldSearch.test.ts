@@ -13,3 +13,12 @@ it('cruza nome e seção sem acentos, sem reordenar a ficha', () => {
   expect(searchFields(fields, '')).toEqual(fields)
   expect(searchFields(fields, 'consulta anterior')).toEqual([])
 })
+
+it('mantém o atalho menstrual da DUM e respeita o nome completo de cada campo', () => {
+  const group = 'História menstrual e obstétrica'
+  const date = indexLabel('Data da última menstruação (DUM)', group)
+  const cycle = indexLabel('Regularidade menstrual', group)
+  expect(searchFields([date, cycle], 'menstrual')).toEqual([date, cycle])
+  expect(searchFields([date, cycle], 'regularidade menstrual')).toEqual([cycle])
+  expect(searchFields([date, cycle], 'DUM')).toEqual([date])
+})
