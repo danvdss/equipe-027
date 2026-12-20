@@ -706,7 +706,7 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-02 | 3 | Domínios e testes de equivalência, com adaptadores ainda dependentes do legado |
 | MIG-03 | 3 | Identidade, temas e controles testados. Restam diferenças visuais |
 | MIG-04 | 3 | Fluxos simulados de autenticação. Falta revogação e validação com contas reais autorizadas |
-| MIG-05 | 3 | 14 de 14 destinos na simulação. Falta conferir permissões por perfil |
+| MIG-05 | 4 | Perfil único da equipe, 14 destinos acessados por teclado em duas contas simuladas, filtros, atalhos e isolamento |
 | MIG-06 | 3 | Formulários, recuperação em memória e quatro curvas de crescimento. Falta equivalência completa |
 | MIG-07 | 3 | Comparações automáticas por contexto. Faltam ampliação do corpus e homologação |
 | MIG-08 | 3 | Entrada rápida, coletas, pedido e avaliação. Falta fechar a equivalência dos cenários combinados |
@@ -716,9 +716,9 @@ O roadmap não define pesos. Para esta estimativa, cada etapa vale até quatro p
 | MIG-12 | 4 | Marca, navegação, controles e feedback com redução e digitação testada |
 | MIG-13 | 3 | Testes de teclado, contraste e métricas de laboratório. Faltam leitor de tela e métricas em uso real |
 | MIG-14 | 3 | Suítes de integração e equivalência executadas. Faltam comparações visuais e validação ampliada |
-| MIG-15 | 3 | Homologação conectada na Vercel. Faltam aceite, sessão real e reversão no destino |
+| MIG-15 | 3 | Homologação conectada na Vercel. Reversão ensaiada no endereço secundário. Faltam aceite e validação da sessão real |
 | MIG-16 | 0 | Legado preservado até estabilização e aceite |
-| **Total** | **51 de 68** | **75% de avanço técnico estimado** |
+| **Total** | **52 de 68** | **76,5% de avanço técnico estimado** |
 
 Verificação local em 19/12/2026 com 580 testes aprovados, sendo 234 do legado, três caracterizações, 303 Vitest, dois de isolamento, 26 cenários Chromium e 12 de autenticação simulada. O arquivo JS inicial mediu 87.706 bytes com gzip em ambos os builds do ensaio. A comparação exclui módulos carregados sob demanda.
 
@@ -760,3 +760,11 @@ A [versão de homologação](https://equipe-027.vercel.app/) reúne o painel e o
 - MIG-11. Verificação de autenticação, audiência, confirmação do e-mail e rejeição de acesso anônimo. Sem chave administrativa na aplicação. O cadastro continua fechado. O alerta sobre senhas vazadas permanece pendente. A distribuição estática do cliente anterior continua no ambiente legado.
 - MIG-15. Implantação manual no projeto equipe-027, com public separado da função Node. A raiz respondeu 200, a solicitação sem sessão recebeu 401 e o caminho estático antigo do módulo recebeu 404 na Vercel. O preflight de login retornou 204 tanto na nova origem quanto no Pages. Não houve alteração do projeto Vercel projeto-to. O endereço anterior continua ativo.
 - Critérios de saída. Validar entrada e saída com contas reais, confirmar os retornos de recuperação, ensaiar reversão na hospedagem e concluir a homologação profissional e física antes da substituição do legado. Manter dados fictícios nesta fase.
+
+### 19/12/2026 — Homologação do pacote conectado e recuperação na Vercel
+
+- MIG-05 (+1). Há um perfil de acesso para a equipe confirmada. A suíte conectada compilou o pacote da Vercel com provedor fictício. Duas contas consecutivas em 390 e 1366 px abriram os 14 módulos pelo teclado, com uma autenticação por sessão e entrada direta nas ferramentas de TO. O teste conferiu a limpeza da ficha na troca de conta. A estimativa técnica alcançou 52 de 68 pontos. A validação das contas reais permanece na MIG-04.
+- MIG-04 e MIG-11. A consulta agregada ao projeto após a implantação encontrou dois POST de login e nove consultas de identidade com resposta 200. Não identifica contas, origem exata nem uso do Projeto-TO. Ainda é necessário conferir recuperação por e-mail, revogação e entrada real em TO. Não incluir credenciais, identificadores de pacientes ou tokens nas evidências.
+- MIG-09 e MIG-14. Comparação visual automática do painel e do PNG 1684 × 1190 entre duas contas com as mesmas entradas. A edição posterior desabilitou a exportação até nova revisão. Continuam pendentes a conferência física, o uso com leitor de tela e o aceite profissional das narrativas e dos documentos.
+- MIG-15. O endereço secundário protegido equipe-027-projeto-to.vercel.app alternou entre dpl_77Tczbny8YLWEGeWoyXewWNCem3H, dpl_5GAsc2WaGFSpadkWd2teR16seVNb e a primeira implantação. A API confirmou as associações. O domínio principal permaneceu na versão atual. A validação posterior conferiu 28 arquivos idênticos, os cabeçalhos, a recusa de TO sem sessão, a ausência do arquivo estático na Vercel e a origem do login. O ensaio não reverteu dados ou Auth.
+- Manter a versão conectada em homologação com dados fictícios. Não retirar o legado nem remover a marca de simulação antes da conclusão dos aceites previstos.

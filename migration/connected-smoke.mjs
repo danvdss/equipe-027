@@ -1,0 +1,240 @@
+// Executa cliente, cabeçalhos e função gerados pelo empacotador, sem credenciais reais.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { once } from 'node:events'
+import { readFileSync, readdirSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { chromium, expect } from '@playwright/test'
+
+const site = 'https://homologacao.invalid'
+const backend = 'https://e027-fixture.supabase.co'
+const key = 'sb_publishable_apenas_fixture_local'
+const path = execFileSync(process.execPath, ['vercel-stage.mjs'], {
+  encoding: 'utf8',
+  env: {
+    ...process.env,
+    E027_PRIVATE_TO: '1',
+    E027_PUBLIC_SUPABASE_URL: backend,
+    E027_PUBLIC_SUPABASE_KEY: key,
+    E027_PUBLIC_REDIRECT_URL: site + '/',
+  },
+})
+  .trim()
+  .split('\n')
+  .at(-1)
+const root = resolve(path, 'public')
+const assets = new Map(
+  readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile())
+    .map((f) => {
+      const file = join(f.parentPath, f.name)
+      return [file.slice(root.length).replaceAll('\\', '/'), file]
+    }),
+)
+const config = JSON.parse(readFileSync(join(path, 'vercel.json'), 'utf8'))
+const headers = Object.fromEntries(config.headers[0].headers.map((h) => [h.key, h.value]))
+assert.equal(config.outputDirectory, 'public')
+assert.ok(headers['Content-Security-Policy'].includes(backend))
+const { default: handler } = await import(pathToFileURL(join(path, 'api/projeto-to.mjs')).href)
+const failures = []
+let session = null
+let logins = 0,
+  downloads = 0,
+  signouts = 0
+const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url')
+function login() {
+  logins++
+  const now = Math.floor(Date.now() / 1000)
+  const id = 'ac9f4318-61e3-41c4-a733-157b496a074' + logins
+  const user = {
+    id,
+    email: 'teste' + logins + '@example.invalid',
+    role: 'authenticated',
+    aud: 'authenticated',
+    email_confirmed_at: '2026-01-01',
+  }
+  const token = [
+    encode({ alg: 'HS256', typ: 'JWT' }),
+    encode({ sub: id, iat: now, exp: now + 3600, aud: user.aud }),
+    'dGVzdGU',
+  ].join('.')
+  session = { user, token }
+  return { access_token: token, refresh_token: 'teste-' + logins }
+}
+const authorized = (auth) => session && auth === 'Bearer ' + session.token
+const original = globalThis.fetch
+globalThis.fetch = async (url, options) => {
+  if (
+    url !== backend + '/auth/v1/user' ||
+    options.headers.apikey !== key ||
+    !authorized(options.headers.authorization)
+  ) {
+    failures.push('Consulta inesperada no servidor')
+    return new Response(null, { status: 401 })
+  }
+  downloads++
+  return Response.json(session.user)
+}
+const api = createServer(handler)
+api.listen(0, '127.0.0.1')
+await once(api, 'listening')
+let browser
+try {
+  browser = await chromium.launch({ executablePath: process.env.E027_BROWSER })
+  for (const width of [390, 1366]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 844 },
+      serviceWorkers: 'block',
+      reducedMotion: 'reduce',
+    })
+    await context.routeWebSocket('**/*', (ws) => {
+      failures.push('WebSocket')
+      void ws.close()
+    })
+    await context.route('**/*', async (route) => {
+      const req = route.request()
+      const url = new URL(req.url())
+      if (url.origin === site && url.pathname === '/api/projeto-to' && req.method() === 'POST') {
+        assert.equal(req.headers().origin, site)
+        const response = await route.fetch({
+          url: 'http://127.0.0.1:' + api.address().port + url.pathname,
+          headers: req.headers(),
+          maxRedirects: 0,
+        })
+        assert.equal(response.status(), 200)
+        assert.match(response.headers()['cache-control'], /no-store/)
+        return route.fulfill({ response })
+      }
+      if (url.origin === site && req.method() === 'GET') {
+        const file = assets.get(url.pathname === '/' ? '/index.html' : url.pathname)
+        if (file) return route.fulfill({ path: file, headers })
+      }
+      if (url.origin === backend) {
+        const cors = {
+          'Access-Control-Allow-Origin': site,
+          'Access-Control-Allow-Headers': req.headers()['access-control-request-headers'] || '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        }
+        if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+        const call = req.method() + ' ' + url.pathname
+        if (call === 'POST /functions/v1/username-login' && !session)
+          return route.fulfill({ headers: cors, json: login() })
+        if (authorized(req.headers().authorization)) {
+          if (call === 'GET /auth/v1/user')
+            return route.fulfill({ headers: cors, json: session.user })
+          if (call === 'POST /auth/v1/logout') {
+            session = null
+            signouts++
+            return route.fulfill({ status: 204, headers: cors })
+          }
+        }
+      }
+      failures.push('Requisição fora do cenário')
+      return route.abort()
+    })
+    const page = await context.newPage()
+    page.setDefaultTimeout(10000)
+    page.on('pageerror', () => failures.push('Falha de execução'))
+    page.on('console', (msg) => {
+      if (/content security policy/i.test(msg.text())) failures.push('CSP')
+    })
+    const button = (name) => page.getByRole('button', { name, exact: true })
+    const link = (name) => page.getByRole('link', { name, exact: true })
+    await page.goto(site + '/')
+    await expect(page).toHaveTitle('Equipe 027 · Homologação')
+    let previous, sheet
+    for (const account of ['primeira', 'segunda']) {
+      const before = logins
+      await page.getByLabel('Usuário', { exact: true }).fill(account)
+      await page.getByLabel('Senha', { exact: true }).fill('somente-fixture')
+      await button('Entrar').click()
+      const cards = page.locator('.dash-card h2 a')
+      await expect(cards).toHaveCount(14)
+      await page.evaluate(() => document.fonts.ready)
+      const dashboard = page.locator('.dashboard')
+      const digest = createHash('sha256')
+        .update(await dashboard.screenshot({ animations: 'disabled' }))
+        .digest('hex')
+      if (previous) assert.equal(digest, previous, 'O painel inicial mudou entre contas')
+      previous = digest
+      const names = await cards.allTextContents()
+      assert.equal(new Set(names).size, 14)
+      for (const name of names) {
+        await link(name).press('Enter')
+        await expect(page.locator('main h1:visible')).toContainText(name)
+        if (name === 'Receituário') {
+          const field = (label) => page.getByLabel(label, { exact: true })
+          await expect(field('Nome fictício')).toHaveValue('')
+          for (const [label, value] of Object.entries({
+            'Nome fictício': 'TESTE-027-IMPRESSÃO',
+            'Endereço fictício': 'Endereço fictício',
+            'Medicamento 1': 'Exemplo de teste',
+            'Posologia 1': 'Sem validade',
+          }))
+            await field(label).fill(value)
+          const review = page.getByRole('checkbox')
+          await expect(review).toBeEnabled()
+          await review.check()
+          await expect(button('Exportar PNG')).toBeEnabled()
+          const png = Buffer.from(
+            await page
+              .locator('canvas:visible')
+              .evaluate((canvas) => canvas.toDataURL().split(',')[1]),
+            'base64',
+          )
+          assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1684, 1190])
+          const hash = createHash('sha256').update(png).digest('hex')
+          if (sheet) assert.equal(hash, sheet, 'Resultado gráfico da ficha divergiu')
+          sheet = hash
+          await field('Nome fictício').fill('TESTE-027-' + account)
+          await expect(button('Exportar PNG')).toBeDisabled()
+        }
+        if (name === 'Terapia Ocupacional') {
+          const field = page.locator('[name=otDemand]:visible')
+          await expect(field).toHaveValue('')
+          await field.fill('TESTE-027-' + account)
+          await button('Abrir Projeto-TO').click()
+          await expect(
+            page
+              .locator('.projeto-to-host')
+              .getByText('Nova evolução / Limpar', { exact: false })
+              .first(),
+          ).toBeVisible()
+          await expect(page.locator('input[type=password]')).toHaveCount(0)
+          await button('Voltar à evolução rápida').click()
+          await expect(field).toHaveValue('TESTE-027-' + account)
+        }
+        await link('Painel').click()
+        await expect(cards).toHaveCount(14)
+      }
+      assert.equal(logins, before + 1)
+      assert.equal(downloads, logins)
+      await button('Sair').click()
+      await expect(button('Entrar')).toBeEnabled()
+      assert.equal(signouts, logins)
+      assert.equal(session, null)
+      assert.equal(
+        await page.evaluate(() =>
+          /TESTE-027-|somente-fixture|access_token|refresh_token/.test(
+            JSON.stringify([localStorage, sessionStorage]),
+          ),
+        ),
+        false,
+      )
+      assert.deepEqual(failures, [])
+      console.log(
+        width,
+        account,
+        '14 destinos, uma autenticação, receituário, TO, saída e isolamento OK',
+      )
+    }
+    await context.close()
+  }
+} finally {
+  globalThis.fetch = original
+  api.close()
+  await browser?.close()
+}

@@ -46,6 +46,8 @@ jobs:
           npm run build:mock
           npm run test:private
           npm run test:auth
+      - name: Validar cliente conectado e função de TO com duas contas fictícias
+        run: npm run test:connected
       - name: Conferir pacote de homologação sem credenciais
         run: node preview-package.mjs verify
       - name: Guardar prévia rastreável por 14 dias

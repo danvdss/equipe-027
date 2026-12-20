@@ -114,3 +114,16 @@ Para repetir o ensaio local após o build, execute `node rollback-smoke.mjs /cam
 Para testar uma cópia extraída com o código de verificação do repositório, defina a variável de ambiente `E027_PACKAGE` com o diretório que contém `dist` e `test-results/preview.json` e execute `npm run test:homolog` em migration com Chromium instalado. Para um build local, execute `npm run build`, `node preview-package.mjs create` e `npm run test:homolog` sem a variável. Preserve o manifesto recebido ao testar pacotes externos.
 
 O servidor temporário aceita conexões em 127.0.0.1 na porta 4175 e serve em /equipe-027/ apenas os bytes verificados em memória. A política de conteúdo bloqueia conexões da aplicação com serviços externos. Os casos cobrem a interface de demonstração e conservam os alertas de acessibilidade inconclusivos para revisão. A autenticação simulada tem suíte própria.
+
+### Homologação do pacote conectado
+
+Com Node 24 e Chromium do Playwright, `npm run test:connected` gera um pacote de teste separado com configuração fictícia. O navegador percorre duas sessões sucessivas em 390 e 1366 px. O teste usa a função Node gerada, cabeçalhos da distribuição e o cliente compilado. Todas as chamadas ao provedor são simuladas. A comparação visual cobre a igualdade do painel inicial e do PNG para a mesma amostra em contas diferentes, dentro da mesma execução. Um defeito comum às duas sessões ainda pode passar.
+
+Após `npm run stage:vercel`, mantenha o diretório indicado na última linha. A partir de migration, com as mesmas variáveis públicas, execute `npm run verify:deployment -- DIRETORIO_GERADO`. Esse comando confere os arquivos servidos, cabeçalhos, resposta sem sessão, ausência do caminho estático de TO e preflight de login. Não envia senhas e não valida o recebimento de e-mail. Não envie o diretório de preparação ao Pages nem como artefato público do CI, pois ele inclui a função com o pacote incorporado.
+
+### Troca de versão e recuperação
+
+1. Antes da troca, confira no painel Vercel do projeto equipe-027 o domínio, a implantação ativa e a anterior. Guarde os dois identificadores no registro da operação. Use o resultado de uma execução bem-sucedida do GitHub Actions na mesma revisão.
+2. Confirme que não há atendimento em curso antes de pedir recarga. Rascunhos são temporários. Nunca transfira um token, senha ou conteúdo clínico para o registro de testes.
+3. Se houver falha no login, entrega indevida do módulo, mistura de dados entre sessões ou regressão de impressão, interrompa a liberação. Restaure a implantação anterior validada do mesmo projeto. Confira a associação do domínio e repita a verificação com o pacote correspondente.
+4. A reversão da Vercel não desfaz alterações de Auth, redirecionamentos ou banco. Mantenha a origem do Pages autorizada até o aceite e a transição formal. O endereço secundário permite ensaiar a troca de versões, mas não substitui a autenticação no domínio canônico.
