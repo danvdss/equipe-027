@@ -85,6 +85,16 @@ export default function ReviewEditor({
             onCompositionEnd={controls.finish}
             onKeyDown={(e) => {
               if (e.nativeEvent.isComposing || (!e.ctrlKey && !e.metaKey) || e.altKey) return
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                e.stopPropagation()
+                if (!e.repeat && !pending && !e.shiftKey)
+                  e.currentTarget
+                    .closest('dialog,section')
+                    ?.querySelector<HTMLButtonElement>('[data-copy-review]')
+                    ?.click()
+                return
+              }
               const k = e.key.toLowerCase()
               if (k === 'z' || k === 'y') {
                 e.preventDefault()

@@ -141,7 +141,12 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
     <div
       className="qe clinical"
       onKeyDown={(event) => {
-        if (event.ctrlKey && event.key === 'Enter' && !event.nativeEvent.isComposing) {
+        if (
+          (event.ctrlKey || event.metaKey) &&
+          !event.altKey &&
+          event.key === 'Enter' &&
+          !event.nativeEvent.isComposing
+        ) {
           event.preventDefault()
           editor.current?.focus()
         }

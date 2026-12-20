@@ -231,7 +231,12 @@ export default function RenewalForm({ path, onDraft }: Props) {
     <div
       className="qe clinical"
       onKeyDown={(e) => {
-        if (e.ctrlKey && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          !e.altKey &&
+          e.key === 'Enter' &&
+          !e.nativeEvent.isComposing
+        ) {
           e.preventDefault()
           editor.current?.focus()
         }

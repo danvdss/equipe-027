@@ -1,3 +1,4 @@
+import { focusError } from './LiveIssues'
 import { useWritingAid } from './WritingAid'
 import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
@@ -80,6 +81,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
   const {
     errors,
     warnings,
+    warningTargets,
     text: generated,
     summary,
     partial,
@@ -221,7 +223,12 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
     <div
       className="qe clinical specialty specialty-form"
       onKeyDown={(event) => {
-        if (event.ctrlKey && event.key === 'Enter' && !event.nativeEvent.isComposing) {
+        if (
+          (event.ctrlKey || event.metaKey) &&
+          !event.altKey &&
+          event.key === 'Enter' &&
+          !event.nativeEvent.isComposing
+        ) {
           event.preventDefault()
           editor.current?.focus()
         }
@@ -332,7 +339,18 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             <div className="qe-warning" role="status">
               <strong>Pontos para conferir</strong>
               {warnings.map((w, i) => (
-                <p key={i}>{w}</p>
+                <p key={i}>
+                  {warningTargets[w] ? (
+                    <button
+                      type="button"
+                      onClick={(e) => focusError(e.currentTarget, warningTargets[w])}
+                    >
+                      {w}
+                    </button>
+                  ) : (
+                    w
+                  )}
+                </p>
               ))}
             </div>
           )}

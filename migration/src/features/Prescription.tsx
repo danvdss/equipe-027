@@ -1,3 +1,4 @@
+import CalibrationPanel from './CalibrationPanel'
 import { FormTitle } from './FormTitle'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -14,6 +15,9 @@ export default function Prescription({
   const [form, set] = useState<Draft>({})
   const [undo, save] = useState<Draft | null>(null)
   const [cal, calibrate] = useState(defaults)
+  const [guides, showGuides] = useState(false)
+  const start = useRef<HTMLDivElement>(null)
+  const preview = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(false)
   const [checked, confirmSheet] = useState(false)
   const [image, load] = useState<HTMLImageElement | null>(null)
@@ -33,8 +37,12 @@ export default function Prescription({
   useLayoutEffect(() => {
     if (!image) return
     const context = canvas.current?.getContext('2d')
-    warn(context ? drawSheet(context, image, form, cal) : ['Prévia indisponível neste navegador.'])
-  }, [image, form, cal])
+    warn(
+      context
+        ? drawSheet(context, image, form, cal, guides)
+        : ['Prévia indisponível neste navegador.'],
+    )
+  }, [image, form, cal, guides])
   function update(next: Draft) {
     confirmSheet(false)
     set(next)
@@ -55,7 +63,23 @@ export default function Prescription({
   const allowed = !!image && checked && !errors.length
   function output(print: boolean) {
     if (!allowed || !canvas.current) return
-    const url = canvas.current.toDataURL('image/png')
+    if (!image) return
+    const sheet = document.createElement('canvas')
+    sheet.width = width * 2
+    sheet.height = height * 2
+    const ctx = sheet.getContext('2d')
+    if (!ctx) {
+      window.alert('Não foi possível montar a folha.')
+      return
+    }
+    ctx.scale(2, 2)
+    const issues = drawSheet(ctx, image, form, cal)
+    if (issues.length) {
+      warn(issues)
+      confirmSheet(false)
+      return
+    }
+    const url = sheet.toDataURL('image/png')
     if (print) {
       const target = window.open('', '_blank')
       if (!target) {
@@ -89,8 +113,19 @@ export default function Prescription({
         <FormTitle kind="rx" title="Receituário" searchable />
         <p>Simulação com dados fictícios. A ferramenta não valida a prescrição.</p>
       </header>
+      <nav className="qe-actions rx-switch" aria-label="Visualização do receituário">
+        <button onClick={() => start.current?.querySelector('input')?.focus()}>Preencher</button>
+        <button
+          onClick={() => {
+            preview.current?.focus({ preventScroll: true })
+            preview.current?.scrollIntoView({ block: 'start' })
+          }}
+        >
+          Pré-visualizar
+        </button>
+      </nav>
       <div className="qe-grid">
-        <div className="qe-stack">
+        <div className="qe-stack" ref={start}>
           <div className="qe-card">
             <h2>Identificação</h2>
             {input('nome', 'Nome fictício')}
@@ -132,10 +167,13 @@ export default function Prescription({
             ))}
           </div>
         </div>
-        <div className="qe-card rx-review">
+        <div className="qe-card rx-review" ref={preview} tabIndex={-1}>
           <h2>Conferência das duas vias</h2>
           <div className="qe-actions">
-            <p>A4 paisagem · 297 × 210 mm</p>
+            <p>A4 paisagem · 297 × 210 mm · PNG 3368 × 2380</p>
+            <button aria-pressed={guides} onClick={() => showGuides(!guides)}>
+              {guides ? 'Ocultar guias' : 'Mostrar guias'}
+            </button>
             <button aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
               {zoom ? 'Ver folha inteira' : 'Ampliar vias'}
             </button>
@@ -174,6 +212,13 @@ export default function Prescription({
                 )
               })}
             </div>
+            <CalibrationPanel
+              cal={cal}
+              change={(next) => {
+                calibrate(next)
+                confirmSheet(false)
+              }}
+            />
             <button
               onClick={() => {
                 calibrate(defaults)

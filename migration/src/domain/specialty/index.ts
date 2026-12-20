@@ -129,6 +129,7 @@ export function activeData(kind: Kind, values: Values, labs: Lab[]) {
 export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
   const data = activeData(kind, values, labs)
   const errors: Record<string, string> = {}
+  const warningTargets: Record<string, string> = {}
   const warnings: string[] = []
   let text = '',
     summary = ''
@@ -145,7 +146,8 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
         'encounterReason',
       ].includes(k),
   )
-  if (!meaningful) return { text, errors, warnings, summary, conflicts: [], partial: '' }
+  if (!meaningful)
+    return { text, errors, warnings, warningTargets, summary, conflicts: [], partial: '' }
   const conflicts = inspect(data, kind)
   try {
     if (kind === 'prenatal') {
@@ -162,7 +164,22 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
         .join(' / ')
     }
     for (const issue of conflicts) warnings.push(issue.message)
-    for (const issue of Care.warningList(data, kind)) warnings.push(issue.text)
+    for (const issue of Care.warningList(data, kind)) {
+      warnings.push(issue.text)
+      warningTargets[issue.text] = issue.key
+    }
+    if (kind === 'implante') {
+      const date = data.returnDate
+        ? String(data.returnDate).split('-').reverse().join('/')
+        : 'não informado'
+      summary =
+        'Solicitação: ' +
+        (data.requestStatus || 'não informada') +
+        ' · Consentimento: ' +
+        (data.consent || 'não informado') +
+        ' · Retorno: ' +
+        date
+    }
     if (kind !== 'child' && kind !== 'cervical') Care.validate(data, kind)
     text = engines[kind].compose(data)
     if (text && kind !== 'child' && kind !== 'cervical') text = Care.decorate(text, data, kind)
@@ -181,5 +198,5 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
           })),
         ])
       : ''
-  return { text, errors, warnings, summary, conflicts, partial }
+  return { text, errors, warnings, warningTargets, summary, conflicts, partial }
 }

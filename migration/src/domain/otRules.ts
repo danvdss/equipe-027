@@ -91,6 +91,10 @@ function mchat(r: Record<string, string>) {
   }
   return out
 }
+export function instrumentStatus(data: Values, id: number) {
+  const r = testData(data, id)
+  return r.name === 'M-CHAT-R/F' ? mchat(r) : null
+}
 function testData(d: Values, id: number) {
   const p = `otTest_${id}_`
   return Object.fromEntries(

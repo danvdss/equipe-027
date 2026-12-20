@@ -844,3 +844,11 @@ Em cada etapa, comparar a interface em execução com os complementos carregados
 - A compilação utiliza JSON validado para as 18 tabelas de crescimento. A comparação com o original permanece nos testes. A versão React compila sem os scripts do cliente antigo. O catálogo, os arquivos de identidade visual e o manifesto de fontes continuam compartilhados. O Projeto-TO privado tem seu próprio pacote React, carregado sob autenticação.
 - **Manutenção**. Para mudar uma ficha, começar no formulário em migration/src/features e no motor correspondente em migration/src/domain. Manter as verificações de completude separadas do texto parcial. Rodar os testes de comparação com o cliente antigo, o build independente e os testes de homologação. Não remover a raiz anterior enquanto ela ainda serve de referência e atende ao GitHub Pages.
 - **Ainda em comparação**. Linguagem das prévias parciais, atalhos de cópia, regras de revisão por especialidade, calibração do receituário, instrumentos privados de TO e telas de login. Manter o uso exclusivo de dados fictícios.
+
+### 20/12/2026 — Recuperação dos documentos e instrumentos em React
+
+- Receituário em duas vias com posição individual de dez campos por via, tipografia, quebra de linhas, guias de conferência, verificação de colisões e impressão A4 em paisagem. O PNG de 3368 × 2380 preserva a marca de simulação. A calibração lê arquivos equipe027-layout v1 e exporta somente o layout. Deslocamentos globais adicionais são próprios do React.
+- Exames preserva o texto manual quando a evolução gerada muda. A liberação da cópia exige conferir a edição, combinar parágrafos ou retomar o automático. Ctrl ou Cmd + Enter leva à revisão na ficha e copia a partir do editor quando a revisão estiver liberada.
+- TO recupera o catálogo de instrumentos e referências, contagens, abertura do perfil, revisão do seguimento e acesso aos campos pendentes. O motor de pontuação só foi testado com itens fictícios. Nenhum questionário restrito foi incorporado.
+- Especialidades recuperam a navegação dos avisos e o resumo da solicitação do implante.
+- Permanecem em homologação a impressão em papel, a equivalência das narrativas e dos fluxos por especialidade e a revisão profissional. Comparar também o comportamento das fichas privadas do Projeto-TO. Usar apenas dados fictícios.

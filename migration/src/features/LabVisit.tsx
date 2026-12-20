@@ -123,7 +123,7 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
       className="qe-grid clinical"
       onKeyDown={(e) => {
         if (e.nativeEvent.isComposing) return
-        if (e.ctrlKey && e.key === 'Enter') {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === 'Enter') {
           e.preventDefault()
           editor.current?.focus()
         }

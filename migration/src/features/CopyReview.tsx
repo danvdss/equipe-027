@@ -24,7 +24,14 @@ export default function CopyReview({ value, pending, select }: Props) {
   }
   return (
     <div className="qe-actions">
-      <button type="button" disabled={pending || !value.trim()} onClick={copy}>
+      <button
+        data-copy-review
+        type="button"
+        aria-keyshortcuts="Control+Enter Meta+Enter"
+        title="Ctrl + Enter no editor da evolução"
+        disabled={pending || !value.trim()}
+        onClick={copy}
+      >
         <Copy size={17} aria-hidden="true" />
         Copiar revisão
       </button>

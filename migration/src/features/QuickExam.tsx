@@ -1,3 +1,4 @@
+import ParagraphMerge from './ParagraphMerge'
 import LiveStrip from './LiveStrip'
 import ReviewEditor from './ReviewEditor'
 import { useEdits } from './useEdits'
@@ -84,8 +85,9 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
   const [date, setDate] = useState('')
   const [items, setItems] = useState<ExamResult[]>([])
   const [previous, setPrevious] = useState<ExamResult[] | null>(null)
-  const edits = useEdits<string | null>(null)
-  const { current: manual, edit: setManual } = edits
+  const edits = useEdits<{ value: string; source: string } | null>(null)
+  const { current: revision, edit } = edits
+  const manual = revision?.value ?? null
   const [showGenerated, setShowGenerated] = useState(false)
   const [editing, setEditing] = useState<Edit | null>(null)
   const [message, setMessage] = useState('')
@@ -98,6 +100,10 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
   const reports = composeDetails({ ...fields, date }, true)
   const lab = composeLab(items, date, false, reports)
   const generated = composeVisit({ mode: 'evaluation', lab, findings }, visit, confirmed)
+  const stale = revision !== null && revision.source !== generated
+  function setManual(value: string | null, composing = false) {
+    edit(value === null ? null : { value, source: revision?.source ?? generated }, composing)
+  }
   function changeDetails(next: Details) {
     setFields(next)
     if (!items.length && !composeDetails(next, true).length) setConfirmed(false)
@@ -206,7 +212,11 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
     <div
       className="qe"
       onKeyDownCapture={(event) => {
-        if (event.nativeEvent.isComposing) return
+        if (
+          event.nativeEvent.isComposing ||
+          (event.target instanceof HTMLElement && event.target.closest('.live-input,dialog'))
+        )
+          return
         if (event.key === 'Enter' && event.repeat) {
           event.preventDefault()
           event.stopPropagation()
@@ -216,7 +226,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
           event.preventDefault()
           input.current?.focus()
         }
-        if (event.ctrlKey && event.key === 'Enter') {
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key === 'Enter') {
           event.preventDefault()
           event.stopPropagation()
           review.current?.focus()
@@ -228,7 +238,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
           editor={review}
           text={generated}
           manual={manual !== null}
-          pending={!!reportError || locked || !date}
+          pending={stale || !!reportError || locked || !date}
         />
         <div className="qe-stack">
           <section
@@ -528,6 +538,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
             change={setManual}
             placeholder="Confirme um resultado para gerar o texto."
             pending={
+              stale ||
               locked ||
               !date ||
               !!reportError ||
@@ -537,6 +548,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
           <CopyReview
             value={manual ?? generated}
             pending={
+              stale ||
               locked ||
               !date ||
               !!reportError ||
@@ -551,8 +563,27 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
             <>
               <p className="qe-warning">
                 Edição manual preservada. Alterações dos resultados não atualizam este texto.
+                {stale && (
+                  <span role="alert">
+                    {' '}
+                    Os dados mudaram. Confira o texto gerado antes de copiar.{' '}
+                    <button type="button" onClick={() => edit({ ...revision, source: generated })}>
+                      Manter minha edição
+                    </button>
+                  </span>
+                )}
               </p>
               <div className="qe-actions">
+                {generated && !locked && !reportError && (
+                  <ParagraphMerge
+                    original={manual}
+                    generated={generated}
+                    onApply={(value) => {
+                      edit({ value, source: generated })
+                      review.current?.focus()
+                    }}
+                  />
+                )}
                 <button
                   aria-expanded={showGenerated}
                   onClick={() => setShowGenerated(!showGenerated)}
@@ -594,7 +625,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                     setFindings(findings)
                     setDate(date)
                     setItems(items)
-                    edits.reset(manual)
+                    edits.reset(revision)
                     setFields(fields)
                     setConfirmed(confirmed)
                     setPrevious(previous)

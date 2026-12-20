@@ -218,7 +218,13 @@ test('EAS e EPF preservam coletas, revisão manual e bloqueiam cópia com confli
   )
   await narrative(page).fill('Edição fictícia')
   await page.locator('[name=urine_color]').fill('Amarelo-claro')
-  await copy.click()
+  await expect(copy).toBeDisabled()
+  await narrative(page).press('Control+Enter')
+  await expect(page.locator('body')).not.toHaveAttribute('data-transcricao', 'Edição fictícia')
+  await page.getByRole('button', { name: 'Ver texto gerado' }).click()
+  await expect(page.locator('.qe-preview').filter({ hasText: 'Amarelo-claro' })).toBeVisible()
+  await page.getByRole('button', { name: 'Manter minha edição' }).click()
+  await narrative(page).press('Control+Enter')
   await expect(page.locator('body')).toHaveAttribute('data-transcricao', 'Edição fictícia')
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Limpar EPF' }).click()
@@ -612,7 +618,8 @@ test('receituário confere margens, PNG, limpeza e nova revisão após edição'
   await field('Endereço fictício').fill('Rua fictícia')
   await field('Medicamento 1').fill('Produto fictício')
   await field('Posologia 1').fill('x'.repeat(200))
-  await expect(page.getByText(/excede a largura/)).toBeVisible()
+  await expect(page.getByText(/excede a largura da via esquerda/)).toBeVisible()
+  await expect(page.getByText(/excede a largura da via direita/)).toBeVisible()
   await expect(page.getByRole('checkbox')).toBeDisabled()
   await field('Posologia 1').fill('Exemplo')
   await page.getByRole('checkbox').check()
@@ -631,7 +638,7 @@ test('receituário confere margens, PNG, limpeza e nova revisão após edição'
   const file = await download
   const bytes = await (await file.createReadStream()).toArray()
   const data = Buffer.concat(bytes)
-  expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([1684, 1190])
+  expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([3368, 2380])
   await page.evaluate(() => {
     const open = window.open.bind(window)
     window.open = (...args) => {
@@ -749,7 +756,15 @@ test('TO preserva instrumentos independentes e invalida seguimento após revisã
   await add.click()
   const field = (key: string) => page.locator('[name="otTest_' + key + '"]')
   await field('2_name').selectOption('M-CHAT-R/F')
+  await expect(page.getByRole('link', { name: /Consultar fonte de M-CHAT/ })).toHaveAttribute(
+    'href',
+    /mchatscreen/,
+  )
   await field('2_initial').fill('5')
+  await field('2_followState').selectOption('Concluída')
+  await field('2_follow').fill('1')
+  await field('2_conditions').fill('Condição fictícia')
+  await expect(field('2_follow')).toHaveValue('')
   await field('2_followState').selectOption('Concluída')
   await field('2_follow').fill('1')
   await field('2_initial').fill('4')
@@ -760,6 +775,14 @@ test('TO preserva instrumentos independentes e invalida seguimento após revisã
   await field('3_r1_value').fill('0')
   await field('3_origin').selectOption('Resultado externo apresentado')
   await expect(narrative(page)).toHaveValue(/M-CHAT.*Apresentado resultado de Katz.*0/is)
+  await page
+    .locator('summary:visible')
+    .filter({ hasText: /Pontos para conferir \(/ })
+    .click()
+  await page.getByRole('button', { name: 'Não registrado: modalidade.' }).click()
+  await expect(page.locator('[name=otMode]')).toBeFocused()
+  await page.locator('[name=otMode]').selectOption('Reavaliação')
+  await expect(page.locator('[data-ot-panel="8"]:visible')).toHaveJSProperty('open', true)
   await scan(page, 'to-instrumentos')
 })
 test('recuperação de exames permite cancelar a substituição e descartar a cópia', async ({
@@ -1385,4 +1408,62 @@ test('retomar automático cancela ou volta à atualização ao digitar, inclusiv
   await page.locator('[name=pa]').fill('120/80')
   await expect(narrative(page)).toHaveValue(/120\/80 mmHg/)
   await expect(page.getByRole('button', { name: 'Copiar revisão' })).toBeEnabled()
+})
+test('calibração separa as vias, recusa colisões e nunca exporta dados da ficha', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Receituário', exact: true }).click()
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  for (const [name, value] of Object.entries({
+    'Nome fictício': 'FICTICIO-TESTE',
+    'Endereço fictício': 'Endereco-TESTE',
+    'Medicamento 1': 'Produto-TESTE',
+    'Posologia 1': 'Exemplo-TESTE',
+  }))
+    await page.getByLabel(name, { exact: true }).fill(value)
+  const check = page.getByRole('checkbox', { name: /Conferi o preenchimento/ })
+  await check.check()
+  await page.getByText('Calibrar impressão').click()
+  await page.getByText('Posições, estilo e arquivo de calibração').click()
+  await page.getByRole('combobox', { name: 'Fonte', exact: true }).selectOption({ label: 'Arial' })
+  await expect(check).not.toBeChecked()
+  const x = page.getByRole('slider', { name: 'Via direita · X' })
+  await x.press('ArrowRight')
+  const dl = page.waitForEvent('download')
+  await button('Exportar calibração').click()
+  const file = await dl
+  const data = Buffer.concat(await (await file.createReadStream()).toArray()).toString('utf8')
+  expect(data).not.toContain('-TESTE')
+  const layout = JSON.parse(data)
+  expect(layout.fields.nome.right.x).toBe(57.2)
+  expect(layout.fields.nome.left.x).toBe(8.4)
+  const load = async () =>
+    page.getByLabel('Importar calibração').setInputFiles({
+      name: 'legado.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(layout)),
+    })
+  delete layout.adjustments
+  await button('Restaurar calibração').click()
+  await load()
+  await expect(x).toHaveValue('57.2')
+  await expect(page.getByRole('combobox', { name: 'Fonte', exact: true })).toHaveValue(
+    'Arial,Helvetica,sans-serif',
+  )
+  layout.fields.nome.right.x = 104
+  await load()
+  await expect(page.getByText(/Arquivo de calibração incompatível/)).toBeVisible()
+  await expect(x).toHaveValue('57.2')
+  layout.fields.nome.right = layout.fields.endereco.right
+  await load()
+  await expect(page.getByText(/sobrepõe Endereço na via direita/)).toBeVisible()
+  await expect(check).toBeDisabled()
+  await button('Restaurar calibração').click()
+  await expect(check).toBeEnabled()
+  await button('Mostrar guias').click()
+  await expect(page.getByLabel('Nome fictício', { exact: true })).toHaveValue('FICTICIO-TESTE')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })

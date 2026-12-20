@@ -38,6 +38,11 @@ function destinations(root: Element, issue: Conflict) {
   return out
 }
 export function focusError(source: HTMLElement, key: string) {
+  if (key === 'otMode') {
+    const field = source.closest('.qe')?.querySelector<HTMLElement>('[name=otMode]')
+    if (field) reveal(field)
+    return
+  }
   const grid = source.closest('.qe-grid')
   if (!grid) return
   const first = destinations(grid, { message: '', keys: [key] })[0]

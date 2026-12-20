@@ -55,3 +55,24 @@
 .rx-scroll.rx-zoom canvas {
   min-width: 1280px;
 }
+.rx-layout {
+  margin: 1rem 0;
+  min-width: 0;
+}
+.rx-layout > .qe-stack {
+  margin-top: 1rem;
+}
+.rx-layout input[type='file'] {
+  font-size: 0.86rem;
+}
+.rx-switch {
+  margin-top: 0.75rem;
+}
+.rx-review button[aria-pressed='true'] {
+  background: var(--ui-action);
+  color: var(--ui-brand);
+}
+.rx-review input[type='range'] {
+  padding: 0;
+  accent-color: var(--ui-brand);
+}

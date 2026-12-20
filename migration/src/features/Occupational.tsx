@@ -1,3 +1,6 @@
+import { instruments as catalog } from '../domain/instruments'
+import { instrumentStatus } from '../domain/otRules'
+import { focusError } from './LiveIssues'
 import { useWritingAid } from './WritingAid'
 import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
@@ -108,7 +111,9 @@ function Encounter({
           for (const k of Object.keys(d)) if (k.startsWith(prefix) && k !== key) delete d[k]
         }
         if (
-          ['initial', 'algorithm', 'version', 'age', 'date', 'status'].includes(part) &&
+          ['initial', 'algorithm', 'version', 'age', 'date', 'status', 'conditions'].includes(
+            part,
+          ) &&
           d[prefix + 'name'] === 'M-CHAT-R/F' &&
           ['follow', 'followState', 'followDate'].some((k) => d[prefix + k])
         ) {
@@ -205,6 +210,8 @@ function Encounter({
         </p>
         {tests.map(({ id, results }, i) => {
           const prefix = 'otTest_' + id + '_'
+          const entry = catalog[String(data[prefix + 'name'] ?? '')]
+          const status = instrumentStatus(values, id)
           const all = fields.map((f) => ({ ...f, key: f.key.replace('otTest_1_', prefix) }))
           const update = (list: number[]) =>
             setTests(tests.map((t) => (t.id === id ? { id, results: list } : t)))
@@ -212,6 +219,25 @@ function Encounter({
             <fieldset className="qe-stack renew-row" key={id}>
               <legend>Instrumento {i + 1}</legend>
               {group(all.filter((f) => !f.key.includes('_r1_')))}
+              {entry && (
+                <div className="specialty-summary">
+                  <strong>{entry[0]}</strong>
+                  <p>
+                    Registre os resultados do instrumento aplicado externamente. Os itens do
+                    questionário não estão incluídos.
+                  </p>
+                  {entry[1] && (
+                    <a href={entry[1]} target="_blank" rel="noopener noreferrer">
+                      Consultar fonte de {data[prefix + 'name']} (nova aba)
+                    </a>
+                  )}
+                  {status?.text && (
+                    <p role="status">
+                      {status.text} {status.suggestion}
+                    </p>
+                  )}
+                </div>
+              )}
               {results.map((n, j) => (
                 <fieldset className="qe-stack" key={n}>
                   <legend>Resultado {j + 1}</legend>
@@ -253,7 +279,12 @@ function Encounter({
     <div
       className="qe-grid clinical"
       onKeyDown={(e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          !e.altKey &&
+          e.key === 'Enter' &&
+          !e.nativeEvent.isComposing
+        ) {
           e.preventDefault()
           editor.current?.focus()
         }
@@ -298,15 +329,26 @@ function Encounter({
         </div>
         {sections.map(({ title, fields }, i) => {
           if (i !== 0 && absent !== (i === 1)) return null
+          const keys = new Set(fields.map((f) => f.key))
+          const count = Object.entries(values).reduce((n, [key, v]) => {
+            const original = key.replace(/^(otTask|otTest)_\d+_/, '$1_1_').replace(/_r\d+_/, '_r1_')
+            return active(key, values) && keys.has(original)
+              ? n + (Array.isArray(v) ? v.length : Number(!!v.trim()))
+              : n
+          }, 0)
           const task = fields.some((f) => f.key.includes('otTask_'))
           return (
             <details
               className="qe-card specialty-panel"
               key={title}
               data-ot-panel={i}
-              open={i <= 2}
+              open={
+                i <= 2 ||
+                (title === 'Perfil ocupacional ampliado' &&
+                  ['Avaliação inicial', 'Reavaliação'].includes(mode))
+              }
             >
-              <SectionTitle title={title} />
+              <SectionTitle title={title} count={count} />
               <div className="qe-stack">
                 {task ? (
                   <>
@@ -356,7 +398,11 @@ function Encounter({
           <details className="qe-card">
             <summary>Pontos para conferir ({warnings.length})</summary>
             {warnings.map((w) => (
-              <p key={w.key}>{w.text}</p>
+              <p key={w.key}>
+                <button type="button" onClick={(e) => focusError(e.currentTarget, w.key)}>
+                  {w.text}
+                </button>
+              </p>
             ))}
           </details>
         )}
