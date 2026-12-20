@@ -1,4 +1,4 @@
-import { fields } from 'virtual:rx-template'
+import { fields } from './sheet'
 export const width = 1684,
   height = 1190
 export const medications = Object.keys(fields).filter((k) => k.startsWith('medicamento'))

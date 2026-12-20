@@ -7,7 +7,7 @@ import {
   exceptionFor,
   normalize,
   RECIPE_OVERRIDES,
-} from 'virtual:controlled'
+} from '../domain/controlled'
 import './quickexam.css'
 import './documents.css'
 

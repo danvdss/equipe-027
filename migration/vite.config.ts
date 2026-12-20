@@ -1,5 +1,4 @@
 import { growthAssets } from './growth-assets.ts'
-import { documentAssets } from './document-assets.ts'
 import { specialtyPlugin } from './specialty-source.mjs'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -39,7 +38,6 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       specialtyPlugin(),
-      documentAssets(),
       growthAssets(),
       react(),
       {

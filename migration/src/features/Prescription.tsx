@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { background, fields } from 'virtual:rx-template'
+import { background, fields } from '../domain/sheet'
 import { defaults, drawSheet, height, width, medications, type Draft } from '../domain/prescription'
 import './quickexam.css'
 import './documents.css'

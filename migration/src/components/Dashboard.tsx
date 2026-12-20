@@ -41,7 +41,10 @@ export default function Dashboard({ drafts, favorites, recent, onFavorite }: Pro
   const visible = groups[filter]
   return (
     <div className="dashboard">
-      <h1>Painel de módulos</h1>
+      <div className="dash-title">
+        <h1>Painel de módulos</h1>
+        <span aria-hidden="true">027</span>
+      </div>
       <div className="dash-filters" role="group" aria-label="Filtrar módulos">
         {filters.map(({ key, label, icon: Icon }) => (
           <button
@@ -69,17 +72,18 @@ export default function Dashboard({ drafts, favorites, recent, onFavorite }: Pro
           </button>
         </div>
       )}
-      <ul className="dash-cards" data-count={visible.length}>
+      <ul className="dash-cards" data-filter={filter}>
         {visible.map(({ name, path, description, kind, icon: Icon }, index) => {
           const favorite = favorites.includes(path)
           const draft = drafts.includes(path)
           return (
-            <li key={path} className="dash-card" data-art={kind}>
+            <li key={path} className="dash-card" data-art={kind} data-draft={draft}>
+              <Icon className="dash-art" aria-hidden="true" strokeWidth={0.7} />
               <div className="dash-body">
                 <span className="dash-icon">
-                  <Icon size={31} aria-hidden="true" />
+                  <Icon size={25} strokeWidth={1.65} aria-hidden="true" />
                 </span>
-                <div>
+                <div className="dash-copy">
                   <h2>
                     <Link to={path} aria-describedby={'dash-info-' + index}>
                       {name}
@@ -91,7 +95,13 @@ export default function Dashboard({ drafts, favorites, recent, onFavorite }: Pro
                   </p>
                 </div>
                 <span className="dash-open" aria-hidden="true">
-                  {draft ? 'Retomar rascunho' : 'Abrir módulo'} <ArrowUpRight size={18} />
+                  {draft && (
+                    <span>
+                      <FilePenLine size={15} />
+                      Retomar rascunho
+                    </span>
+                  )}{' '}
+                  <ArrowUpRight size={19} />
                 </span>
               </div>
               <button

@@ -1,6 +1,6 @@
 import { it, expect, vi } from 'vitest'
-import { data, TYPE, matchesEdition, recipeFor, exceptionFor } from 'virtual:controlled'
-import { fields } from 'virtual:rx-template'
+import { data, TYPE, matchesEdition, recipeFor, exceptionFor } from './controlled'
+import { fields } from './sheet'
 import { drawSheet, medications, width, height } from './prescription'
 
 it('valida a edição local e rejeita registros ausentes', () => {

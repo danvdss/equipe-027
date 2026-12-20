@@ -451,3 +451,28 @@
     transform: scale(0.98);
   }
 }
+
+@media (min-width: 901px) {
+  .side {
+    gap: 14px;
+    padding-block: 18px;
+  }
+  .side nav {
+    min-height: 9rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-line) transparent;
+    gap: 2px;
+    margin-inline: -6px;
+    padding: 6px;
+    scroll-padding: 6px;
+    overscroll-behavior: contain;
+  }
+  .side .theme-toggle {
+    border-top: 1px solid var(--ui-line);
+    border-radius: 0;
+  }
+  .side .nav-action svg {
+    flex: none;
+  }
+}

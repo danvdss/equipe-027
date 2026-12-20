@@ -1,4 +1,4 @@
-import { compose, issues, warnings } from 'virtual:occupational'
+import { compose, issues, warnings, absence } from './otRules'
 import schema from './occupational.json'
 export type Values = Record<string, string | string[]>
 export type Field = {
@@ -10,7 +10,7 @@ export type Field = {
   value?: string
 }
 export const sections: { title: string; fields: Field[] }[] = schema
-export const absence = 'Ausência ou atendimento não realizado'
+export { absence }
 export const observations = ['Antes', 'Depois'].flatMap((stage, i) =>
   ['Sinais registrados', 'Condições de observação'].map((label, j) => ({
     key: 'stage' + i + j,

@@ -9,15 +9,7 @@ import {
   useState,
 } from 'react'
 import { useAccess } from './auth/AuthProvider'
-import {
-  LogOut,
-  LayoutGrid,
-  Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Sun,
-  TestTubes,
-} from 'lucide-react'
+import { LogOut, LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react'
 import { NavLink, Navigate, useLocation } from 'react-router-dom'
 import logo from '../../equipe-027.svg'
 import Dashboard from './components/Dashboard'
@@ -100,7 +92,7 @@ export default function App() {
             <span>Painel</span>
           </NavLink>
           <NavLink to={laboratory.path} className="nav-action" aria-label="Exames" title="Exames">
-            <TestTubes size={20} />
+            <laboratory.icon size={20} aria-hidden="true" />
             <span>Exames</span>
           </NavLink>
           {activeModules.map(({ kind, path, name, icon: Icon }) =>

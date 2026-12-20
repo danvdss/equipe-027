@@ -19,7 +19,7 @@ export function sources() {
     part(app, 'function parseRecordDate', '/* Cervical') +
     part(app, 'const unique =', 'function toast(')
   const ot = part(app, 'const Occupational =', '  // Versioned engine:')
-  const occupational =
+  const occupational = () =>
     part(app, 'const unique =', 'function toast(') +
     part(ot, 'const modalities=', 'const input=') +
     part(ot, 'const date=', 'function taskRow(') +
@@ -88,7 +88,9 @@ export function sources() {
       part(ot, 'const Occupational =', 'function mchat(') +
       'return {form,testRow}})();',
     rules,
-    occupational,
+    get occupational() {
+      return occupational()
+    },
   }
 }
 export function specialtyPlugin() {
@@ -96,15 +98,9 @@ export function specialtyPlugin() {
   return {
     name: 'equipe-specialty',
     resolveId(name) {
-      if (name === id || name === 'virtual:occupational') return '\0' + name
+      if (name === id) return '\0' + name
     },
     load(name) {
-      if (name === '\0virtual:occupational') {
-        const code = sources().occupational
-        if (/\b(document|window|eval|localStorage|sessionStorage)\b/.test(code))
-          throw Error('Adaptador de TO inválido')
-        return code + '\nexport {compose,issues,warnings}'
-      }
       if (name !== '\0' + id) return
       return (
         sources().rules +
