@@ -907,3 +907,79 @@
     width: 25px;
   }
 }
+
+/* Movimentos do painel Viva. Usar apenas os elementos que acabaram de entrar. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .v-art .v-brand path {
+    transform-origin: 50% 100%;
+    animation: v-leaf var(--v-art-time) ease-out backwards;
+  }
+  .v-art .v-brand path:nth-child(2) {
+    animation-delay: 65ms;
+  }
+  .v-fast em,
+  .side a[aria-current='page'] svg,
+  .side .theme-toggle svg {
+    animation: v-icon var(--entry) backwards;
+  }
+  .v-fast button:nth-child(2) em {
+    animation-delay: 45ms;
+  }
+  .v-fast button:nth-child(3) em {
+    animation-delay: 90ms;
+  }
+  .v-fast button:nth-child(4) em {
+    animation-delay: 135ms;
+  }
+  .v-fast button:active em {
+    transform: scale(0.97);
+  }
+  .dashboard .dash-filters button[aria-pressed='true'] {
+    position: relative;
+  }
+  .dashboard .dash-filters button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    inset-inline: 32%;
+    height: 2px;
+    border-radius: 1rem;
+    background: currentColor;
+    animation: v-rule var(--entry);
+  }
+  .saved-modules > div > button,
+  .module-dialog .module-result:focus-within a svg {
+    animation: v-reveal var(--response) ease-out;
+  }
+  .qe-grid > form > .specialty-panel,
+  .qe-grid .clinical-review {
+    animation: v-surface var(--entry);
+  }
+  @keyframes v-leaf {
+    from {
+      opacity: 0.45;
+      transform: rotate(-16deg) scale(0.6);
+    }
+  }
+  @keyframes v-icon {
+    from {
+      opacity: 0.65;
+      transform: translateY(4px) scale(0.86) rotate(-8deg);
+    }
+  }
+  @keyframes v-rule {
+    from {
+      transform: scaleX(0.05);
+    }
+  }
+  @keyframes v-reveal {
+    from {
+      opacity: 0.82;
+    }
+  }
+  @keyframes v-surface {
+    from {
+      border-color: var(--ui-brand);
+    }
+  }
+}

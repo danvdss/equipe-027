@@ -876,3 +876,5 @@ Em cada etapa, comparar a interface em execução com os complementos carregados
 - Referências em seis fichas. Substituído o endereço quebrado das diretrizes DNA-HPV pelo PDF do INCA de 2025. Das 15 referências, dez responderam com HTTP 200 após a correção. Na rede de teste, duas de coleta retornaram 503 e três de desenvolvimento motor retornaram 403. Manter a verificação externa em aberto.
 - Renovação e MUC recuperam os quatro atalhos originais e a busca com os 13 nomes. Somente o nome entra na primeira linha inteiramente vazia ou em uma nova linha. Não há preenchimento de dose, decisão ou disponibilidade de estoque.
 - Continuar comparando os demais fluxos, animações, documentos e o Projeto-TO privado. A validação clínica e a impressão em papel seguem pendentes. Homologação com dados fictícios.
+
+- Painel Viva em React com entrada escalonada dos quatro atalhos, folhas da marca, realce do filtro, favoritos, navegação e transição de contorno nas fichas. Testes de movimento padrão, movimento reduzido e cores forçadas incluídos na homologação.

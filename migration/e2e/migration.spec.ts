@@ -925,11 +925,20 @@ for (const mode of ['normal', 'reduce', 'forced'] as const) {
     await demo(page)
     expect(await animation('.side .brand img')).toBe(mode === 'normal' ? 'enter-heading' : 'none')
     expect(await animation('.dash-card')).toBe(mode === 'normal' ? 'module-in' : 'none')
+    expect(await animation('.v-fast em')).toBe(mode === 'normal' ? 'v-icon' : 'none')
+    expect(await animation('.v-art .v-brand path')).toBe(mode === 'normal' ? 'v-leaf' : 'none')
+    const rule = await page
+      .locator('.dash-filters button[aria-pressed=true]')
+      .evaluate((el) => getComputedStyle(el, '::after').animationName)
+    expect(rule).toBe(mode === 'normal' ? 'v-rule' : 'none')
     await expect(page.locator('.dash-card .tile-art svg')).toHaveCount(14)
     await expect(page.locator('.dash-card .tile-art[aria-hidden=true] .part')).toHaveCount(14)
     const star = page.locator('.dash-favorite').first()
     await star.press('Enter')
     await expect(star).toHaveAttribute('aria-pressed', 'true')
+    expect(await animation('.saved-modules > div button')).toBe(
+      mode === 'normal' ? 'v-reveal' : 'none',
+    )
     await expect(star).toBeFocused()
     expect(await animation('.dash-favorite svg')).toBe(
       mode === 'normal' ? 'confirm-choice' : 'none',
