@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { blankVisit, composeVisit, guides } from './labVisit'
+import { blankVisit, composeVisit, guides, visitErrors } from './labVisit'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { expect, it } from 'vitest'
@@ -285,4 +285,17 @@ it('cruza modalidade, local, motivo, avaliação médica e orientações com o l
             comparisons++
           }
   expect(comparisons).toBe(288)
+})
+
+it('motivo condicional não bloqueia nem vaza com a confirmação desmarcada', () => {
+  const visit = { ...blankVisit(), reason: 'Outro motivo', other: '   ' }
+  expect(visitErrors(visit, true)).toHaveProperty('v_other')
+  expect(visitErrors(visit, false)).toEqual({})
+  const input = { mode: 'evaluation' as const, lab: '', findings: 'Nota fictícia' }
+  expect(composeVisit(input, { ...visit, other: 'Oculto' }, false)).toBe(
+    'Achados documentados: Nota fictícia.',
+  )
+  expect(composeVisit(input, { ...visit, other: 'Oculto', reason: 'Rotina' }, true)).not.toContain(
+    'Oculto',
+  )
 })

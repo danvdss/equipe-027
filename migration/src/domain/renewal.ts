@@ -127,6 +127,23 @@ function describe(r: Medicine) {
     .filter(Boolean)
     .join(', ')
 }
+function withUseType(r: Medicine) {
+  const usage =
+    r.useType === 'Contínuo'
+      ? ' (de uso contínuo)'
+      : r.useType === 'Não contínuo'
+        ? ' (de uso não contínuo)'
+        : ''
+  return describe(r) + usage
+}
+// Comparar o esquema inteiro. Apresentações ou horários distintos podem ter decisões distintas.
+function identity(r: Medicine) {
+  return JSON.stringify(
+    keys
+      .filter((k) => k !== 'result' && k !== 'newRegimen')
+      .map((k) => r[k].trim().toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ')),
+  )
+}
 function rowIssue(r: Row, d: Encounter): [string, string] | null {
   if (!r.name) return [r.prefix + 'name', 'Informe o nome do medicamento nesta linha.']
   if (r.strengthUnit && !r.strength)
@@ -163,8 +180,15 @@ function rows(input: Renewal, group: Group) {
 }
 export function batchCandidates(data: Renewal) {
   if (data.medicalRequested !== 'Sim' || data.medicalDone !== 'Sim') return []
+  const identities = data.req.map(identity)
   return data.req.flatMap((item, index) => {
-    if (!item.name.trim() || item.result || item.newRegimen.trim()) return []
+    if (
+      !item.name.trim() ||
+      item.result ||
+      item.newRegimen.trim() ||
+      identities.indexOf(identities[index]) !== identities.lastIndexOf(identities[index])
+    )
+      return []
     const row = { ...item, prefix: 'req_' + (index + 1) + '_' }
     for (const k of keys) row[k] = row[k].trim()
     row.result = 'Renovado sem alteração'
@@ -185,6 +209,35 @@ export function reviewRenewal(input: Renewal) {
     const issue = rowIssue(row, d)
     if (issue) errors[issue[0]] = issue[1]
   }
+  const decisions = new Map<string, Row[]>()
+  const disputed = new Set<Row>()
+  for (const row of req) {
+    if (!row.name || !row.result) continue
+    const key = identity(row)
+    const group = decisions.get(key) ?? []
+    group.push(row)
+    decisions.set(key, group)
+  }
+  for (const group of decisions.values()) {
+    const outcomes = group.map((row) =>
+      row.result === 'Renovado com alteração'
+        ? row.result + ': ' + row.newRegimen.replace(/\s+/g, ' ')
+        : row.result,
+    )
+    if (new Set(outcomes).size < 2) continue
+    const items = group.map((row) => row.prefix.split('_')[1]).join(', ')
+    for (const row of group) {
+      disputed.add(row)
+      errors[row.prefix + 'result'] =
+        'Decisões diferentes para o mesmo esquema. Confira os itens ' + items + '.'
+    }
+  }
+  if (d.renewDoctorTeam && d.medicalRequested !== 'Sim')
+    errors.renewDoctorTeam = 'Confira a solicitação de avaliação ou retire a equipe indicada.'
+  if (d.renewAssessment && d.medicalDone !== 'Sim')
+    errors.renewAssessment = 'Confira a realização da avaliação antes de atribuir a conduta médica.'
+  if (d.renewPhysician && d.medicalDone !== 'Sim')
+    errors.renewPhysician = 'Confira se houve avaliação ou retire o nome do responsável.'
   if (d.medicalDone === 'Sim' && d.medicalRequested === 'Não')
     errors.medicalRequested = 'Confira a solicitação e a realização da avaliação médica.'
   if (d.prescriptionDate && !req.some((r) => r.result.startsWith('Renovado')))
@@ -200,19 +253,11 @@ export function reviewRenewal(input: Renewal) {
   for (const k of ['recordDate', 'prescriptionDate', 'followDate'] as const)
     if (d[k] && !parseRecordDate(d[k])) errors[k] = 'Confira a data.'
   if (!req.length) return { text: '', errors, started }
-  const requestedText = req.map(
-    (r) =>
-      describe(r) +
-      (r.useType === 'Contínuo'
-        ? ' (de uso contínuo)'
-        : r.useType === 'Não contínuo'
-          ? ' (de uso não contínuo)'
-          : ''),
-  )
+  const requestedText = req.map(withUseType)
   const p = [locationOpening(d) + ' para solicitar renovação de receituário.']
   if (req.length) p.push(sentence('Medicamentos solicitados: ' + requestedText.join('; ')))
   if (d.renewReason) p.push(sentence('Motivo informado: ' + d.renewReason))
-  if (muc.length) p.push(sentence('MUC: ' + muc.map(describe).join('; ')))
+  if (muc.length) p.push(sentence('MUC: ' + muc.map(withUseType).join('; ')))
   if (d.renewSource) p.push(sentence('Fonte das informações: ' + d.renewSource.toLowerCase()))
   if (d.renewComplaints) p.push(sentence('Queixas relatadas: ' + d.renewComplaints))
   if (d.renewAllergies) p.push(sentence('Alergias informadas: ' + d.renewAllergies))
@@ -243,13 +288,31 @@ export function reviewRenewal(input: Renewal) {
         ? 'Avaliação médica ainda não realizada'
         : 'Avaliação médica não realizada',
     )
-  if (d.renewAssessment)
+  if (errors.renewDoctorTeam)
+    record.push('Equipe indicada, solicitação a conferir: ' + d.renewDoctorTeam)
+  if (errors.renewPhysician)
+    record.push('Responsável informado, avaliação a conferir: ' + d.renewPhysician)
+  if (errors.renewAssessment)
+    record.push('Registro a conferir, avaliação sem confirmação: ' + d.renewAssessment)
+  else if (d.renewAssessment)
     medical.push('Registro informado da avaliação/conduta médica: ' + d.renewAssessment)
   for (const r of req) {
     const name =
       req.filter((x) => x.name === r.name).length > 1
         ? describe(r)
         : r.name || 'Medicamento não identificado'
+    if (disputed.has(r)) {
+      record.push(
+        'Item ' +
+          r.prefix.split('_')[1] +
+          ' · ' +
+          name +
+          ' · decisão divergente a conferir: ' +
+          r.result +
+          (r.newRegimen ? ' — ' + r.newRegimen : ''),
+      )
+      continue
+    }
     if (r.result.startsWith('Renovado')) {
       const incomplete = rowIssue(r, d)
       if (!confirmed || incomplete)
@@ -290,7 +353,9 @@ export function reviewRenewal(input: Renewal) {
     (!d.recordDate || (parseRecordDate(d.recordDate) && d.prescriptionDate <= d.recordDate))
   if (d.prescriptionDate)
     medical.push(
-      (validDate && confirmed && req.some((r) => r.result.startsWith('Renovado') && !rowIssue(r, d))
+      (validDate &&
+      confirmed &&
+      req.some((r) => r.result.startsWith('Renovado') && !disputed.has(r) && !rowIssue(r, d))
         ? 'Data da prescrição renovada: '
         : 'Data informada para prescrição (a conferir): ') +
         d.prescriptionDate.split('-').reverse().join('/'),

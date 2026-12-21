@@ -100,3 +100,42 @@ it('calibra as duas vias de forma independente e bloqueia valores fora de faixa'
   expect(points[3][0]).toBe(points[1][0])
   expect(draw({ ...defaults, rightY: 4 })).toHaveLength(1)
 })
+it('mantém o texto livre intacto mesmo com marcadores SOAP digitados pelo autor', () => {
+  const otReport = 'Texto original\nO: trecho do relato\nA: ainda relato'
+  const { text } = reviewOT({
+    otFormat: 'SOAP',
+    otReport,
+    stage00: 'Pré fictício',
+    stage10: 'Pós fictício',
+    otPlan: 'Próximo passo',
+  })
+  expect(text).toContain(otReport)
+  expect(text).toMatch(/ainda relato\.\n\nO: Sinais.*Pré fictício\n.*Pós fictício\n\nP: Plano/s)
+})
+it('separa medidas do plano, da assinatura e da ausência', () => {
+  const values = {
+    stage00: 'Antes A',
+    stage10: 'Depois B',
+    recordDate: '2026-12-20',
+    otProfessional: 'Equipe fictícia',
+    otPlan: 'Reavaliar',
+  }
+  expect(reviewOT(values).text).toMatch(/Antes A.*Depois B.*Plano:.*Reavaliar.*Equipe fictícia/s)
+  const missing = reviewOT({ ...values, otMode: absence })
+  expect(missing.text).toContain('Data da ocorrência: 20/12/2026')
+  expect(missing.text).not.toMatch(/Atendimento em|Antes A|Depois B|Reavaliar/)
+})
+it('não atribui aplicação a instrumento não aplicado e confere o seguimento', () => {
+  const r = reviewOT({
+    recordDate: '2026-12-20',
+    otTest_1_name: 'M-CHAT-R/F',
+    otTest_1_origin: 'Aplicação presencial nesta sessão',
+    otTest_1_status: 'Não aplicado',
+    otTest_1_follow: '0',
+    otTest_1_followDate: '2026-12-22',
+  })
+  expect(r.errors).toHaveProperty('otTest_1_status')
+  expect(r.errors).toHaveProperty('otTest_1_origin')
+  expect(r.errors).toHaveProperty('otTest_1_followDate')
+  expect(r.text).not.toContain('Aplicação presencial de')
+})

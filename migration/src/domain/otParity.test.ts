@@ -11,7 +11,13 @@ const baseline = runInNewContext(sources().occupational + '\n;({compose,issues,w
   warnings: typeof warnings
 }
 function compare(values: Values) {
-  expect(compose(values)).toBe(baseline.compose(values))
+  const original = baseline.compose(values)
+  // Na ausência, a data identifica a ocorrência, não uma consulta realizada.
+  const expected =
+    values.otMode === 'Ausência ou atendimento não realizado'
+      ? original.replace(/Atendimento em (\d{2}\/\d{2}\/\d{4}\.)$/, 'Data da ocorrência: $1')
+      : original
+  expect(compose(values)).toBe(expected)
   expect(warnings(values)).toEqual(baseline.warnings(values))
   expect(issues(values)).toEqual(
     baseline.issues(values).map(({ message, keys }) => ({ message, keys })),

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   blankVisit,
   composeVisit,
+  visitErrors,
   guides,
   locations,
   started,
@@ -60,6 +61,7 @@ export function VisitFields({
               <input
                 autoComplete="off"
                 name="v_other"
+                aria-invalid={!v.other.trim()}
                 value={v.other}
                 onChange={(e) => change({ ...v, other: e.target.value })}
               />
@@ -121,6 +123,7 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
   const [version, bump] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const editor = useRef<HTMLTextAreaElement>(null)
+  const errors = visitErrors(form.visit, form.confirmed)
   const text = composeVisit({ mode: 'request', ...form }, form.visit, form.confirmed)
   const draft = !!(
     manual ||
@@ -149,7 +152,7 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
         }
       }}
     >
-      <LiveStrip editor={editor} text={text} manual={manual} pending={false} />
+      <LiveStrip editor={editor} text={text} manual={manual} pending={!!errors.v_other} />
       <div className="qe-stack">
         <SectionNav kind="request" editor={editor} />
         <section className="qe-card" data-sheet="Pedido de exames">
@@ -239,7 +242,7 @@ export function RequestForm({ report }: { report: (dirty: boolean) => void }) {
         name="Solicitação de exames"
         draft={draft}
         text={text}
-        errors={{}}
+        errors={errors}
         manual={manual}
         edits={edits}
         snapshot={() => () => {

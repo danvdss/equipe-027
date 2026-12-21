@@ -6,8 +6,9 @@ import { useEdits } from './useEdits'
 import LabPanel from './LabPanel'
 import { blankPanel, hasPanel } from '../domain/labPanel'
 import { FormTitle } from './FormTitle'
+import { focusError } from './LiveIssues'
 import { RequestForm, VisitFields } from './LabVisit'
-import { blankVisit, composeVisit, started } from '../domain/labVisit'
+import { blankVisit, composeVisit, started, visitErrors } from '../domain/labVisit'
 import { Activity, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Pencil, Trash2, Undo2 } from 'lucide-react'
 import { catalog, composeLab, splitResult, type Exam, type ExamResult } from '../domain/exams'
@@ -85,7 +86,10 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
   const [recover, saveRecovery] = useState<{ restore: () => void } | null>(null)
   const [date, setDate] = useState('')
   const [items, setItems] = useState<ExamResult[]>([])
-  const [previous, setPrevious] = useState<ExamResult[] | null>(null)
+  const [previous, setPrevious] = useState<{
+    items: ExamResult[]
+    restoreConfirmation: boolean
+  } | null>(null)
   const edits = useEdits<{ value: string; source: string } | null>(null)
   const { current: revision, edit } = edits
   const manual = revision?.value ?? null
@@ -130,6 +134,10 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
     reportError = err instanceof Error ? err.message : 'Confira os laudos.'
   }
   const locked = editing !== null
+  const reasonIssue = visitErrors(visit, confirmed).v_other
+  const missingResult = !lab && !findings.trim() && !(inserted && manual?.trim())
+  const incomplete = !!(reasonIssue || reportError || locked || !date || missingResult)
+  const partial = incomplete && !!(generated || manual || locked || reportError || reasonIssue)
   const draft = !!(
     hasPanel(panel) ||
     started(visit) ||
@@ -182,7 +190,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
       : undefined
 
   function update(next: ExamResult[], status: string) {
-    setPrevious(items)
+    setPrevious({ items, restoreConfirmation: confirmed && !next.length && !reports.length })
     if (!next.length && !reports.length) setConfirmed(false)
     setItems(next)
     setMessage(status)
@@ -235,12 +243,7 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
       }}
     >
       <div className="qe-grid">
-        <LiveStrip
-          editor={review}
-          text={generated}
-          manual={revision}
-          pending={!!reportError || locked || (!!generated && !date)}
-        />
+        <LiveStrip editor={review} text={generated} manual={revision} pending={partial} />
         <div className="qe-stack">
           <SectionNav structure={report ? 'editing' : 'list'} kind="lab" editor={review} />
           <section
@@ -379,7 +382,10 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
               review.current?.focus()
             }}
             setItems={(next) => {
-              setPrevious(items)
+              setPrevious({
+                items,
+                restoreConfirmation: confirmed && !next.length && !reports.length,
+              })
               setItems(next)
               if (!next.length && !reports.length) setConfirmed(false)
             }}
@@ -399,8 +405,9 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                 <button
                   disabled={locked}
                   onClick={() => {
-                    if (!previous.length && !reports.length) setConfirmed(false)
-                    setItems(previous)
+                    if (!previous.items.length && !reports.length) setConfirmed(false)
+                    else if (previous.restoreConfirmation && !reports.length) setConfirmed(true)
+                    setItems(previous.items)
                     setPrevious(null)
                     setMessage('Alteração desfeita.')
                     input.current?.focus()
@@ -460,11 +467,8 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
         <section className="qe-card exam-review">
           <header className="review-header">
             <h2>Registro dos exames</h2>
-            <span
-              role="status"
-              data-attention={stale || locked || !!reportError || (!!generated && !date)}
-            >
-              {reportError || locked || (generated && !date)
+            <span role="status" data-attention={stale || partial}>
+              {partial
                 ? 'Texto parcial'
                 : stale
                   ? 'Ver alterações'
@@ -473,6 +477,20 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
                     : 'Automático'}
             </span>
           </header>
+          {reasonIssue && (
+            <button
+              type="button"
+              className="qe-warning"
+              onClick={(e) => focusError(e.currentTarget, 'v_other')}
+            >
+              {reasonIssue}
+            </button>
+          )}
+          {missingResult && generated && !reportError && !locked && (
+            <p className="qe-caption">
+              Registre um resultado ou um achado do laudo para concluir a avaliação.
+            </p>
+          )}
           {reportError && (
             <p className="qe-warning" role="status">
               Rascunho pendente. {reportError}
@@ -548,23 +566,11 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
             value={manual ?? generated}
             change={setManual}
             placeholder="Confirme um resultado para gerar o texto."
-            pending={
-              stale ||
-              locked ||
-              !date ||
-              !!reportError ||
-              (!lab && !findings.trim() && !(inserted && manual?.trim()))
-            }
+            pending={stale || incomplete}
           />
           <CopyReview
             value={manual ?? generated}
-            pending={
-              stale ||
-              locked ||
-              !date ||
-              !!reportError ||
-              (!lab && !findings.trim() && !(inserted && manual?.trim()))
-            }
+            pending={stale || incomplete}
             select={() => {
               review.current?.focus()
               review.current?.select()

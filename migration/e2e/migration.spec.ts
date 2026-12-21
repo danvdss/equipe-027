@@ -405,6 +405,10 @@ test('renovação separa MUC, valida decisão individual e mantém o rascunho', 
   const field = (key: string) => page.locator('[name="' + key + '"]')
   await expect(narrative(page)).toHaveValue('')
   await field('req_1_name').fill('Item fictício A')
+  await field('renewPhysician').fill('Profissional fictício')
+  await expect(narrative(page)).toHaveValue(/Profissional fictício/)
+  await expect(page.getByRole('button', { name: 'Copiar revisão' })).toBeDisabled()
+  await field('renewPhysician').clear()
   await field('req_1_result').selectOption('Renovado com alteração')
   await expect(narrative(page)).toHaveValue(/Resultado de renovação assinalado.*não confirmada/s)
   await expect(page.getByRole('button', { name: 'Copiar revisão' })).toBeDisabled()
@@ -854,6 +858,11 @@ test('solicitação e avaliação separam narrativas, listas, recuperação e bu
     /Exames mencionados: Hemoglobina glicada.\nExames solicitados: Creatinina\./,
   )
   await page.getByRole('checkbox', { name: 'Paciente solicitou exames', exact: true }).check()
+  await page.getByRole('combobox', { name: 'Motivo do atendimento' }).selectOption('Outro motivo')
+  await expect(button('Copiar revisão')).toBeDisabled()
+  await page.locator('[name=v_other]:visible').fill('motivo simulado')
+  await expect(narrative(page)).toHaveValue(/motivo simulado/)
+  await expect(button('Copiar revisão')).toBeEnabled()
   await page.getByRole('combobox', { name: 'Motivo do atendimento' }).selectOption('Rotina')
   await expect(narrative(page)).toHaveValue(/para solicitar exames de rotina/)
   await scan(page, 'solicitacao-320')
@@ -1737,4 +1746,20 @@ test('TO oferece roteiro ocupacional sem presumir fatos e preserva a autoria na 
   expect(await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]))).not.toContain(
     'pista verbal',
   )
+})
+
+test('avaliação recupera a confirmação ao desfazer a remoção do último exame', async ({ page }) => {
+  await page.goto('./')
+  await demo(page, true)
+  await search(page).fill('glicada 6,4')
+  await search(page).press('Enter')
+  await page.locator('[name=collectionDate]').fill('2026-12-20')
+  const confirmed = page.locator('[name=evaluationConfirmed]')
+  await confirmed.check()
+  const before = await narrative(page).inputValue()
+  await page.getByRole('button', { name: /Remover Hemoglobina glicada/i }).click()
+  await expect(confirmed).not.toBeChecked()
+  await page.getByRole('button', { name: 'Desfazer', exact: true }).click()
+  await expect(confirmed).toBeChecked()
+  await expect(narrative(page)).toHaveValue(before)
 })

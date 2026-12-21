@@ -13,8 +13,8 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Onde testar | [Homologação](https://equipe-027.vercel.app/). O destino técnico da Vercel se chama production. Manter aviso, sessão individual, cenários fictícios e área privada. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | Menu lateral recolhido no computador, evolução no mínimo de 32%, duas abas de TO integradas e roteiros opcionais no editor. |
-| Próxima entrega | P0.1. Começar por exames, renovação e TO. Transformar cada diferença em caso fictício reproduzível. |
+| Última mudança | Revisão dos motivos e resultados de exames, decisões por medicamento e separação de relatos e sinais em TO. Ver matriz de regressão abaixo. |
+| Próxima entrega | P0.1. Conferir com o profissional os três fluxos abaixo e aplicar a mesma matriz a hipertensão, diabetes e pré-natal. Seguir em paralelo com P0.2 e P0.3. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou liberação assistencial. |
 
 Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de terceiros, manuais e testes conservam a função de evidência. Em divergências, verificar código, testes e instrução atual. Os planos anteriores de persistência longitudinal ou segunda plataforma de TO estão superados para esta integração.
@@ -50,6 +50,18 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 | TCR.2 | Depende de autorização | Após as decisões acadêmicas e institucionais, pilotar, corrigir, congelar versão, coletar conforme protocolo, analisar e preparar defesa. |
 
 **Como medir a migração.** Usar uma linha por módulo, fluxo e estado. Marcar pendente, falhou, passou ou inaplicável com justificativa. Fixar o denominador antes da comparação. Cobertura de paridade = 100 × casos aprovados / casos aplicáveis. Casos não executados permanecem no denominador. Relatar à parte bloqueadores críticos, aceite clínico e progresso do TCR.
+
+## Matriz de regressão de P0.1 · 20/12/2026
+
+Para repetir a revisão, usar apenas dados fictícios. Comparar o texto automático com a versão editada e a cópia. Marcar como divergência qualquer fato que apareça sem origem no formulário. Manter menu recolhido e evolução em 32% na abertura em computador.
+
+| Fluxo | Cenário e resultado esperado | Teste em `migration/` |
+|---|---|---|
+| Exames | Separar pedido mencionado, exame solicitado e resultado avaliado. Ao escolher outro motivo em atendimento confirmado, exigir descrição. Desfazer a exclusão do último resultado restaura a confirmação anterior. | `e2e/migration.spec.ts` |
+| Renovação | Distinguir uso atual, pedido, avaliação e decisão por item. Responsável sem confirmação fica a conferir. Decisões conflitantes para um mesmo esquema impedem confirmar esses itens e não justificam data de renovação. | `src/domain/renewal.test.ts` e `e2e/migration.spec.ts` |
+| TO | Manter “O:” digitado no relato. Inserir sinais antes e depois no bloco objetivo. Em ausência, registrar a data da ocorrência sem afirmar atendimento. Conferir incompatibilidades entre aplicação, resultados e seguimento. | `src/domain/ot.test.ts` e `src/domain/otParity.test.ts` |
+
+**Aceite ainda aberto.** Em cada fluxo, revisar em tela pequena e computador a sequência preencher → corrigir → editar manualmente → recuperar → comparar impressão. Registrar na própria linha do módulo a diferença remanescente e o caso de teste. A revisão técnica não substitui a validação profissional dos textos.
 
 <a id="mapa"></a>
 <a id="16-migração-arquitetural--react--typescript"></a>
@@ -192,11 +204,17 @@ node preview-package.mjs verify
 
 | Conjunto | Aplicação no plano |
 |---|---|
-| Raiz · README, ACCESS, HOMOLOGACAO, THIRD-PARTY-NOTICES, ETAPA-01 a 06, AUDITORIA-TEXTOS, CRESCIMENTO e REVISAO-2026-10 | Fluxos, privacidade, licenças, ergonomia, exames, curvas e revisão documental. |
-| docs · GUIA-STAGING-LOCAL-TO, PLANO-INTEGRACAO-PROJETO-TO, PUBLICACAO-GITHUB-PAGES, RELATORIO-INTEGRACAO-TO-FASE-HOST, REWORK-TO-SEM-PACIENTES e VALIDACAO-TO-SEM-PRONTUARIO | Integração e isolamento. Pages é referência histórica para o cliente antigo. |
+| Raiz · README, ACCESS, HOMOLOGACAO, THIRD-PARTY-NOTICES e CRESCIMENTO | Fluxos, privacidade, licenças, ergonomia, exames, curvas e revisão documental. |
+| docs · GUIA-STAGING-LOCAL-TO, PUBLICACAO-GITHUB-PAGES, REWORK-TO-SEM-PACIENTES e VALIDACAO-TO-SEM-PRONTUARIO | Integração e isolamento. Pages é referência histórica para o cliente antigo. |
 | docs/migration-baseline, docs/migration-security e migration/README | Base de equivalência, distribuição, configuração, segurança e reversão. |
 | docs/tcr · AUDITORIA-COMPLEMENTAR, BASELINE-DESEMPENHO, ESCOPO-E-REQUISITOS, INVENTARIO-TECNICO, REVISAO-CONDUTAS e fase-0/DECISOES-EXTERNAS | Dependências, métricas, requisitos e decisões da orientação. |
 | docs/tcr · fase-2/CONDUTAS-20261203, GUIA-REDACAO e README, fase-3/REVISAO-1312 e SESSAO-20261213, quickexam/README | Corpus textual, separação de condutas, controle de sessão e entrada de exames por teclado. |
+
+### Arquivo histórico
+
+O [acervo anterior à limpeza](https://github.com/danvdss/equipe-027/tree/1a5b2430ea17c860ff16afc8fb5412dcf5a3103a) preserva ETAPA-01 a 06, AUDITORIA-TEXTOS, REVISAO-2026-10, PLANO-INTEGRACAO-PROJETO-TO e RELATORIO-INTEGRACAO-TO-FASE-HOST. Esses dez documentos ficam no histórico. Permanecem 25 Markdown, com uma única fila de desenvolvimento e documentos auxiliares de operação, atribuição e evidência.
+
+O mesmo acervo conserva o protótipo `docs/tcr/rb-direcao/` e as composições 98c96dc e 269ab94. Para reproduzir as medições históricas, consultar a revisão de origem. A [composição verificada](docs/tcr/COMPOSICAO-VERIFICADA.json) permanece como evidência datada. Recalcular métricas antes de citá-las como atuais no TCR.
 
 ### Referências para aprofundamento
 

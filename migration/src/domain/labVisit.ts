@@ -31,6 +31,11 @@ export const guides = {
   ],
 }
 export const started = (visit: Visit) => Object.values(visit).some((v) => v.length > 0)
+export function visitErrors(v: Visit, confirmed: boolean): Record<string, string> {
+  return confirmed && v.reason === 'Outro motivo' && !v.other.trim()
+    ? { v_other: 'Descreva o motivo informado ou altere a seleção do motivo.' }
+    : {}
+}
 type Input =
   | { mode: 'request'; mentioned: string; ordered: string }
   | { mode: 'evaluation'; lab: string; findings: string }

@@ -1,5 +1,7 @@
 # Inventário técnico — 26/11/2026
-Evidência da Fase 0 do ROADMAP.md; não constitui planejamento concorrente.
+
+Inventário histórico da Fase 0. Os caminhos refletem a data da coleta. Ver [acervo anterior à limpeza](https://github.com/danvdss/equipe-027/tree/1a5b2430ea17c860ff16afc8fb5412dcf5a3103a) e [plano vigente](../../ROADMAP.md).
+
 Base b575558, árvore de trabalho com ajuste do catálogo. Tamanhos brutos locais (bytes), não transferidos. Classificação pela função do arquivo; nenhum item removido.
 | Arquivo | Classe | Bytes |
 |---|---|---:|

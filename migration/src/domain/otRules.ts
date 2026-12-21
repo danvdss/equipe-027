@@ -130,15 +130,22 @@ export function issues(d: Values) {
       r = testData(d, id)
     if (
       r.status === 'Não aplicado' &&
-      (r.initial || Object.keys(r).some((k) => /^r\d+_value$/.test(k) && r[k]))
+      (r.initial || r.follow || Object.keys(r).some((k) => /^r\d+_value$/.test(k) && r[k]))
     )
       add('Instrumento não aplicado com resultado registrado. Confira a origem e a situação. ', [
         p + 'status',
       ])
+    if (r.status === 'Não aplicado' && r.origin === 'Aplicação presencial nesta sessão')
+      add(
+        'A origem indica aplicação presencial, mas a situação indica que o instrumento não foi aplicado.',
+        [p + 'origin'],
+      )
     if (r.date && d.recordDate && r.date > d.recordDate)
       add('Data da aplicação posterior ao atendimento.', [p + 'date'])
     if (r.followDate && r.date && r.followDate < r.date)
       add('Seguimento anterior à aplicação inicial.', [p + 'followDate'])
+    if (r.followDate && d.recordDate && r.followDate > d.recordDate)
+      add('Seguimento posterior ao atendimento. Confira a data registrada.', [p + 'followDate'])
     if (r.name === 'M-CHAT-R/F') mchat(r).errors.forEach(([k, m]) => add(m, [p + k]))
     for (const k of Object.keys(r).filter((k) => /^r\d+_type$/.test(k) && r[k] === 'Percentil')) {
       const value = r[k.replace('_type', '_value')]
@@ -148,7 +155,9 @@ export function issues(d: Values) {
   }
   return a
 }
-export function compose(d: Values) {
+export function compose(d: Values, notes = '') {
+  // Montar a seção objetiva pelos campos. Um relato livre também pode conter "O:".
+  if (d.otMode === absence) notes = ''
   const contentKeys = Object.keys(d).filter(
     (k) =>
       (k.startsWith('ot') || k.startsWith('c:ot')) &&
@@ -168,7 +177,8 @@ export function compose(d: Values) {
   )
   if (
     !contentKeys.some((k) => (Array.isArray(d[k]) ? d[k].length : v(d, k))) &&
-    d.otMode !== absence
+    d.otMode !== absence &&
+    !notes
   )
     return ''
   const who = d.otPerson || 'Paciente',
@@ -273,17 +283,23 @@ export function compose(d: Values) {
       if (!r.name) continue
       const name = r.name === 'Outro' ? r.other || 'Instrumento não identificado' : r.name
       const bits = [
-        (r.origin === 'Resultado externo apresentado'
-          ? 'Apresentado resultado de '
-          : r.origin === 'Aplicação presencial nesta sessão'
-            ? 'Aplicação presencial de '
-            : 'Registro de ') + name,
+        (r.status === 'Não aplicado'
+          ? 'Registro de '
+          : r.origin === 'Resultado externo apresentado'
+            ? 'Apresentado resultado de '
+            : r.origin === 'Aplicação presencial nesta sessão'
+              ? 'Aplicação presencial de '
+              : 'Registro de ') + name,
         r.version ? 'versão ' + r.version : '',
         r.language,
         r.date ? 'em ' + date(r.date) : '',
         r.informant ? 'informante: ' + r.informant : '',
         r.examiner ? 'aplicador: ' + r.examiner : '',
-        r.status ? 'aplicação ' + r.status.toLowerCase() : 'situação da aplicação não informada',
+        r.status === 'Não aplicado'
+          ? 'instrumento não aplicado'
+          : r.status
+            ? 'aplicação ' + r.status.toLowerCase()
+            : 'situação da aplicação não informada',
         r.reason,
         r.conditions ? 'limitações: ' + r.conditions : '',
       ]
@@ -327,7 +343,7 @@ export function compose(d: Values) {
       if (r.plan) P.push(sentence(name + ' — plano registrado: ' + r.plan))
     }
   }
-  if (!absent && ![S, O, A, P].some((items) => items.length)) return ''
+  if (!absent && !notes && ![S, O, A, P].some((items) => items.length)) return ''
   const performed = P.filter((x) =>
       /^(Intervenções registradas|Procedimento realizado|Finalidade|Estratégia \/ ajuda|Duração|Orientações realizadas|Destinatário|Compreensão verificada|Articulação \/ encaminhamento realizado|Contato realizado):/.test(
         x,
@@ -340,13 +356,14 @@ export function compose(d: Values) {
     d.otFormat === 'SOAP'
       ? [
           ['S', S],
-          ['O', O],
+          ['O', notes ? [[notes, O.join(' ')].filter(Boolean).join('\n')] : O],
           ['A', A],
           ['P', P],
         ]
       : [
           ['Relato', S],
           ['Atividade e avaliação', observed],
+          ['Sinais e condições de observação', notes ? [notes] : []],
           [absent ? 'Contato' : 'Intervenção', performed],
           ['Resposta à intervenção', response],
           ['Análise profissional', A],
@@ -367,7 +384,10 @@ export function compose(d: Values) {
           .join(' — '),
       ),
     )
-  if (d.recordDate) blocks.push(sentence('Atendimento em ' + date(v(d, 'recordDate'))))
+  if (d.recordDate)
+    blocks.push(
+      sentence((absent ? 'Data da ocorrência: ' : 'Atendimento em ') + date(v(d, 'recordDate'))),
+    )
   return blocks.join('\n\n')
 }
 export function warnings(d: Values) {

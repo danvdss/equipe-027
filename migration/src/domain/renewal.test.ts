@@ -5,6 +5,7 @@ import { it, expect } from 'vitest'
 import {
   medicine,
   blankRenewal,
+  batchCandidates,
   reviewRenewal,
   keys,
   outcomes,
@@ -65,7 +66,9 @@ for (const result of ['', ...outcomes])
         followStatus: 'Agendado',
         followDate: '2027-01-19',
       }
-      expect(reviewRenewal(data)).toMatchObject({ text: baseline(data), errors: {} })
+      // O cliente antigo omitia o tipo de uso na MUC. Conferir a única diferença intencional.
+      const expected = baseline(data).replace(/(MUC: [^\n]+)\.(?=\n|$)/, '$1 (de uso contínuo).')
+      expect(reviewRenewal(data)).toMatchObject({ text: expected, errors: {} })
     })
   }
 it('sem solicitação não inventa atendimento nem confunde MUC', () => {
@@ -112,4 +115,65 @@ it('mescla preservando espaços, quebras e ordem dos acréscimos', () => {
   ).toBe('  A  \n \n\num\n\ndois\n\ntrês')
   expect(mergeText('A', 'B\n\nC', { 0: '0', 1: '0' }).error).toBeTruthy()
   expect(mergeText('A', 'B', { 0: '2' }).error).toBeTruthy()
+})
+it('preserva nomes a conferir sem afirmar avaliação e mantém tipo de uso separado', () => {
+  const d = {
+    ...blankRenewal(),
+    req: [sample],
+    muc: [{ ...sample, useType: 'Não contínuo' }],
+    renewPhysician: 'Nome de teste',
+    renewDoctorTeam: 'Médico da equipe',
+  }
+  const r = reviewRenewal(d)
+  expect(r.errors).toHaveProperty('renewPhysician')
+  expect(r.errors).toHaveProperty('renewDoctorTeam')
+  expect(r.text).toContain('Nome de teste')
+  expect(r.text).toMatch(/MUC: .*de uso não contínuo/)
+  expect(r.text).not.toContain('Avaliação médica realizada')
+})
+it('decisões incompatíveis sobre o mesmo esquema não confirmam a renovação ou sua data', () => {
+  const d = {
+    ...blankRenewal(),
+    medicalRequested: 'Sim',
+    medicalDone: 'Sim',
+    prescriptionDate: '2026-12-20',
+    req: [
+      { ...sample, result: 'Renovado sem alteração' },
+      { ...sample, name: ' item simulado ', result: 'Não renovado' },
+    ],
+  }
+  const r = reviewRenewal(d)
+  expect(r.errors.req_2_result).toBeTruthy()
+  const triple = reviewRenewal({ ...d, req: [d.req[0], d.req[0], d.req[1]] })
+  for (const i of [1, 2, 3]) expect(triple.errors['req_' + i + '_result']).toBeTruthy()
+  expect(triple.text).not.toContain('Prescrição renovada sem alteração')
+  expect(batchCandidates({ ...d, req: [sample, sample] })).toEqual([])
+  expect(r.text).not.toMatch(
+    /Prescrição renovada sem alteração|Data da prescrição renovada|Não realizada renovação de/,
+  )
+  expect(r.text).toMatch(/decisão divergente/)
+  d.req[1].frequency = 'Pela manhã'
+  expect(reviewRenewal(d).errors).toEqual({})
+})
+
+it('mantém a conduta sem atribuição médica até a confirmação e confere novas prescrições divergentes', () => {
+  const draft = { ...blankRenewal(), req: [sample], renewAssessment: 'Nota de teste' }
+  const review = reviewRenewal(draft)
+  expect(review.errors.renewAssessment).toBeTruthy()
+  expect(review.text).toContain('avaliação sem confirmação: Nota de teste')
+  expect(review.text).not.toContain('Registro informado da avaliação/conduta médica')
+  const r = reviewRenewal({
+    ...draft,
+    medicalRequested: 'Sim',
+    medicalDone: 'Sim',
+    req: ['Texto A', 'Texto B'].map((newRegimen) => ({
+      ...sample,
+      result: 'Renovado com alteração',
+      newRegimen,
+    })),
+  })
+  expect(r.errors.req_1_result).toBeTruthy()
+  expect(r.text).not.toContain('Renovada a prescrição de')
+  expect(r.text).toContain('Texto A')
+  expect(r.text).toContain('Texto B')
 })
