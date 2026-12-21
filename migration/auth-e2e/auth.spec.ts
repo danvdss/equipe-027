@@ -250,6 +250,21 @@ test('Projeto-TO revalida a identidade, tenta novamente e mantém a evolução r
   expect(requests).toBe(2)
   const host = page.locator('.projeto-to-host')
   await expect(host.locator('input[type=password]')).toHaveCount(0)
+  await expect(host.locator('.embedded-subnav')).toBeHidden()
+  await expect(host.locator('.page-heading')).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+  await expect(host).toHaveCSS('background-color', 'rgb(26, 37, 47)')
+  await button(page, 'Usar tema claro').click()
+  await expect(host).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await page.setViewportSize({ width: 1366, height: 850 })
+  const columns = await host
+    .locator('.session-editor-grid')
+    .evaluate(
+      (el) =>
+        Number.parseFloat(getComputedStyle(el).gridTemplateColumns.split(' ')[1]) / el.clientWidth,
+    )
+  expect(columns).toBeCloseTo(0.32, 2)
+  await page.setViewportSize({ width: 390, height: 844 })
   expect(server.calls.filter((c) => c === loginCall)).toHaveLength(1)
   await expect(host.getByText('Nova evolução / Limpar', { exact: false }).first()).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)

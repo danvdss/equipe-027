@@ -56,6 +56,27 @@ export default function PrivateTools({
         // Avançar apenas uma vez. A própria ação do módulo revalida a identidade.
         const shadow = instance.host?.shadowRoot
         if (shadow) {
+          // A aba da Equipe 027 fornece navegação, título e tema. Conservar os avisos da ficha.
+          const skin = document.createElement('style')
+          skin.textContent = `
+          .embedded-shell .embedded-subnav, .embedded-shell #main > .page-heading {display:none}
+          @media screen {
+            :host([data-theme]) {
+              color-scheme:inherit;font-family:inherit;
+              --bg:var(--ui-card);--surface:var(--ui-field);--card:var(--ui-card);
+              --text:var(--ui-text);--muted:var(--ui-muted);--border:var(--ui-line);
+              --primary:var(--v-solid);--primary-strong:var(--ui-brand);
+              --input:var(--ui-control);--tint:var(--ui-action);
+              --danger:var(--ui-error);--warning:var(--ui-warning)
+            }
+            .embedded-shell #main {padding:clamp(.65rem,1.6vw,1.3rem)}
+            .embedded-shell .session-preview-toolbar {flex-wrap:wrap}
+          }
+          @media screen and (min-width:861px) {
+            .embedded-shell .session-editor-grid {grid-template-columns:minmax(0,1fr) minmax(0,32%)}
+          }
+          `
+          shadow.append(skin)
           const enter = () => {
             if (!live) return
             const action = Array.from(
@@ -158,6 +179,16 @@ export default function PrivateTools({
         </div>
       )}
       <div ref={root} hidden={!active || !confirmed || state !== 'ready'} />
+      {state === 'ready' && (
+        <details className="tools-about">
+          <summary>Sobre as ferramentas</summary>
+          <p>
+            Use os instrumentos e o editor de TO com a sessão da Equipe 027. Os rascunhos das duas
+            abas são independentes. Copie o texto revisado antes de encerrar, iniciar outro
+            atendimento ou recarregar a página.
+          </p>
+        </details>
+      )}
       <button type="button" onClick={leave}>
         {state === 'loading' ? 'Cancelar abertura' : 'Encerrar ferramentas'}
       </button>

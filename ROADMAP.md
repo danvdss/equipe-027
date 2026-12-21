@@ -55,7 +55,7 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 <a id="16-migração-arquitetural--react--typescript"></a>
 ## 3. Mapa da migração e critérios por módulo
 
-Caminhos curtos partem de `migration/src/`. A raiz fornece exemplos para comparação. O cliente migrado deve compilar sem executar o cliente antigo.
+Caminhos curtos partem de `migration/src/`. Os arquivos-fonte usam extensões .tsx ou .ts. A raiz fornece exemplos para comparação. O cliente migrado deve compilar sem executar o cliente antigo.
 
 | Destino | Onde trabalhar | Caso mínimo de comparação |
 |---|---|---|
@@ -127,8 +127,8 @@ Preservar paleta, tipografia, formas, ilustrações da página inicial, temas e 
 
 - As abas conservam estados próprios na sessão. Voltar ao painel não encerra a ferramenta. Encerrar ferramentas solicita confirmação se houver alterações. Novo atendimento e saída desmontam o módulo. Conferir também troca de usuário, falha de rede e revogação.
 - O pacote React privado continua versionado separadamente. O cliente conectado valida sessão, autorização e integridade antes da montagem. Somente o identificador necessário segue pela ponte. Não incluir o pacote na distribuição pública, em capturas de diagnóstico ou no Markdown.
-- Próxima revisão interna do pacote privado — verificar títulos, botões de saída, temas, impressão e navegação dos instrumentos para eliminar resíduos da antiga apresentação. Manter versões e fontes visíveis. Formulários protegidos exigem revisão de direitos antes de qualquer incorporação. Não reproduzir itens restritos ou computar pontuações de versões sem permissão.
-- Testar pediatria, saúde mental e contexto hospitalar com casos fictícios. Registrar ocupação, etapa, ambiente, ajuda, resposta e seguimento conforme o cenário. Não importar cadastros, anexos ou histórico longitudinal de propostas anteriores.
+- O host fornece título, navegação e tema. A aba apresenta a ficha diretamente, sem a antiga navegação de projeto, e inclui Sobre as ferramentas. A prévia interna ocupa 32% no computador. Na próxima atualização do pacote privado, rever os seletores desse encaixe e testar impressão, larguras intermediárias e navegação dos instrumentos. Manter versões e fontes visíveis. Formulários protegidos exigem revisão de direitos antes de qualquer incorporação. Não reproduzir itens restritos ou computar pontuações de versões sem permissão.
+- Testar pediatria, saúde mental e contexto hospitalar com casos fictícios. Em UTI, eixo crítico, pediatria e clínicas médica e cirúrgica, conferir separadamente registros anteriores, observações atuais, medidas antes e depois, metas, intervenções, resposta e encerramento. Não transferir valores de uma etapa para outra. Registrar ocupação, etapa, ambiente, ajuda, resposta e seguimento conforme o cenário. Não importar cadastros, anexos ou histórico longitudinal de propostas anteriores.
 
 <a id="tcr"></a>
 ## 7. Continuidade como TCR
@@ -188,7 +188,7 @@ node preview-package.mjs verify
 <a id="fontes"></a>
 ## 9. Fontes e rastreabilidade
 
-**Documentação consolidada.** Os 35 Markdown versionados na base React incluem este plano. As decisões foram reconciliadas com o código e com os documentos de integração e planejamento disponíveis do TO. O [histórico integral até 3e7de58](https://github.com/danvdss/equipe-027/blob/3e7de583ef97eac943625e05396c84d6d8951850/ROADMAP.md) conserva o detalhamento de fases, MIG-01 a MIG-14, medições e evidências anteriores. Consultar o histórico somente para o assunto em análise.
+**Documentação consolidada.** A base de comparação inclui os 35 Markdown de Equipe 027 na revisão 3e7de58, inclusive este plano, e os 40 da origem de TO na revisão deee2407 indicada no manifesto privado. Na origem, revisar por assunto os relatórios de fases, decisões de arquitetura, fluxos hospitalares, acesso único, instrumentos, testes, riscos e operação. As decisões antigas de cadastro não se aplicam ao editor temporário. Não copiar documentação privada para o repositório público. O [histórico integral até 3e7de58](https://github.com/danvdss/equipe-027/blob/3e7de583ef97eac943625e05396c84d6d8951850/ROADMAP.md) conserva o detalhamento de fases, MIG-01 a MIG-14, medições e evidências anteriores. Consultar o histórico somente para o assunto em análise.
 
 | Conjunto | Aplicação no plano |
 |---|---|
