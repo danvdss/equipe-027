@@ -88,7 +88,7 @@ export default function Prescription({
       }
       target.opener = null
       const doc = target.document
-      doc.title = 'Simulação • Equipe 027'
+      doc.title = __DEMO__ ? 'Simulação • Equipe 027' : 'Receituário • Minuta'
       const style = doc.createElement('style')
       style.textContent =
         '@page{size:A4 landscape;margin:0}body{margin:0}img{display:block;width:297mm;height:210mm}'
@@ -102,7 +102,7 @@ export default function Prescription({
       doc.body.append(img)
     } else {
       const a = document.createElement('a')
-      a.download = 'receituario-simulacao.png'
+      a.download = __DEMO__ ? 'receituario-simulacao.png' : 'receituario-minuta.png'
       a.href = url
       a.click()
     }
@@ -111,7 +111,11 @@ export default function Prescription({
     <section className="qe docs">
       <header>
         <FormTitle kind="rx" title="Receituário" searchable />
-        <p>Simulação com dados fictícios. A ferramenta não valida a prescrição.</p>
+        <p>
+          {__DEMO__
+            ? 'Simulação com dados fictícios. A ferramenta não valida a prescrição.'
+            : 'Minuta para conferência. A emissão e a assinatura cabem ao profissional responsável.'}
+        </p>
       </header>
       <nav className="qe-actions rx-switch" aria-label="Visualização do receituário">
         <button onClick={() => start.current?.querySelector('input')?.focus()}>Preencher</button>
@@ -128,8 +132,8 @@ export default function Prescription({
         <div className="qe-stack" ref={start}>
           <div className="qe-card">
             <h2>Identificação</h2>
-            {input('nome', 'Nome fictício')}
-            {input('endereco', 'Endereço fictício')}
+            {input('nome', __DEMO__ ? 'Nome fictício' : 'Nome do paciente')}
+            {input('endereco', __DEMO__ ? 'Endereço fictício' : 'Endereço do paciente')}
             <div className="qe-actions">
               <button
                 disabled={!dirty}
@@ -238,7 +242,11 @@ export default function Prescription({
               ref={canvas}
               width={width}
               height={height}
-              aria-label="Duas vias idênticas do preenchimento, sem validade"
+              aria-label={
+                __DEMO__
+                  ? 'Duas vias idênticas do preenchimento, sem validade'
+                  : 'Duas vias da minuta para conferência'
+              }
             />
           </div>
           <details>

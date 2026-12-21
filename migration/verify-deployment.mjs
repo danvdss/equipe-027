@@ -23,7 +23,7 @@ const request = (path, init = {}) =>
     signal: AbortSignal.timeout(30000),
   })
 const html = readFileSync(join(dir, 'index.html'), 'utf8')
-assert.match(html, /Equipe 027 · Homologação/)
+assert.match(html, /Equipe 027 · TCR - pesquisa em desenvolvimento/)
 for (const [, path] of html.matchAll(/(?:href|src)="\.\/(assets\/[\w.-]+)"/g))
   assert.ok(files.some((f) => join(f.parentPath, f.name) === join(dir, path)))
 const pending = [...files]

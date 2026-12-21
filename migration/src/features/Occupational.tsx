@@ -491,13 +491,17 @@ function Encounter({
             }
             w.opener = null
             const doc = w.document
-            doc.title = 'Terapia Ocupacional • Simulação'
+            doc.title = __DEMO__
+              ? 'Terapia Ocupacional • Simulação'
+              : 'Evolução de Terapia Ocupacional'
             const style = doc.createElement('style')
             style.textContent =
               '@page{size:A4;margin:20mm} body{font:12pt/1.5 sans-serif;overflow-wrap:anywhere}p{white-space:pre-wrap} h1{font-size:16pt}'
             doc.head.append(style)
             const title = doc.createElement('h1')
-            title.textContent = 'Terapia Ocupacional · Simulação sem validade'
+            title.textContent = __DEMO__
+              ? 'Terapia Ocupacional · Simulação sem validade'
+              : 'Evolução de Terapia Ocupacional'
             const note = doc.createElement('p')
             note.textContent = manual?.value ?? text
             doc.body.append(title, note)
@@ -505,7 +509,7 @@ function Encounter({
             w.print()
           }}
         >
-          Imprimir evolução simulada
+          {__DEMO__ ? 'Imprimir evolução simulada' : 'Imprimir evolução'}
         </button>
         <ClinicalReview
           conflicts={conflicts}

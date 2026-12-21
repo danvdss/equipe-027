@@ -32,7 +32,7 @@ export default function App() {
   function newEncounter() {
     if (
       !window.confirm(
-        'Iniciar novo atendimento? Todos os rascunhos, textos, dados do receituário e histórico da sessão serão apagados. Arquivos já exportados permanecem no dispositivo.',
+        'Iniciar novo atendimento? Todos os rascunhos, textos, dados do receituário e histórico da sessão serão apagados. A área de transferência e os arquivos exportados não serão apagados.',
       )
     )
       return
@@ -247,7 +247,19 @@ export default function App() {
       <SaveReview value={remember}>
         <main key={encounter} id="conteudo" tabIndex={-1} ref={main}>
           <p className="notice">
-            <strong>{__DEMO__ ? 'Demonstração' : 'Homologação'}</strong> Use apenas dados fictícios.
+            {__DEMO__ ? (
+              <>
+                <strong>Demonstração</strong> Use apenas dados fictícios.
+              </>
+            ) : (
+              <>
+                <strong>TCR - pesquisa em desenvolvimento</strong>
+                <span>
+                  Revise a evolução e registre no prontuário oficial. Antes de trocar de paciente,
+                  use “Novo atendimento”.
+                </span>
+              </>
+            )}
           </p>
           {offline && !__DEMO__ && (
             <p role="status">Sem conexão. Não recarregue a página. O rascunho é temporário.</p>

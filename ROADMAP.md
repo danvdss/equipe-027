@@ -1,6 +1,6 @@
 # Equipe 027 · plano unificado de desenvolvimento e TCR
 
-**20 de dezembro de 2026 · React e TypeScript · homologação com dados fictícios**
+**20 de dezembro de 2026 · React e TypeScript · TCR - pesquisa em desenvolvimento**
 
 A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais na atenção primária à saúde (APS). A pessoa que assina o registro decide o que foi observado, interpretado, realizado ou planejado. A prioridade é recuperar o comportamento anterior, preservar a autoria e reduzir o trabalho de preenchimento.
 
@@ -11,11 +11,19 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Decisão vigente | Aplicação |
 |---|---|
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
-| Onde testar | [Homologação](https://equipe-027.vercel.app/). O destino técnico da Vercel se chama production. Manter aviso, sessão individual, cenários fictícios e área privada. |
+| Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | Revisão dos motivos e resultados de exames, decisões por medicamento e separação de relatos e sinais em TO. Ver matriz de regressão abaixo. |
+| Última mudança | Identificação do TCR, cópia sem arquivamento automático e modelos em memória na versão conectada. |
 | Próxima entrega | P0.1. Conferir com o profissional os três fluxos abaixo e aplicar a mesma matriz a hipertensão, diabetes e pré-natal. Seguir em paralelo com P0.2 e P0.3. |
-| Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou liberação assistencial. |
+| Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
+
+### Uso pela equipe e limites do editor
+
+1. Entre com a conta individual. Trabalhe com um atendimento por vez e use apenas as informações necessárias. A adoção assistencial depende da avaliação e da autorização do serviço. A identificação do TCR não implica coleta de dados para pesquisa.
+2. Confira a autoria, os achados, as condutas e as pendências. **Copiar revisão** envia o texto à área de transferência. **Salvar no histórico** guarda uma cópia em memória por escolha explícita. Não há envio automático ao prontuário.
+3. No sistema oficial, confira o paciente, cole, revise e confirme a gravação. Depois use **Novo atendimento** para descartar as fichas, receitas e o histórico da aba. Limpar somente uma ficha permite desfazer. Ao deixar o dispositivo, saia da conta.
+4. O descarte não abrange a área de transferência, impressões, outras abas ou arquivos exportados. Evite exportações desnecessárias. Siga o procedimento do serviço para descarte. A saída do receituário é minuta para conferência.
+5. Manter separados o uso assistencial, os testes técnicos com dados fictícios e o protocolo acadêmico. A mudança de texto não atesta validação clínica, aprovação ética ou conformidade institucional.
 
 Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de terceiros, manuais e testes conservam a função de evidência. Em divergências, verificar código, testes e instrução atual. Os planos anteriores de persistência longitudinal ou segunda plataforma de TO estão superados para esta integração.
 
@@ -32,7 +40,7 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 
 **Prompt curto de continuidade**
 
-> Leia Estado e Fila do ROADMAP.md. Confira o HEAD e implemente o primeiro item livre até passar no teste do fluxo. Procure apenas os trechos necessários. Preserve a estética Viva, o isolamento por atendimento e a homologação. Atualize este mesmo arquivo sem duplicar o histórico. Avance nos demais itens independentes.
+> Leia Estado e Fila do ROADMAP.md. Confira o HEAD e implemente o primeiro item livre até passar no teste do fluxo. Procure apenas os trechos necessários. Preserve a estética Viva, o isolamento por atendimento e a separação entre o editor conectado e os testes. Atualize este mesmo arquivo sem duplicar o histórico. Avance nos demais itens independentes.
 
 <a id="fila"></a>
 ## 2. Fila de entrega e critérios de aceite
@@ -97,7 +105,7 @@ O PEC e-SUS APS organiza o registro SOAP em subjetivo, objetivo, avaliação e p
 
 - A prévia acompanha o preenchimento sem tirar foco. Mostrar pendências junto ao campo e permitir o retorno pelo aviso. Não substituir texto autoral por uma nova geração silenciosa.
 - Em **Modelos**, oferecer o modelo inicial, narrativa por fonte, SOAP e roteiro específico quando aplicável. Na ausência, oferecer o roteiro de ocorrência e o inicial. Inserir somente seções preenchidas ao confirmar. Ao trocar de modelo com edição, oferecer cancelamento.
-- Títulos podem ser salvos pelo usuário por conta e escopo. Não colocar identificação ou respostas nesses títulos. O conteúdo clínico permanece temporário. Na edição manual, permitir desfazer, comparar, combinar e voltar ao automático.
+- No editor conectado, os títulos ficam na memória da sessão, por módulo. Não colocar identificação ou respostas nesses títulos. O conteúdo clínico permanece temporário. Na edição manual, permitir desfazer, comparar, combinar e voltar ao automático.
 - Manter texto, ordem, unidades, negações, acentos e quebras relevantes na cópia, no TXT e no documento. Validar comparadores como < e > em texto literal. Distinguir alerta informativo de impedimento de conclusão.
 - Revisar cronologia antes de alertar contradição. “Ontem apresentou dor” e “Hoje nega dor” podem coexistir. Conflitos no mesmo contexto devem retornar à origem. Nunca resolver automaticamente um conflito entre relato e observação.
 

@@ -10,10 +10,15 @@ export default function CopyReview({ value, pending, select }: Props) {
   const [status, setStatus] = useState<{ source: string; message: string } | null>(null)
   async function copy() {
     if (pending || !value.trim()) return
-    save?.(value)
+    if (__DEMO__) save?.(value)
     try {
       await navigator.clipboard.writeText(value)
-      setStatus({ source: value, message: 'Texto da revisão copiado.' })
+      setStatus({
+        source: value,
+        message: __DEMO__
+          ? 'Texto da revisão copiado.'
+          : 'Texto copiado. Confira o paciente, cole e salve no prontuário oficial. O rascunho continua aberto.',
+      })
     } catch {
       select()
       setStatus({

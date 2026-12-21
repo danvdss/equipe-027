@@ -165,9 +165,9 @@ export default function Templates({
   append: (text: string) => void
   close: () => void
 }) {
-  const { modelOwner } = useAccess()
+  const { modelOwner, templates } = useAccess()
   const key = JSON.stringify(['equipe027.ui.templates.v2', modelOwner, scope])
-  const [models, setModels] = useState(() => read(key))
+  const [models, setModels] = useState(() => (__DEMO__ ? read(key) : (templates.get(scope) ?? [])))
   const [index, select] = useState(-1)
   const [name, rename] = useState(initial.name)
   const [titles, setTitles] = useState(initial.sections.join('\n'))
@@ -221,6 +221,11 @@ export default function Templates({
     select(i)
     rename(model.name)
     setTitles(labels.join('\n'))
+    if (!__DEMO__) {
+      templates.set(scope, list)
+      say('Modelo salvo até o fim desta sessão.')
+      return
+    }
     try {
       localStorage.setItem(key, JSON.stringify(list))
       say('Modelo salvo neste navegador.')
@@ -244,8 +249,10 @@ export default function Templates({
         </button>
       </header>
       <p>
-        Somente o nome e os títulos ficam neste navegador. Não inclua dados do atendimento nesses
-        campos.
+        {__DEMO__
+          ? 'Somente o nome e os títulos ficam neste navegador.'
+          : 'Os modelos ficam disponíveis até sair ou recarregar a página.'}{' '}
+        Não inclua dados do atendimento no nome ou nos títulos.
       </p>
       <label>
         Modelo

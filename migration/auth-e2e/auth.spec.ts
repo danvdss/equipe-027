@@ -408,3 +408,46 @@ test('TO usa a sessão da equipe e encerra o módulo quando a conta perde confir
   await page.getByRole('tab', { name: 'Evolução rápida' }).click()
   await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Amostra')
 })
+
+test('copiar não arquiva e Novo atendimento apaga texto e histórico explícito', async ({
+  page,
+  server,
+}) => {
+  await page.goto('./')
+  await fillLogin(page)
+  await expect(panel(page)).toBeVisible()
+  expect(server.calls).toContain(loginCall)
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          if (!text.includes('Marcador temporário')) throw Error('texto')
+        },
+      },
+    }),
+  )
+  const open = () => page.getByRole('link', { name: 'Evolução geral', exact: true }).click()
+  const history = page.getByRole('dialog', { name: 'Histórico da sessão' })
+  await open()
+  await page.getByLabel('Queixa relatada').fill('Marcador temporário')
+  await button(page, 'Copiar revisão').click()
+  await expect(page.getByText(/Texto copiado. Confira o paciente/)).toBeVisible()
+  await page.getByRole('link', { name: 'Painel', exact: true }).click()
+  await button(page, 'Histórico').click()
+  await expect(history).toContainText('Nenhum texto nesta sessão')
+  await button(page, 'Fechar histórico').click()
+  await open()
+  await expect(page.getByLabel('Queixa relatada')).toHaveValue('Marcador temporário')
+  await button(page, 'Salvar no histórico').click()
+  await page.getByRole('link', { name: 'Painel', exact: true }).click()
+  await button(page, 'Histórico').click()
+  await expect(history).toContainText('Marcador temporário')
+  await button(page, 'Fechar histórico').click()
+  page.once('dialog', (d) => d.accept())
+  await button(page, 'Novo atendimento').click()
+  await button(page, 'Histórico').click()
+  await expect(history).toContainText('Nenhum texto nesta sessão')
+  await button(page, 'Fechar histórico').click()
+  await open()
+  await expect(page.getByLabel('Queixa relatada')).toHaveValue('')
+})

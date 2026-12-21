@@ -41,7 +41,12 @@ export default defineConfig(({ mode }) => {
       {
         name: 'connected-title',
         transformIndexHtml(html) {
-          return config ? html.replace('Equipe 027 · Simulação', 'Equipe 027 · Homologação') : html
+          return config
+            ? html.replace(
+                'Equipe 027 · Simulação',
+                'Equipe 027 · TCR - pesquisa em desenvolvimento',
+              )
+            : html
         },
       },
       tailwindcss(),

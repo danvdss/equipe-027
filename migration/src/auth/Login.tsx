@@ -41,7 +41,7 @@ function AccessForm({
   const [revealed, setRevealed] = useState<Secret | null>(null)
   const [mismatch, setMismatch] = useState(false)
   const form = useRef<HTMLFormElement>(null)
-  const demo = Boolean(onDemo)
+  const demo = __DEMO__ && Boolean(onDemo)
   const disabled = busy || locked
   const [title, hint, submitLabel, secondaryLabel] = labels[mode]
   const isNew = mode === 'password'
@@ -152,7 +152,7 @@ function AccessForm({
     >
       <div className="access-badge">
         {demo ? <FlaskConical /> : <LockKeyhole />}
-        {demo ? 'Demonstração local' : 'Homologação · Equipe 027'}
+        {demo ? 'Demonstração local' : 'TCR - pesquisa em desenvolvimento'}
       </div>
       <h1 id="access-title">{demo ? 'Explore o sistema' : title}</h1>
       <p>{demo ? 'Use apenas dados fictícios. Esta prévia não aceita credenciais.' : hint}</p>
@@ -214,7 +214,7 @@ function AccessForm({
       <p role="status" className="access-message" aria-atomic="true">
         {notice || (busy ? 'Processando solicitação…' : '')}
       </p>
-      {onDemo ? (
+      {demo ? (
         <button type="button" className="access-primary" onClick={onDemo} disabled={disabled}>
           Explorar demonstração <ArrowRight size={19} />
         </button>
@@ -265,7 +265,7 @@ export default function Login(props: LoginProps) {
       <main className="access-grid">
         <AccessForm key={props.onDemo ? 'demo' : props.mode} {...props} />
         <section className="access-project" aria-labelledby="project-title">
-          <p className="eyebrow">Proposta de TCR em desenvolvimento</p>
+          <p className="eyebrow">Atenção Primária à Saúde</p>
           <h2 id="project-title">
             Registros clínicos,
             <br />

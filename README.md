@@ -1,6 +1,6 @@
 # Equipe 027
 
-Editor multiprofissional em React e TypeScript. A [homologação](https://equipe-027.vercel.app/) usa cenários fictícios e exige acesso individual. Mantenha dados identificáveis fora dos formulários, capturas e testes.
+Editor multiprofissional em React e TypeScript. O [acesso individual da equipe](https://equipe-027.vercel.app/) identifica a versão conectada como **TCR - pesquisa em desenvolvimento**. O editor prepara rascunhos temporários. Revise o texto, confira o paciente e salve no prontuário oficial antes de selecionar **Novo atendimento**. Use apenas dados fictícios em testes e capturas.
 
 O [ROADMAP.md](ROADMAP.md) reúne o estado do desenvolvimento, as prioridades, os critérios de aceite e a continuidade do TCR. Consulte o [guia de execução](migration/README.md) para configuração, testes e implantação.
 

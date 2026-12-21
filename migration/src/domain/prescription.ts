@@ -22,8 +22,8 @@ export function drawSheet(
     return ['Confira os limites da calibração.']
   const errors = new Set<string>()
   const get = (key: string) => form[key]?.trim() ?? ''
-  if (!get('nome') || !get('endereco')) errors.add('Complete o nome e o endereço fictícios.')
-  if (!medications.some((key) => get(key))) errors.add('Inclua ao menos um medicamento fictício.')
+  if (!get('nome') || !get('endereco')) errors.add('Complete o nome e o endereço.')
+  if (!medications.some((key) => get(key))) errors.add('Inclua ao menos um medicamento.')
   for (const key of medications) {
     if (Boolean(get(key)) !== Boolean(get(key + 'Pos')))
       errors.add(fields[key].label + ' requer nome e posologia.')
@@ -112,7 +112,7 @@ export function drawSheet(
     ctx.font = 'bold 44px sans-serif'
     ctx.fillStyle = 'rgba(148,25,25,.33)'
     ctx.textAlign = 'center'
-    ctx.fillText('SIMULAÇÃO • SEM VALIDADE', 0, 0)
+    ctx.fillText(__DEMO__ ? 'SIMULAÇÃO • SEM VALIDADE' : 'MINUTA PARA REVISÃO', 0, 0)
     ctx.restore()
   }
   return [...errors]

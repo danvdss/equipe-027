@@ -16,8 +16,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }> {
     if (!this.state.failed) return this.props.children
     return (
       <main>
-        <h1 role="alert">Não foi possível abrir a simulação.</h1>
-        <p>Recarregar a página apaga os rascunhos desta simulação.</p>
+        <h1 role="alert">Não foi possível abrir a Equipe 027.</h1>
+        <p>Recarregar a página apaga os rascunhos desta sessão.</p>
         <button type="button" onClick={() => window.location.reload()}>
           Recarregar a página
         </button>

@@ -162,7 +162,8 @@ try {
     const button = (name) => page.getByRole('button', { name, exact: true })
     const link = (name) => page.getByRole('link', { name, exact: true })
     await page.goto(site + '/')
-    await expect(page).toHaveTitle('Equipe 027 · Homologação')
+    await expect(page.locator('.access-badge')).toHaveText('TCR - pesquisa em desenvolvimento')
+    await expect(page).toHaveTitle('Equipe 027 · TCR - pesquisa em desenvolvimento')
     let previous, sheet
     for (const account of ['primeira', 'segunda']) {
       const before = logins
@@ -171,6 +172,8 @@ try {
       await button('Entrar').click()
       const cards = page.locator('.dash-card h2 a')
       await expect(cards).toHaveCount(14)
+      await expect(page.locator('.notice strong')).toHaveText('TCR - pesquisa em desenvolvimento')
+      await expect(page.locator('.notice')).toContainText('prontuário oficial')
       await page.evaluate(() => document.fonts.ready)
       const dashboard = page.locator('.dashboard')
       const digest = createHash('sha256')
@@ -183,6 +186,9 @@ try {
       for (const name of names) {
         await link(name).press('Enter')
         await expect(page.locator('main h1:visible')).toContainText(name)
+        await expect(page.locator('body')).not.toContainText(
+          /homologação|dados fictícios|simulação sem validade|evolução simulada/i,
+        )
         if (name === 'Evolução geral') {
           await button('Modelos').click()
           const dialog = page.getByRole('dialog', { name: 'Modelos de Evolução geral' })
@@ -198,10 +204,10 @@ try {
         }
         if (name === 'Receituário') {
           const field = (label) => page.getByLabel(label, { exact: true })
-          await expect(field('Nome fictício')).toHaveValue('')
+          await expect(field('Nome do paciente')).toHaveValue('')
           for (const [label, value] of Object.entries({
-            'Nome fictício': 'TESTE-027-IMPRESSÃO',
-            'Endereço fictício': 'Endereço fictício',
+            'Nome do paciente': 'TESTE-027-IMPRESSÃO',
+            'Endereço do paciente': 'Endereço fictício',
             'Medicamento 1': 'Exemplo de teste',
             'Posologia 1': 'Sem validade',
           }))
@@ -220,7 +226,7 @@ try {
           const hash = createHash('sha256').update(png).digest('hex')
           if (sheet) assert.equal(hash, sheet, 'Resultado gráfico da ficha divergiu')
           sheet = hash
-          await field('Nome fictício').fill('TESTE-027-' + account)
+          await field('Nome do paciente').fill('TESTE-027-' + account)
           await expect(button('Exportar PNG')).toBeDisabled()
         }
         if (name === 'Terapia Ocupacional') {
@@ -251,6 +257,8 @@ try {
         }
         await link('Painel').click()
         await expect(cards).toHaveCount(14)
+        await expect(page.locator('.notice strong')).toHaveText('TCR - pesquisa em desenvolvimento')
+        await expect(page.locator('.notice')).toContainText('prontuário oficial')
       }
       assert.equal(logins, before + 1)
       assert.equal(downloads, logins)
@@ -265,7 +273,7 @@ try {
       assert.equal(session, null)
       assert.equal(
         await page.evaluate(() =>
-          /TESTE-027-|somente-fixture|access_token|refresh_token/.test(
+          /Modelo da primeira conta|TESTE-027-|somente-fixture|access_token|refresh_token/.test(
             JSON.stringify([localStorage, sessionStorage]),
           ),
         ),
