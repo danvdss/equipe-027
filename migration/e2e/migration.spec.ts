@@ -1235,7 +1235,7 @@ test('modelos preservam somente títulos e separam avaliação, solicitação e 
   await button('Salvar modelo').click()
   await button('Duplicar').click()
   await expect(dialog.getByLabel('Nome do modelo')).toHaveValue('Roteiro A (cópia)')
-  await expect(dialog.getByRole('option')).toHaveCount(3)
+  await expect(dialog.getByRole('option')).toHaveCount(6)
   await button('Acrescentar seções preenchidas').click()
   await expect(narrative(page)).toHaveValue('Relato: Informação fictícia protegida')
   const storage = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))
@@ -1244,7 +1244,7 @@ test('modelos preservam somente títulos e separam avaliação, solicitação e 
   await button('Solicitação de exames').click()
   await expect(button('Desfazer edição')).toBeDisabled()
   await button('Modelos').click()
-  await expect(dialog.getByRole('option')).toHaveCount(1)
+  await expect(dialog.getByRole('option')).toHaveCount(4)
   await page.keyboard.press('Escape')
   await button('Avaliação de exames').click()
   await button('Desfazer edição').click()
@@ -1682,4 +1682,59 @@ test('atalhos de renovação separam pedido e uso e preservam a linha parcial', 
   await expect(page.locator('[name=req_2_name]')).toHaveValue('Insulina')
   await expect(search).toHaveValue('')
   await scan(page, 'atalhos-renovacao')
+})
+
+test('as fichas iniciam com o menu recolhido e a evolução na menor largura', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 850 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Evolução geral', exact: true }).click()
+  const toggle = page.getByRole('button', { name: 'Expandir menu' })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  const width = page.getByRole('slider', { name: 'Largura da evolução' })
+  await expect(width).toHaveValue('32')
+  const ratio = () =>
+    width.evaluate((node) => {
+      const grid = node.closest('.qe-grid')!
+      return (
+        Number.parseFloat(getComputedStyle(grid).gridTemplateColumns.split(' ')[1]) /
+        grid.clientWidth
+      )
+    })
+  expect(await ratio()).toBeCloseTo(0.32, 2)
+  await width.press('End')
+  expect(await ratio()).toBeCloseTo(0.55, 2)
+  await page.getByRole('link', { name: 'Terapia Ocupacional · atalho' }).click()
+  await expect(width).toHaveValue('32')
+  expect(await ratio()).toBeCloseTo(0.32, 2)
+  await toggle.click()
+  await expect(page.getByRole('button', { name: 'Recolher menu' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+})
+
+test('TO oferece roteiro ocupacional sem presumir fatos e preserva a autoria na troca de modelo', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+  await page.getByRole('button', { name: 'Modelos', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Modelos de Terapia Ocupacional' })
+  const select = dialog.getByRole('combobox')
+  await select.selectOption({ label: 'Desempenho ocupacional' })
+  const response = dialog.getByLabel('Resposta observada (opcional)')
+  await response.fill('Exemplo fictício com pista verbal.')
+  page.once('dialog', (d) => d.dismiss())
+  await select.selectOption({ label: 'SOAP' })
+  await expect(response).toHaveValue('Exemplo fictício com pista verbal.')
+  await expect(select).toHaveValue('-2')
+  await dialog.getByRole('button', { name: 'Acrescentar seções preenchidas' }).click()
+  await expect(narrative(page)).toHaveValue(
+    'Resposta observada: Exemplo fictício com pista verbal.',
+  )
+  expect(await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]))).not.toContain(
+    'pista verbal',
+  )
 })

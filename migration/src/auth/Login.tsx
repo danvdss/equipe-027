@@ -8,7 +8,7 @@ import './login.css'
 const labels = {
   login: [
     'Acesse sua conta',
-    'Use seu usuário e senha da Equipe 027. O mesmo acesso vale para o Projeto-TO.',
+    'Use sua conta da Equipe 027 para acessar os módulos, incluindo Terapia Ocupacional.',
     'Entrar',
     'Esqueci minha senha',
   ],

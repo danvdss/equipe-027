@@ -186,12 +186,12 @@ try {
         if (name === 'Evolução geral') {
           await button('Modelos').click()
           const dialog = page.getByRole('dialog', { name: 'Modelos de Evolução geral' })
-          await expect(dialog.getByRole('option')).toHaveCount(1)
+          await expect(dialog.getByRole('option')).toHaveCount(3)
           if (account === 'primeira') {
             await dialog.getByLabel('Nome do modelo').fill('Modelo da primeira conta')
             await dialog.getByLabel('Demanda (opcional)').fill('TESTE-027-NÃO-PERSISTIR')
             await button('Salvar modelo').click()
-            await expect(dialog.getByRole('option')).toHaveCount(2)
+            await expect(dialog.getByRole('option')).toHaveCount(4)
           }
           await page.keyboard.press('Escape')
           await expect(dialog).not.toBeVisible()
@@ -227,7 +227,7 @@ try {
           const field = page.locator('[name=otDemand]:visible')
           await expect(field).toHaveValue('')
           await field.fill('TESTE-027-' + account)
-          await button('Abrir Projeto-TO').click()
+          await page.getByRole('tab', { name: 'Ferramentas de TO' }).click()
           await expect(
             page
               .locator('.projeto-to-host')
@@ -238,16 +238,15 @@ try {
           if (account === 'segunda') {
             confirmed = false
             await page.evaluate(() => window.dispatchEvent(new Event('focus')))
-            await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible()
+            await expect(page.getByRole('tabpanel').getByRole('alert')).toBeVisible()
             await expect(page.locator('.projeto-to-host')).toHaveCount(0)
             await button('Tentar novamente').click()
-            await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible()
+            await expect(page.getByRole('tabpanel').getByRole('alert')).toBeVisible()
             assert.equal(downloads, logins)
             confirmed = true
           }
-          if (account === 'primeira') await page.keyboard.press('Escape')
-          else await button('Voltar à evolução rápida').click()
-          await expect(button('Abrir Projeto-TO')).toBeFocused()
+          await page.getByRole('tab', { name: 'Evolução rápida' }).click()
+          await expect(page.getByRole('tab', { name: 'Evolução rápida' })).toBeFocused()
           await expect(field).toHaveValue('TESTE-027-' + account)
         }
         await link('Painel').click()

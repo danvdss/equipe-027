@@ -180,7 +180,7 @@ export default function ReviewEditor({
           type="range"
           min={32}
           max={55}
-          defaultValue={45}
+          defaultValue={32}
           onChange={(e) =>
             e.currentTarget
               .closest<HTMLElement>('.qe-grid')

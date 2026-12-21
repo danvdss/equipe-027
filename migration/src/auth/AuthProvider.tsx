@@ -9,13 +9,13 @@ import {
 } from 'react'
 import { HashRouter } from 'react-router-dom'
 import Login from './Login'
-import PrivateTools from '../features/PrivateTools'
+import type { PrivateAccess } from '../features/PrivateTools'
 import type { sessionController } from './session'
 
 const Workspace = lazy(() => import('../App'))
 type Controls = {
   modelOwner: string
-  openProject?: () => void
+  tools?: PrivateAccess
   dark: boolean
   onTheme: () => void
   logout: () => void
@@ -68,7 +68,6 @@ function ProtectedWorkspace({
   session: ReturnType<typeof sessionController>
   offline: boolean
 }) {
-  const [open, setOpen] = useState(false)
   return (
     <Context.Provider
       value={{
@@ -77,16 +76,11 @@ function ProtectedWorkspace({
         modelOwner: session.modelOwner(),
         logout: session.logout,
         offline,
-        openProject: __PROJECT_PATH__ ? () => setOpen(true) : undefined,
+        tools: __PROJECT_PATH__
+          ? { download: session.projectBytes, verify: session.bridgeIdentity }
+          : undefined,
       }}
     >
-      {__PROJECT_PATH__ && open && (
-        <PrivateTools
-          download={session.projectBytes}
-          verify={session.bridgeIdentity}
-          close={() => setOpen(false)}
-        />
-      )}
       <HashRouter>
         <Suspense fallback={<p role="status">Abrindo painel…</p>}>
           <Workspace />

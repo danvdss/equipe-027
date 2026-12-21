@@ -21,7 +21,7 @@
     padding: 0;
   }
   .qe-grid:has(.editor-width) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, var(--review-width, 45%));
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--review-width, 32%));
   }
 }
 .qe .full-review {

@@ -75,7 +75,7 @@ export default function App() {
     if (current) setRecent((prev) => [current.path, ...prev.filter((x) => x !== current.path)])
   }, [current])
   const { dark, onTheme, logout, offline } = useAccess()
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(true)
   const searchTrigger = useRef<HTMLButtonElement>(null)
   const main = useRef<HTMLElement>(null)
   const themeLabel = dark ? 'Usar tema claro' : 'Usar tema escuro'
@@ -263,27 +263,34 @@ export default function App() {
           )}
           {activeModules
             .filter((m) => m === current || recent.includes(m.path))
-            .map((m) => (
-              <Activity key={m.path} mode={current === m ? 'visible' : 'hidden'}>
-                <Suspense fallback={<p role="status">Carregando módulo…</p>}>
-                  {m.kind === 'ot' ? (
-                    <Occupational path={m.path} onDraft={trackDraft} />
-                  ) : m.kind === 'rx' ? (
-                    <Prescription onDraft={trackDraft} />
-                  ) : m.kind === 'catalog' ? (
-                    <ControlledCatalog />
-                  ) : m.kind === 'lab' ? (
-                    <QuickExam onDraft={trackDraft} />
-                  ) : m.kind === 'renewal' ? (
-                    <RenewalForm path={m.path} onDraft={trackDraft} />
-                  ) : 'specialty' in m ? (
-                    <SpecialtyForm module={m} onDraft={trackDraft} />
-                  ) : (
-                    <ClinicalForm module={m} onDraft={trackDraft} />
-                  )}
+            .map((m) =>
+              m.kind === 'ot' ? (
+                <Suspense
+                  key={m.path}
+                  fallback={current === m ? <p role="status">Carregando módulo…</p> : null}
+                >
+                  <Occupational active={current === m} path={m.path} onDraft={trackDraft} />
                 </Suspense>
-              </Activity>
-            ))}
+              ) : (
+                <Activity key={m.path} mode={current === m ? 'visible' : 'hidden'}>
+                  <Suspense fallback={<p role="status">Carregando módulo…</p>}>
+                    {m.kind === 'rx' ? (
+                      <Prescription onDraft={trackDraft} />
+                    ) : m.kind === 'catalog' ? (
+                      <ControlledCatalog />
+                    ) : m.kind === 'lab' ? (
+                      <QuickExam onDraft={trackDraft} />
+                    ) : m.kind === 'renewal' ? (
+                      <RenewalForm path={m.path} onDraft={trackDraft} />
+                    ) : 'specialty' in m ? (
+                      <SpecialtyForm module={m} onDraft={trackDraft} />
+                    ) : (
+                      <ClinicalForm module={m} onDraft={trackDraft} />
+                    )}
+                  </Suspense>
+                </Activity>
+              ),
+            )}
         </main>
       </SaveReview>
     </div>

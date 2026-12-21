@@ -9,25 +9,19 @@ type Project = {
   mountProjetoTo: (node: HTMLElement, options: { verifyShellIdentity: Identity }) => Instance
 }
 
+export type PrivateAccess = { download: () => Promise<ArrayBuffer>; verify: Identity }
 export default function PrivateTools({
   verify,
-  close,
   download,
-}: {
-  download: () => Promise<ArrayBuffer>
-  verify: Identity
-  close: () => void
-}) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  active,
+  close,
+  report,
+}: PrivateAccess & { active: boolean; close: () => void; report: (dirty: boolean) => void }) {
+  const [confirmed, confirmAccess] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const current = useRef<Instance | null>(null)
   const [retry, again] = useState(0)
   const [state, set] = useState<'loading' | 'ready' | 'error'>('loading')
-  useEffect(() => {
-    const modal = dialog.current!
-    modal.showModal()
-    return () => modal.close()
-  }, [])
   useEffect(() => {
     const node = root.current!
     let entry: MutationObserver | undefined
@@ -76,6 +70,7 @@ export default function PrivateTools({
           entry.observe(shadow, { childList: true, subtree: true })
           enter()
         }
+        instance.host?.setAttribute('aria-label', 'Ferramentas de Terapia Ocupacional')
         set('ready')
       } catch {
         if (live) {
@@ -102,12 +97,20 @@ export default function PrivateTools({
       checking = true
       const valid = await verify()
       checking = false
-      if (!live || valid) return
+      if (!live) return
+      if (valid) {
+        confirmAccess(true)
+        return
+      }
       const instance = current.current
       current.current = null
       if (instance) instance.unmount(true)
+      report(false)
       set('error')
     }
+    // Ao sair da aba, sinalizar apenas a existência de alterações, sem ler a ficha.
+    report(Boolean(current.current?.hasUnsavedChanges?.()))
+    if (active) void revalidate()
     const timer = window.setInterval(revalidate, 60000)
     document.addEventListener('visibilitychange', revalidate)
     window.addEventListener('focus', revalidate)
@@ -117,40 +120,35 @@ export default function PrivateTools({
       document.removeEventListener('visibilitychange', revalidate)
       window.removeEventListener('focus', revalidate)
     }
-  }, [state, verify])
+  }, [state, verify, active, report])
+  const [previousActive, rememberActive] = useState(active)
+  if (active !== previousActive) {
+    rememberActive(active)
+    confirmAccess(false)
+  }
   function leave() {
     if (
       current.current?.hasUnsavedChanges?.() &&
-      !window.confirm('Fechar o Projeto-TO e descartar as alterações desta ferramenta?')
+      !window.confirm('Encerrar as ferramentas e descartar as alterações desta aba?')
     )
       return
-    // Fechar antes da desmontagem permite que o navegador devolva o foco ao acionador.
-    dialog.current?.close()
     close()
   }
   return (
-    <dialog
-      className="private-tools"
-      ref={dialog}
-      aria-label="Projeto-TO"
-      onCancel={(e) => {
-        e.preventDefault()
-        leave()
-      }}
-    >
-      <div className="private-bar">
-        <strong>Projeto-TO</strong>
-        <button onClick={leave}>Voltar à evolução rápida</button>
-      </div>
-      {state === 'loading' && <p role="status">Verificando acesso ao Projeto-TO…</p>}
+    <div className="private-tools">
+      {(state === 'loading' || (state === 'ready' && !confirmed)) && (
+        <p role="status">Verificando acesso às ferramentas…</p>
+      )}
       {state === 'error' && (
         <div role="alert">
           <p>
-            Não foi possível abrir ou manter o Projeto-TO. Confira a conexão e a permissão de
+            Não foi possível abrir ou manter as ferramentas. Confira a conexão e a permissão de
             acesso. A evolução rápida está disponível.
           </p>
           <button
+            type="button"
             onClick={() => {
+              confirmAccess(false)
               set('loading')
               again((n) => n + 1)
             }}
@@ -159,7 +157,10 @@ export default function PrivateTools({
           </button>
         </div>
       )}
-      <div ref={root} />
-    </dialog>
+      <div ref={root} hidden={!active || !confirmed || state !== 'ready'} />
+      <button type="button" onClick={leave}>
+        {state === 'loading' ? 'Cancelar abertura' : 'Encerrar ferramentas'}
+      </button>
+    </div>
   )
 }

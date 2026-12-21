@@ -22,7 +22,7 @@ const shortcuts = [
   ['Evolução geral', 'Atendimento'],
   ['Exames', 'Busca rápida'],
   ['Receituário', 'Impressão e PNG'],
-  ['Terapia Ocupacional', 'Projeto-TO'],
+  ['Terapia Ocupacional', 'Evolução e instrumentos'],
 ]
 
 const filters = [

@@ -10,7 +10,9 @@ import { useEdits } from './useEdits'
 import { SectionTitle } from './SectionTitle'
 import { FormTitle } from './FormTitle'
 import { useAccess } from '../auth/AuthProvider'
-import { Activity, useEffect, useRef, useState } from 'react'
+import PrivateTools from './PrivateTools'
+import { FilePenLine, LayoutGrid } from 'lucide-react'
+import { Activity, useId, useEffect, useRef, useState } from 'react'
 import {
   absence,
   active,
@@ -26,42 +28,110 @@ import './clinical.css'
 import './specialty.css'
 import './documents.css'
 
-type Props = { path: string; onDraft: (path: string, dirty: boolean) => void }
-export default function Occupational({ path, onDraft }: Props) {
-  const { openProject } = useAccess()
+type Props = { active: boolean; path: string; onDraft: (path: string, dirty: boolean) => void }
+export default function Occupational({ path, onDraft, active }: Props) {
+  const { tools } = useAccess()
+  const id = useId()
+  const tabs = useRef<HTMLDivElement>(null)
+  const [toolDraft, reportToolDraft] = useState(false)
+  const [opened, open] = useState(false)
+  const [selected, select] = useState(0)
+  const privateTab = selected === 1
+  function switchTo(index: number) {
+    if (index === 1) open(true)
+    select(index)
+    tabs.current?.querySelectorAll('button')[index]?.focus()
+  }
   const [mode, choose] = useState('')
   const [session, track] = useState(false)
   const [missed, trackAbsence] = useState(false)
   const absent = mode === absence
-  useEffect(() => onDraft(path, session || missed), [path, onDraft, session, missed])
+  useEffect(
+    () => onDraft(path, session || missed || toolDraft),
+    [path, onDraft, session, missed, toolDraft],
+  )
   return (
-    <section className="qe docs clinical specialty">
-      <FormTitle kind="ot" title="Terapia Ocupacional" searchable />
-      {__PROJECT_PATH__ && openProject && (
-        <button type="button" className="qe-primary" onClick={openProject}>
-          Abrir Projeto-TO
-        </button>
+    <section hidden={!active} className="qe docs clinical specialty">
+      <FormTitle kind="ot" title="Terapia Ocupacional" searchable={!privateTab} />
+      {__PROJECT_PATH__ && tools && (
+        <div className="ot-tabs" role="tablist" aria-label="Terapia Ocupacional" ref={tabs}>
+          {['Evolução rápida', 'Ferramentas de TO'].map((label, i) => (
+            <button
+              type="button"
+              key={label}
+              role="tab"
+              id={id + 'tab' + i}
+              aria-selected={selected === i}
+              aria-controls={id + 'panel' + i}
+              tabIndex={selected === i ? 0 : -1}
+              onClick={() => switchTo(i)}
+              onKeyDown={(e) => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+                e.preventDefault()
+                switchTo(e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1 - i)
+              }}
+            >
+              {i === 0 ? (
+                <FilePenLine aria-hidden="true" size={18} />
+              ) : (
+                <LayoutGrid aria-hidden="true" size={18} />
+              )}
+              {label}
+            </button>
+          ))}
+        </div>
       )}
-      <p>Evolução rápida · Registre apenas o que foi informado ou observado.</p>
-      <label>
-        Modalidade
-        <select name="otMode" value={mode} onChange={(e) => choose(e.target.value)}>
-          <option value="">Não informada</option>
-          {sections[0].fields
-            .find((f) => f.key === 'otMode')
-            ?.options?.map(([key, title]) => (
-              <option key={key} value={key}>
-                {title}
-              </option>
-            ))}
-        </select>
-      </label>
-      <Activity mode={absent ? 'hidden' : 'visible'}>
-        <Encounter mode={absent ? '' : mode} report={track} choose={choose} />
-      </Activity>
-      <Activity mode={absent ? 'visible' : 'hidden'}>
-        <Encounter mode={absence} report={trackAbsence} />
-      </Activity>
+      <div
+        hidden={privateTab}
+        role={tools ? 'tabpanel' : undefined}
+        id={id + 'panel0'}
+        aria-labelledby={tools ? id + 'tab0' : undefined}
+      >
+        <Activity mode={active && !privateTab ? 'visible' : 'hidden'}>
+          <p>Evolução rápida · Registre apenas o que foi informado ou observado.</p>
+          <label>
+            Modalidade
+            <select name="otMode" value={mode} onChange={(e) => choose(e.target.value)}>
+              <option value="">Não informada</option>
+              {sections[0].fields
+                .find((f) => f.key === 'otMode')
+                ?.options?.map(([key, title]) => (
+                  <option key={key} value={key}>
+                    {title}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <Activity mode={absent ? 'hidden' : 'visible'}>
+            <Encounter mode={absent ? '' : mode} report={track} choose={choose} />
+          </Activity>
+          <Activity mode={absent ? 'visible' : 'hidden'}>
+            <Encounter mode={absence} report={trackAbsence} />
+          </Activity>
+        </Activity>
+      </div>
+      {__PROJECT_PATH__ && tools && (
+        <div
+          hidden={!privateTab}
+          role="tabpanel"
+          id={id + 'panel1'}
+          aria-labelledby={id + 'tab1'}
+          tabIndex={0}
+        >
+          {opened && (
+            <PrivateTools
+              {...tools}
+              report={reportToolDraft}
+              active={active && privateTab}
+              close={() => {
+                reportToolDraft(false)
+                open(false)
+                switchTo(0)
+              }}
+            />
+          )}
+        </div>
+      )}
     </section>
   )
 }
