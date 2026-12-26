@@ -409,20 +409,32 @@ const Flow = (() => {
       ?.querySelector(".section-toggle")
       ?.setAttribute("aria-expanded", "true");
   }
+  const reviewTriggers = new WeakMap();
   function view(v) {
     const work=q('.workspace');if(!work)return;
     const opening=v==='text';
+    if(opening && work.dataset.view!=='text' && document.activeElement?.matches('#view-text,#mobile-review,#expand-editor')){
+      reviewTriggers.set(work,document.activeElement);
+    }
     document.body.style.overflow=opening?'hidden':'';
     const panel=q('.result');if(opening){panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Evolução do atendimento');}else{panel.removeAttribute('role');panel.removeAttribute('aria-modal');panel.removeAttribute('aria-label');}
     work.querySelectorAll(':scope > :not(.result)').forEach(el=>el.inert=opening);
     document.querySelectorAll('.top,.main-nav,.mobile-nav,.mobile-actions,.heading').forEach(el=>el.inert=opening);
-    if(opening&&work.dataset.view!=='text')work.dataset.returnScroll=String(window.scrollY);
+    if(opening&&work.dataset.view!=='text'){
+      work.dataset.returnScroll=String(window.scrollY);
+    }
     work.dataset.view=v;
     q('#view-form')?.setAttribute('aria-pressed',String(!opening));
     q('#view-text')?.setAttribute('aria-pressed',String(opening));
     const b=q('#expand-editor');if(b){b.textContent=opening?'Voltar ao formulário':'Expandir evolução';b.setAttribute('aria-expanded',String(opening));}
     if(opening)q('#output')?.focus({preventScroll:true});
-    else { window.scrollTo(0,Number(work.dataset.returnScroll||0));(window.innerWidth<900?q('#mobile-review'):q('#expand-editor'))?.focus({preventScroll:true}); }
+    else {
+      window.scrollTo(0,Number(work.dataset.returnScroll||0));
+      const trigger=reviewTriggers.get(work);
+      reviewTriggers.delete(work);
+      const fallback=window.innerWidth<900?q('#mobile-review'):q('#expand-editor');
+      (trigger?.getClientRects().length ? trigger : fallback)?.focus({preventScroll:true});
+    }
   }
   function addFields() {
     const form = q("#clinical");

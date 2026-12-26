@@ -659,6 +659,7 @@ function login() {
   app.textContent = "Não foi possível carregar a autenticação. Recarregue a página.";
 }
 const iconPaths = {
+  find: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
   cervical: "M4 20h16 M9 20v-4 M7 11l5-6 4 4-5 6z M13 5l2-2 M14 17a5 5 0 0 0 5-5 M5 20h8",
   child: "M3 21h18 M6 17V8 M3 10l3-4 3 4 M16 17V4h5v13z M16 8h2 M16 12h2",
   occupational: "M3 20C3 7 9 4 21 3c0 14-7 19-16 15M4 19l10-9",
@@ -1378,7 +1379,7 @@ function mountSidebar(nav) {
 function mountMobileNavigation() {
   const nav=document.querySelector('.main-nav'); if(!nav)return;
   const wrap=document.createElement('div');wrap.className='mobile-nav';
-  wrap.innerHTML=`<button type="button" id="module-menu" aria-haspopup="dialog">${uiIcon('home')} Módulos</button><span>${esc(titles[page]||'Início')}</span>`;nav.after(wrap);
+  wrap.innerHTML=`<button type="button" id="module-menu" aria-haspopup="dialog">${uiIcon('find')} Buscar módulo</button><span>${esc(titles[page]||'Início')}</span>`;nav.after(wrap);
   const dialog=document.createElement('dialog');dialog.className='module-dialog';dialog.setAttribute('aria-labelledby','module-title');
   dialog.innerHTML='<div class="row-title"><h2 id="module-title">Módulos de atendimento</h2><button type="button" data-close>Fechar</button></div><label>Buscar módulo ou funcionalidade<input type="search" id="module-search" placeholder="Ex.: Pré-natal, renovação"></label><p class="privacy">Use a estrela para organizar seus favoritos neste dispositivo.</p><div class="module-list"></div>';
   app.append(dialog);
