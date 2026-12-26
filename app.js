@@ -1482,7 +1482,11 @@ function mountMobileNavigation() {
           .filter(button => button.getClientRects().length)
           .sort((a,b) => Number(b.hasAttribute('data-organize')) - Number(a.hasAttribute('data-organize')))[0];
       }
-      if (target?.isConnected) target.focus();
+      // O evento close é assíncrono. Preserve uma escolha de foco mais recente.
+      const active=document.activeElement;
+      if (target?.isConnected && (!active || active===document.body || dialog.contains(active))) {
+        target.focus();
+      }
     }
     previousFocus=null;
   });
