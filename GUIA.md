@@ -44,6 +44,12 @@ Configure NODE_PATH com playwright-core 1.57.0, axe-core 4.14.1 e postcss 8.5.35
 
 Teste 320, 360, 390, 430, 768, 1024, 1280, 1440 e 1920 px, rotação, zoom de 200%, teclado e erro. Capture antes/depois fora do pacote. Diferencie emulação e aparelho real.
 
+## Ensaio local sem coleta real
+
+Na raiz, com o navegador configurado, execute `node tests/simulacao.cjs` para abrir a janela isolada ou `node tests/simulacao.cjs --test` para verificar os três fluxos. Os arquivos de tests ficam fora do Pages. A janela usa origens de teste interceptadas, sem conta e sem conexão ao Supabase. Feche-a antes de voltar ao ambiente assistencial.
+
+Versão 1.0. O tempo começa quando o módulo está pronto e termina em Concluir ou Interromper. O preenchimento é descartado ao encerrar. Reiniciar ou Sair e limpar descarta a métrica. Apenas Exportar duração grava o JSON. A conclusão declarada exige conferência independente do observador. Não use o ensaio para coleta com pessoas sem autorização.
+
 ## Publicação e privacidade
 
 Uma branch e um PR por etapa, encadeados enquanto a anterior estiver aberta. O workflow valida PRs sem enviar o artefato ao Pages. Push em main e execução manual podem publicar. Não dispare esses eventos. Preserve a lista explícita de arquivos, caminhos relativos, avisos de terceiros, licença da fonte e hashes do CSS compactado. Não inclua materiais acadêmicos em public.
