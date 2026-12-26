@@ -667,7 +667,7 @@ const Flow = (() => {
     initial = snapshot();
     const bar = document.createElement("div");
     bar.className = "mobile-actions";
-    bar.innerHTML = '<button type="button" class="primary" id="mobile-generate">Copiar evolução</button><button type="button" id="mobile-review">Ver evolução</button>';
+    bar.innerHTML = '<button type="button" id="mobile-generate">Copiar texto</button><button type="button" class="primary" id="mobile-review">Revisar texto</button>';
     q('.workspace').after(bar);
     q('#mobile-generate').onclick = copyCurrent;
     q("#mobile-review").onclick = () => view("text");
