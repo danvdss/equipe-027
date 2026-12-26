@@ -57,7 +57,7 @@ Somente preferências visuais sem identificação podem persistir. Não encaminh
 | README antigo e ETAPA-03 | O acesso compartilhado é histórico. auth.js e auth.test.cjs descrevem login individual e recuperação. Use ACCESS.md como referência de limites. |
 | ROADMAP v2 | A base b4f65eb antecede 096a61e. Permanecem úteis as evidências de desempenho, revisão e isolamento, com as versões originais. Use a sequência abaixo para este ciclo. |
 | Planos antigos de TO em docs | A integração sem prontuário substituiu os planos iniciais. Confira occupational-portal.js, verify-pages-to.cjs e [reformulação](docs/REWORK-TO-SEM-PACIENTES.md). |
-| Privacidade dos modelos | workflow.js grava nomes e títulos personalizados no navegador. O PR #5 oferece exclusão e detecta alterações em outra aba. Isso ainda permite dados livres persistentes. Restringir novas gravações e preservar a opção de exclusão voluntária. |
+| Privacidade dos modelos | A partir da etapa 12, workflow.js guarda modelos novos e edições só na memória do atendimento. Modelos antigos permanecem até exclusão voluntária. Alterações em outra aba interrompem a operação. |
 | HOMOLOGACAO | A matriz se refere a 2026.11.21. Repetir na candidata e documentar responsáveis antes de qualquer uso assistencial. |
 
 ## Inventário de preservação

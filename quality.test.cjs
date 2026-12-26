@@ -749,7 +749,7 @@ test("manual history, templates, dashboard search and exact document preview", t
   click(dialog,"Acrescentar seções preenchidas");
   assert.match(out.value,/Atividade: Conteúdo fictício individual/);
   assert.doesNotMatch(out.value,/Participação:/);
-  assert.doesNotMatch(w.localStorage.getItem("equipe027.ui.templates.v1"),/Conteúdo fictício/);
+  assert.equal(w.localStorage.getItem("equipe027.ui.templates.v1"),null);
   click(doc,"Imprimir / exportar");dialog=doc.querySelector(".document-tools");
   assert.equal(dialog.querySelector("pre").textContent,out.value);
   let printed;w.print=()=>{printed=doc.querySelector(".clinical-print").textContent;};
@@ -1332,10 +1332,10 @@ function templateFixture(t) {
 test("modelos: remoção confirmada apaga somente o item escolhido e devolve o foco",t=>{
   const {w,key,open,create,action}=templateFixture(t);
   const other={"lab/test":[{name:"Outro",sections:["Nota"]}]};
-  w.localStorage.setItem(key,JSON.stringify(other));
+  w.localStorage.setItem(key,JSON.stringify({...other,"general/":[{name:"Teste",sections:["Nota"]}]}));
   const el=open(), select=el.querySelector("select");
   assert.match(el.textContent,/outras pessoas/i);
-  create(el,"Teste");
+  select.value="0";select.dispatchEvent(new w.Event("change"));
   w.confirm=()=>false;action(el,"Excluir modelo");
   assert.match(w.localStorage.getItem(key),/Teste/);
   w.confirm=()=>true;action(el,"Excluir modelo");
@@ -1345,7 +1345,8 @@ test("modelos: remoção confirmada apaga somente o item escolhido e devolve o f
 });
 test("modelos: edição desatualizada não recria o conteúdo apagado em outra aba",t=>{
   const {w,key,open,create}=templateFixture(t);
-  const el=open();create(el,"Antigo");
+  w.localStorage.setItem(key,JSON.stringify({"general/":[{name:"Antigo",sections:["Nota"]}]}));
+  const el=open();el.querySelector("select").value="0";el.querySelector("select").dispatchEvent(new w.Event("change"));
   w.localStorage.removeItem(key);
   const body=el.querySelector("div textarea");body.value="Nota temporária";
   create(el,"Editado");
@@ -1355,7 +1356,8 @@ test("modelos: edição desatualizada não recria o conteúdo apagado em outra a
 });
 test("modelos: falha ao apagar mantém seleção e avisa sem confirmar exclusão",t=>{
   const {w,key,open,create,action}=templateFixture(t);
-  const el=open();create(el,"Manter");w.confirm=()=>true;
+  w.localStorage.setItem(key,JSON.stringify({"general/":[{name:"Manter",sections:["Nota"]}]}));
+  const el=open();el.querySelector("select").value="0";el.querySelector("select").dispatchEvent(new w.Event("change"));w.confirm=()=>true;
   w.Storage.prototype.removeItem=()=>{throw Error("indisponível")};
   action(el,"Excluir modelo");
   assert.match(el.querySelector('[role=status]').textContent,/não foi possível/i);
