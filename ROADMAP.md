@@ -1,9 +1,9 @@
-# EQUIPE-027 — Roadmap oficial único
+# EQUIPE-027 — Histórico de desenvolvimento
 **Versão:** 2.0 | **Data:** 23/11/2026 | **Base auditada:** main, b4f65eb, produto 2026.11.23
 **Planejamento:** por dependências e critérios de aceite, sem prazos fixos.
 **Estado:** desenvolvimento técnico; homologação assistencial e autorização de pesquisa não presumidas.
 
-Este é o único documento normativo de planejamento. Consolida o ROADMAP-ATUALIZADO.md, PLANO-CONCLUSAO.md e o roadmap de adequação ao TCR v1.0 enviado em 23/11/2026. Relatórios de auditoria, homologação, fontes e histórico permanecem evidências, não roadmaps concorrentes. Não apagar dados históricos nem alterações locais de outras cópias.
+Consulte o [guia operacional](GUIA.md) para a sequência vigente. O plano anterior está preservado abaixo como registro histórico. Consolida o ROADMAP-ATUALIZADO.md, PLANO-CONCLUSAO.md e o roadmap de adequação ao TCR v1.0 enviado em 23/11/2026. Relatórios de auditoria, homologação, fontes e histórico permanecem evidências, não roadmaps concorrentes. Não apagar dados históricos nem alterações locais de outras cópias.
 
 ## 1. Objetivos e limites
 Desenvolver incrementalmente uma plataforma de apoio à elaboração de registros clínicos multiprofissionais na APS, com experiência visual profissional, narrativas coesas, manutenção simples e avaliação de usabilidade em tarefas simuladas como produto técnico-tecnológico de TCR. Preservar edição manual, rascunhos independentes, todos os módulos, autenticação, exportações e impressão. Não substituir prontuário, decisão clínica ou validação profissional. Pesquisa exclusivamente com casos fictícios; separar pesquisa e assistência. Nunca inferir diagnósticos, normalidade, consentimento, orientações, prescrições ou condutas não informadas.
