@@ -263,7 +263,7 @@ body .module-choice button{min-height:48px}
   .v-status:before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--v-teal)}
   .v-about h2 {font:500 clamp(38px,4.2vw,63px)/1.08 var(--ui-font);letter-spacing:var(--v-heading-spacing);margin:20px 0 16px;color:var(--ink)}
   .v-about h2 strong {color:var(--v-teal);font-weight:800}
-  .v-description {font-size:clamp(15px,1.2vw,18px);line-height:1.65;max-width:54ch;color:var(--muted);margin:0}
+  .v-description {font-size:clamp(15px,1.2vw,18px);line-height:1.65;max-width:54ch;color:var(--muted);margin:0;text-wrap:pretty}
   .v-about .v-art {width:min(100%,500px);margin:10px auto -10px;font-size:clamp(10px,1.02vw,13px)}
   .modern-login .login-access {width:100%;min-width:0}
   .modern-login .login-card {
@@ -306,7 +306,9 @@ body .module-choice button{min-height:48px}
   .modern-login {padding:0 16px 28px}
   .v-entry {max-width:510px}
   .v-mast {min-height:68px}
-  .access-layout {grid-template-columns:minmax(0,1fr);padding:22px 0 0;gap:18px;min-height:0}
+  .access-layout {grid-template-columns:minmax(0,1fr);padding:16px 0 0;gap:22px;min-height:0}
+  .login-access {grid-row:1}
+  .v-about {padding-inline:4px}
   .v-about h2,.v-about .v-art {display:none}
   .v-about .v-status {font-size:12px;padding:7px 11px}
   .v-description {font-size:14px;margin-top:10px;line-height:1.5}
