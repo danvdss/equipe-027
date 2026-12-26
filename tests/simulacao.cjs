@@ -4,6 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const check = process.argv.includes("--test");
+const output=check?fs.mkdtempSync(path.join(require("os").tmpdir(),"ensaio027-")):
+  path.resolve(process.env.E027_ENSAIO || path.join(require("os").homedir(),"Downloads","Ensaio027"));
+const saved=[];
 const shell = "https://ensaio.test";
 const moduleOrigin = "https://modulo.test";
 const root = path.resolve(__dirname, "..");
@@ -68,10 +71,9 @@ async function verify(page) {
       }
     }
     await page.click("#finish");
-    const event=page.waitForEvent("download");
     await page.click("#download");
-    const download=await event;
-    const data=JSON.parse(fs.readFileSync(await download.path(),"utf8"));
+    await page.getByText(/Arquivo salvo/).waitFor();
+    const data=JSON.parse(fs.readFileSync(saved.at(-1),"utf8"));
     assert.deepEqual(Object.keys(data).sort(),["cenario","duracao_ms","situacao","versao"]);
     assert.equal(data.cenario,id);
     assert.equal(data.situacao,"conclusao_declarada");
@@ -98,10 +100,30 @@ async function verify(page) {
       return r.abort();
     });
     const page=await context.newPage();
+    await page.exposeBinding("exportMetric",({frame},metric)=>{
+      assert.equal(frame,page.mainFrame());
+      assert.equal(new URL(frame.url()).origin,shell);
+      const {cenario,versao,duracao_ms,situacao}=metric;
+      assert(["01","02","03"].includes(cenario)&&versao==="1.0");
+      assert(Number.isSafeInteger(duracao_ms)&&duracao_ms>=0);
+      assert(["conclusao_declarada","interrompida"].includes(situacao));
+      fs.mkdirSync(output,{recursive:true});
+      const relative=path.relative(fs.realpathSync(root),fs.realpathSync(output));
+      assert(relative===".."||relative.startsWith(".."+path.sep)||path.isAbsolute(relative));
+      const name="simulacao-027-"+require("node:crypto").randomUUID()+".json";
+      const dest=path.join(output,name);
+      fs.writeFileSync(dest,JSON.stringify({cenario,versao,duracao_ms,situacao}),{flag:"wx"});
+      saved.push(dest);
+      return name;
+    });
     page.on("pageerror",()=>page.reload().catch(()=>page.close()));
     page.on("crash",()=>page.close().catch(()=>{}));
     await page.goto(shell);
     if(check){page.setDefaultTimeout(7000);await verify(page)}
     else await page.waitForEvent("close",{timeout:0});
   }finally{await browser.close()}
+  if(check){
+    assert.equal(saved.length,3);
+    for(const file of saved)assert(fs.existsSync(file));
+  }
 })().catch(error=>{console.error(error.message);process.exitCode=1});

@@ -48,7 +48,7 @@ Teste 320, 360, 390, 430, 768, 1024, 1280, 1440 e 1920 px, rotação, zoom de 20
 
 Na raiz, com o navegador configurado, execute `node tests/simulacao.cjs` para abrir a janela isolada ou `node tests/simulacao.cjs --test` para verificar os três fluxos. Os arquivos de tests ficam fora do Pages. A janela usa origens de teste interceptadas, sem conta e sem conexão ao Supabase. Feche-a antes de voltar ao ambiente assistencial.
 
-Versão 1.0. O tempo começa quando o módulo está pronto e termina em Concluir ou Interromper. O preenchimento é descartado ao encerrar. Reiniciar ou Sair e limpar descarta a métrica. Apenas Exportar duração grava o JSON. A conclusão declarada exige conferência independente do observador. Não use o ensaio para coleta com pessoas sem autorização.
+Versão 1.0. O tempo começa quando o módulo está pronto e termina em Concluir ou Interromper. O preenchimento é descartado ao encerrar. Reiniciar ou Sair e limpar descarta a métrica. Apenas Exportar duração grava o JSON em Downloads/Ensaio027 ou na pasta externa definida por E027_ENSAIO. A conclusão declarada exige conferência independente do observador. Não use o ensaio para coleta com pessoas sem autorização.
 
 ## Publicação e privacidade
 

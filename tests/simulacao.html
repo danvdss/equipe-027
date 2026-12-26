@@ -86,13 +86,15 @@ function end(situacao){
 byId('finish').onclick=()=>end('conclusao_declarada');
 byId('interrupt').onclick=()=>end('interrompida');
 byId('exit').onclick=()=>{reset();byId('scenario').value='01';task();byId('scenario').focus()};
-byId('download').onclick=()=>{
+byId('download').onclick=async()=>{
  if(!metric)return;
- const link=document.createElement('a');
- link.href=URL.createObjectURL(new Blob([JSON.stringify(metric)],{type:'application/json'}));
- link.download='simulacao-027.json';
- link.click();
- setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ const current=metric;
+ try {
+   const name=await window.exportMetric(current);
+   if(current===metric)byId('notice').textContent='Arquivo salvo na pasta de ensaio. '+name;
+ }catch{
+   if(current===metric)byId('notice').textContent='Não foi possível gravar o arquivo. Confira a pasta de ensaio e tente novamente.';
+ }
 };
 addEventListener('pagehide',reset);
 task();

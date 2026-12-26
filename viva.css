@@ -498,6 +498,9 @@ body .module-choice button{min-height:48px}
   #clinical .chip:has(input:checked) {border-color:var(--v-teal);background:var(--ui-action);color:var(--ui-brand)}
   #clinical .chip input {accent-color:var(--v-solid)}
   #editor-feedback {
+    position:sticky;
+    top:0;
+    z-index:2;
     display:none;
     color:var(--ui-brand);
     background:var(--ui-action);

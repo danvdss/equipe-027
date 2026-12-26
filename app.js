@@ -1258,6 +1258,10 @@ async function copy(text) {
   try {
     await navigator.clipboard.writeText(text);
     if (!workspace?.isConnected) return;
+    if (output && output.value !== text) {
+      toast("A versão anterior foi copiada. Copie novamente para incluir as alterações.");
+      return;
+    }
     toast(page === "lab" ? "Registro de exames copiado." : "Texto copiado.");
   } catch {
     if (!workspace?.isConnected || (output && output.value !== text)) return;
