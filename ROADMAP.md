@@ -48,7 +48,7 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 | ID | Estado e trabalho | Evidência necessária para concluir |
 |---|---|---|
 | P0.1 | Em curso · sete fluxos na matriz | Repetir vazio, parcial, válido, conflitante, edição manual, limpar e recuperar em cada fluxo do mapa. Conferir fatos, campos condicionais, impressão e cópia. Falta a revisão profissional. |
-| P0.2 | Em curso · TO dentro da ficha | Comparar instrumentos, navegação interna, avisos, teclado e PDF do pacote privado em celular e computador. Manter uma sessão, zero requisições privadas antes da seleção e nenhuma mistura de atendimentos. |
+| P0.2 | Em curso · TO dentro da ficha | Em `auth-e2e/auth.spec.ts`, alternar abas em 320 e 768 px mantém o rascunho e evita novo download. Conferidos também acesso em 390 px e proporção da prévia em 1366 px. Restam navegação interna, avisos, instrumentos e PDF com a equipe de TO. |
 | P0.3 | Em curso · documento e receituário | Medir as duas vias na impressora de destino. Registrar papel, escala, driver, deslocamentos horizontais e verticais em mm. Conferir nomes longos, margens e cortes. A prova digital não encerra o aceite em papel. |
 | P0.4 | Em curso · fontes e permissões | Rever cinco links com 403/503 e calculadora da SBC. Validar destino e edição antes de substituir. Confirmar direitos de instrumentos, imagens, fontes e dependências. |
 | P0.5 | Técnico e institucional · acesso | Revalidar contas, expiração, revogação, função privada, políticas do servidor e rastros de saída. Falha de rede, conta trocada e autorização negada devem ser cenários distintos. |

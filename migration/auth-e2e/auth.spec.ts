@@ -264,6 +264,22 @@ test('Projeto-TO revalida a identidade, tenta novamente e mantém a evolução r
         Number.parseFloat(getComputedStyle(el).gridTemplateColumns.split(' ')[1]) / el.clientWidth,
     )
   expect(columns).toBeCloseTo(0.32, 2)
+  for (const width of [768, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(host).toBeVisible()
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width)
+    const tools = page.getByRole('tab', { name: 'Ferramentas de TO' })
+    const quick = page.getByRole('tab', { name: 'Evolução rápida' })
+    await tools.press('Home')
+    await expect(quick).toBeFocused()
+    await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Exemplo inicial')
+    await quick.press('ArrowRight')
+    await expect(tools).toBeFocused()
+    await expect(host).toBeVisible()
+    expect(requests).toBe(2)
+  }
   await page.setViewportSize({ width: 390, height: 844 })
   expect(server.calls.filter((c) => c === loginCall)).toHaveLength(1)
   await expect(host.getByText('Nova evolução / Limpar', { exact: false }).first()).toBeVisible()
