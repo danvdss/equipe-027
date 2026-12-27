@@ -45,9 +45,20 @@ it('as oito linhas cabem nas duas vias e o limite inferior impede corte', () => 
     form[key + 'Pos'] = 'Simulação'
   }
   expect(drawSheet(ctx, image, form)).toEqual([])
+  const longName = drawSheet(ctx, image, { ...form, nome: 'F'.repeat(200) })
+  expect(longName).toEqual(
+    ['esquerda', 'direita'].map((side) => ({
+      field: 'nome',
+      message: 'Nome excede a largura da via ' + side + '. Encurte o texto antes de exportar.',
+    })),
+  )
+  const longDirections = drawSheet(ctx, image, { ...form, medicamento1Pos: 'P'.repeat(200) })
+  expect(longDirections.map((issue) => issue.field)).toEqual(['medicamento1Pos', 'medicamento1Pos'])
+  const withoutName = drawSheet(ctx, image, { ...form, medicamento1: '' })
+  expect(withoutName[0].field).toBe('medicamento1')
   const cal = structuredClone(defaults)
   cal.fields.medicamento8.left.y = 95
   expect(drawSheet(ctx, image, form, cal)).toEqual([
-    'Medicamento 8 ultrapassa o espaço da via esquerda.',
+    { field: 'medicamento8', message: 'Medicamento 8 ultrapassa o espaço da via esquerda.' },
   ])
 })

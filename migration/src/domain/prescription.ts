@@ -3,6 +3,7 @@ export const width = 1684,
   height = 1190
 export const medications = Object.keys(fields).filter((k) => k.startsWith('medicamento'))
 export type Draft = Record<string, string>
+export type SheetIssue = { message: string; field?: string }
 import { defaults, offsets, type Calibration } from './calibration'
 export { defaults, type Calibration }
 export function drawSheet(
@@ -11,7 +12,7 @@ export function drawSheet(
   form: Draft,
   cal: Calibration = defaults,
   guides = false,
-) {
+): SheetIssue[] {
   ctx.drawImage(image, 0, 0, width, height)
   if (
     !Object.entries(offsets).every(([k]) => {
@@ -19,14 +20,25 @@ export function drawSheet(
       return Number.isFinite(n) && (k === 'scale' ? n >= 90 && n <= 105 : Math.abs(n) <= 3)
     })
   )
-    return ['Confira os limites da calibração.']
-  const errors = new Set<string>()
+    return [{ message: 'Confira os limites da calibração.' }]
+  const errors: SheetIssue[] = []
   const get = (key: string) => form[key]?.trim() ?? ''
-  if (!get('nome') || !get('endereco')) errors.add('Complete o nome e o endereço.')
-  if (!medications.some((key) => get(key))) errors.add('Inclua ao menos um medicamento.')
+  if (!get('nome') || !get('endereco'))
+    errors.push({
+      field: !get('nome') ? 'nome' : 'endereco',
+      message: 'Complete o nome e o endereço.',
+    })
+  if (!medications.some((key) => get(key)))
+    errors.push({
+      field: medications.find((key) => get(key + 'Pos')) ?? medications[0],
+      message: 'Inclua ao menos um medicamento.',
+    })
   for (const key of medications) {
     if (Boolean(get(key)) !== Boolean(get(key + 'Pos')))
-      errors.add(fields[key].label + ' requer nome e posologia.')
+      errors.push({
+        field: get(key) ? key + 'Pos' : key,
+        message: fields[key].label + ' requer nome e posologia.',
+      })
   }
 
   const { style } = cal
@@ -60,11 +72,13 @@ export function drawSheet(
         if (current) lines.push(current)
         for (const row of lines) {
           const w = ctx.measureText(row).width
-          if (w > available)
-            errors.add(
-              f.label + ' excede a largura da via ' + via + '. Encurte o texto antes de exportar.',
-            )
-          else if (row)
+          if (w > available) {
+            const field = pos ? key + 'Pos' : key
+            const label = pos ? 'Posologia ' + (medications.indexOf(key) + 1) : f.label
+            const message =
+              label + ' excede a largura da via ' + via + '. Encurte o texto antes de exportar.'
+            if (!errors.some((issue) => issue.message === message)) errors.push({ field, message })
+          } else if (row)
             ctx.fillText(
               row,
               x +
@@ -97,13 +111,16 @@ export function drawSheet(
         y < 0 ||
         cursor > height * 0.91
       )
-        errors.add(f.label + ' ultrapassa o espaço da via ' + via + '.')
+        errors.push({ field: key, message: f.label + ' ultrapassa o espaço da via ' + via + '.' })
       for (const b of blocks)
         if (
           Math.min(end, b.end) - Math.max(x, b.x) > 1 &&
           Math.min(cursor, b.bottom) - Math.max(y, b.y) > 1
         )
-          errors.add(b.label + ' sobrepõe ' + f.label + ' na via ' + via + '.')
+          errors.push({
+            field: key,
+            message: b.label + ' sobrepõe ' + f.label + ' na via ' + via + '.',
+          })
       blocks.push({ x, y, end, bottom: cursor, label: f.label })
     }
     ctx.save()
@@ -115,5 +132,5 @@ export function drawSheet(
     ctx.fillText(__DEMO__ ? 'SIMULAÇÃO • SEM VALIDADE' : 'MINUTA PARA REVISÃO', 0, 0)
     ctx.restore()
   }
-  return [...errors]
+  return errors
 }

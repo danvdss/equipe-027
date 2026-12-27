@@ -1,9 +1,17 @@
 import CalibrationPanel from './CalibrationPanel'
 import { FormTitle } from './FormTitle'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { background, fields } from '../domain/sheet'
-import { defaults, drawSheet, height, width, medications, type Draft } from '../domain/prescription'
+import {
+  defaults,
+  drawSheet,
+  height,
+  width,
+  medications,
+  type Draft,
+  type SheetIssue,
+} from '../domain/prescription'
 import './quickexam.css'
 import './documents.css'
 
@@ -21,14 +29,15 @@ export default function Prescription({
   const [zoom, setZoom] = useState(false)
   const [checked, confirmSheet] = useState(false)
   const [image, load] = useState<HTMLImageElement | null>(null)
-  const [errors, warn] = useState<string[]>(['Preparando a folha…'])
+  const issueId = useId()
+  const [errors, warn] = useState<SheetIssue[]>([{ message: 'Preparando a folha…' }])
   const canvas = useRef<HTMLCanvasElement>(null)
   const dirty = Object.values(form).some((v) => v.trim())
   useEffect(() => onDraft('/receituario', dirty || !!undo), [dirty, undo, onDraft])
   useEffect(() => {
     const img = new Image()
     img.onload = () => load(img)
-    img.onerror = () => warn(['Falha ao abrir o modelo. Recarregue a prévia.'])
+    img.onerror = () => warn([{ message: 'Falha ao abrir o modelo. Recarregue a prévia.' }])
     img.src = background
     return () => {
       img.onload = img.onerror = null
@@ -40,7 +49,7 @@ export default function Prescription({
     warn(
       context
         ? drawSheet(context, image, form, cal, guides)
-        : ['Prévia indisponível neste navegador.'],
+        : [{ message: 'Prévia indisponível neste navegador.' }],
     )
   }, [image, form, cal, guides])
   function update(next: Draft) {
@@ -48,11 +57,16 @@ export default function Prescription({
     set(next)
   }
   function input(key: string, label: string) {
+    const describedBy = errors
+      .flatMap(({ field }, i) => (field === key ? [issueId + i] : []))
+      .join(' ')
     return (
       <label>
         {label}
         <input
           name={key}
+          aria-invalid={dirty && !!describedBy}
+          aria-describedby={(dirty && describedBy) || undefined}
           autoComplete="off"
           value={form[key] ?? ''}
           onChange={(e) => update({ ...form, [key]: e.target.value })}
@@ -253,17 +267,35 @@ export default function Prescription({
             <summary>Conferir conteúdo em texto</summary>
             {Object.keys(fields).map(
               (key) =>
-                form[key]?.trim() && (
+                (form[key]?.trim() || form[key + 'Pos']?.trim()) && (
                   <p key={key}>
-                    <strong>{fields[key].label}</strong> {form[key]} {form[key + 'Pos']}
+                    <strong>{fields[key].label}</strong> {form[key]}
+                    {form[key + 'Pos']?.trim() && <> · Posologia {form[key + 'Pos']}</>}
                   </p>
                 ),
             )}
           </details>
-          <div role="status">
-            {errors.map((e) => (
-              <p key={e}>{e}</p>
-            ))}
+          <div role="status" className="rx-issues">
+            {errors.map(({ message, field }, i) =>
+              dirty && field ? (
+                <button
+                  key={message}
+                  id={issueId + i}
+                  type="button"
+                  onClick={() => {
+                    const target = start.current?.querySelector<HTMLInputElement>(
+                      'input[name="' + field + '"]',
+                    )
+                    target?.focus({ preventScroll: true })
+                    target?.scrollIntoView({ block: 'center' })
+                  }}
+                >
+                  {message}
+                </button>
+              ) : (
+                <p key={message}>{message}</p>
+              ),
+            )}
           </div>
           <label className="rx-check">
             <input

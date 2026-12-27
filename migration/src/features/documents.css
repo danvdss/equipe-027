@@ -44,6 +44,21 @@
   width: 100%;
   display: block;
 }
+.rx-issues:not(:empty) {
+  display: grid;
+  gap: 0.5rem;
+}
+.qe .rx-issues button {
+  text-align: left;
+  justify-content: flex-start;
+  border-inline-start: 3px solid var(--ui-warning);
+  color: var(--ui-text);
+  min-height: 44px;
+  line-height: 1.45;
+}
+.rx-review details p {
+  overflow-wrap: anywhere;
+}
 @container (min-width:52rem) {
   .rx-review {
     position: sticky;
