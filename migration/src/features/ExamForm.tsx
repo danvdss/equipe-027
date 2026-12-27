@@ -1,4 +1,3 @@
-import { useLayoutEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -54,7 +53,6 @@ export function ExamForm({
   const {
     register,
     handleSubmit,
-    setFocus,
     getValues,
     formState: { errors },
   } = useForm<z.infer<typeof schema>>({
@@ -66,9 +64,6 @@ export function ExamForm({
       note: initial?.note ?? '',
     },
   })
-  useLayoutEffect(() => {
-    setFocus('value')
-  }, [setFocus])
   return (
     <form
       className="qe-editor"
@@ -104,6 +99,7 @@ export function ExamForm({
           Resultado
           <input
             {...register('value')}
+            autoFocus
             aria-invalid={!!errors.value}
             aria-describedby={errors.value ? 'qe-current qe-value-error' : 'qe-current'}
           />

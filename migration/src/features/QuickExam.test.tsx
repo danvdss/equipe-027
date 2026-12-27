@@ -12,6 +12,13 @@ function setup() {
   return { user, search, output, enter }
 }
 
+it('entrega o foco ao resultado no mesmo ciclo de Enter para receber a próxima tecla', () => {
+  const { search } = setup()
+  fireEvent.change(search, { target: { value: 'glicada' } })
+  fireEvent.keyDown(search, { key: 'Enter' })
+  expect(screen.getByLabelText('Resultado')).toHaveFocus()
+})
+
 it('mantém o rascunho quando a unidade conflita e só registra após correção', async () => {
   const { user, output, search, enter } = setup()
   await enter('creat')
