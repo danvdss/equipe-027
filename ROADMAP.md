@@ -13,8 +13,8 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | Revisões React em sequência a partir de `migration/react-typescript`. [Fichas e foco](https://github.com/danvdss/equipe-027/pull/21), [TO](https://github.com/danvdss/equipe-027/pull/22), [receituário](https://github.com/danvdss/equipe-027/pull/23), [acesso simulado](https://github.com/danvdss/equipe-027/pull/24) e [busca](https://github.com/danvdss/equipe-027/pull/25). Puericultura permite rever marcos iniciados e conferir a fonte vacinal. |
-| Próxima entrega | P0.1. Conferir as etapas do DIU e do Implanon. Revisar a matriz com o profissional. Seguir com TO, impressão e acesso nas linhas abaixo. |
+| Última mudança | Revisões React em sequência a partir de `migration/react-typescript`. [Fichas e foco](https://github.com/danvdss/equipe-027/pull/21), [TO](https://github.com/danvdss/equipe-027/pull/22), [receituário](https://github.com/danvdss/equipe-027/pull/23), [acesso simulado](https://github.com/danvdss/equipe-027/pull/24) e [busca](https://github.com/danvdss/equipe-027/pull/25). Puericultura e contracepção ganharam atalhos de revisão. No Implanon, agendamento de inserção e retorno agora têm datas próprias. |
+| Próxima entrega | P0.1. Ampliar a matriz de citopatológico e DNA-HPV e conferir as fichas com o profissional. Seguir com TO, impressão e acesso nas linhas abaixo. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
 
 ### Uso pela equipe e limites do editor
@@ -47,7 +47,7 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 
 | ID | Estado e trabalho | Evidência necessária para concluir |
 |---|---|---|
-| P0.1 | Em curso · oito fluxos na matriz | Repetir vazio, parcial, válido, conflitante, edição manual, limpar e recuperar em cada fluxo do mapa. Conferir fatos, campos condicionais, impressão e cópia. Falta a revisão profissional. |
+| P0.1 | Em curso · dez fluxos na matriz | Repetir vazio, parcial, válido, conflitante, edição manual, limpar e recuperar em cada fluxo do mapa. Conferir fatos, campos condicionais, impressão e cópia. Falta a revisão profissional. |
 | P0.2 | Em curso · TO dentro da ficha | Em `auth-e2e/auth.spec.ts`, alternar abas em 320 e 768 px mantém o rascunho e evita novo download. Conferidos também acesso em 390 px e proporção da prévia em 1366 px. Restam navegação interna, avisos, instrumentos e PDF com a equipe de TO. |
 | P0.3 | Prova digital · receituário | Os avisos de largura levam ao nome ou à posologia. O teste em `e2e/migration.spec.ts` confere as duas vias, o bloqueio da saída, PNG de 3368 × 2380 e PDF A4 paisagem de uma página. A equipe local ainda precisa registrar papel, escala, driver e deslocamentos horizontal e vertical em mm na impressora de destino. |
 | P0.4 | Em curso · fontes e permissões | Rever cinco links com 403/503 e calculadora da SBC. Validar destino e edição antes de substituir. Confirmar direitos de instrumentos, imagens, fontes e dependências. |
@@ -91,8 +91,8 @@ Caminhos curtos partem de `migration/src/`. Os arquivos-fonte usam extensões .t
 | Renovação | RenewalForm, domain/renewal | Solicitação, uso atual, avaliação solicitada, realizada e decisão de cada item. Atalhos completam só o nome. Lote preserva decisões individuais. |
 | Pré-natal | SpecialtyForm, specialty/engines | DUM e USG divergentes, datação escolhida pela equipe, trimestres, Protege e retorno. Não replicar resultado entre coletas. |
 | Puericultura | SpecialtyForm, Growth, MotorAssessment, specialty/engines/child | Em `e2e/migration.spec.ts`, repetir “puericultura revisa”. Nota ou fonte isolada mantém o marco acessível. Caderneta não apresentada e marcada como conferida gera aviso e acesso aos dois campos. Repetir idade, curvas, triagem, cópia, impressão e recuperação. Em `parity.test.ts`, conferir os 32 registros sem incluir referências na evolução. |
-| DIU | SpecialtyForm, specialty | Separar avaliação, decisão, tentativa, inserção e retorno. Campos ocultos não geram afirmações. |
-| Implanon | SpecialtyForm, specialty | Solicitação, consentimento e cadastro mantêm estados próprios. Pedido não comprova inserção. |
+| DIU | SpecialtyForm, FieldReview, specialty/engines/diu | Repetir “DIU revisa modalidade” em 320 px. Conferir o foco nos campos em conflito, a passagem de conclusão para tentativa e avaliação, a retirada dos dados ocultos do texto e o retorno agendado. |
+| Implanon | SpecialtyForm, FieldReview, specialty/engines/implante | Repetir “Implanon revisa datas” em 390 px. No cliente anterior a data de retorno também preenchia a exigência de inserção agendada. No React, `insertionDate` só participa com inserção agendada. Conferir decisão, consentimento, cadastro, datas, cópia, impressão e recuperação. Pedido não comprova inserção. |
 | Citopatológico / DNA-HPV | SpecialtyForm, specialty | Coleta, autocoleta recebida, amostra, destino e laudo separados. Preservar campos ao mudar de modo. |
 | Receituário | Prescription, CalibrationPanel, domain/calibration | Conferir duas vias, conflitos de posição, fonte, PNG e PDF. Alterar a ficha invalida revisão anterior. Exportar layout sem conteúdo da ficha. |
 | Catálogo de controlados | ControlledCatalog, domain/controlled | Fonte, edição e data da lista visíveis. Consultar e voltar sem perder rascunho. Revisão normativa antes de atualizar. |

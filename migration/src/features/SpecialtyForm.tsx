@@ -1,5 +1,6 @@
 import { FormGuidance, FormReferences } from './FormGuidance'
 import { MotorAssessment, MotorReview } from './MotorAssessment'
+import { ContraceptionReview } from './FieldReview'
 import { SectionNav } from './SectionNav'
 import { focusError } from './LiveIssues'
 import { useWritingAid } from './WritingAid'
@@ -265,6 +266,9 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             }}
           />
           <SectionNav structure={view.map((s) => s.title).join('|')} kind={kind} editor={editor} />
+          {(kind === 'diu' || kind === 'implante') && (
+            <ContraceptionReview kind={kind} view={view} values={values} />
+          )}
           {view.map((section, i) => {
             const inputs = section.fields
             const groups = [...new Set(inputs.map((f) => f.group).filter(Boolean))]

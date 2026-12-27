@@ -34,6 +34,19 @@ function snapshot(e: Engines, kind: Kind, input: Values) {
     return { issues, warnings, error: err.message, field: err.field }
   }
 }
+// Os dois fluxos de contracepção acrescentam destino aos erros genéricos do legado.
+// A mensagem, os alertas e os destinos já definidos continuam sendo comparados integralmente.
+function expectParity(kind: Kind, input: Values, key: string) {
+  const expected = snapshot(previous, kind, input)
+  if ((kind === 'diu' || kind === 'implante') && expected.error && !expected.field) {
+    if (kind === 'diu' && !input.mode) expected.field = 'mode'
+    else if (key === 'requestStatus') expected.field = 'insertionDate'
+    else if (key === 'pregnancyAssessment') expected.field = 'pregnancyBasis'
+    else if (key !== 'mode') expected.field = key
+  }
+  expect(snapshot(current, kind, input), key).toEqual(expected)
+}
+
 for (const kind of Object.keys(names) as Kind[]) {
   it('compara textos, alertas e rejeições de cada opção em ' + kind, () => {
     const fields = sections(kind).flatMap((s) => s.fields)
@@ -48,7 +61,7 @@ for (const kind of Object.keys(names) as Kind[]) {
               : ['Texto fictício']))
       for (const value of options) {
         const d: Values = { [f.key]: value }
-        expect(snapshot(current, kind, d), f.key).toEqual(snapshot(previous, kind, d))
+        expectParity(kind, d, f.key)
       }
     }
   })
@@ -112,7 +125,7 @@ for (const kind of Object.keys(contexts) as Kind[]) {
                 ? '2'
                 : '  Registro de teste  ')),
       }
-      expect(snapshot(current, kind, input), field.key).toEqual(snapshot(previous, kind, input))
+      expectParity(kind, input, field.key)
     }
   })
 }

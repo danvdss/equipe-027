@@ -86,16 +86,16 @@ function validate(d: Data) {
   }
   for (const [k, max] of Object.entries(ranges))
     if (v(d, k) && (!/^\d+$/.test(v(d, k)) || +d[k] > max))
-      throw Error('Confira os valores numéricos do questionário.')
+      Care.error(k, 'Confira os valores numéricos do questionário.')
   for (const k of ['menarche', 'sexarche'])
     if (v(d, k) && v(d, 'age') && +d[k] > +d.age)
-      throw Error('Menarca e sexarca não podem ser posteriores à idade informada.')
+      Care.error(k, 'Menarca e sexarca não podem ser posteriores à idade informada.')
   if (
     (v(d, 'g') && v(d, 'p') && +d.p > +d.g) ||
     (v(d, 'g') && v(d, 'a') && +d.a > +d.g) ||
     (['g', 'p', 'a'].every((k) => v(d, k)) && +d.p + +d.a > +d.g)
   )
-    throw Error('Confira G/P/A: partos e abortamentos não podem exceder as gestações.')
+    Care.error('g', 'Confira G/P/A: partos e abortamentos não podem exceder as gestações.')
   for (const k of [
     'visitDate',
     'dum',
@@ -114,39 +114,51 @@ function validate(d: Data) {
       !Number.isFinite(n) ||
       new Date(n).toISOString().slice(0, 10) !== d[k]
     )
-      throw Error('Confira as datas preenchidas.')
+      Care.error(k, 'Confira as datas preenchidas.')
     if (v(d, 'visitDate') && k !== 'returnDate' && d[k] > d.visitDate)
-      throw Error('Datas de antecedentes e exames não podem ser posteriores ao atendimento.')
+      Care.error(k, 'Datas de antecedentes e exames não podem ser posteriores ao atendimento.')
   }
   if (v(d, 'returnDate') && v(d, 'visitDate') && d.returnDate < d.visitDate)
-    throw Error('O retorno não pode ser anterior ao atendimento.')
+    Care.error('returnDate', 'O retorno não pode ser anterior ao atendimento.')
   if (
     d.pregnancyTest === 'Positivo' &&
     d.pregnancyAssessment === 'Razoável certeza de ausência de gestação'
   )
-    throw Error('Revise a conclusão sobre gestação: foi informado teste positivo.')
+    Care.error(
+      'pregnancyAssessment',
+      'Revise a conclusão sobre gestação: foi informado teste positivo.',
+    )
   if (
     d.pregnancyAssessment === 'Razoável certeza de ausência de gestação' &&
     !v(d, 'pregnancyBasis')
   )
-    throw Error('Registre a fundamentação da avaliação de ausência de gestação.')
+    Care.error('pregnancyBasis', 'Registre a fundamentação da avaliação de ausência de gestação.')
   if (
     d.scoreStatus === 'Realizado conforme protocolo local' &&
     v(d, 'scoreValue') &&
     !v(d, 'scoreProtocol')
   )
-    throw Error('Informe o instrumento / protocolo associado à pontuação de vulnerabilidade.')
+    Care.error(
+      'scoreProtocol',
+      'Informe o instrumento / protocolo associado à pontuação de vulnerabilidade.',
+    )
   if (d.contraceptiveReturnStatus === 'Agendado' && !v(d, 'returnDate'))
     Care.error('returnDate', 'Informe a data do retorno agendado.')
-  if (d.requestStatus === 'Inserção agendada' && !v(d, 'returnDate'))
-    throw Error('Informe a data da inserção agendada.')
+  if (d.requestStatus === 'Inserção agendada') {
+    if (!v(d, 'insertionDate')) Care.error('insertionDate', 'Informe a data da inserção agendada.')
+    if (v(d, 'visitDate') && d.insertionDate < d.visitDate)
+      Care.error('insertionDate', 'A inserção agendada não pode ser anterior ao atendimento.')
+  }
   if (
     (['Paciente não consentiu neste momento'].includes(scalar(d, 'consent')) &&
       d.requestStatus === 'Inserção agendada') ||
     (['Não deseja prosseguir no momento', 'Prefere outro método'].includes(scalar(d, 'decision')) &&
       d.requestStatus === 'Inserção agendada')
   )
-    throw Error('Revise o agendamento e a decisão / consentimento registrados.')
+    Care.error(
+      d.consent === 'Paciente não consentiu neste momento' ? 'consent' : 'decision',
+      'Revise o agendamento e a decisão / consentimento registrados.',
+    )
 }
 
 function compose(d: Data, partial = false) {
@@ -385,12 +397,12 @@ function compose(d: Data, partial = false) {
   if (v(d, 'medicalDecision'))
     conduct.medical.push('Decisão médica registrada: ' + d.medicalDecision)
   if (v(d, 'conduct')) conduct.record.push(scalar(d, 'conduct'))
+  if (d.requestStatus === 'Inserção agendada')
+    date(conduct.followup, 'insertionDate', 'Data da inserção agendada')
   if (d.contraceptiveReturnStatus || d.returnDate || d.returnPlace) {
     const status = scalar(d, 'contraceptiveReturnStatus')
       ? 'Retorno ' + scalar(d, 'contraceptiveReturnStatus').toLowerCase()
-      : d.requestStatus === 'Inserção agendada'
-        ? 'Data informada para inserção agendada'
-        : 'Retorno informado (situação não especificada)'
+      : 'Retorno informado (situação não especificada)'
     conduct.followup.push(
       [
         status + (scalar(d, 'returnDate') ? ': ' + fmt(scalar(d, 'returnDate')) : ''),

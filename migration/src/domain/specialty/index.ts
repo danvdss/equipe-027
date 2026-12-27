@@ -53,6 +53,23 @@ export function sections(kind: Kind): Section[] {
           ? [setting]
           : []
   const all = [{ ...first, fields: [...first.fields, ...extra] }, ...list.slice(1)]
+  if (kind === 'implante')
+    return all.map((section) => ({
+      ...section,
+      fields: section.fields.flatMap<Field>((field) => {
+        if (field.key === 'returnDate') return [{ ...field, title: 'Data do retorno' }]
+        if (field.key !== 'requestStatus') return [field]
+        return [
+          field,
+          {
+            key: 'insertionDate',
+            title: 'Data da inserção agendada',
+            type: 'date',
+            conditions: [['requestStatus', ['Inserção agendada']]],
+          },
+        ]
+      }),
+    }))
   if (kind === 'prenatal')
     all.push({
       title: 'Avaliação médica e encaminhamento',
@@ -167,16 +184,17 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
       warningTargets[issue.text] = issue.key
     }
     if (kind === 'implante') {
-      const date = data.returnDate
-        ? String(data.returnDate).split('-').reverse().join('/')
-        : 'não informado'
+      const date = (key: string) =>
+        data[key] ? String(data[key]).split('-').reverse().join('/') : ''
       summary =
         'Solicitação: ' +
         (data.requestStatus || 'não informada') +
+        (data.insertionDate ? ' em ' + date('insertionDate') : '') +
         ' · Consentimento: ' +
         (data.consent || 'não informado') +
         ' · Retorno: ' +
-        date
+        ([data.contraceptiveReturnStatus, date('returnDate')].filter(Boolean).join(' · ') ||
+          'não informado')
     }
     if (kind !== 'child' && kind !== 'cervical') Care.validate(data, kind)
     text = engines[kind].compose(data)

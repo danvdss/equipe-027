@@ -177,9 +177,64 @@ it('não declara implantação nem reaproveita amostra inativa', () => {
   expect(
     reviewSpecialty('cervical', { cxStatus: 'Não realizada', cxKit: 'OCULTO' }).text,
   ).not.toContain('OCULTO')
-  expect(reviewSpecialty('implante', { requestStatus: 'Inserção agendada' }).errors._form).toMatch(
-    /data/,
+  expect(
+    reviewSpecialty('implante', { requestStatus: 'Inserção agendada' }).errors.insertionDate,
+  ).toMatch(/data/)
+})
+it('Implanon registra a data da inserção agendada separadamente do retorno', () => {
+  const request = {
+    visitDate: '2026-12-18',
+    requestStatus: 'Inserção agendada',
+    contraceptiveReturnStatus: 'Agendado',
+    returnDate: '2027-02-01',
+  }
+  const missing = reviewSpecialty('implante', request)
+  expect(missing.errors.insertionDate).toMatch(/data da inserção/)
+  expect(missing.text).toBe('')
+  expect(missing.partial).toContain('Retorno agendado: 01/02/2027')
+  expect(missing.partial).not.toContain('Data da inserção agendada: 01/02/2027')
+  const both = { ...request, insertionDate: '2027-01-11' }
+  const review = reviewSpecialty('implante', both)
+  expect(review.errors).toEqual({})
+  expect(review.text).toContain('Data da inserção agendada: 11/01/2027')
+  expect(review.text).toContain('Retorno agendado: 01/02/2027')
+  expect(review.text).not.toMatch(/inserção realizada|implante inserido|consentimento/i)
+  expect(reviewSpecialty('implante', { ...both, returnDate: '' }).errors.returnDate).toMatch(
+    /retorno/,
   )
+  expect(
+    reviewSpecialty('implante', { ...both, insertionDate: '2026-12-17' }).errors.insertionDate,
+  ).toMatch(/anterior/)
+  const deferred = reviewSpecialty('implante', { ...both, requestStatus: 'Aguardando agendamento' })
+  expect(deferred.text).toContain('01/02/2027')
+  expect(deferred.text).not.toMatch(/11\/01\/2027|Inserção agendada/i)
+  expect(
+    reviewSpecialty('implante', { ...both, consent: 'Paciente não consentiu neste momento' }).errors
+      .consent,
+  ).toMatch(/consentimento/)
+})
+
+it('DIU aponta o campo que trava a cópia e descarta fatos de etapas ocultas', () => {
+  const procedure = { mode: 'Inserção', reason: 'Inserção' }
+  expect(reviewSpecialty('diu', { reason: 'Avaliação' }).errors.mode).toMatch(/Selecione/)
+  expect(reviewSpecialty('diu', procedure).errors.outcome).toMatch(/concluída/)
+  const done = {
+    ...procedure,
+    outcome: 'Inserção concluída',
+    threads: '2',
+    lot: 'LOTE-FICTÍCIO',
+    'c:diuGuides': ['afterInsertion'],
+  }
+  expect(
+    reviewSpecialty('diu', { ...done, consent: 'Paciente não consentiu' }).errors.consent,
+  ).toMatch(/consentimento/)
+  const interrupted = reviewSpecialty('diu', { ...done, outcome: 'Tentativa interrompida' })
+  expect(interrupted.text).toMatch(/Tentativa de inserção de DIU interrompida/)
+  expect(interrupted.text).toContain('LOTE-FICTÍCIO')
+  expect(interrupted.text).not.toMatch(/Realizada inserção|Comprimento dos fios/)
+  const assessment = reviewSpecialty('diu', { ...done, mode: 'Avaliação/solicitação' })
+  expect(assessment.errors.reason).toMatch(/modo Inserção/)
+  expect(assessment.partial).not.toMatch(/Realizada inserção|Comprimento dos fios|LOTE-FICTÍCIO/)
 })
 it('sinaliza conflitos na triagem, consentimento e laudo', () => {
   expect(

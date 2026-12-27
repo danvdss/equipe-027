@@ -357,7 +357,7 @@ function clean(raw: Data) {
 function validate(raw: Data) {
   const d = clean(raw)
   if (!['Avaliação/solicitação', 'Inserção'].includes(scalar(d, 'mode')))
-    throw Error('Selecione avaliação/solicitação ou inserção.')
+    Care.error('mode', 'Selecione avaliação/solicitação ou inserção.')
   if (
     !fields.some((x) => x.key !== 'mode' && active(x, d) && val(d, x.key)) &&
     !selections(d, 'diuGuides').some((key) => guides[key] && guideActive(key, d))
@@ -367,7 +367,7 @@ function validate(raw: Data) {
     const v = val(d, x.key)
     if (!v) continue
     if (x.type === 'select' && !x.options.includes(v))
-      throw Error('Confira a seleção: ' + x.label + '.')
+      Care.error(x.key, 'Confira a seleção: ' + x.label + '.')
     if (x.type === 'date') {
       const n = Date.parse(v + 'T00:00:00Z')
       if (
@@ -375,13 +375,13 @@ function validate(raw: Data) {
         !Number.isFinite(n) ||
         new Date(n).toISOString().slice(0, 10) !== v
       )
-        throw Error('Confira a data: ' + x.label + '.')
+        Care.error(x.key, 'Confira a data: ' + x.label + '.')
     }
     if (
       ['integer', 'decimal'].includes(x.type) &&
       (!Number.isFinite(Number(v)) || Number(v) < 0 || (x.type === 'integer' && !/^\d+$/.test(v)))
     )
-      throw Error('Confira o valor: ' + x.label + '.')
+      Care.error(x.key, 'Confira o valor: ' + x.label + '.')
   }
   if (
     val(d, 'g') &&
@@ -389,43 +389,47 @@ function validate(raw: Data) {
       (val(d, 'a') && +d.a > +d.g) ||
       (['p', 'a'].every((k) => val(d, k)) && +d.p + +d.a > +d.g))
   )
-    throw Error('Confira G/P/A: partos e abortamentos não podem exceder as gestações.')
+    Care.error('g', 'Confira G/P/A: partos e abortamentos não podem exceder as gestações.')
   for (const k of ['dum', 'eventDate', 'relationDate', 'testDate', 'procedureDate'])
     if (val(d, k) && val(d, 'visitDate') && d[k] > d.visitDate)
-      throw Error(
+      Care.error(
+        k,
         'Datas de antecedentes, exames e procedimento não podem ser posteriores ao atendimento.',
       )
   if (d.contraceptiveReturnStatus === 'Agendado' && !val(d, 'returnDate'))
     Care.error('returnDate', 'Informe a data do retorno agendado.')
   for (const k of ['returnDate', 'scheduledDate'])
     if (val(d, k) && val(d, 'visitDate') && d[k] < d.visitDate)
-      throw Error('Agendamento / retorno não pode ser anterior ao atendimento.')
+      Care.error(k, 'Agendamento / retorno não pode ser anterior ao atendimento.')
   if (val(d, 'painScore') && +d.painScore > 10)
-    throw Error('A intensidade de dor deve ficar entre 0 e 10.')
+    Care.error('painScore', 'A intensidade de dor deve ficar entre 0 e 10.')
   if (
     d.pregnancyTest === 'Positivo' &&
     d.pregnancyAssessment === 'Razoável certeza de ausência de gestação'
   )
-    throw Error('Revise o teste positivo e a conclusão sobre gestação.')
+    Care.error('pregnancyAssessment', 'Revise o teste positivo e a conclusão sobre gestação.')
   if (
     d.pregnancyAssessment === 'Razoável certeza de ausência de gestação' &&
     !val(d, 'pregnancyBasis')
   )
-    throw Error('Registre a fundamentação da avaliação de ausência de gestação.')
+    Care.error('pregnancyBasis', 'Registre a fundamentação da avaliação de ausência de gestação.')
   if (procedure(d) && !d.outcome)
-    throw Error('Informe se a inserção foi concluída, interrompida ou não realizada.')
+    Care.error('outcome', 'Informe se a inserção foi concluída, interrompida ou não realizada.')
   if (
     completed(d) &&
     (d.consent === 'Paciente não consentiu' ||
       ['Prefere outro método', 'Não deseja prosseguir'].includes(scalar(d, 'choice')))
   )
-    throw Error('Revise a inserção concluída e a decisão / consentimento registrados.')
+    Care.error(
+      d.consent === 'Paciente não consentiu' ? 'consent' : 'choice',
+      'Revise a inserção concluída e a decisão / consentimento registrados.',
+    )
   if (procedure(d) && ['Avaliação', 'Solicitação'].includes(scalar(d, 'reason')))
-    throw Error('Confira o motivo do atendimento no modo Inserção.')
+    Care.error('reason', 'Confira o motivo do atendimento no modo Inserção.')
   if (!procedure(d) && d.reason === 'Inserção')
-    throw Error('Use o modo Inserção para registrar esse atendimento.')
+    Care.error('reason', 'Use o modo Inserção para registrar esse atendimento.')
   if (d.complications === 'Com intercorrências' && !val(d, 'complicationDetails'))
-    throw Error('Descreva as intercorrências e as medidas adotadas.')
+    Care.error('complicationDetails', 'Descreva as intercorrências e as medidas adotadas.')
   return d
 }
 function compose(raw: Data, partial = false) {
