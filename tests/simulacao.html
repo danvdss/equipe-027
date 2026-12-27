@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipe 027 · Ensaio técnico</title>
+<style>
+@font-face{font-family:Manrope;src:url(/manrope.woff2)}
+*{box-sizing:border-box}
+body{margin:0;color:#162f39;background:#f4f9f9;font:500 16px/1.5 Manrope,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header{background:#713700;color:white;font-weight:800;text-align:center;padding:7px;font-size:14px}
+main{overflow:auto;padding:clamp(14px,4vw,52px);width:min(740px,100%);margin:auto}
+main:has(+iframe:not([hidden])){padding:8px 12px;max-height:35dvh;width:100%;margin:0}
+h1{line-height:1.15;letter-spacing:-.03em}
+select,button{font:inherit;border-radius:12px;padding:8px 12px;min-height:44px;border:1px solid #536871;background:white;color:inherit;max-width:100%}
+select{display:block;margin:8px 0;width:100%}
+button{font-size:14px;font-weight:750;cursor:pointer}
+button:first-child{background:#007871;color:white;border-color:#007871}
+button:focus-visible,select:focus-visible{outline:3px solid #0758c1;outline-offset:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+p{margin:6px 0 12px}
+iframe{width:100%;flex:1;border:0}
+[hidden]{display:none}
+@media print{main,iframe{display:none}}
+</style>
+<header>SIMULAÇÃO — DADOS FICTÍCIOS — NÃO UTILIZAR EM ATENDIMENTO REAL</header>
+<main>
+<section id="intro"><h1>Ensaio técnico do Equipe 027</h1>
+<p>Use apenas o roteiro fictício. A tarefa começa quando o módulo abre. Interromper descarta o preenchimento. Reiniciar substitui a tentativa. A conclusão depende de avaliação do observador.</p>
+<label>Escolha o cenário<select id="scenario"><option value="01">01 · Evolução</option><option value="02">02 · Exames</option><option value="03">03 · Correção</option></select></label></section>
+<p id="guide"></p>
+<p role="status" id="notice"></p>
+<nav><button id="start">Iniciar</button><button hidden id="finish">Concluir</button><button hidden id="interrupt">Interromper</button><button hidden id="download">Exportar duração</button><button hidden id="exit">Sair e limpar</button></nav>
+</main>
+<iframe hidden title="Módulo em simulação" sandbox="allow-scripts allow-same-origin" allow="clipboard-read 'none'; clipboard-write 'none'"></iframe>
+<script>
+const byId=id=>document.getElementById(id);
+const frame=document.querySelector('iframe');
+const scripts={
+ '01':'Evolução geral · Informe “Retorno fictício” em Queixa principal da seção Estado geral. Revise o texto sem acrescentar outros fatos.',
+ '02':'Exames · Escolha avaliação. No QuickExam, digite “glicada 7,2”, pressione Enter e confira HbA1c, valor e unidade no registro.',
+ '03':'Correção · Informe “Rascunho fictício” em Queixa principal da seção Estado geral. Acrescente “Revisão manual” ao texto. Volte, troque a queixa para “Retorno fictício” e revise as diferenças sem perder sua edição.'
+};
+let startTime=null,metric=null,attempt=0,timeout;
+function task(){byId('guide').textContent=scripts[byId('scenario').value]}
+function reset(){
+ clearTimeout(timeout);
+ attempt++;
+ frame.hidden=true;
+ frame.src='about:blank';
+ startTime=null;
+ metric=null;
+ byId('notice').textContent='';
+ byId('intro').hidden=false;
+ for(const id of ['finish','interrupt','exit','download'])byId(id).hidden=true;
+ byId('start').hidden=false;
+ byId('start').textContent='Iniciar';
+}
+byId('scenario').onchange=()=>{reset();task()};
+byId('start').onclick=()=>{
+ reset();
+ byId('intro').hidden=true;
+ byId('start').hidden=true;
+ byId('exit').hidden=false;
+ byId('notice').textContent='Abrindo módulo…';
+ timeout=setTimeout(()=>{reset();byId('notice').textContent='Não foi possível iniciar. Tente novamente.'},15000);
+ frame.src='https://modulo.test/'+(byId('scenario').value==='02'?'lab':'general')+'?tentativa='+attempt;
+};
+addEventListener('message',event=>{
+ if(event.source!==frame.contentWindow||event.origin!=='https://modulo.test'||event.data!==String(attempt)||startTime!==null)return;
+ clearTimeout(timeout); frame.hidden=false;
+ byId('notice').textContent='';
+ byId('finish').hidden=byId('interrupt').hidden=false;
+ startTime=performance.now();
+ frame.focus();
+});
+function end(situacao){
+ if(startTime===null)return;
+ const duracao_ms=Math.round(performance.now()-startTime);
+ reset();
+ metric={cenario:byId('scenario').value,versao:'1.0',duracao_ms,situacao};
+ byId('notice').textContent='Tempo decorrido de '+(duracao_ms/1000).toFixed(1)+' s. O observador avalia a tarefa.';
+ byId('start').textContent='Reiniciar';
+ byId('download').hidden=byId('exit').hidden=false;
+ byId('start').focus();
+}
+byId('finish').onclick=()=>end('conclusao_declarada');
+byId('interrupt').onclick=()=>end('interrompida');
+byId('exit').onclick=()=>{reset();byId('scenario').value='01';task();byId('scenario').focus()};
+byId('download').onclick=()=>{
+ if(!metric)return;
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(metric)],{type:'application/json'}));
+ link.download='simulacao-027.json';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+addEventListener('pagehide',reset);
+task();
+</script>
+</html>
