@@ -1421,6 +1421,7 @@ function mountMobileNavigation() {
   resultStatus.before(hint);
   const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   function list(){
+    resetFavorites.hidden=!favorites.length;
     const term=normalize(search.value);
     const tokens=term.split(/\s+/).filter(Boolean);
     const all=[...modules,['history','Histórico da sessão']].filter(([id,t])=>{
@@ -1443,6 +1444,21 @@ function mountMobileNavigation() {
     target.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{dialog.close();navigate(b.dataset.module);});
     target.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>{const id=b.dataset.favorite;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];try{localStorage.setItem('equipe027.ui.favorites',JSON.stringify(favorites));}catch{}list();refreshFavorites();dialog.querySelector(`[data-favorite="${id}"]`)?.focus();});
   }
+  const resetFavorites=document.createElement('button');
+  resetFavorites.type='button';
+  resetFavorites.textContent='Limpar favoritos';
+  resetFavorites.hidden=!favorites.length;
+  resetFavorites.onclick=()=>{
+    if(!window.confirm('Remover todos os favoritos deste navegador?'))return;
+    try { localStorage.removeItem('equipe027.ui.favorites'); }
+    catch { resultStatus.textContent='Não foi possível remover os favoritos. Tente novamente.';return; }
+    favorites=[];
+    refreshFavorites();
+    list();
+    search.focus();
+    resultStatus.textContent='Favoritos removidos.';
+  };
+  dialog.append(resetFavorites);
   let previousFocus=null;
   const open=()=>{
     if(dialog.open){search.focus();return;}

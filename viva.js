@@ -18,6 +18,10 @@ const Viva = (() => {
     '<div class="v-float v-f1"><em>'+icon('lab')+'</em><span>Exames laboratoriais<small>'+icon('find')+' Hemoglobina glicada</small></span></div>'+
     '<div class="v-float v-f2"><em>'+icon('file')+'</em><span>Receituário<small>Duas vias · A4</small></span></div><div class="v-float v-f3">'+icon('pulse')+'</div></div>';
   }
+  const themeKey='equipe027.ui.theme';
+  try {
+    if(localStorage.getItem(themeKey)==='light')document.documentElement.classList.remove('v-night');
+  } catch { /* Sem armazenamento, mantenha o tema da página. */ }
   function bindTheme(theme){
     const root=document.documentElement;
     const sync=frame=>frame.contentDocument?.documentElement?.classList.toggle('v-night',root.classList.contains('v-night'));
@@ -31,7 +35,14 @@ const Viva = (() => {
       theme.setAttribute('aria-label',theme.title);
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#10171e':'#f4f9f9');
     }
-    theme.onclick=()=>{root.classList.toggle('v-night');update()};
+    theme.onclick=()=>{
+      const dark=root.classList.toggle('v-night');
+      update();
+      try {
+        if(dark)localStorage.removeItem(themeKey);
+        else localStorage.setItem(themeKey,'light');
+      } catch { /* O tema continua disponível nesta página. */ }
+    };
     update();
   }
   const groups=[
