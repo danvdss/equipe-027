@@ -5,11 +5,11 @@ body[data-view=home] :is(.main-nav,.mobile-nav),.v-dock,.v-notice{display:none}
 body[data-view=home] #app #workspace-main{margin:0 auto;max-width:1248px;padding:0 36px 64px}
 body .top{background:var(--ui-card);padding-inline:max(4vw,calc(50vw - 588px));height:78px;border-bottom:1px solid var(--ui-line);gap:15px}
 body .logo{flex-shrink:0;letter-spacing:0}
-.v-brand{display:inline-flex;align-items:center;gap:.22em;letter-spacing:-.055em;white-space:nowrap;font-size:24px;line-height:1.2;font-weight:800;text-transform:none;color:var(--ink)}
+.v-brand{display:inline-flex;align-items:center;gap:.22em;letter-spacing:var(--v-heading-spacing);white-space:nowrap;font-size:24px;line-height:1.2;font-weight:800;text-transform:none;color:var(--ink)}
 .v-brand b{color:var(--v-teal);font-weight:800}
 .v-brand svg{width:1.55em;height:1.55em;margin-right:.14em}
 .v-nav,.v-actions,.v-fast button,.v-fast em,.v-dock button,.v-hero button,.v-window .v-winbar,.v-float,.v-float em,.v-note strong,.v-chip,.v-float small,.v-f3,.v-kicker{display:flex;align-items:center}
-.v-nav button,.top .session button,.v-dock button,.v-filters button{font-size:14px;font-weight:700;min-height:44px;border:0;background:none;border-radius:32px;padding:9px 15px;color:var(--muted);box-shadow:none}
+.v-nav button,.top .session button,.v-dock button,.v-filters button{font-size:14px;font-weight:700;min-height:var(--v-touch);border:0;background:none;border-radius:var(--v-pill);padding:9px 15px;color:var(--muted);box-shadow:none}
 .v-nav button[aria-current],.v-nav button:hover,.top .session button:hover,.v-filters button:hover,.v-dock button:hover{background:var(--ui-hover);color:var(--ui-brand)}
 .top .session{gap:6px}
 .top .session>span{font-size:12px;color:var(--muted)}
@@ -21,12 +21,12 @@ body .logo{flex-shrink:0;letter-spacing:0}
 .v-hero{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:20px;padding:30px 0 18px;scroll-margin-top:90px}
 .v-kicker{color:var(--v-teal);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;gap:10px}
 .v-kicker:before{content:"";background:var(--v-teal);width:28px;height:2px}
-.v-hero h1{font:500 clamp(3rem,4.75vw,4.75rem)/1.06 var(--ui-font);letter-spacing:-.055em;color:var(--ink);margin:18px 0 0}
+.v-hero h1{font:500 clamp(3rem,4.75vw,4.75rem)/1.06 var(--ui-font);letter-spacing:var(--v-heading-spacing);color:var(--ink);margin:18px 0 0}
 .v-hero h1 strong{font-weight:800;color:var(--v-teal)}
 .v-hero p{font-size:17px;color:var(--muted);line-height:1.6;max-width:435px;margin:20px 0 28px}
 .v-hero .v-tip{font-size:14px}
 .v-actions{gap:12px;flex-wrap:wrap}
-.v-hero button{justify-content:center;min-height:52px;font-weight:750;gap:9px;font-size:15px;border-radius:32px;padding:12px 22px;border:1px solid var(--ui-control);background:var(--card);color:var(--ink);margin:0;width:auto;transition:transform .18s,box-shadow .18s}
+.v-hero button{justify-content:center;min-height:52px;font-weight:750;gap:9px;font-size:15px;border-radius:var(--v-pill);padding:12px 22px;border:1px solid var(--ui-control);background:var(--card);color:var(--ink);margin:0;width:auto;transition:transform .18s,box-shadow .18s}
 .v-hero .v-go,body .primary:not(:disabled),body .actions .primary:not(:disabled){color:var(--v-on);background:var(--v-solid);border-color:var(--v-solid)}
 .v-hero button:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 8px 24px #00827a24}
 .v-hero button kbd{font-size:11px;color:var(--muted)}
@@ -76,7 +76,7 @@ body .logo{flex-shrink:0;letter-spacing:0}
 .favorite-modules:has(.privacy) .chips{display:none}
 #workspace-main .favorite-modules:has(.privacy){display:none}
 body[data-view=home] .module-heading{margin:42px 0 15px;scroll-margin-top:100px}
-body[data-view=home] .module-heading h2{font-size:clamp(23px,2.3vw,32px);color:var(--ink);letter-spacing:-.045em}
+body[data-view=home] .module-heading h2{font-size:clamp(23px,2.3vw,32px);color:var(--ink);letter-spacing:var(--v-heading-spacing)}
 .v-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
 .v-filters button{background:var(--ui-surface);color:var(--muted);font-size:13px}
 .v-filters button[aria-pressed=true]{background:var(--v-solid);color:var(--v-on)}
@@ -119,7 +119,7 @@ body .session button{white-space:normal}
 .v-hero button kbd,.v-nav{display:none}
 #workspace-main .cards{grid-template-columns:1fr 1fr}
 body[data-view=home] #app #workspace-main{padding:0 24px 110px}
-.v-dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0d46480a}
+.v-dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:var(--v-dock-layer);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0d46480a}
 .v-dock button{flex-direction:column;gap:4px;font-size:11px;padding:6px 0;min-height:50px}
 .v-dock button:first-child{color:var(--v-teal);font-weight:800}
 }
@@ -127,7 +127,7 @@ body[data-view=home] #app #workspace-main{padding:0 24px 110px}
 body .top{padding:6px 14px;gap:4px;min-height:60px;height:auto;flex-wrap:wrap}
 .v-brand{font-size:19px}
 body .top .session{gap:0;margin-left:auto}
-body .top .session button{font-size:12px;padding:6px 9px;min-height:44px}
+body .top .session button{font-size:12px;padding:6px 9px;min-height:var(--v-touch)}
 body .top #new-encounter{max-width:110px;line-height:1.15;padding:5px}
 .v-start{padding:20px}
 .v-start .v-hero{min-height:auto}
@@ -136,15 +136,15 @@ body .top #new-encounter{max-width:110px;line-height:1.15;padding:5px}
 .v-hero h1{font-size:clamp(35px,8.8vw,46px);margin:9px 0 0}
 .v-hero p{margin:12px auto 16px;max-width:350px;font-size:14px}
 .v-hero button{margin:auto}
-.v-actions{gap:8px}
+.v-actions{gap:var(--v-gap)}
 .v-actions button{font-size:13px;gap:5px;padding:9px 12px;margin:0}
 .v-actions svg{width:17px!important}
 .v-art{width:min(86%,340px);margin:4px auto 0;font-size:clamp(8px,2.4vw,10px)}
 .v-window{inset:10% 15% 11%}
 body[data-view=home] #app #workspace-main{padding:0 15px 108px}
 .v-fast{padding:5px;gap:3px;border-radius:18px}
-.v-fast button{gap:8px;padding:10px 6px;font-size:13px}
-.v-fast button em{width:36px;height:36px;border-radius:12px}
+.v-fast button{gap:var(--v-gap);padding:10px 6px;font-size:13px}
+.v-fast button em{width:36px;height:36px;border-radius:var(--v-radius)}
 .v-fast button em svg{width:20px;height:20px}
 .v-fast button>svg,.v-fast small{display:none}
 body[data-view=home] .module-heading{margin-top:25px}
@@ -177,7 +177,7 @@ body .creator-credit a,body .privacy a,body .panel a{color:var(--ui-focus)}
 body .module-choice [aria-current=page]{background:var(--ui-action);color:var(--ui-brand)}
 body :is(.medicine-row,.protege-block,.view-switch){background:var(--ui-surface);border-color:var(--ui-line)}
 body .quick-links:not([open]):is(details){padding:0 14px}
-body details.quick-links summary{min-height:44px;line-height:1.45;padding:12px 0}
+body details.quick-links summary{min-height:var(--v-touch);line-height:1.45;padding:12px 0}
 body .heading{display:flex;align-items:center;gap:14px;background:linear-gradient(110deg,var(--ui-card) 55%,var(--ui-action));padding:18px 22px;margin-bottom:12px}
 body .heading .eyebrow{color:var(--ui-brand);font-weight:750}
 body .heading p{margin:6px 0 0}
@@ -206,11 +206,11 @@ body .mobile-nav>span{font-size:13px}
 body .quick-links{margin:0 0 8px}
 body .workspace .form-tools{gap:7px;padding:8px;margin:0}
 body .workspace .form-tools .view-switch{display:flex;width:100%}
-body .workspace .form-tools .view-switch button{flex:1;min-height:44px}
-body .workspace .form-tools input,body .workspace .form-tools select{margin:3px 0;min-height:44px}
+body .workspace .form-tools .view-switch button{flex:1;min-height:var(--v-touch)}
+body .workspace .form-tools input,body .workspace .form-tools select{margin:3px 0;min-height:var(--v-touch)}
 body .workspace .form-tools label{font-size:13px}
 body #clinical>.panel{padding:12px}
-body .workspace{gap:8px}
+body .workspace{gap:var(--v-gap)}
 body .v-f1{top:34%;right:-3%}
 body .v-f2{left:-2%;bottom:16%}
 body .v-window{inset:10% 16% 11% 14%}
@@ -219,13 +219,25 @@ body .v-mock>div{padding:1em}
 body .v-art{margin-top:12px}
 body .module-dialog{width:100%;max-width:100%;max-height:88dvh;margin:auto 0 0;border-radius:22px 22px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom))}
 body .module-dialog .row-title{align-items:center}
-body .module-dialog .row-title button{min-height:44px}
+body .module-dialog .row-title button{min-height:var(--v-touch)}
 body .module-choice button{min-height:48px}
 #workspace-main .cards .card.module-card strong{font-size:16px}
 }
 
 /* Entrada institucional e recuperação. O formulário permanece acessível durante a animação. */
 @media screen {
+  :is(.modern-login,.module-dialog,.v-filters,.v-dock,.v-jumps,.workspace) :is(button,input,select,textarea,summary):focus-visible {
+    outline:var(--v-outline);
+    outline-offset:2px;
+  }
+  .module-dialog [data-reset-search] {
+    color:var(--ui-brand);
+    background:var(--ui-action);
+    min-height:var(--v-touch);
+    border-radius:var(--v-radius);
+    font-weight:700;
+  }
+  .module-dialog [data-reset-search]:hover {background:var(--ui-action-hover)}
   .modern-login {
     display:block;
     min-height:100svh;
@@ -249,7 +261,7 @@ body .module-choice button{min-height:48px}
     display:inline-flex;align-items:center;gap:9px;
   }
   .v-status:before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--v-teal)}
-  .v-about h2 {font:500 clamp(38px,4.2vw,63px)/1.08 var(--ui-font);letter-spacing:-.055em;margin:20px 0 16px;color:var(--ink)}
+  .v-about h2 {font:500 clamp(38px,4.2vw,63px)/1.08 var(--ui-font);letter-spacing:var(--v-heading-spacing);margin:20px 0 16px;color:var(--ink)}
   .v-about h2 strong {color:var(--v-teal);font-weight:800}
   .v-description {font-size:clamp(15px,1.2vw,18px);line-height:1.65;max-width:54ch;color:var(--muted);margin:0}
   .v-about .v-art {width:min(100%,500px);margin:10px auto -10px;font-size:clamp(10px,1.02vw,13px)}
@@ -258,7 +270,7 @@ body .module-choice button{min-height:48px}
     border:1px solid var(--line);border-radius:30px;background:var(--card);
     padding:clamp(26px,3.4vw,48px);text-align:left;box-shadow:0 24px 80px #043c4712,0 5px 14px #043c4706;
   }
-  .modern-login .login-card h1 {font-size:clamp(25px,2.5vw,34px);margin:0 0 8px;line-height:1.2;letter-spacing:-.045em;font-weight:800;color:var(--ink)}
+  .modern-login .login-card h1 {font-size:clamp(25px,2.5vw,34px);margin:0 0 8px;line-height:1.2;letter-spacing:var(--v-heading-spacing);font-weight:800;color:var(--ink)}
   .modern-login .login-card>.muted {font-size:15px;margin:0 0 26px}
   .modern-login .login-card label {color:var(--ink);font-size:14px;font-weight:700;margin-bottom:16px}
   .modern-login .login-card input {color:var(--ink);background:var(--ui-field);border-radius:13px;min-height:50px;padding:12px 15px;font-size:16px;font-weight:500}
@@ -269,7 +281,7 @@ body .module-choice button{min-height:48px}
   .modern-login .password-field input {padding-right:54px;margin-bottom:0}
   .modern-login .password-field input::-ms-reveal {display:none}
   .modern-login .password-field button {
-    position:absolute;bottom:3px;right:4px;width:44px;height:44px;min-height:44px;
+    position:absolute;bottom:3px;right:4px;width:44px;height:44px;min-height:var(--v-touch);
     color:var(--ui-brand);background:transparent;border:0;padding:0;margin:0;box-shadow:none
   }
   .modern-login .password-field button:hover {background:var(--ui-hover)}
@@ -303,7 +315,7 @@ body .module-choice button{min-height:48px}
   .modern-login .login-card>label,.modern-login .password-field {margin-bottom:12px}
   .v-badge {height:32px;width:32px;border-radius:10px}
   .v-badge svg {width:19px;height:19px}
-  .heading h1 {gap:8px}
+  .heading h1 {gap:var(--v-gap)}
 }
 @media screen and (max-width:380px) {
   .modern-login {padding-inline:12px}
@@ -440,8 +452,8 @@ body .module-choice button{min-height:48px}
   .heading>.quick-links[open] {grid-row:2;grid-column:1/-1}
   .heading>.quick-links[open]~button {grid-column:3}
   .heading .quick-links summary,.heading>button,.workspace .view-switch button, .mobile-actions button {
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    font-size:14px;min-height:44px;font-weight:700
+    display:flex;align-items:center;justify-content:center;gap:var(--v-gap);
+    font-size:14px;min-height:var(--v-touch);font-weight:700
   }
   .heading .quick-links summary,.heading>button {
     padding:9px 14px;background:var(--ui-surface);border:1px solid var(--ui-line);
@@ -458,7 +470,7 @@ body .module-choice button{min-height:48px}
   #workspace-main .view-switch button {padding:8px 14px;border:0;border-radius:10px;background:transparent;color:var(--ui-muted)}
   #workspace-main .view-switch button[aria-pressed=true],#workspace-main .ot-hub-actions button[aria-pressed=true] {background:var(--ui-action);color:var(--ui-brand);box-shadow:inset 0 0 0 1px var(--v-teal)}
   #workspace-main .form-tools>label {font-size:13px;font-weight:700;grid-column:auto;margin:0;gap:5px}
-  #workspace-main .form-tools :is(input,select) {width:100%;min-height:50px;margin:0;font-size:15px;border-radius:12px}
+  #workspace-main .form-tools :is(input,select) {width:100%;min-height:50px;margin:0;font-size:15px;border-radius:var(--v-radius)}
   #workspace-main .form-tools>p {grid-column:1/-1;margin:0}
   #workspace-main .form-tools>p:empty {display:none}
   #workspace-main :is(.panel,.lab-group,.editor-panel) {border-radius:16px}
@@ -478,17 +490,17 @@ body .module-choice button{min-height:48px}
   #clinical label:not(.chip),.editor-panel label {font-size:14px;line-height:1.45;font-weight:600}
   #clinical :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {border-radius:11px;min-height:46px;font-size:16px;padding:11px 12px}
   #clinical .panel:focus-within,.workspace .editor-panel:focus-within {border-color:var(--v-teal)}
-  #clinical .chip {min-height:44px;border-radius:12px;line-height:1.4}
+  #clinical .chip {min-height:var(--v-touch);border-radius:var(--v-radius);line-height:1.4}
   #clinical .chip:has(input:checked) {border-color:var(--v-teal);background:var(--ui-action);color:var(--ui-brand)}
   #clinical .chip input {accent-color:var(--v-solid)}
   .workspace .result .editor-panel .row-title h2 {font-size:18px;font-weight:750}
   #expand-editor svg {margin-right:8px}
-  .workspace #expand-editor {border-radius:12px;color:var(--ui-brand);background:var(--ui-action);font-weight:700}
-  .workspace .actions button,.mobile-actions button,.ot-hub-actions button {border-radius:12px;min-height:46px}
+  .workspace #expand-editor {border-radius:var(--v-radius);color:var(--ui-brand);background:var(--ui-action);font-weight:700}
+  .workspace .actions button,.mobile-actions button,.ot-hub-actions button {border-radius:var(--v-radius);min-height:46px}
   .workspace #copy,.mobile-actions #mobile-generate {background:var(--v-solid);color:var(--v-on);border-color:transparent}
-  .workspace .editor-stack {border-radius:12px}
+  .workspace .editor-stack {border-radius:var(--v-radius)}
   #workspace-main .ot-hub-picker {padding:14px}
-  #workspace-main .ot-hub-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #workspace-main .ot-hub-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--v-gap)}
   #workspace-main .ot-hub-actions button {font-size:15px;font-weight:700;white-space:normal}
   #workspace-main .ot-hub-picker p {font-size:14px;margin:8px 0 0}
   #controlados-frame {border-radius:16px}
@@ -498,11 +510,11 @@ body .module-choice button{min-height:48px}
 @media screen and (max-width:899px){
   #workspace-main .form-tools {grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:9px}
   #workspace-main .form-tools>.view-switch {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
-  #workspace-main .form-tools :is(input,select) {font-size:16px;padding:8px;min-height:44px}
+  #workspace-main .form-tools :is(input,select) {font-size:16px;padding:8px;min-height:var(--v-touch)}
   #workspace-main .view-switch button {padding:8px 4px}
-  #workspace-main .mobile-actions {gap:8px;padding-inline:12px}
+  #workspace-main .mobile-actions {gap:var(--v-gap);padding-inline:12px}
   .mobile-actions button {padding:8px;line-height:1.3;gap:6px}
-  #workspace-main>.heading {grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 14px;margin-bottom:10px}
+  #workspace-main>.heading {grid-template-columns:minmax(0,1fr) auto;gap:var(--v-gap);padding:12px 14px;margin-bottom:10px}
   #workspace-main .heading>div {grid-column:1/-1;padding-left:66px}
   #workspace-main .heading .v-badge {width:58px}
   #workspace-main .heading h1 {margin:0 0 3px!important;font-size:20px}
@@ -510,7 +522,7 @@ body .module-choice button{min-height:48px}
   #workspace-main .heading .quick-links[open] {grid-column:1/-1}
   #workspace-main .heading .quick-links[open]~button {grid-column:1/-1}
   #workspace-main .heading .quick-links summary,#workspace-main .heading>button {font-size:13px;padding:7px 10px}
-  #clinical .panel>h2 .section-toggle {font-size:16px;gap:8px}
+  #clinical .panel>h2 .section-toggle {font-size:16px;gap:var(--v-gap)}
   #clinical .section-count {max-width:74px;white-space:normal;line-height:1.3;text-align:right;flex-shrink:1}
   #clinical .panel :is(input,select,textarea),#clinical .chip {scroll-margin-block:84px}
   #workspace-main .ot-hub-actions button {padding:8px;font-size:14px}
@@ -536,18 +548,18 @@ body .module-choice button{min-height:48px}
   @keyframes mark-choice {50%{transform:scale(1.15)}}
 }
 @media screen {
-  .v-jumps {display:flex;gap:8px;grid-column:1/-1;flex-wrap:wrap}
+  .v-jumps {display:flex;gap:var(--v-gap);grid-column:1/-1;flex-wrap:wrap}
   .workspace[data-view=text] .v-jumps {display:none}
-  .v-jumps button {min-height:44px;color:var(--ui-brand);font-size:14px;background:var(--ui-surface);font-weight:700;border:1px solid var(--ui-line);border-radius:12px;padding:8px 15px}
+  .v-jumps button {min-height:var(--v-touch);color:var(--ui-brand);font-size:14px;background:var(--ui-surface);font-weight:700;border:1px solid var(--ui-line);border-radius:var(--v-radius);padding:8px 15px}
   .v-jumps button:hover,.v-jumps button:focus-visible {background:var(--ui-action);border-color:var(--v-teal)}
   #e027-anamnesis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   #e027-anamnesis>* {grid-column:1/-1;margin:0}
   #e027-anamnesis>.muted {font-size:14px;line-height:1.45}
   #e027-anamnesis>label {display:grid;gap:6px;min-width:0}
   #e027-anamnesis>label textarea {width:100%;margin:0;min-height:84px}
-  #e027-anamnesis>button {color:var(--ui-brand);background:var(--ui-action);font-weight:700;min-height:46px;border-radius:12px}
+  #e027-anamnesis>button {color:var(--ui-brand);background:var(--ui-action);font-weight:700;min-height:46px;border-radius:var(--v-radius)}
   .e027-followup {border-top:1px solid var(--ui-line);padding-top:14px}
-  #clinical .writing-aid,.workspace .editor-options {border-radius:12px}
+  #clinical .writing-aid,.workspace .editor-options {border-radius:var(--v-radius)}
   #clinical .writing-aid summary,.workspace .editor-options summary {font-size:14px;font-weight:650;color:var(--ui-brand)}
 }
 @media screen and (min-width:1200px) {
@@ -556,16 +568,16 @@ body .module-choice button{min-height:48px}
 @media screen and (max-width:899px){
   .v-jumps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
   .v-jumps button {padding:6px 2px;font-size:clamp(12px,3.4vw,14px);overflow-wrap:anywhere}
-  #workspace-main .form-tools {gap:8px}
+  #workspace-main .form-tools {gap:var(--v-gap)}
   #workspace-main .form-tools input[type=search] {padding-right:4px}
   #workspace-main .heading .quick-links {margin:0}
   #clinical #e027-anamnesis {gap:10px}
 }
 @media screen and (max-width:899px) {
-  #workspace-main #growth-dock {grid-column:1/-1;position:static;max-width:100%;width:100%;box-shadow:none;border-color:var(--ui-line);border-radius:12px}
+  #workspace-main #growth-dock {grid-column:1/-1;position:static;max-width:100%;width:100%;box-shadow:none;border-color:var(--ui-line);border-radius:var(--v-radius)}
   #growth-dock .growth-toolbar {gap:4px;padding:6px}
   #growth-dock .growth-toolbar strong {min-width:0;font-size:12px}
-  #growth-dock .growth-toolbar button {font-size:12px;min-height:44px;padding:6px}
+  #growth-dock .growth-toolbar button {font-size:12px;min-height:var(--v-touch);padding:6px}
   #growth-dock:not(.growth-collapsed) .growth-mini-body {display:block}
   body[data-view=module]:has(#growth-dock) #workspace-main {padding-bottom:110px}
 }
