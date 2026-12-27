@@ -34,10 +34,6 @@
   color: var(--ui-brand);
   border-color: currentColor;
 }
-.clinical-error {
-  color: var(--ui-error);
-  font-weight: 600;
-}
 .clinical [aria-invalid='true'] {
   border-color: var(--ui-error);
 }

@@ -98,6 +98,26 @@ for (const kind of Object.keys(examples) as Kind[]) {
     }
   })
 }
+it('mantém USG incompleta na prévia e indica o próximo campo sem assumir a DUM', () => {
+  const data = {
+    igMethod: 'usg',
+    visitDate: '2026-12-19',
+    dum: '2026-10-10',
+    usgDays: '0',
+    physicalOther: 'Observação fictícia',
+  }
+  const result = reviewSpecialty('prenatal', data)
+  expect(result.text).toBe('')
+  expect(result.errors.usgDate).toMatch(/Complete/)
+  expect(result.partial).toContain('Dias na USG: 0')
+  expect(result.partial).toContain('Observação fictícia')
+  expect(result.partial).not.toMatch(/DUM|Idade gestacional/)
+  const dated = { ...data, usgDate: '2026-12-12' }
+  expect(reviewSpecialty('prenatal', dated).errors.usgWeeks).toMatch(/Complete/)
+  const complete = { ...dated, usgWeeks: '12' }
+  expect(reviewSpecialty('prenatal', { ...complete, usgDays: '7' }).errors.usgDays).toMatch(/0 e 6/)
+  expect(reviewSpecialty('prenatal', complete).text).toMatch(/13 semanas e 0 dias/)
+})
 it('recusa datas incompatíveis e preserva a referência ativa', () => {
   expect(
     reviewSpecialty('prenatal', { igMethod: 'dum', visitDate: '2026-01-01', dum: '2026-02-01' })

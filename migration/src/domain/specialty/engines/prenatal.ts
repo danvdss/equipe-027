@@ -43,23 +43,23 @@ function age(d: Data) {
     days = dateDay(scalar(d, 'visitDate'), 'data da consulta') - dateDay(scalar(d, 'dum'), 'DUM')
     if (days < 0) throw Error('A DUM não pode ser posterior à consulta.')
   } else if (method === 'usg') {
-    if (![scalar(d, 'usgDate'), scalar(d, 'usgWeeks')].some(present)) return null
-    if (
-      !present(scalar(d, 'usgDate')) ||
-      !present(scalar(d, 'usgWeeks')) ||
-      !present(scalar(d, 'usgDays'))
-    )
-      throw Error('Complete a data e a idade da USG em semanas e dias.')
-    if (
-      !/^\d+$/.test(scalar(d, 'usgWeeks')) ||
-      !/^\d+$/.test(scalar(d, 'usgDays')) ||
-      Number(scalar(d, 'usgDays')) > 6
-    )
-      throw Error('Na USG, informe semanas inteiras e dias entre 0 e 6.')
+    const fields = ['usgDate', 'usgWeeks', 'usgDays']
+    const missing = fields.filter((key) => !present(scalar(d, key)))
+    if (missing.length === fields.length) return null
+    if (missing.length)
+      throw Object.assign(Error('Complete a data e a idade da USG em semanas e dias.'), {
+        field: missing[0],
+      })
+    const invalidWeeks = !/^\d+$/.test(scalar(d, 'usgWeeks'))
+    if (invalidWeeks || !/^\d+$/.test(scalar(d, 'usgDays')) || Number(d.usgDays) > 6)
+      throw Object.assign(Error('Na USG, informe semanas inteiras e dias entre 0 e 6.'), {
+        field: invalidWeeks ? 'usgWeeks' : 'usgDays',
+      })
     const elapsed =
       dateDay(scalar(d, 'visitDate'), 'data da consulta') -
       dateDay(scalar(d, 'usgDate'), 'data da USG')
-    if (elapsed < 0) throw Error('A USG não pode ser posterior à consulta.')
+    if (elapsed < 0)
+      throw Object.assign(Error('A USG não pode ser posterior à consulta.'), { field: 'usgDate' })
     days = Number(d.usgWeeks) * 7 + Number(d.usgDays) + elapsed
   } else throw Error('Selecione DUM ou USG para o cálculo.')
   if (days > 45 * 7 + 6)

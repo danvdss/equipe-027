@@ -1,3 +1,9 @@
+.clinical-error {
+  color: var(--ui-error);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
 .live-strip {
   display: none;
 }

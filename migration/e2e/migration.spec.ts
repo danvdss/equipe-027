@@ -602,6 +602,15 @@ test('pré-natal no celular compara DUM e USG, separa exames e preserva a ediç�
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.transcricao = text
+        },
+      },
+    }),
+  )
   await page.goto('./')
   await demo(page)
   const link = page.getByRole('link', { name: 'Pré-natal', exact: true })
@@ -612,10 +621,24 @@ test('pré-natal no celular compara DUM e USG, separa exames e preserva a ediç�
   await field('dum').fill('2026-10-10')
   await expect(narrative(page)).toHaveValue(/10 semanas e 0 dias/)
   await field('igMethod').selectOption('usg')
+  const copy = page.getByRole('button', { name: 'Copiar revisão' })
+  const print = page.getByRole('button', { name: 'Imprimir / exportar' })
+  await field('usgDays').fill('0')
+  await expect(narrative(page)).toHaveValue(/Dias na USG: 0/)
+  await expect(narrative(page)).not.toHaveValue(/DUM|Idade gestacional/)
+  await expect(copy).toBeDisabled()
+  await expect(print).toBeDisabled()
+  await page.getByRole('button', { name: /Complete a data e a idade da USG/ }).click()
+  await expect(field('usgDate')).toBeFocused()
+  await expect(field('usgDate')).toHaveAccessibleDescription(/Complete a data/)
+  await scan(page, 'prenatal-usg-incompleta')
   await field('usgDate').fill('2026-12-12')
+  await expect(field('usgWeeks')).toHaveAttribute('aria-invalid', 'true')
   await field('usgWeeks').fill('12')
+  await expect(narrative(page)).toHaveValue(/13 semanas e 0 dias/)
   await field('usgDays').fill('7')
-  await expect(page.getByRole('button', { name: 'Copiar revisão' })).toBeDisabled()
+  await expect(copy).toBeDisabled()
+  await expect(field('usgDays')).toHaveAccessibleDescription(/entre 0 e 6/)
   await field('usgDays').fill('1')
   await expect(narrative(page)).toHaveValue(/13 semanas e 1 dia/)
   await expect(narrative(page)).not.toHaveValue(/DUM/)
@@ -643,8 +666,52 @@ test('pré-natal no celular compara DUM e USG, separa exames e preserva a ediç�
   await expect(field('pnLab_1_1_value')).toHaveValue('91')
   await expect(field('pnLab_2_2_status')).toHaveValue('Solicitado')
   await expect(narrative(page)).toHaveValue('Edição preservada.')
+  await copy.click()
+  await expect(page.locator('body')).toHaveAttribute('data-transcricao', 'Edição preservada.')
+  await print.click()
+  await expect(page.locator('body > .clinical-print')).toHaveJSProperty(
+    'textContent',
+    'Edição preservada.',
+  )
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Adicionar exame' }).click()
   await expect(field('pnLab_2_3_status')).toHaveCount(1)
+})
+test('pré-natal no computador separa coletas do Protege e distingue orientação de agendamento', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 844 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Pré-natal', exact: true }).click()
+  const field = (name: string) => page.locator('[name="' + name + '"]')
+  const output = narrative(page)
+  await expect(output).toHaveValue('')
+  await field('visitDate').fill('2026-12-19')
+  const jump = page.locator('.sheet-navigation select')
+  await jump.selectOption({ label: 'Exames e Protege' })
+  await field('protege1Status').selectOption('available')
+  await field('protege1Date').fill('2026-07-02')
+  await field('protege1Result0').fill('Exemplo A')
+  await field('protege3Status').selectOption('pending')
+  await field('protege3Date').fill('2026-12-20')
+  await expect(page.getByRole('button', { name: 'Copiar revisão' })).toBeDisabled()
+  await field('protege3Date').fill('2026-12-15')
+  await expect(output).toHaveValue(
+    /1º trimestre.*02\/07\/2026.*Exemplo A.*3º trimestre.*aguardando resultados.*15\/12\/2026/s,
+  )
+  await expect(output).not.toHaveValue(/3º trimestre.*Exemplo A/s)
+  await field('protege1Status').selectOption('requested')
+  await expect(output).not.toHaveValue(/Exemplo A|02\/07\/2026/)
+  await field('protege1Status').selectOption('available')
+  await expect(field('protege1Result0')).toHaveValue('Exemplo A')
+  await jump.selectOption({ label: 'Próxima consulta' })
+  await field('returnStatus').selectOption('scheduled')
+  await field('returnDate').fill('2027-01-02')
+  await expect(output).toHaveValue(/agendada para 02\/01\/2027/)
+  await field('returnStatus').selectOption('advised')
+  await expect(output).toHaveValue(/Orientado agendamento/)
+  await expect(output).not.toHaveValue(/agendada para|02\/01\/2027/)
 })
 test('puericultura separa fontes, alerta conflito e calcula idade e IMC', async ({ page }) => {
   await page.goto('./')

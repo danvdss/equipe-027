@@ -151,8 +151,6 @@ export function reviewSpecialty(kind: Kind, values: Values, labs: Lab[] = []) {
   const conflicts = inspect(data, kind)
   try {
     if (kind === 'prenatal') {
-      if (data.igMethod === 'usg' && data.usgDays && !data.usgDate && !data.usgWeeks)
-        errors.usgDate = 'Complete a data e a idade da USG em semanas e dias.'
       const age = Prenatal.age(data)
       if (age) summary = age.weeks + ' sem · ' + age.days + ' dias · ' + age.method.toUpperCase()
     }

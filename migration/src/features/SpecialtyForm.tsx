@@ -119,6 +119,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
       name: key,
       value: String(current),
       'aria-invalid': !!errors[key],
+      'aria-describedby': errors[key] ? id + '-error-' + key : undefined,
       onChange: (
         event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
       ) => change(event.target.value),
@@ -146,6 +147,11 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             type={type === 'number' ? 'text' : type}
             inputMode={type === 'number' ? 'decimal' : undefined}
           />
+        )}
+        {errors[key] && (
+          <span className="clinical-error" id={id + '-error-' + key}>
+            {errors[key]}
+          </span>
         )}
       </label>,
     )
