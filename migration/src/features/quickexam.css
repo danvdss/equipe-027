@@ -22,6 +22,16 @@
   color: var(--ui-brand);
   font-weight: 800;
 }
+@media screen {
+  :where(.qe) summary {
+    min-height: 44px;
+    cursor: pointer;
+  }
+  /* Centraliza o texto simples sem substituir o espaçamento de títulos com ícones. */
+  :where(.qe) summary:where(:not(:has(*))) {
+    padding-block: 0.625rem;
+  }
+}
 .qe-grid,
 .qe-stack,
 .qe-card,

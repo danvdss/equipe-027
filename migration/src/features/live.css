@@ -52,7 +52,8 @@
     margin-top: 0.35rem;
   }
   .qe-grid :is(input, textarea, select, button) {
-    scroll-margin-top: 4rem;
+    /* Reserva espaço para o rótulo abaixo da prévia fixa e para o contorno do foco. */
+    scroll-margin-block: 6rem 1rem;
   }
   .qe-grid:has(.live-strip[data-open='true']) :is(input, textarea, select, button) {
     scroll-margin-top: calc(7rem + min(8rem, 20dvh));

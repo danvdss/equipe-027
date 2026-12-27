@@ -1314,6 +1314,46 @@ test('painel anterior, gravuras, histórico e filtros por área', async ({ page 
   await page.getByRole('button', { name: 'Histórico', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText('Nenhum texto nesta sessão')
 })
+test('altura reduzida mantém o rótulo da busca visível e amplia os controles de toque', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 420 })
+  await page.goto('./')
+  await demo(page, true)
+  const checkSummary = async (title: string) => {
+    const summary = page.locator('summary:visible').filter({ hasText: title })
+    await expect(summary).toBeVisible()
+    const height = await summary.evaluate((el) => el.getBoundingClientRect().height)
+    expect.soft(height, title).toBeGreaterThanOrEqual(44)
+  }
+  await search(page).fill('glicada')
+  await search(page).press('Enter')
+  const result = page.getByRole('textbox', { name: 'Resultado', exact: true })
+  await expect(result).toBeFocused()
+  await result.fill('7,2')
+  await result.press('Enter')
+  await expect(search(page)).toBeFocused()
+  await expect(narrative(page)).toHaveValue(/HbA1c 7,2%/)
+  await expect
+    .configure({ soft: true })
+    .poll(() =>
+      page.locator('.qe-search label').evaluate((label) => {
+        const bar = document.querySelector('.live-strip')!.getBoundingClientRect()
+        return label.getBoundingClientRect().top >= bar.bottom
+      }),
+    )
+    .toBe(true)
+  await checkSummary('Achados, contexto e condutas')
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.getByRole('link', { name: 'Painel', exact: true }).click()
+  await page.getByRole('link', { name: 'Evolução geral', exact: true }).click()
+  await checkSummary('Preencher com roteiro')
+  await page.getByRole('link', { name: 'Painel', exact: true }).click()
+  await page.getByRole('link', { name: 'Receituário', exact: true }).click()
+  await checkSummary('Calibrar impressão')
+  await checkSummary('Conferir conteúdo em texto')
+})
+
 test('categorias, painel com conferência e laudos complementares', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./')
