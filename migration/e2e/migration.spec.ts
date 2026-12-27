@@ -355,6 +355,98 @@ test('HAS + DM pelo teclado valida retorno, solicitação, renovação e decisã
   await expect(narrative(page)).toBeFocused()
   await scan(page, 'combinado-320')
 })
+for (const [moduleName, width] of [
+  ['Hipertensão', 390],
+  ['Diabetes', 768],
+  ['Hipertensão + Diabetes', 320],
+  ['Hipertensão + Diabetes', 1366],
+] as const) {
+  test(`Registros apresentados · ${moduleName} · ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text: string) => {
+            document.body.dataset.transcricao = text
+          },
+        },
+      }),
+    )
+    await page.goto('./')
+    await demo(page)
+    await page.getByRole('link', { name: moduleName, exact: true }).click()
+    const output = narrative(page)
+    const copy = page.getByRole('button', { name: 'Copiar revisão' })
+    const print = page.getByRole('button', { name: 'Imprimir / exportar' })
+    const diary = page.getByLabel('PA do diário · mmHg')
+    const report = page.getByLabel('Glicemia do laudo · mg/dL')
+    const has = moduleName !== 'Diabetes'
+    const dm = moduleName !== 'Hipertensão'
+    await expect(output).toHaveValue('')
+    await expect(diary).toHaveCount(has ? 1 : 0)
+    await expect(report).toHaveCount(dm ? 1 : 0)
+    await page.locator('[name=recordDate]').fill('2026-11-20')
+    const date = page.locator(has ? '[name=diaryPaDate]' : '[name=reportGlucoseDate]')
+    await date.fill('2026-11-21')
+    await expect(copy).toBeDisabled()
+    await expect(print).toBeDisabled()
+    await page.getByRole('button', { name: /posterior ao atendimento/ }).click()
+    await expect(date).toBeFocused()
+    await date.fill('2026-11-13')
+    if (has) {
+      await diary.fill('120/70')
+      await expect(output).not.toHaveValue(/Sinais vitais|aferição|revisadas/i)
+      await page.getByLabel('PA · mmHg', { exact: true }).fill('128/80')
+      await expect(output).toHaveValue(
+        /PA 128\/80 mmHg.*Diário de pressão de 13\/11\/2026: PA 120\/70 mmHg/s,
+      )
+    }
+    if (dm) {
+      await report.fill('98')
+      await page.locator('[name=reportGlucoseDate]').fill('2026-11-12')
+      await page.getByLabel('HbA1c do laudo · %').fill('6,2')
+      await page.getByLabel('HGT · mg/dL', { exact: true }).fill('101')
+      await expect(output).toHaveValue(
+        /HGT 101 mg\/dL.*Laudo de 12\/11\/2026: glicemia 98 mg\/dL.*Laudo: HbA1c 6,2%/s,
+      )
+      await expect(output).not.toHaveValue(/aferição|avaliação dos pés|solicitados/i)
+    }
+    const current = page.locator(dm ? '[name=hgt]' : '[name=pa]')
+    await expect(current).toBeFocused()
+    await expect
+      .poll(() =>
+        current.evaluate((field) => {
+          const bounds = field.getBoundingClientRect()
+          const strip = document.querySelector('.live-strip')!.getBoundingClientRect()
+          return bounds.top >= strip.bottom && bounds.bottom <= window.innerHeight
+        }),
+      )
+      .toBe(true)
+    await scan(page, 'fontes-' + width)
+    const generated = await output.inputValue()
+    const edited = generated + '\n\nRevisão fictícia.'
+    await output.fill(edited)
+    await date.fill('2026-11-11')
+    await expect(output).toHaveValue(edited)
+    await expect(copy).toBeDisabled()
+    await page.getByRole('button', { name: 'Manter minha edição' }).click()
+    await copy.click()
+    await expect(page.locator('body')).toHaveAttribute('data-transcricao', edited)
+    await print.click()
+    await expect(page.locator('body > .clinical-print')).toHaveJSProperty('textContent', edited)
+    await page.keyboard.press('Escape')
+    page.once('dialog', (d) => d.accept())
+    await page.getByRole('button', { name: 'Limpar este rascunho' }).click()
+    await expect(output).toHaveValue('')
+    await expect(date).toHaveValue('')
+    await page.getByRole('button', { name: 'Recuperar rascunho' }).click()
+    await expect(date).toHaveValue('2026-11-11')
+    await expect(output).toHaveValue(edited)
+    page.once('dialog', (d) => d.accept())
+    await page.getByRole('button', { name: 'Retomar automático' }).click()
+    await expect(output).toHaveValue(/11\/11\/2026/)
+  })
+}
 test('formulários ocultam campos inativos e preservam a negação do relato', async ({ page }) => {
   await page.goto('./')
   await demo(page)

@@ -1,4 +1,5 @@
 import { sentence } from './clinical/compose'
+import { presentedLabels } from './clinical/presented'
 import { Narrative } from './specialty/engines/narrative'
 import type { ClinicalData } from './clinical'
 import type { Renewal } from './renewal'
@@ -49,6 +50,7 @@ export function clinicalDraft(data: ClinicalData, measures: Record<string, strin
       adherence: 'Adesão',
       adherenceBarriers: 'Barreiras relatadas',
     }),
+    block('Registros apresentados', data, presentedLabels),
     block('Registro', data, {
       actions: 'Ações assinaladas',
       adminDrug: 'Medicação',

@@ -1,5 +1,6 @@
 // Portado de notes.js, care.js e app.js. Os testes comparam a saída com os scripts de origem.
 import type { ClinicalData, ClinicalKind, Group } from './index'
+import { presentedFor } from './presented'
 const unique = (a: string[]) => [...new Set(a)]
 const join = (a: string[]) =>
   a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a.at(-1)
@@ -189,6 +190,11 @@ export function compose(d: ClinicalData, p: ClinicalKind) {
     ['pain', 'dor', '/10'],
   ])
   if (other.length) parts.push(sentence(other.join(', ')))
+  for (const { key, date, source, name, unit } of presentedFor(p)) {
+    if (!d[key]) continue
+    const when = d[date] ? ' de ' + d[date].split('-').reverse().join('/') : ''
+    parts.push(source + when + ': ' + name + ' ' + d[key] + unit + '.')
+  }
   ev = ev.filter((v) => !['Refere queixas', 'Apresenta queixa'].includes(v))
   if (states.includes('Bom estado geral')) ev = ev.filter((v) => v !== 'Estado geral preservado')
   if (states.includes('Sem alterações relevantes')) ev = ev.filter((v) => v !== 'Sem alterações')

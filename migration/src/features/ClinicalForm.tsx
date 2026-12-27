@@ -18,6 +18,7 @@ import {
   type TextKey,
 } from '../domain/clinical'
 import { generalActionGroups } from '../domain/clinical/catalog'
+import { presentedFor } from '../domain/clinical/presented'
 import { sentence } from '../domain/clinical/compose'
 import ClinicalReview from './ClinicalReview'
 import './quickexam.css'
@@ -98,7 +99,11 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
         ) : (
           <input
             type={type}
-            inputMode={key in measures && key !== 'pa' ? 'decimal' : undefined}
+            inputMode={
+              (key in measures && key !== 'pa') || key === 'reportGlucose' || key === 'reportA1c'
+                ? 'decimal'
+                : undefined
+            }
             {...props}
           />
         )}
@@ -209,6 +214,20 @@ export default function ClinicalForm({ module: { kind, name, path }, onDraft }: 
               </>
             )}
           </FormSection>
+          {!general && (
+            <FormSection title="Registros apresentados">
+              <p className="qe-caption">
+                Use a data do registro, se disponível. Ações realizadas na consulta são marcadas à
+                parte.
+              </p>
+              {presentedFor(kind).map(({ key, date, label, dateLabel }) => (
+                <div key={key} className="qe-pair">
+                  {field(key, label)}
+                  {field(date, dateLabel, 'date')}
+                </div>
+              ))}
+            </FormSection>
+          )}
           {general && (
             <FormSection title="Avaliação">
               {chips('evaluation')}

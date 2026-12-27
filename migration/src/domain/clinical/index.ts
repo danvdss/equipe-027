@@ -2,6 +2,7 @@ import { clinicalDraft, type Conflict } from '../liveDraft'
 import { z } from 'zod'
 import { clinicalCatalog, generalState, evaluation, returns } from './catalog'
 import { compose } from './compose'
+import { presented } from './presented'
 
 export type ClinicalKind = 'general' | 'has' | 'dm' | 'both'
 export const measures = {
@@ -39,6 +40,7 @@ export const choices = {
   followStatus: ['Orientado', 'Agendado'],
 } as const
 const textKeys = [
+  ...presented.flatMap(({ key, date }) => [key, date]),
   'complaint',
   'observations',
   'otherExams',
@@ -107,6 +109,25 @@ export function review(kind: ClinicalKind, input: ClinicalData) {
   if (kind === 'general') {
     d.adherence = d.adherenceBarriers = d.otherExams = ''
   } else d.observations = ''
+  for (const { key, date, name, dateLabel, kind: module } of presented) {
+    if (kind !== 'both' && kind !== module) {
+      d[key] = d[date] = ''
+      continue
+    }
+    if (key === 'diaryPa') {
+      d[key] = d[key].replace(/\s+/g, '')
+      if (d[key] && !pressure.safeParse(d[key]).success)
+        errors[key] = 'Informe a PA do diário no formato 120/80.'
+    } else if (d[key] && !decimal.safeParse(d[key]).success)
+      errors[key] = 'Confira o valor de ' + name + ' no laudo.'
+    else if (key === 'reportA1c' && Number(d[key].replace(',', '.')) > 100)
+      errors[key] = 'Informe a HbA1c do laudo entre 0 e 100%.'
+    if (!d[date]) continue
+    if (!d[key]) errors[key] = 'Informe o valor de ' + name + ' ou retire a data correspondente.'
+    if (!z.iso.date().safeParse(d[date]).success) errors[date] = dateLabel + ' inválida.'
+    else if (d.recordDate && d[date] > d.recordDate)
+      errors[date] = dateLabel + ' posterior ao atendimento.'
+  }
   if (!d.actions.includes('Medicação administrada'))
     d.adminDrug = d.adminDose = d.adminRoute = d.adminTime = d.adminNotes = ''
   if (d.encounterReason !== 'custom') d.encounterCustom = ''
@@ -180,6 +201,7 @@ export function review(kind: ClinicalKind, input: ClinicalData) {
   const pending = Object.keys(errors).length > 0
   // Uma decisão não confirmada ou uma data sem situação não pode desaparecer da prévia.
   const fallback =
+    presented.some(({ key, date }) => errors[key] || errors[date]) ||
     errors.encounterCustom ||
     errors.encounterReason ||
     errors.encounterSetting ||

@@ -127,6 +127,67 @@ for (const kind of ['general', 'has', 'dm', 'both'] as const) {
     compare({ medicalRequested: 'Sim', medicalDone: 'Não', renewDone: 'Não' }),
   )
 }
+it('HAS separa a pressão do diário dos sinais vitais e das ações da consulta', () => {
+  const data = {
+    ...blank(),
+    diaryPa: '118 / 76',
+    diaryPaDate: '2026-12-01',
+    recordDate: '2026-12-03',
+  }
+  const result = review('has', data)
+  expect(result.text).toContain('Diário de pressão de 01/12/2026: PA 118/76 mmHg.')
+  expect(result.text).not.toMatch(/sinais vitais|aferição|revisadas/i)
+  const both = review('has', { ...data, pa: '126/80' })
+  expect(both.text).toContain('Sinais vitais: PA 126/80 mmHg.')
+  expect(both.text).toContain('Diário de pressão de 01/12/2026: PA 118/76 mmHg.')
+  expect(review('dm', data).text).toBe('')
+})
+it('mantém o diário na prévia e pede correção de valores ou datas incompatíveis', () => {
+  const data = { ...blank(), diaryPa: '123/80', recordDate: '2026-11-30' }
+  expect(review('has', data).text).toContain('Diário de pressão: PA 123/80 mmHg.')
+  for (const diaryPaDate of ['2026-11-31', '2026-12-01']) {
+    const pending = review('has', { ...data, diaryPaDate })
+    expect(pending.errors.diaryPaDate).toBeTruthy()
+    expect(pending.text).toBe('')
+    expect(pending.partial).toContain('Registros apresentados: PA do diário · mmHg: 123/80')
+  }
+  const dateOnly = review('has', { ...blank(), diaryPaDate: '2026-11-01' })
+  expect(dateOnly.errors.diaryPa).toBeTruthy()
+  expect(dateOnly.partial).toContain('2026-11-01')
+  expect(review('has', { ...data, diaryPa: '123/' }).errors.diaryPa).toBeTruthy()
+  const partial = review('has', { ...data, followDate: '2026-12-12' })
+  expect(partial.partial).toContain('PA do diário')
+})
+it('DM identifica cada laudo separadamente sem deduzir aferição ou avaliação dos pés', () => {
+  const data = {
+    ...blank(),
+    reportGlucose: '99',
+    reportGlucoseDate: '2026-11-01',
+    reportA1c: '6,2',
+    reportA1cDate: '2026-11-10',
+  }
+  const result = review('dm', data)
+  expect(result.text).toContain('Laudo de 01/11/2026: glicemia 99 mg/dL.')
+  expect(result.text).toContain('Laudo de 10/11/2026: HbA1c 6,2%.')
+  expect(result.text).not.toMatch(/HGT|aferição|pés|revisados|solicitados/i)
+  expect(review('has', data).text).toBe('')
+  const combined = review('both', {
+    ...data,
+    diaryPa: '105/70',
+    hgt: '99',
+    actions: ['Avaliação dos pés realizada'],
+  })
+  expect(combined.text).toMatch(
+    /HGT 99 mg\/dL.*Diário de pressão: PA 105\/70 mmHg.*Laudo de 01\/11\/2026: glicemia 99 mg\/dL.*Realizada avaliação dos pés/s,
+  )
+  expect(review('dm', { ...data, reportA1c: '101' }).errors.reportA1c).toBeTruthy()
+  expect(review('dm', { ...data, reportGlucose: 'abc' }).errors.reportGlucose).toBeTruthy()
+  const invalid = review('dm', { ...data, recordDate: '2026-11-05' })
+  expect(invalid.errors.reportA1cDate).toBeTruthy()
+  expect(invalid.errors.reportGlucoseDate).toBeUndefined()
+  expect(invalid.partial).toContain('6,2')
+  expect(invalid.text).toBe('')
+})
 it('compara a composição completa das medidas e da administração', () => {
   const d = { pa: '120/80', fc: '80', hgt: '100' }
   const data = {
