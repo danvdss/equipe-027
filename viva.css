@@ -501,7 +501,7 @@ body .module-choice button{min-height:48px}
   #expand-editor svg {margin-right:8px}
   .workspace #expand-editor {border-radius:var(--v-radius);color:var(--ui-brand);background:var(--ui-action);font-weight:700}
   .workspace .actions button,.mobile-actions button,.ot-hub-actions button {border-radius:var(--v-radius);min-height:46px}
-  .workspace #copy,.mobile-actions #mobile-generate {background:var(--v-solid);color:var(--v-on);border-color:transparent}
+  .workspace #copy,.mobile-actions #mobile-review {background:var(--v-solid);color:var(--v-on);border-color:transparent}
   .workspace .editor-stack {border-radius:var(--v-radius)}
   #workspace-main .ot-hub-picker {padding:14px}
   #workspace-main .ot-hub-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--v-gap)}
@@ -516,8 +516,12 @@ body .module-choice button{min-height:48px}
   #workspace-main .form-tools>.view-switch {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
   #workspace-main .form-tools :is(input,select) {font-size:16px;padding:8px;min-height:var(--v-touch)}
   #workspace-main .view-switch button {padding:8px 4px}
-  #workspace-main .mobile-actions {gap:var(--v-gap);padding-inline:12px}
-  .mobile-actions button {padding:8px;line-height:1.3;gap:6px}
+  #workspace-main .mobile-actions {gap:var(--v-gap)}
+  .mobile-actions button {padding:8px;line-height:1.3;gap:6px;min-height:48px}
+  #workspace-main .mobile-actions {
+    padding-left:max(12px,env(safe-area-inset-left));
+    padding-right:max(12px,env(safe-area-inset-right));
+  }
   #workspace-main>.heading {grid-template-columns:minmax(0,1fr) auto;gap:var(--v-gap);padding:12px 14px;margin-bottom:10px}
   #workspace-main .heading>div {grid-column:1/-1;padding-left:66px}
   #workspace-main .heading .v-badge {width:58px}
