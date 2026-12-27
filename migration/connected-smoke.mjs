@@ -86,7 +86,12 @@ api.listen(0, '127.0.0.1')
 await once(api, 'listening')
 let browser
 try {
-  browser = await chromium.launch({ executablePath: process.env.E027_BROWSER })
+  browser = await chromium.launch({
+    executablePath: process.env.E027_BROWSER,
+    // No Windows a GPU pode arredondar os gradientes de formas diferentes entre capturas.
+    // Usar rasterização por software mantém a comparação exata entre as duas contas.
+    args: process.platform === 'win32' ? ['--disable-gpu'] : [],
+  })
   for (const width of [390, 1366]) {
     const context = await browser.newContext({
       viewport: { width, height: 844 },
