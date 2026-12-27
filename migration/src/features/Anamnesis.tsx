@@ -1,3 +1,4 @@
+import { ChevronDown, MessageCircle } from 'lucide-react'
 import type { Manual } from './ClinicalReview'
 
 const basic = [
@@ -67,7 +68,11 @@ export default function Anamnesis({ kind, values, update, text, manual, insert }
   const current = manual?.value ?? text
   return (
     <details className="qe-card anamnesis" data-sheet="Anamnese estruturada">
-      <summary>Anamnese estruturada</summary>
+      <summary>
+        <MessageCircle size={18} aria-hidden="true" />
+        Anamnese estruturada
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
       <p>
         Registre apenas o que foi informado. Use o botão ao final para inserir o texto na evolução.
       </p>

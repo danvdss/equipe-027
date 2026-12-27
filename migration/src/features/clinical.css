@@ -91,9 +91,40 @@
   color: var(--ui-brand);
   font-weight: 750;
 }
-.anamnesis summary {
+.qe .anamnesis {
+  padding-block: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.qe .anamnesis[open] {
+  padding-bottom: var(--qe-gap);
+}
+.anamnesis > summary {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  margin-inline: calc(-1 * var(--qe-gap));
+  padding: 0.6rem var(--qe-gap);
+  border-radius: 15px;
+  gap: 0.6rem;
+  list-style: none;
   cursor: pointer;
   font-weight: 600;
+}
+.anamnesis > summary::-webkit-details-marker {
+  display: none;
+}
+.anamnesis > summary svg {
+  flex: none;
+}
+.anamnesis > summary svg:last-child {
+  margin-inline-start: auto;
+}
+.anamnesis[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.anamnesis > summary:is(:hover, :focus-visible) {
+  background: var(--ui-action);
 }
 .anamnesis label {
   display: grid;

@@ -1733,6 +1733,13 @@ test('atalhos recuperam seções fechadas, preservam os campos e acompanham o mo
   const jump = (name: string) => page.getByRole('button', { name: 'Ir para ' + name, exact: true })
   const link = (name: string) => page.getByRole('link', { name, exact: true }).click()
   await link('Evolução geral')
+  const nav = page.getByRole('group', { name: 'Acesso direto às seções' })
+  const anamnesis = page.locator('summary:visible').filter({ hasText: /^Anamnese estruturada$/ })
+  for (const control of [anamnesis, ...(await nav.getByRole('button').all())]) {
+    const box = await control.boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+    expect(box?.width).toBeGreaterThanOrEqual(44)
+  }
   await jump('Avaliação').click()
   const section = page.locator('[data-sheet="Avaliação"]')
   const summary = section.locator(':scope > summary')

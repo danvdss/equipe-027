@@ -59,7 +59,7 @@
     padding: 0.25rem;
   }
 }
-@container (max-width:25rem) {
+@container (max-width:17rem) {
   .specialty-jump {
     grid-template-columns: minmax(0, 1fr);
   }
