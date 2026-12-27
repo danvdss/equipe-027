@@ -366,7 +366,6 @@ function Evaluation({ reportDraft }: { reportDraft: (dirty: boolean) => void }) 
             change={setPanel}
             items={items}
             locked={locked}
-            review={() => review.current?.focus()}
             edit={(exam, index) => {
               setEditing({
                 exam,

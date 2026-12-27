@@ -13,6 +13,65 @@
 .lab-legacy details details {
   border-top: 1px solid var(--ui-line);
 }
+.lab-legacy .lab-categories {
+  display: block;
+  padding-block: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+.lab-categories > fieldset {
+  padding-bottom: var(--qe-gap);
+}
+.lab-categories summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  list-style: none;
+  min-height: 48px;
+  border-radius: 8px;
+  color: var(--ui-text);
+}
+.lab-categories summary::-webkit-details-marker {
+  display: none;
+}
+.lab-categories > summary {
+  min-height: 58px;
+  color: var(--ui-brand);
+}
+.lab-categories summary > span {
+  margin-inline-end: auto;
+}
+.lab-categories summary svg {
+  flex: none;
+  color: var(--ui-brand);
+}
+.lab-categories[open] > summary svg:last-child,
+.lab-category[open] > summary svg {
+  transform: rotate(180deg);
+}
+.lab-category summary {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.lab-category summary:hover,
+.lab-category[open] summary {
+  color: var(--ui-brand);
+}
+.lab-category small {
+  padding: 0.16rem 0.48rem;
+  color: var(--ui-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lab-category small[data-filled='true'] {
+  color: var(--ui-brand);
+  background: var(--ui-action);
+  border-radius: 8px;
+  font-weight: 800;
+}
+.lab-category .lab-columns {
+  margin-block: 0.25rem 1rem;
+}
 .lab-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));

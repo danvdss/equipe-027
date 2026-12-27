@@ -55,6 +55,7 @@ const shortcuts: Record<string, string[][]> = {
   ],
   lab: [
     ['Entrada rápida', 'Entrada'],
+    ['Preenchimento por categorias', 'Categorias'],
     ['Laudos detalhados', 'Laudos'],
     ['Resultados', 'Resultados'],
   ],

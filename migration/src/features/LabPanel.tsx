@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import { ChevronDown, Layers } from 'lucide-react'
 import { catalog, type Exam, type ExamResult } from '../domain/exams'
 import {
   initialRange,
@@ -11,6 +12,44 @@ import {
 import './labPanel.css'
 
 const categories = [...new Set(catalog.map((e) => e.group))]
+const groups = categories.map((name) => ({
+  name,
+  exams: catalog.filter((exam) => exam.group === name),
+}))
+
+function LabCategory({
+  name,
+  exams,
+  recorded,
+  renderExam,
+}: {
+  name: string
+  exams: Exam[]
+  recorded: Set<string>
+  renderExam: (exam: Exam) => React.ReactNode
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const count = exams.filter((exam) => recorded.has(exam.key)).length
+  return (
+    <details className="lab-category" onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <summary>
+        <span>{name}</span>
+        <small data-filled={count > 0}>
+          <span className="sr-only">Exames preenchidos </span>
+          {count}/{exams.length}
+        </small>
+        <ChevronDown size={17} aria-hidden="true" />
+      </summary>
+      {expanded && (
+        <div className="lab-columns">
+          {exams.map((exam) => (
+            <div key={exam.key}>{renderExam(exam)}</div>
+          ))}
+        </div>
+      )}
+    </details>
+  )
+}
 const filters = {
   all: 'Todas',
   filled: 'Com resultado',
@@ -30,28 +69,17 @@ type Props = {
   edit: (exam: Exam, index?: number) => void
   insert: (text: string) => void
   locked: boolean
-  review: () => void
 }
 
-export default function LabPanel({
-  panel,
-  change,
-  items,
-  setItems,
-  edit,
-  insert,
-  locked,
-  review,
-}: Props) {
-  const [categoriesOpen, setCategoriesOpen] = useState(false)
+export default function LabPanel({ panel, change, items, setItems, edit, insert, locked }: Props) {
   const [comparisonOpen, setComparisonOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('filled')
   const [category, setCategory] = useState('')
   const [limit, setLimit] = useState(8)
   const [status, setStatus] = useState('')
-  const groups = useRef<HTMLDetailsElement>(null)
-  const rows = (categoriesOpen || comparisonOpen ? catalog : []).map((exam) => {
+  const recorded = new Set(items.map(({ exam }) => exam.key))
+  const rows = (comparisonOpen ? catalog : []).map((exam) => {
     const index = items.findIndex((item) => item.exam.key === exam.key)
     const first = items[index]
     const range = panel.ranges[exam.key] ?? initialRange(exam.key)
@@ -109,69 +137,50 @@ export default function LabPanel({
   }
   return (
     <div className="qe-stack lab-legacy">
-      <div className="qe-actions">
-        <button
-          type="button"
-          disabled={locked}
-          onClick={() => {
-            if (groups.current) {
-              groups.current.open = true
-              groups.current.querySelector('summary')?.focus()
-            }
-          }}
-        >
-          Ver categorias
-        </button>
-        <button type="button" onClick={review}>
-          Revisar evolução
-        </button>
-      </div>
-      <details
-        onToggle={(e) => setCategoriesOpen(e.currentTarget.open)}
-        ref={groups}
-        data-sheet="Preenchimento por categorias"
-        className="qe-card"
-      >
-        <summary>Preenchimento por categorias</summary>
-        {categoriesOpen && (
-          <fieldset disabled={locked} className="qe-stack">
-            <legend className="sr-only">Resultados por categoria</legend>
-            {categories.map((name) => (
-              <details key={name}>
-                <summary>{name}</summary>
-                <div className="lab-columns">
-                  {rows
-                    .filter((row) => row.exam.group === name)
-                    .map(({ exam, index, first }) => (
-                      <div key={exam.key}>{result(exam, index, first)}</div>
-                    ))}
-                </div>
-              </details>
-            ))}
-            <h3>Outros exames</h3>
-            <label>
-              Sigla/nome
-              <input
-                autoComplete="off"
-                value={panel.extra}
-                onChange={(e) => change({ ...panel, extra: e.target.value })}
+      <details open data-sheet="Preenchimento por categorias" className="qe-card lab-categories">
+        <summary>
+          <Layers size={19} aria-hidden="true" />
+          <span>Preenchimento por categorias</span>
+          <ChevronDown size={19} aria-hidden="true" />
+        </summary>
+        <fieldset disabled={locked} className="qe-stack">
+          <legend className="sr-only">Resultados por categoria</legend>
+          <div>
+            {groups.map((group) => (
+              <LabCategory
+                key={group.name}
+                {...group}
+                recorded={recorded}
+                renderExam={(exam) => {
+                  const index = items.findIndex((item) => item.exam.key === exam.key)
+                  return result(exam, index, items[index])
+                }}
               />
-            </label>
-            <button
-              type="button"
-              disabled={!panel.extra.trim()}
-              onClick={() => {
-                const name = panel.extra.trim()
-                const exam = [...catalog, ...items.map((item) => item.exam)].find((e) =>
-                  [e.key, e.title].some((x) => normalize(x) === normalize(name)),
-                ) ?? { key: name, title: name, group: 'Outros exames', unit: '' }
-                edit(exam)
-              }}
-            >
-              + Adicionar exame
-            </button>
-          </fieldset>
-        )}
+            ))}
+          </div>
+          <h3>Outros exames</h3>
+          <label>
+            Sigla/nome
+            <input
+              autoComplete="off"
+              value={panel.extra}
+              onChange={(e) => change({ ...panel, extra: e.target.value })}
+            />
+          </label>
+          <button
+            type="button"
+            disabled={!panel.extra.trim()}
+            onClick={() => {
+              const name = panel.extra.trim()
+              const exam = [...catalog, ...items.map((item) => item.exam)].find((e) =>
+                [e.key, e.title].some((x) => normalize(x) === normalize(name)),
+              ) ?? { key: name, title: name, group: 'Outros exames', unit: '' }
+              edit(exam)
+            }}
+          >
+            + Adicionar exame
+          </button>
+        </fieldset>
       </details>
       <details
         data-sheet="Painel de exames"
