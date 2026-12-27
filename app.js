@@ -648,11 +648,17 @@ const sentence = (s) => {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) + "." : "";
 };
 function toast(msg) {
-  const t = $("#toast");
+  const t = $('.result[aria-modal="true"] #editor-feedback') || $("#toast");
+  clearTimeout(toast.timer);
+  if (toast.last && toast.last !== t) toast.last.style.display = "none";
+  toast.last = t;
   t.textContent = msg;
   t.style.display = "block";
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => (t.style.display = "none"), 3000);
+  toast.timer = setTimeout(() => {
+    t.style.display = "none";
+    t.textContent = "";
+    toast.last = null;
+  }, 5000);
 }
 function login() {
   if (typeof Access !== "undefined") return Access.start();
@@ -742,7 +748,7 @@ function section(title, content) {
   return `<section class="panel"><h2>${title}</h2>${content}</section>`;
 }
 function outputPanel() {
-  return `<aside class="result"><section class="panel editor-panel"><div class="row-title"><h2>${page === "lab" ? "Registro dos exames" : "Evolução"}</h2><span class="tag" id="editor-mode">Automático</span></div><button type="button" id="expand-editor" aria-expanded="false">Expandir evolução</button><label for="output" class="muted">Texto do atendimento</label><div class="editor-stack"><div id="live-preview" aria-hidden="true"></div><textarea id="output" placeholder="Comece a preencher o atendimento…" spellcheck="true" aria-describedby="output-status"></textarea></div><div class="actions"><button class="primary" id="copy">Copiar evolução</button><button id="generate">Guardar no histórico</button></div><details class="editor-options"><summary>Opções do texto</summary><div class="actions"><button id="edit">Editar texto</button><button id="regenerate">Retomar automático</button></div><div class="danger-actions"><button id="clear">Limpar módulo</button></div></details><p id="live-status" role="status" aria-live="polite"></p><details id="review-details"><summary id="live-heading">Pontos para revisar</summary><p class="privacy">Regras documentais limitadas: confira o contexto. Alertas não impedem editar ou copiar.</p><div id="live-issues"></div></details></section><p class="privacy">Rascunho temporário: recarregar ou fechar apaga o preenchimento.</p></aside>`;
+  return `<aside class="result"><section class="panel editor-panel"><div class="row-title"><h2>${page === "lab" ? "Registro dos exames" : "Evolução"}</h2><span class="tag" id="editor-mode">Automático</span></div><button type="button" id="expand-editor" aria-expanded="false">Expandir evolução</button><div id="editor-feedback" role="status" aria-atomic="true"></div><label for="output" class="muted">Texto do atendimento</label><div class="editor-stack"><div id="live-preview" aria-hidden="true"></div><textarea id="output" placeholder="Comece a preencher o atendimento…" spellcheck="true" aria-describedby="output-status"></textarea></div><div class="actions"><button class="primary" id="copy">Copiar evolução</button><button id="generate">Guardar no histórico</button></div><details class="editor-options"><summary>Opções do texto</summary><div class="actions"><button id="edit">Editar texto</button><button id="regenerate">Retomar automático</button></div><div class="danger-actions"><button id="clear">Limpar módulo</button></div></details><p id="live-status" role="status" aria-live="polite"></p><details id="review-details"><summary id="live-heading">Pontos para revisar</summary><p class="privacy">Regras documentais limitadas: confira o contexto. Alertas não impedem editar ou copiar.</p><div id="live-issues"></div></details></section><p class="privacy">Rascunho temporário: recarregar ou fechar apaga o preenchimento.</p></aside>`;
 }
 function clinical() {
   const g = page === "general",

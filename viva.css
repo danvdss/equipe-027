@@ -497,6 +497,15 @@ body .module-choice button{min-height:48px}
   #clinical .chip {min-height:var(--v-touch);border-radius:var(--v-radius);line-height:1.4}
   #clinical .chip:has(input:checked) {border-color:var(--v-teal);background:var(--ui-action);color:var(--ui-brand)}
   #clinical .chip input {accent-color:var(--v-solid)}
+  #editor-feedback {
+    display:none;
+    color:var(--ui-brand);
+    background:var(--ui-action);
+    border-radius:var(--v-radius);
+    padding:10px 12px;
+    font-size:14px;
+    line-height:1.45;
+  }
   .workspace .result .editor-panel .row-title h2 {font-size:18px;font-weight:750}
   #expand-editor svg {margin-right:8px}
   .workspace #expand-editor {border-radius:var(--v-radius);color:var(--ui-brand);background:var(--ui-action);font-weight:700}
