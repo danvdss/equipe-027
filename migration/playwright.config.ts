@@ -13,7 +13,15 @@ export function settings(auth: boolean) {
   return defineConfig({
     outputDir: auth ? 'test-results/auth' : 'test-results/demo',
     testDir: auth ? './auth-e2e' : './e2e',
-    use: { baseURL, serviceWorkers: 'block', launchOptions: { executablePath } },
+    use: {
+      baseURL,
+      serviceWorkers: 'block',
+      launchOptions: {
+        executablePath,
+        // Evita arredondamento variável nos cantos translúcidos das capturas no Windows.
+        args: process.platform === 'win32' && !auth ? ['--disable-gpu'] : [],
+      },
+    },
     webServer: {
       command:
         'npm run preview -- --host 127.0.0.1 --port ' +

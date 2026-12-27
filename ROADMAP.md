@@ -13,7 +13,7 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | Em revisão local, diário de pressão e laudos com datas próprias, correção de USG incompleta e foco visível com a prévia fixa. A versão conectada mantém a cópia independente do histórico e os modelos em memória. |
+| Última mudança | Revisões React em sequência a partir de `migration/react-typescript`. [Fichas e foco](https://github.com/danvdss/equipe-027/pull/21), [TO](https://github.com/danvdss/equipe-027/pull/22), [receituário](https://github.com/danvdss/equipe-027/pull/23) e [acesso simulado](https://github.com/danvdss/equipe-027/pull/24). A busca de campos permite limpar o termo e continuar no teclado. |
 | Próxima entrega | P0.1. Revisar a matriz com o profissional e ampliar os testes de puericultura e contracepção. Seguir com TO, impressão e acesso nas linhas abaixo. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
 
@@ -53,7 +53,7 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 | P0.4 | Em curso · fontes e permissões | Rever cinco links com 403/503 e calculadora da SBC. Validar destino e edição antes de substituir. Confirmar direitos de instrumentos, imagens, fontes e dependências. |
 | P0.5 | Acesso simulado · revisão institucional pendente | Verificados login, troca de conta, falha de rede, expiração e perda de confirmação com dados fictícios. Em Windows, `connected-smoke.mjs` usa renderização por software para comparar exatamente os painéis e as duas vias. A equipe responsável ainda precisa confirmar contas, permissões e políticas do ambiente real. |
 | P1.1 | Após paridade · redação | Revisão profissional por módulo da matriz abaixo, com exemplos permitidos e proibidos. Ampliar variantes só quando houver distinção de fonte, tempo ou ação. |
-| P1.2 | Contínuo · estética, desempenho e acesso | Comparar capturas e tempos nas mesmas condições. Testar teclado, leitor de tela, toque, contraste, movimento reduzido, impressão e rede lenta. |
+| P1.2 | Contínuo · estética, desempenho e acesso | Em `e2e/migration.spec.ts`, repetir “Renovação mantém a busca” a 320 e 1366 px. A comparação exata entre temas detectou variação no ícone nativo de limpar. O botão React de 44 px devolve o foco à busca e preserva o rascunho. Seguir com leitor de tela, impressão e rede lenta. |
 | TCR.1 | Pode avançar agora | Preparar casos sintéticos, dicionário de indicadores, roteiro do avaliador e matriz de requisitos. Orientação confirma desenho, amostra, instrumentos e análise. |
 | TCR.2 | Depende de autorização | Após as decisões acadêmicas e institucionais, pilotar, corrigir, congelar versão, coletar conforme protocolo, analisar e preparar defesa. |
 

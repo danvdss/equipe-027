@@ -1,6 +1,6 @@
 import TeamLinks from '../components/TeamLinks'
 import { useId, useRef, useState } from 'react'
-import { CornerDownLeft, ArrowRight, Search, X } from 'lucide-react'
+import { CornerDownLeft, ArrowRight, CircleX, Search, X } from 'lucide-react'
 import { plates } from '../components/Plates'
 import { type ActiveModule } from '../components/modules'
 import './formTitle.css'
@@ -65,6 +65,10 @@ export function FormTitle({
   const [entries, setEntries] = useState<Destination[]>([])
   const [query, setQuery] = useState('')
   const matches = searchFields(entries, query)
+  function updateQuery(value: string) {
+    setQuery(value)
+    modal.current?.querySelector('ul')?.scrollTo(0, 0)
+  }
   function choose(entry: Destination) {
     modal.current?.close()
     const el =
@@ -153,29 +157,40 @@ export function FormTitle({
                   <X aria-hidden="true" size={18} />
                 </button>
               </header>
-              <input
-                type="search"
-                enterKeyHint="go"
-                spellCheck={false}
-                ref={input}
-                autoComplete="off"
-                aria-describedby={id + '-status'}
-                aria-label="Nome do campo ou seção"
-                placeholder="Nome do campo ou seção"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  modal.current?.querySelector('ul')?.scrollTo(0, 0)
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                    e.stopPropagation()
-                    if (!matches.length || e.repeat) return
-                    e.preventDefault()
-                    choose(matches[0])
-                  }
-                }}
-              />
+              <div className="finder-query">
+                <input
+                  type="search"
+                  enterKeyHint="go"
+                  spellCheck={false}
+                  ref={input}
+                  autoComplete="off"
+                  aria-describedby={id + '-status'}
+                  aria-label="Nome do campo ou seção"
+                  placeholder="Nome do campo ou seção"
+                  value={query}
+                  onChange={(e) => updateQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                      e.stopPropagation()
+                      if (!matches.length || e.repeat) return
+                      e.preventDefault()
+                      choose(matches[0])
+                    }
+                  }}
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Limpar busca de campos"
+                    onClick={() => {
+                      updateQuery('')
+                      input.current?.focus({ preventScroll: true })
+                    }}
+                  >
+                    <CircleX size={20} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
               <p role="status" id={id + '-status'}>
                 {matches.length === 0
                   ? 'Nenhum campo encontrado.'

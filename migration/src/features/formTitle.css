@@ -55,6 +55,29 @@
 .field-finder header button {
   padding: 0.3rem;
 }
+.finder-query {
+  position: relative;
+}
+.qe .finder-query input:not(:placeholder-shown) {
+  padding-inline-end: 3rem;
+}
+/* O botão React substitui o controle nativo, que muda de aparência ao reabrir a busca. */
+.finder-query input::-webkit-search-cancel-button {
+  display: none;
+}
+.qe .finder-query button {
+  position: absolute;
+  inset-inline-end: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  padding: 0.5rem;
+}
+.qe .finder-query button:focus-visible {
+  outline-offset: -4px;
+}
 .field-finder p {
   font-size: 0.84rem;
   color: var(--ui-muted);
