@@ -1420,7 +1420,12 @@ function mountMobileNavigation() {
       return match*2+Number(favorites.includes(id));
     }
     all.sort((a,b)=>rank(b)-rank(a));
-    const target=dialog.querySelector('.module-list');target.innerHTML=all.length?all.map(([id,t])=>`<div class="module-choice"><button type="button" data-module="${id}" ${id===page?'aria-current="page"':''}>${uiIcon(id)}<span>${esc(t)}</span></button>${id!=='home'&&id!=='history'?`<button type="button" class="favorite-toggle" data-favorite="${id}" aria-label="Favoritar ${esc(t)}" aria-pressed="${favorites.includes(id)}">${favorites.includes(id)?'★':'☆'}</button>`:''}</div>`).join(''):'<p class="privacy">Nenhum módulo encontrado.</p>';
+    const target=dialog.querySelector('.module-list');target.innerHTML=all.length?all.map(([id,t])=>`<div class="module-choice"><button type="button" data-module="${id}" ${id===page?'aria-current="page"':''}>${uiIcon(id)}<span>${esc(t)}</span></button>${id!=='home'&&id!=='history'?`<button type="button" class="favorite-toggle" data-favorite="${id}" aria-label="Favoritar ${esc(t)}" aria-pressed="${favorites.includes(id)}">${favorites.includes(id)?'★':'☆'}</button>`:''}</div>`).join(''):'<p class="privacy">Nenhum módulo encontrado.</p><button type="button" data-reset-search>Limpar busca e ver todos</button>';
+    target.querySelector('[data-reset-search]')?.addEventListener('click',()=>{
+      search.value='';
+      list();
+      search.focus();
+    });
     resultStatus.textContent=all.length===1?'1 resultado':all.length+' resultados';
     target.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{dialog.close();navigate(b.dataset.module);});
     target.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>{const id=b.dataset.favorite;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];try{localStorage.setItem('equipe027.ui.favorites',JSON.stringify(favorites));}catch{}list();refreshFavorites();dialog.querySelector(`[data-favorite="${id}"]`)?.focus();});
