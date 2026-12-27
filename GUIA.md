@@ -48,7 +48,7 @@ Teste 320, 360, 390, 430, 768, 1024, 1280, 1440 e 1920 px, rotação, zoom de 20
 
 Na raiz, com o navegador configurado, execute `node tests/simulacao.cjs` para abrir a janela isolada ou `node tests/simulacao.cjs --test` para verificar os três fluxos. Os arquivos de tests ficam fora do Pages. A janela usa origens de teste interceptadas, sem conta e sem conexão ao Supabase. Feche-a antes de voltar ao ambiente assistencial.
 
-Versão 1.0. O tempo começa quando o módulo está pronto e termina em Concluir ou Interromper. O preenchimento é descartado ao encerrar. Reiniciar ou Sair e limpar descarta a métrica. Apenas Exportar duração grava o JSON. A conclusão declarada exige conferência independente do observador. Não use o ensaio para coleta com pessoas sem autorização.
+Versão 1.0. O tempo começa quando o módulo está pronto e termina em Concluir ou Interromper. O preenchimento é descartado ao encerrar. Reiniciar ou Sair e limpar descarta a métrica. Apenas Exportar duração grava o JSON em Downloads/Ensaio027 ou na pasta externa definida por E027_ENSAIO. A conclusão declarada exige conferência independente do observador. Não use o ensaio para coleta com pessoas sem autorização.
 
 ## Publicação e privacidade
 
@@ -89,6 +89,16 @@ Branches não são carregadas pelo aplicativo ou testes. A CI usa a referência 
 ## Sequência do ciclo
 
 00 guia e inventário · 01 diagnóstico · 02 componentes Viva · 03 entrada · 04 painel · 05 módulos · 06 ergonomia · 07 editor · 08 feedback · 09 redação · 10 preferências · 11 condutas · 12 segurança e acessibilidade · 13 simulação · 14 TCR contínuo desde 00 · 15 validação integrada. Consulte os PRs para estado e evidências.
+
+## Verificação da candidata em 27/12/2026
+
+A candidata parte de 78851ba e inclui os ajustes locais do cabeçalho e do editor. Em 320 px, o botão Novo mantém o nome acessível Novo atendimento. O editor desativa correção ortográfica, autocorreção e preenchimento automático quando o navegador respeita esses atributos.
+
+A regressão local passou com 237 testes, verificação dos arquivos próprios e verificação de TO. Os roteiros de navegador conferiram o painel, o fluxo mobile, a revisão, a simulação e a fidelidade documental. A impressão de 120 linhas ocupou três páginas. O teste de receituário conferiu as duas vias, a exportação PNG e o bloqueio de saída para nome longo. A conferência física de impressão permanece pendente.
+
+A auditoria automática em duas larguras produziu 38 amostras sem violações detectadas. Houve 18 resultados inconclusivos de contraste. Conferir esses elementos manualmente, além de teclado, leitor de tela e aparelhos físicos. A autenticação foi exercitada com respostas simuladas.
+
+Na etapa 11, conferir a vigência dos [PCDTs](https://www.gov.br/conitec/pt-br/assuntos/avaliacao-de-tecnologias-em-saude/protocolos-clinicos-e-diretrizes-terapeuticas/pcdt), incluindo a atualização de DM2 de 2026. Cada proposta clínica depende de revisão profissional e aprovação individual de Dan.
 
 ## Pendências do Dan
 

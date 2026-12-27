@@ -413,7 +413,7 @@ const Flow = (() => {
   function view(v) {
     const work=q('.workspace');if(!work)return;
     const opening=v==='text';
-    if(opening && work.dataset.view!=='text' && document.activeElement?.matches('#view-text,#mobile-review,#expand-editor')){
+    if(opening && work.dataset.view!=='text' && document.activeElement?.matches('#view-text,#mobile-review,#expand-editor,#mobile-generate,#qe-actions button,#qe-search')){
       reviewTriggers.set(work,document.activeElement);
     }
     document.body.style.overflow=opening?'hidden':'';
@@ -725,7 +725,8 @@ const Flow = (() => {
     if (target) {
       const b = document.createElement("button");
       b.id = "new-encounter";
-      b.textContent = "Novo atendimento";
+      b.setAttribute("aria-label", "Novo atendimento");
+      b.innerHTML = '<span class="encounter-full">Novo atendimento</span><span class="encounter-short" aria-hidden="true">Novo</span>';
       b.onclick = () => end(false);
       target.prepend(b);
     }
@@ -881,15 +882,21 @@ const EditorTools = (() => {
     const status=document.createElement("p");
     status.setAttribute("role","status");
     for(const input of [name,headings])input.setAttribute("aria-describedby",warning.id);
+    function currentModels(){
+      try {
+        if(snapshot===undefined || localStorage.getItem(templateKey)===snapshot)return true;
+        status.textContent="Os modelos mudaram em outra aba. Preserve o texto preenchido e reabra Modelos antes de tentar novamente.";
+      } catch {
+        status.textContent="Não foi possível conferir os modelos neste navegador. Preserve o preenchimento e tente novamente.";
+      }
+      return false;
+    }
     function save(next,index,deleted=false) {
       if(!el.isConnected)return;
       const removed = deleted ? models[Number(select.value)] : null;
       const persisted = removed && legacy.includes(removed);
       try {
-        if(snapshot!==undefined && localStorage.getItem(templateKey)!==snapshot){
-          status.textContent="Os modelos mudaram em outra aba. Preserve o texto preenchido e reabra Modelos antes de tentar novamente.";
-          return;
-        }
+        if(!currentModels())return;
         // Só uma exclusão confirmada pode alterar a lista antiga neste aparelho.
         if(persisted){
           const updated={...all};
@@ -942,6 +949,7 @@ const EditorTools = (() => {
     });
     el.append(status,entries);
     button(el,"Acrescentar seções preenchidas",()=>{
+      if(!currentModels())return;
       const lines=[...entries.querySelectorAll("textarea")].map((c,i)=>c.value.trim()?headingsForDisplay()[i]+": "+c.value.trim():"").filter(Boolean);
       if(!lines.length){status.textContent="Preencha ao menos uma seção para inserir.";return;}
       out.value+=(out.value?"\n\n":"")+lines.join("\n\n");

@@ -241,6 +241,15 @@ async function checkPrescription(page) {
   }, [baseline, populated]);
   assert.deepEqual([result.width, result.height], [3368, 2380]);
   assert.ok(result.counts.flat().every(count => count > 100), JSON.stringify(result));
+
+  // A long name must be reviewed before either output is produced.
+  await page.locator("#nome").fill("Nome fictício ".repeat(160));
+  for (const action of ["#print", "#export"]) {
+    await page.locator(action).click();
+    assert.match(await problem.locator("p").innerText(), /Nome ultrapassa|Nome sobrepõe/);
+    await problem.getByRole("button", { name: "Revisar" }).click();
+  }
+  assert.equal(await page.evaluate(() => window.printRequests), 1);
   await page.close();
 }
 

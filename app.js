@@ -748,7 +748,7 @@ function section(title, content) {
   return `<section class="panel"><h2>${title}</h2>${content}</section>`;
 }
 function outputPanel() {
-  return `<aside class="result"><section class="panel editor-panel"><div class="row-title"><h2>${page === "lab" ? "Registro dos exames" : "Evolução"}</h2><span class="tag" id="editor-mode">Automático</span></div><button type="button" id="expand-editor" aria-expanded="false">Expandir evolução</button><div id="editor-feedback" role="status" aria-atomic="true"></div><label for="output" class="muted">Texto do atendimento</label><div class="editor-stack"><div id="live-preview" aria-hidden="true"></div><textarea id="output" placeholder="Comece a preencher o atendimento…" spellcheck="true" aria-describedby="output-status"></textarea></div><div class="actions"><button class="primary" id="copy">Copiar texto</button><button id="generate">Guardar nesta sessão</button></div><details class="editor-options"><summary>Opções do texto</summary><div class="actions"><button id="edit">Editar texto</button><button id="regenerate">Retomar automático</button></div><div class="danger-actions"><button id="clear">Limpar módulo</button></div></details><p id="live-status" role="status" aria-live="polite"></p><details id="review-details"><summary id="live-heading">Pontos para revisar</summary><p class="privacy">Regras documentais limitadas: confira o contexto. Alertas não impedem editar ou copiar.</p><div id="live-issues"></div></details></section><p class="privacy">Ao recarregar ou fechar a página, você perde este rascunho.</p></aside>`;
+  return `<aside class="result"><section class="panel editor-panel"><div class="row-title"><h2>${page === "lab" ? "Registro dos exames" : "Evolução"}</h2><span class="tag" id="editor-mode">Automático</span></div><button type="button" id="expand-editor" aria-expanded="false">Expandir evolução</button><div id="editor-feedback" role="status" aria-atomic="true"></div><label for="output" class="muted">Texto do atendimento</label><div class="editor-stack"><div id="live-preview" aria-hidden="true"></div><textarea id="output" placeholder="Comece a preencher o atendimento…" spellcheck="false" autocorrect="off" autocomplete="off" aria-describedby="output-status"></textarea></div><div class="actions"><button class="primary" id="copy">Copiar texto</button><button id="generate">Guardar nesta sessão</button></div><details class="editor-options"><summary>Opções do texto</summary><div class="actions"><button id="edit">Editar texto</button><button id="regenerate">Retomar automático</button></div><div class="danger-actions"><button id="clear">Limpar módulo</button></div></details><p id="live-status" role="status" aria-live="polite"></p><details id="review-details"><summary id="live-heading">Pontos para revisar</summary><p class="privacy">Regras documentais limitadas: confira o contexto. Alertas não impedem editar ou copiar.</p><div id="live-issues"></div></details></section><p class="privacy">Ao recarregar ou fechar a página, você perde este rascunho.</p></aside>`;
 }
 function clinical() {
   const g = page === "general",
@@ -1258,6 +1258,10 @@ async function copy(text) {
   try {
     await navigator.clipboard.writeText(text);
     if (!workspace?.isConnected) return;
+    if (output && output.value !== text) {
+      toast("A versão anterior foi copiada. Copie novamente para incluir as alterações.");
+      return;
+    }
     toast(page === "lab" ? "Registro de exames copiado." : "Texto copiado.");
   } catch {
     if (!workspace?.isConnected || (output && output.value !== text)) return;
@@ -1478,7 +1482,11 @@ function mountMobileNavigation() {
           .filter(button => button.getClientRects().length)
           .sort((a,b) => Number(b.hasAttribute('data-organize')) - Number(a.hasAttribute('data-organize')))[0];
       }
-      if (target?.isConnected) target.focus();
+      // O evento close é assíncrono. Preserve uma escolha de foco mais recente.
+      const active=document.activeElement;
+      if (target?.isConnected && (!active || active===document.body || dialog.contains(active))) {
+        target.focus();
+      }
     }
     previousFocus=null;
   });
