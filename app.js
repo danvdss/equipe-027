@@ -1255,10 +1255,16 @@ async function copy(text) {
     toast(page === "lab" ? "LAB copiado!" : "Evolução copiada!");
   } catch {
     if (!workspace?.isConnected || (output && output.value !== text)) return;
-    toast(
-      "Não foi possível copiar automaticamente. Selecione e copie o texto.",
-    );
-    output?.select();
+    if (output && window.innerWidth < 900 && !output.getClientRects().length) {
+      Flow.view("text");
+    }
+    if (output) {
+      output.focus({ preventScroll: true });
+      output.select();
+    }
+    toast(output
+      ? "Cópia automática indisponível. Use Copiar no texto selecionado."
+      : "Não foi possível copiar automaticamente. Selecione e copie o texto.");
   }
 }
 function historyView() {
