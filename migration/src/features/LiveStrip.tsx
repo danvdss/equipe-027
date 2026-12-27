@@ -41,6 +41,30 @@ export default function LiveStrip({
 }) {
   const [open, setOpen] = useState(false)
   const [showManual, choose] = useState(false)
+  const strip = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const bar = strip.current
+    const grid = bar?.closest<HTMLElement>('.qe-grid')
+    if (!bar || !grid) return
+    let frame = 0
+    const revealField = ({ target }: FocusEvent) => {
+      cancelAnimationFrame(frame)
+      if (!(target instanceof HTMLElement) || bar.contains(target) || target.closest('dialog'))
+        return
+      // O navegador pode considerar visível um campo encoberto pela prévia fixa.
+      frame = requestAnimationFrame(() => {
+        if (target !== document.activeElement || !target.getClientRects().length) return
+        const top = target.getBoundingClientRect().top
+        const bottom = bar.getBoundingClientRect().bottom
+        if (top < bottom + 4) window.scrollBy({ top: top - bottom - 40, behavior: 'instant' })
+      })
+    }
+    grid.addEventListener('focusin', revealField)
+    return () => {
+      cancelAnimationFrame(frame)
+      grid.removeEventListener('focusin', revealField)
+    }
+  }, [])
   const stale = manual !== null && manual.source !== text
   const editing = manual !== null && showManual
   const Icon = pending || stale ? CircleAlert : manual ? PencilLine : Activity
@@ -52,7 +76,7 @@ export default function LiveStrip({
         ? 'Edição manual preservada'
         : 'Automático'
   return (
-    <div className="live-strip" data-open={open} data-attention={pending || stale}>
+    <div ref={strip} className="live-strip" data-open={open} data-attention={pending || stale}>
       <div>
         <button
           type="button"

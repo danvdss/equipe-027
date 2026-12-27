@@ -46,6 +46,8 @@
 }
 .qe-grid details[data-sheet] > .form-section-title:before {
   content: counter(form-index, decimal-leading-zero) / '';
+  flex: none;
+  white-space: nowrap;
   color: var(--ui-muted);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
