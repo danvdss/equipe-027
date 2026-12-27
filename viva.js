@@ -105,7 +105,7 @@ const Viva = (() => {
     q('.logo').insertAdjacentHTML('afterend','<nav class="v-nav" aria-label="Atalhos do painel"><button aria-current="page" data-jump="start">Início</button><button data-jump="all">Módulos</button><button data-jump="fav">Favoritos</button><button data-nav="history">Histórico</button></nav>');
     const intro=q('.intro');
     intro.className='v-hero';
-    intro.innerHTML='<div><div class="v-kicker">TCR em desenvolvimento</div><h1>Seu próximo<br><strong>atendimento.</strong></h1><p>Registre a evolução, consulte exames e prepare documentos para revisão.</p><div class="v-actions"><button class="v-go" data-nav="general">'+icon('plus')+' Criar evolução</button></div></div>'+visual();
+    intro.innerHTML='<div><div class="v-kicker">TCR em desenvolvimento</div><h1>Seu próximo <br><strong>atendimento.</strong></h1><p>Registre a evolução, consulte exames e prepare documentos para revisão.</p><div class="v-actions"><button class="v-go" data-nav="general">'+icon('plus')+' Criar evolução</button></div></div>'+visual();
     const search=q('.dashboard-search');search.innerHTML=icon('find')+' Buscar módulo <kbd>Ctrl K</kbd>';
     q('.v-actions').append(search);
     intro.setAttribute('role','region');
@@ -113,7 +113,7 @@ const Viva = (() => {
     const fav=q('.favorite-modules'),heading=q('.module-heading'),cards=q('.cards');
     cards.after(q('.quick-links'));
     heading.before(fav);
-    heading.innerHTML='<h2>Módulos de atendimento</h2><span>14 módulos</span>';
+    heading.innerHTML='<h2>Módulos de atendimento</h2><span>'+cards.childElementCount+' módulos</span>';
     heading.insertAdjacentHTML('afterend','<div class="v-filters" role="group" aria-label="Filtrar módulos">'+groups.map(([name],i)=>'<button aria-pressed="'+(!i)+'">'+name+'</button>').join('')+'</div>');
     const options=[...q('.v-filters').children];
     const buttons=[...cards.children];
