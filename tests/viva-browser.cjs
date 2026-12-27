@@ -65,8 +65,15 @@ const assert=require('node:assert/strict'),path=require('node:path');
    const jump=page.locator('[data-jump=fav]:visible');
    const organize=page.locator('[data-organize]');
    const star=id=>page.locator('[data-favorite='+id+']').click();
-   await jump.click();await star('lab');await page.keyboard.press('Escape');
-   await organize.focus();await page.keyboard.press('Enter');
+   await jump.click();await star('lab');
+   // Um fechamento atrasado não deve desfazer um foco escolhido em seguida.
+   await page.evaluate(()=>{
+    const dialog=document.querySelector('.module-dialog');
+    dialog.close();document.querySelector('[data-organize]').focus();
+    dialog.dispatchEvent(new Event('close'));
+   });
+   await page.waitForSelector('[data-organize]:focus');
+   await page.keyboard.press('Enter');
    await star('general');await page.keyboard.press('Escape');
    await page.waitForSelector('[data-organize]:focus');
    await page.keyboard.press('Enter');
