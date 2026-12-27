@@ -3,6 +3,48 @@ import { ChevronDown } from 'lucide-react'
 import type { Field, Values } from '../domain/specialty'
 import { motorReferences } from '../domain/specialty/engines/child'
 import guidance from '../domain/formGuidance.json'
+import { FieldReview } from './FieldReview'
+
+function motorRows(fields: Field[], values: Values) {
+  return fields
+    .filter((f) => f.key.startsWith('pcMotor_'))
+    .map(({ key, title, options }) => {
+      const id = key.slice('pcMotor_'.length)
+      const sourceKey = 'pcMotorSource_' + id
+      const noteKey = 'pcMotorNote_' + id
+      const state = String(values[key] ?? '')
+      const source = String(values[sourceKey] ?? '')
+      const noted = !!String(values[noteKey] ?? '').trim()
+      return {
+        key,
+        title,
+        options,
+        label: title.split(' · ')[0],
+        sourceKey,
+        noteKey,
+        state,
+        source,
+        noted,
+        started: !!(state || source || noted),
+      }
+    })
+}
+
+export function MotorReview({ fields, values }: { fields: Field[]; values: Values }) {
+  const rows = motorRows(fields, values).filter((row) => row.started)
+  return (
+    <FieldReview
+      title={'Revisar marcos · ' + rows.length}
+      items={rows.map(({ key, state, label, source, sourceKey, noted }) => ({
+        field: state ? sourceKey : key,
+        label,
+        detail: [state || 'Sem situação', source || 'Sem fonte', noted && 'Com nota']
+          .filter(Boolean)
+          .join(' · '),
+      }))}
+    />
+  )
+}
 
 export function MotorAssessment({
   group,
@@ -17,28 +59,23 @@ export function MotorAssessment({
   control: (f: Field) => ReactNode
   change: (key: string, value: string) => void
 }) {
-  const rows = fields.filter((f) => f.key.startsWith('pcMotor_'))
-  const done = rows.filter((f) => values[f.key]).length
+  const rows = motorRows(fields, values)
+  const started = rows.filter((row) => row.started).length
   const windows = group.startsWith('Janelas')
   return (
     <details className="motor-panel">
       <summary>
         <span>{group}</span>
-        <small>
-          {done}/{rows.length}
+        <small title="Registros iniciados">
+          {started}/{rows.length}
         </small>
         <ChevronDown size={17} aria-hidden="true" />
       </summary>
       <div className="qe-stack">
         {windows && <p className="qe-caption">{guidance.windows[0]}</p>}
         {group.startsWith('Reflexos') && <p className="qe-caption">{guidance.reflex}</p>}
-        {rows.map(({ key, title, options }) => {
-          const id = key.slice('pcMotor_'.length)
-          const label = title.split(' · ')[0]
-          const extras = fields.filter(
-            (f) => f.key === 'pcMotorSource_' + id || f.key === 'pcMotorNote_' + id,
-          )
-          const checked = values[key]
+        {rows.map(({ key, title, options, label, sourceKey, noteKey, state: checked }) => {
+          const extras = fields.filter((f) => f.key === sourceKey || f.key === noteKey)
           return (
             <fieldset key={key} className="motor-item" data-field-group={group}>
               <legend>{label}</legend>

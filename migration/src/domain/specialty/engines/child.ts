@@ -253,6 +253,14 @@ function issues(d: Data) {
       'Situação do teste e resultados preenchidos podem se referir a etapas diferentes. Confira o laudo.',
       ['pcHeelStatus', ...resultKeys],
     )
+  if (
+    d.pcVaccineStatus === 'Caderneta não apresentada' &&
+    d.pcVaccineSource === 'Caderneta conferida'
+  )
+    add('Caderneta não apresentada e marcada como conferida. Revise a situação e a fonte.', [
+      'pcVaccineStatus',
+      'pcVaccineSource',
+    ])
   if (d.pcVaccineStatus?.includes('conferência') && d.pcVaccineSource === 'Relato do responsável')
     add('Situação definida por conferência com fonte apenas relatada. Confira a fonte.', [
       'pcVaccineStatus',

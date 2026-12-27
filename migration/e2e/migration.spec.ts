@@ -1825,6 +1825,90 @@ test('organizar favoritos pela busca mantém a ficha e os quatro atalhos não en
   await expect(page.locator('.saved-modules p')).toBeVisible()
 })
 
+async function openSpecialty(page: Page, name: string, width: number) {
+  await page.setViewportSize({ width, height: 844 })
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.transcricao = text
+        },
+      },
+    }),
+  )
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name, exact: true }).click()
+  await expect(narrative(page)).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Copiar revisão' })).toBeDisabled()
+  return (key: string) => page.locator('.specialty:visible [name="' + key + '"]')
+}
+
+async function reviewAndRestore(page: Page) {
+  const output = narrative(page)
+  const generated = await output.inputValue()
+  expect(generated).toBeTruthy()
+  const edited = generated + '\n\nConferência fictícia.'
+  await output.fill(edited)
+  await page.getByRole('button', { name: 'Copiar revisão' }).click()
+  await expect(page.locator('body')).toHaveAttribute('data-transcricao', edited)
+  await page.getByRole('button', { name: 'Imprimir / exportar' }).click()
+  await expect(page.locator('body > .clinical-print')).toHaveJSProperty('textContent', edited)
+  await page.keyboard.press('Escape')
+  page.once('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'Limpar este rascunho' }).click()
+  await expect(output).toHaveValue('')
+  await page.getByRole('button', { name: 'Recuperar rascunho' }).click()
+  await expect(output).toHaveValue(edited)
+  page.once('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'Retomar automático' }).click()
+  await expect(output).toHaveValue(generated)
+}
+
+test('puericultura revisa registros motores parciais e a fonte vacinal no celular', async ({
+  page,
+}) => {
+  const field = await openSpecialty(page, 'Puericultura', 320)
+  await page.getByRole('button', { name: 'Ir para Vacinas' }).click()
+  await field('pcVaccineStatus').selectOption('Caderneta não apresentada')
+  await field('pcVaccineSource').selectOption('Caderneta conferida')
+  const conflict = page.getByRole('group', { name: /caderneta não apresentada/i })
+  await conflict.getByRole('button', { name: /Fonte da informação/ }).click()
+  await expect(field('pcVaccineSource')).toBeFocused()
+  await field('pcVaccineSource').selectOption('Relato do responsável')
+  await expect(conflict).toHaveCount(0)
+  await page.getByLabel('Ir à seção').selectOption({ label: 'Marcos motores · 0 a 24 meses' })
+  const group = page.locator('.motor-panel').first()
+  await group.locator('summary').first().click()
+  const row = group.locator('.motor-item').first()
+  await row.locator('summary').click()
+  await field('pcMotorNote_headProne').fill('Nota avulsa fictícia')
+  await group.locator('summary').first().click()
+  await expect(group.locator('small')).toHaveText('1/2')
+  const review = page.locator('.field-review').filter({ hasText: 'Revisar marcos' })
+  await review.locator('summary').click()
+  const item = review.getByRole('button', { name: /Eleva a cabeça em prono/ })
+  await expect(item).toContainText('Sem situação')
+  await item.press('Enter')
+  await expect(row.getByRole('radio', { name: 'Presente' })).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(item).toContainText('Sem fonte')
+  await row.locator('summary').click()
+  await group.locator('summary').first().click()
+  await item.click()
+  await expect(field('pcMotorSource_headProne')).toBeFocused()
+  await field('pcMotorSource_headProne').selectOption('Relatado pelo responsável')
+  await expect(item).toContainText('Relatado pelo responsável')
+  await expect(narrative(page)).toHaveValue(
+    /Presente — relatado pelo responsável \(Nota avulsa fictícia\)/,
+  )
+  await expect(narrative(page)).not.toHaveValue(/Sem fonte|Sem situação|Caderneta conferida/)
+  await scan(page, 'puericultura-revisao')
+  await reviewAndRestore(page)
+  await expect(field('pcMotorNote_headProne')).toHaveValue('Nota avulsa fictícia')
+  await expect(field('pcVaccineSource')).toHaveValue('Relato do responsável')
+})
+
 test('marcos motores recuperam referências, fonte, seleção por teclado e texto ao vivo', async ({
   page,
 }) => {

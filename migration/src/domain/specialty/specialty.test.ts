@@ -202,6 +202,22 @@ it('sinaliza conflitos na triagem, consentimento e laudo', () => {
     ).warnings.join(' '),
   ).toContain('resultado preenchido')
 })
+it('confere a fonte vacinal sem substituir a declaração nem inferir uma vacina', () => {
+  const data = {
+    pcVaccineStatus: 'Caderneta não apresentada',
+    pcVaccineSource: 'Caderneta conferida',
+  }
+  const review = reviewSpecialty('child', data)
+  expect(review.conflicts).toContainEqual(
+    expect.objectContaining({
+      keys: ['pcVaccineStatus', 'pcVaccineSource'],
+    }),
+  )
+  expect(review.text).toBe(legacy(data, 'child'))
+  expect(review.text).not.toMatch(/Administradas hoje/)
+  for (const source of ['', 'Registro eletrônico conferido', 'Relato do responsável'])
+    expect(reviewSpecialty('child', { ...data, pcVaccineSource: source }).conflicts).toEqual([])
+})
 it('DIU aceita vírgula decimal e preserva o rascunho original', () => {
   const data = {
     mode: 'Inserção',

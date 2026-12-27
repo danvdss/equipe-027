@@ -1,5 +1,5 @@
 import { FormGuidance, FormReferences } from './FormGuidance'
-import { MotorAssessment } from './MotorAssessment'
+import { MotorAssessment, MotorReview } from './MotorAssessment'
 import { SectionNav } from './SectionNav'
 import { focusError } from './LiveIssues'
 import { useWritingAid } from './WritingAid'
@@ -282,6 +282,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
                 <SectionTitle title={section.title} count={count} />
                 <div className="qe-stack section-fields">
                   <FormGuidance kind={kind} title={section.title} />
+                  {groups.length > 0 && <MotorReview fields={inputs} values={values} />}
                   {inputs
                     .filter((f) => !f.group)
                     .map((field, index, list) => {
