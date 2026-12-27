@@ -172,6 +172,35 @@ const groups: [string, [string, string, (string | string[])?][]][] = [
 
 const val = (d: Data, k: string) => String(d[k] ?? '').trim()
 
+// A história e os achados do atendimento são comuns. Cada exame tem sua própria coleta.
+const collectionFields = new Set([
+  'cxPurpose',
+  'cxReason',
+  'cxExplanation',
+  'cxConsent',
+  'cxStatus',
+  'cxNotDone',
+  ...groups[3][1].map(([key]) => key),
+  ...groups[4][1].map(([key]) => key),
+  'c:cxGuides',
+])
+
+export function switchCervicalExam(current: Data, saved: Record<string, Data>, next: string) {
+  const previous = scalar(current, 'cxType')
+  // Na primeira escolha, vincular os campos que a pessoa já começou a preencher.
+  if (!previous && !Object.keys(saved).length)
+    return { values: { ...current, cxType: next }, saved }
+  const visit: Data = {}
+  const collection: Data = {}
+  for (const [key, value] of Object.entries(current)) {
+    if (collectionFields.has(key)) collection[key] = value
+    else visit[key] = value
+  }
+  const remaining = { ...saved, [previous]: collection }
+  delete remaining[next]
+  return { values: { ...visit, ...saved[next], cxType: next }, saved: remaining }
+}
+
 const sampled = (d: Data) =>
   ['Realizada', 'Interrompida com amostra obtida'].includes(scalar(d, 'cxStatus'))
 
@@ -182,6 +211,9 @@ function active(k: string, d: Data) {
     )
   if (k.startsWith('cxCyto')) return sampled(d) && d.cxType === 'Citopatológico do colo do útero'
   if (k === 'cxMethod') return sampled(d) && d.cxType === 'DNA-HPV oncogênico'
+  if (k === 'cxDispatchDate') return sampled(d) && d.cxDispatch === 'Encaminhada ao laboratório'
+  if (k === 'cxLab') return sampled(d) && d.cxDispatch !== 'Não encaminhada'
+  if (k === 'cxResultState') return !d.cxStatus || sampled(d)
   if (['cxCervix', 'cxAspect', 'cxSecretions', 'cxFindings'].includes(k))
     return d.cxExam === 'Realizado'
   if (groups[3][1].some((x) => x[0] === k)) return sampled(d)
@@ -304,16 +336,6 @@ function issues(d: Data) {
     ])
   if (d.cxCycle === 'DUM desconhecida' && val(d, 'cxDum'))
     add('DUM desconhecida com data preenchida. Confira o contexto menstrual.', ['cxCycle', 'cxDum'])
-  if (
-    sampled(d) &&
-    val(d, 'cxDispatchDate') &&
-    ['Aguardando transporte', 'Não encaminhada'].includes(scalar(d, 'cxDispatch'))
-  )
-    add(
-      'Há data de encaminhamento, mas a amostra consta como não enviada. Confira a situação do transporte.',
-      ['cxDispatch', 'cxDispatchDate'],
-    )
-
   const dates: Record<string, Date | null> = {}
   for (const k of [
     'recordDate',

@@ -236,6 +236,40 @@ it('DIU aponta o campo que trava a cópia e descarta fatos de etapas ocultas', (
   expect(assessment.errors.reason).toMatch(/modo Inserção/)
   expect(assessment.partial).not.toMatch(/Realizada inserção|Comprimento dos fios|LOTE-FICTÍCIO/)
 })
+it('separa a data de envio e o laudo atual do histórico quando não há amostra', () => {
+  const input = {
+    cxType: 'DNA-HPV oncogênico',
+    cxStatus: 'Realizada',
+    cxMethod: 'Autocoleta recebida',
+    cxSampleId: 'ID-FICTÍCIO',
+    cxDate: '2026-12-08',
+    cxDispatch: 'Encaminhada ao laboratório',
+    cxLab: 'Destino fictício',
+    cxDispatchDate: '2026-12-09',
+    cxResultState: 'Aguardando resultado',
+    cxPreviousResult: 'Registro anterior fictício',
+    cxReturnDate: '2027-01-04',
+  }
+  const sent = reviewSpecialty('cervical', input)
+  expect(sent.text).toBe(legacy(input, 'cervical'))
+  expect(sent.text).toMatch(
+    /Recebida amostra de autocoleta.*ID-FICTÍCIO.*Destino fictício.*09\/12\/2026/s,
+  )
+  for (const cxDispatch of ['', 'Aguardando transporte', 'Não encaminhada']) {
+    const waiting = reviewSpecialty('cervical', { ...input, cxDispatch })
+    expect(waiting.text).not.toContain('09/12/2026')
+    expect(waiting.text).toContain('ID-FICTÍCIO')
+    if (cxDispatch === 'Não encaminhada') expect(waiting.text).not.toContain('Destino fictício')
+    expect(waiting.warnings).toEqual([])
+  }
+  for (const cxStatus of ['Interrompida sem amostra', 'Não realizada']) {
+    const result = reviewSpecialty('cervical', { ...input, cxStatus })
+    expect(result.text).not.toMatch(
+      /autocoleta|ID-FICTÍCIO|Destino fictício|09\/12\/2026|Aguardando resultado/i,
+    )
+    expect(result.text).toMatch(/Registro anterior fictício.*04\/01\/2027/s)
+  }
+})
 it('sinaliza conflitos na triagem, consentimento e laudo', () => {
   expect(
     reviewSpecialty('child', {

@@ -4,12 +4,18 @@ import type { Section, Values } from '../domain/specialty'
 
 type Link = { field: string; label: string; detail: string }
 
-export function ContraceptionReview({
+const reviewTitles = {
+  diu: 'Revisar DIU',
+  implante: 'Revisar solicitação',
+  cervical: 'Revisar coleta e laudo',
+}
+
+export function SpecialtyLinks({
   kind,
   view,
   values,
 }: {
-  kind: 'diu' | 'implante'
+  kind: keyof typeof reviewTitles
   view: Section[]
   values: Values
 }) {
@@ -25,6 +31,16 @@ export function ContraceptionReview({
     insertionDate: 'Data da inserção agendada',
     contraceptiveReturnStatus: 'Retorno',
     returnDate: 'Data do retorno',
+    cxType: 'Exame',
+    cxConsent: 'Concordância',
+    cxStatus: 'Coleta',
+    cxMethod: 'Forma de coleta',
+    cxCytoTechnique: 'Técnica',
+    cxDispatch: 'Envio da amostra',
+    cxDispatchDate: 'Data de envio',
+    cxLab: 'Destino',
+    cxResultState: 'Laudo',
+    cxReturnDate: 'Retorno',
   }
   const items = view
     .flatMap((section) => section.fields)
@@ -37,9 +53,7 @@ export function ContraceptionReview({
         detail: (type === 'date' ? value.split('-').reverse().join('/') : value) || 'Sem registro',
       }
     })
-  return (
-    <FieldReview title={kind === 'diu' ? 'Revisar DIU' : 'Revisar solicitação'} items={items} />
-  )
+  return <FieldReview title={reviewTitles[kind]} items={items} />
 }
 
 export function FieldReview({ title, items }: { title: string; items: Link[] }) {

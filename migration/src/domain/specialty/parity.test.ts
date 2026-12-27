@@ -102,6 +102,7 @@ const contexts: Record<Kind, Values> = {
     cxType: 'DNA-HPV oncogênico',
     cxStatus: 'Realizada',
     cxMethod: 'Autocoleta recebida',
+    cxDispatch: 'Encaminhada ao laboratório',
   },
   diu: { mode: 'Inserção', outcome: 'Não realizada', notCompletedReason: 'Exemplo' },
   implante: { requestReason: 'Solicitação inicial', age: '24' },

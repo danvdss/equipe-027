@@ -35,7 +35,9 @@ const shortcuts: Record<string, string[][]> = {
   ],
   cervical: [
     ['História e relato', 'História'],
+    ['Decisão e exame realizado', 'Coleta'],
     ['Amostra e procedimento', 'Amostra'],
+    ['Intercorrências e acompanhamento', 'Intercorrências'],
     ['Orientações e retorno', 'Retorno'],
   ],
   ot: [

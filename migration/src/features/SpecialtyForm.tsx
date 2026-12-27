@@ -1,6 +1,7 @@
 import { FormGuidance, FormReferences } from './FormGuidance'
 import { MotorAssessment, MotorReview } from './MotorAssessment'
-import { ContraceptionReview } from './FieldReview'
+import { switchCervicalExam } from '../domain/specialty/engines/cervical'
+import { SpecialtyLinks } from './FieldReview'
 import { SectionNav } from './SectionNav'
 import { focusError } from './LiveIssues'
 import { useWritingAid } from './WritingAid'
@@ -38,7 +39,8 @@ const help = {
     'Separe o relato do responsável das observações da consulta. Os marcos não classificam o desenvolvimento.',
   diu: 'Selecione a modalidade do atendimento. A ficha não determina elegibilidade.',
   implante: 'Registro de avaliação e solicitação do implante. Não atesta inserção.',
-  cervical: 'Indique a situação da coleta e, quando aplicável, o destino da amostra.',
+  cervical:
+    'Ao trocar de exame, a história e os achados permanecem. Cada exame guarda sua coleta e seu retorno.',
 }
 const groupLabels: Record<string, string> = {
   'c:pnRenew': 'Medicamentos considerados para renovação',
@@ -59,6 +61,7 @@ function filled(field: Field, values: Values) {
 export default function SpecialtyForm({ module: { kind, path, name }, onDraft }: Props) {
   const id = useId()
   const [values, setValues] = useState<Values>({})
+  const [otherCollections, setOtherCollections] = useState<Record<string, Values>>({})
   const [labs, setLabs] = useState<Lab[]>([])
   const [trimester, setTrimester] = useState('1')
   const [picker, setPicker] = useState('')
@@ -73,12 +76,24 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
     Object.values(anamnesis).some(Boolean) ||
     !!labs.length ||
     manual !== null ||
+    Object.values(otherCollections).some((data) =>
+      Object.values(data).some((v) => (Array.isArray(v) ? v.length : v.trim())),
+    ) ||
     Object.values(values).some((v) => (Array.isArray(v) ? v.length : v.trim()))
   useEffect(() => onDraft(path, draft), [draft, path, onDraft])
   const view = useMemo(
     () =>
       sections(kind)
-        .map((s) => ({ ...s, fields: s.fields.filter((f) => visible(kind, f, values)) }))
+        .map((s) => {
+          const fields = s.fields.filter((f) => visible(kind, f, values))
+          const title =
+            kind === 'cervical' &&
+            s.title === 'Amostra e procedimento' &&
+            !fields.some((f) => f.key === 'cxDate')
+              ? 'Intercorrências e acompanhamento'
+              : s.title
+          return { title, fields }
+        })
         .filter((s) => s.fields.length || s.title === 'Resultados de exames por trimestre'),
     [kind, values],
   )
@@ -92,10 +107,17 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
     conflicts,
   } = useMemo(() => reviewSpecialty(kind, values, labs), [kind, values, labs])
   const text = generated || partial
+  const examType = kind === 'cervical' ? view[0].fields.find((f) => f.key === 'cxType') : undefined
   function control(f: Field) {
     const { key, title, type, value } = f
     const current = values[key] ?? ''
-    const change = (v: string | string[]) => setValues({ ...values, [key]: v })
+    const change = (v: string | string[]) => {
+      if (kind === 'cervical' && key === 'cxType' && typeof v === 'string') {
+        const next = switchCervicalExam(values, otherCollections, v)
+        setOtherCollections(next.saved)
+        setValues(next.values)
+      } else setValues({ ...values, [key]: v })
+    }
     if (type === 'checkbox' && value) {
       const selected = Array.isArray(current) ? current : []
       const checked = selected.includes(value)
@@ -254,6 +276,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
           pending={Object.keys(errors).length > 0}
         />
         <form className="qe-stack" autoComplete="off" onSubmit={(event) => event.preventDefault()}>
+          {examType && control(examType)}
           <Anamnesis
             kind={kind}
             values={anamnesis}
@@ -266,11 +289,12 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
             }}
           />
           <SectionNav structure={view.map((s) => s.title).join('|')} kind={kind} editor={editor} />
-          {(kind === 'diu' || kind === 'implante') && (
-            <ContraceptionReview kind={kind} view={view} values={values} />
+          {(kind === 'diu' || kind === 'implante' || kind === 'cervical') && (
+            <SpecialtyLinks kind={kind} view={view} values={values} />
           )}
           {view.map((section, i) => {
-            const inputs = section.fields
+            const inputs =
+              examType && i === 0 ? section.fields.filter((f) => f !== examType) : section.fields
             const groups = [...new Set(inputs.map((f) => f.group).filter(Boolean))]
             const count = inputs.length
               ? inputs.filter((f) => filled(f, values)).length
@@ -366,6 +390,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
                 aid.restore()
                 setAnamnesis(anamnesis)
                 setValues(values)
+                setOtherCollections(otherCollections)
                 setLabs(labs)
                 setPicker(picker)
                 setTrimester(trimester)
@@ -376,6 +401,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
               aid.clear()
               setAnamnesis({})
               setValues({})
+              setOtherCollections({})
               setLabs([])
               setPicker('')
               setTrimester('1')
