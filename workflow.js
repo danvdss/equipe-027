@@ -725,7 +725,8 @@ const Flow = (() => {
     if (target) {
       const b = document.createElement("button");
       b.id = "new-encounter";
-      b.textContent = "Novo atendimento";
+      b.setAttribute("aria-label", "Novo atendimento");
+      b.innerHTML = '<span class="encounter-full">Novo atendimento</span><span class="encounter-short" aria-hidden="true">Novo</span>';
       b.onclick = () => end(false);
       target.prepend(b);
     }
