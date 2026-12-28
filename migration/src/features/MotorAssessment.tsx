@@ -1,4 +1,5 @@
-import { type ReactNode } from 'react'
+import { memo } from 'react'
+import { scalarField, sameFields, type FieldState } from './specialtyField'
 import { ChevronDown } from 'lucide-react'
 import type { Field, Values } from '../domain/specialty'
 import { motorReferences } from '../domain/specialty/engines/child'
@@ -46,19 +47,20 @@ export function MotorReview({ fields, values }: { fields: Field[]; values: Value
   )
 }
 
-export function MotorAssessment({
+function MotorGroup({
   group,
   fields,
   values,
-  control,
-  change,
-}: {
+  id,
+  errors,
+  setValues,
+}: FieldState & {
   group: string
   fields: Field[]
-  values: Values
-  control: (f: Field) => ReactNode
-  change: (key: string, value: string) => void
 }) {
+  function change(key: string, value: string) {
+    setValues((previous) => ({ ...previous, [key]: value }))
+  }
   const rows = motorRows(fields, values)
   const started = rows.filter((row) => row.started).length
   const windows = group.startsWith('Janelas')
@@ -99,7 +101,12 @@ export function MotorAssessment({
                     type="button"
                     className="motor-clear"
                     aria-label={'Limpar situação · ' + label}
-                    onClick={() => change(key, '')}
+                    onClick={(event) => {
+                      const first = event.currentTarget.parentElement?.querySelector('input')
+                      change(key, '')
+                      first?.focus({ preventScroll: true })
+                      first?.scrollIntoView({ block: 'center', behavior: 'instant' })
+                    }}
                   >
                     Limpar
                   </button>
@@ -109,7 +116,17 @@ export function MotorAssessment({
                 <summary>
                   Fonte e observações{extras.some((f) => values[f.key]) ? ' · preenchido' : ''}
                 </summary>
-                <div className="qe-stack">{extras.map(control)}</div>
+                <div className="qe-stack">
+                  {extras.map((f) =>
+                    scalarField(
+                      f,
+                      String(values[f.key] ?? ''),
+                      (value) => change(f.key, value),
+                      errors,
+                      id,
+                    ),
+                  )}
+                </div>
               </details>
             </fieldset>
           )
@@ -119,3 +136,11 @@ export function MotorAssessment({
     </details>
   )
 }
+export const MotorAssessment = memo(
+  MotorGroup,
+  (previous, next) =>
+    previous.group === next.group &&
+    previous.fields.length === next.fields.length &&
+    next.fields.every((field, i) => previous.fields[i] === field) &&
+    sameFields(next.fields, previous, next),
+)

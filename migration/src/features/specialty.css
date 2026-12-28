@@ -4,6 +4,97 @@
   align-items: end;
   gap: 0.75rem;
 }
+.prenatal-navigation button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+@container (min-width:30rem) {
+  .qe-stack.prenatal-navigation {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+.prenatal-record {
+  border: 1px solid var(--ui-line);
+  border-radius: 1rem;
+  background: var(--ui-card);
+  min-width: 0;
+}
+.prenatal-record summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  list-style: none;
+  border-radius: calc(1rem - 1px);
+  padding: 0.9rem 1rem;
+  font-weight: 750;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.prenatal-record[open] summary,
+.prenatal-record summary:hover {
+  color: var(--ui-brand);
+  background: var(--ui-action);
+}
+@media (max-width: 900px) {
+  .prenatal-picker,
+  .prenatal-record summary {
+    scroll-margin-block-start: 5rem;
+  }
+}
+.prenatal-record summary::-webkit-details-marker {
+  display: none;
+}
+.prenatal-record[open] summary {
+  border-radius: 1rem 1rem 0 0;
+}
+.prenatal-record[open] summary svg {
+  transform: rotate(180deg);
+}
+.prenatal-brief {
+  grid-column: 1/-1;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ui-text);
+}
+.prenatal-record fieldset.qe-stack {
+  padding: 1rem;
+  align-items: end;
+}
+.prenatal-record fieldset > div {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.prenatal-record fieldset > div button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.prenatal-picker p {
+  grid-column: 1/-1;
+}
+@container (min-width:34rem) {
+  .prenatal-record fieldset.qe-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prenatal-record label:last-of-type {
+    grid-column: 1/-1;
+  }
+  .qe-stack.prenatal-picker {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.25fr) minmax(0, 1.3fr);
+    align-items: end;
+  }
+}
 .specialty .specialty-panel {
   display: block;
   padding: 0;

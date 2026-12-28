@@ -165,6 +165,35 @@ it('separa registros repetidos nos três trimestres e compara com o original', (
     expect(out.text).toBe(legacy({ ...input, ...raw }, 'prenatal'))
   }
 })
+it('mantém datas, fontes e observações em 24 exames e exclui a linha removida como no original', () => {
+  const labs = Array.from({ length: 24 }, (_, n) => ({
+    trimester: String((n % 3) + 1),
+    kind: 'hemogram',
+    id: n + 1,
+  }))
+  const input: Values = {}
+  const raw: Values = {}
+  for (const { trimester, id, kind } of labs) {
+    const key = 'pnLab_' + trimester + '_' + id
+    input[key + '_status'] = 'Resultado disponível'
+    input[key + '_date'] = '2026-07-' + String(id).padStart(2, '0')
+    input[key + '_source'] = 'Laudo apresentado'
+    input[key + '_note'] = 'Exemplo fictício [' + id + ']'
+    input[key + '_hb'] = '12'
+    raw[key + '_kind'] = kind
+  }
+  expect(reviewSpecialty('prenatal', input, labs).text).toBe(
+    legacy({ ...input, ...raw }, 'prenatal'),
+  )
+  const remaining = labs.filter((lab) => lab.id !== 17)
+  const out = reviewSpecialty('prenatal', input, remaining)
+  const keep = Object.fromEntries(
+    Object.entries({ ...input, ...raw }).filter(([key]) => !key.startsWith('pnLab_2_17_')),
+  )
+  expect(out.text).toBe(legacy(keep, 'prenatal'))
+  expect(out.text).not.toContain('[17]')
+  expect(out.text).toContain('[24]')
+})
 it('não declara implantação nem reaproveita amostra inativa', () => {
   expect(
     reviewSpecialty('diu', {

@@ -1,4 +1,6 @@
 import { FormGuidance, FormReferences } from './FormGuidance'
+import { PrenatalRecord, ExamPicker, RecordNavigation } from './PrenatalRecord'
+import { scalarField } from './specialtyField'
 import { MotorAssessment, MotorReview } from './MotorAssessment'
 import { switchCervicalExam } from '../domain/specialty/engines/cervical'
 import { SpecialtyLinks } from './FieldReview'
@@ -14,7 +16,6 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { deferredForm } from '../components/deferredForm'
 import type { ActiveModule } from '../components/modules'
 import {
-  exams,
   labFields,
   prefix,
   reviewSpecialty,
@@ -64,8 +65,10 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
   const [values, setValues] = useState<Values>({})
   const [otherCollections, setOtherCollections] = useState<Record<string, Values>>({})
   const [labs, setLabs] = useState<Lab[]>([])
+  const records = useMemo(() => labs.map((lab) => ({ lab, ...labFields(lab) })), [labs])
   const [trimester, setTrimester] = useState('1')
   const [picker, setPicker] = useState('')
+  const [examQuery, setExamQuery] = useState('')
   const next = useRef(1)
   const aid = useWritingAid()
   const edits = useEdits<Manual | null>(null)
@@ -139,51 +142,17 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
         </button>
       )
     }
-    const props = {
-      name: key,
-      value: String(current),
-      'aria-invalid': !!errors[key],
-      'aria-describedby': errors[key] ? id + '-error-' + key : undefined,
-      onChange: (
-        event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
-      ) => change(event.target.value),
-    }
     return aid.wrap(
       key,
       String(current),
       change,
-      <label key={key} className={type === 'textarea' ? 'wide-field' : undefined}>
-        {title}
-        {type === 'select' ? (
-          <select {...props}>
-            <option value="">Não informado</option>
-            {f.options?.map(([v, label]) => (
-              <option key={v} value={v}>
-                {label}
-              </option>
-            ))}
-          </select>
-        ) : type === 'textarea' ? (
-          <textarea {...props} rows={2} />
-        ) : (
-          <input
-            {...props}
-            type={type === 'number' ? 'text' : type}
-            inputMode={type === 'number' ? 'decimal' : undefined}
-          />
-        )}
-        {errors[key] && (
-          <span className="clinical-error" id={id + '-error-' + key}>
-            {errors[key]}
-          </span>
-        )}
-      </label>,
+      scalarField(f, String(current), change, errors, id),
     )
   }
   function examList() {
     return (
       <div className="qe-stack">
-        <div className="qe-pair">
+        <div className="qe-stack prenatal-picker">
           <label>
             Trimestre
             <select value={trimester} onChange={(e) => setTrimester(e.target.value)}>
@@ -194,21 +163,12 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
               ))}
             </select>
           </label>
-          <label>
-            Exame
-            <select value={picker} onChange={(e) => setPicker(e.target.value)}>
-              <option value="">Escolher exame</option>
-              {exams.map((x) => (
-                <option key={x.kind} value={x.kind}>
-                  {x.title}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ExamPicker picker={picker} choose={setPicker} query={examQuery} search={setExamQuery} />
         </div>
         <button
           type="button"
           disabled={!picker}
+          id={id + 'addLab'}
           onClick={() => {
             const lab = { id: next.current++, trimester, kind: picker }
             setLabs([...labs, lab])
@@ -222,33 +182,18 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
         >
           Adicionar exame
         </button>
-        {labs.map((lab) => {
-          const { title, fields } = labFields(lab)
-          return (
-            <fieldset id={id + prefix(lab)} key={lab.id} className="renew-row qe-stack">
-              <legend>
-                {lab.trimester}º trimestre · {title} · registro {lab.id}
-              </legend>
-              {fields.map(control)}
-              <button
-                type="button"
-                onClick={() => {
-                  if (
-                    fields.some((f) => filled(f, values)) &&
-                    !window.confirm('Excluir este registro de exame?')
-                  )
-                    return
-                  const keep = { ...values }
-                  for (const f of fields) delete keep[f.key]
-                  setValues(keep)
-                  setLabs(labs.filter((x) => x.id !== lab.id))
-                }}
-              >
-                Remover exame {lab.id}
-              </button>
-            </fieldset>
-          )
-        })}
+        <RecordNavigation records={records} id={id} />
+        {records.map((record) => (
+          <PrenatalRecord
+            key={record.lab.id}
+            record={record}
+            id={id}
+            values={values}
+            errors={errors}
+            setValues={setValues}
+            setLabs={setLabs}
+          />
+        ))}
       </div>
     )
   }
@@ -332,8 +277,9 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
                           group={group}
                           fields={inputs.filter((f) => f.group === group)}
                           values={values}
-                          control={control}
-                          change={(key, v) => setValues({ ...values, [key]: v })}
+                          id={id}
+                          errors={errors}
+                          setValues={setValues}
                         />
                       ),
                   )}
@@ -392,6 +338,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
                 setOtherCollections(otherCollections)
                 setLabs(labs)
                 setPicker(picker)
+                setExamQuery(examQuery)
                 setTrimester(trimester)
                 next.current = counter
               }
@@ -403,6 +350,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
               setOtherCollections({})
               setLabs([])
               setPicker('')
+              setExamQuery('')
               setTrimester('1')
               next.current = 1
             }}
