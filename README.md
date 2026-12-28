@@ -1,5 +1,7 @@
 # EQUIPE 027
 
+O [Equipe 027 está na Vercel](https://equipe-027.vercel.app/). O [GitHub Pages](https://danvdss.github.io/equipe-027/) serve somente o aviso de mudança. O cliente anterior permanece neste repositório para testes e comparação. As informações de publicação a seguir são históricas.
+
 > **Situação em 18/11/2026:** versão técnica publicada, **homologação institucional pendente**. A entrada atual usa Supabase Auth por usuário e senha; as descrições de credencial compartilhada local abaixo são históricas e não representam o código atual. Consulte [ACCESS.md](ACCESS.md) e [ROADMAP.md](ROADMAP.md) antes do uso assistencial.
 
 **Versão técnica atual: 2026.11.23.** Consulte [ROADMAP.md](ROADMAP.md), planejamento único oficial de desenvolvimento, qualidade e TCR. Editor único, revisão opcional e gráficos inicialmente minimizados. Consulte [REVISAO-2026-10.md](REVISAO-2026-10.md) para mudanças, testes e limites. As seções datadas abaixo registram o histórico e podem descrever comportamentos substituídos.

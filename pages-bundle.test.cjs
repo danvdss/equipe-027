@@ -59,11 +59,14 @@ test("a manifest must not allow tampered client JS to publish", (t) => {
   assert.throws(() => verifyPublishedBundle(base), /Hash.*divergente/);
 });
 
-test("GitHub Pages workflow includes the bundle and the original E027 assets", () => {
+test("GitHub Pages valida o cliente anterior e publica somente a página de mudança", () => {
   const workflow = fs.readFileSync(path.join(__dirname, ".github", "workflows", "quality.yml"), "utf8");
   assert.match(workflow, /npm run verify:to/);
   assert.match(workflow, /cp ot-embedded\/projeto-to-embedded\.js ot-embedded\/bundle-manifest\.json public\/ot-embedded\//);
   assert.match(workflow, /actions\/upload-pages-artifact@v3/);
+  assert.match(workflow, /node tests\/mudanca-browser\.cjs aviso/);
+  assert.match(workflow, /actions\/upload-pages-artifact@v3[^]*?path: aviso\s/);
+  assert.doesNotMatch(workflow, /path: public\s/);
   assert.match(workflow, /actions\/deploy-pages@v4/);
   assert.doesNotMatch(workflow, /PROJETO_TO_TOKEN|PRIVATE_KEY|service_role/i);
 });
