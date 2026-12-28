@@ -69,6 +69,24 @@ test('Rota protegida, envio único, verificação e descarte na troca de usuári
   await expect(text).toHaveCount(0)
 })
 
+test('Sobre mantém a entrada intacta sem autenticar ou abrir módulos', async ({ page, server }) => {
+  await page.goto('./')
+  await username(page).fill('primeiro')
+  await password(page).fill('senha-ficticia')
+  await button(page, 'Sobre').click()
+  const guide = page.getByRole('dialog', { name: 'Sobre o Equipe 027' })
+  await expect(guide).toBeVisible()
+  await expect(guide).not.toContainText('demonstração')
+  await accessible(page)
+  await button(page, 'Fechar').click()
+  await expect(button(page, 'Sobre')).toBeFocused()
+  await expect(username(page)).toHaveValue('primeiro')
+  await expect(password(page)).toHaveAttribute('type', 'password')
+  await expect(password(page)).toHaveValue('senha-ficticia')
+  await expect(panel(page)).toHaveCount(0)
+  expect(server.calls).not.toContain(loginCall)
+})
+
 test('SDK renova token vencido sem persistir sessão', async ({ page, server }) => {
   server.lifetime = -5
   await page.goto('./')

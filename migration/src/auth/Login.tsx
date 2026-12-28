@@ -3,6 +3,7 @@ import { ArrowRight, Eye, EyeOff, FlaskConical, LockKeyhole, Moon, Sun } from 'l
 import logo from '../../../equipe-027.svg'
 import type { LoginProps } from './contract'
 import { RecordArt } from './RecordArt'
+import About from '../components/About'
 import './login.css'
 
 const labels = {
@@ -252,6 +253,7 @@ export default function Login(props: LoginProps) {
             Equipe <b>027</b>
           </span>
         </div>
+        <About compact />
         <button
           type="button"
           className="icon-button"

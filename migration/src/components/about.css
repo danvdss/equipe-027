@@ -1,0 +1,146 @@
+.dashboard-support {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: 1.6rem;
+}
+.dashboard-support .saved-modules {
+  margin: 0;
+}
+@container (min-width: 720px) {
+  .dashboard-support {
+    grid-template-columns: minmax(300px, 35%) 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+}
+.about-link,
+.about-card,
+.about-guide header,
+.about-guide button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-weight: 800;
+}
+.about-link {
+  margin-inline: auto 0.5rem;
+  padding-inline: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--ui-brand);
+  border-radius: var(--radius);
+}
+@media (max-width: 360px) {
+  .about-link svg {
+    display: none;
+  }
+}
+.about-card {
+  width: 100%;
+  padding: 1rem;
+  text-align: left;
+  gap: 0.8rem;
+  color: var(--ui-text);
+  background: color-mix(in srgb, var(--ui-action) 50%, var(--ui-card));
+  border: 1px solid var(--ui-line);
+  border-radius: 18px;
+}
+.about-card small {
+  display: block;
+  font-weight: 550;
+  color: var(--ui-muted);
+  font-size: 0.875rem;
+}
+.about-card svg {
+  color: var(--ui-brand);
+  flex: none;
+}
+.about-card svg:first-child {
+  box-sizing: content-box;
+  padding: 0.65rem;
+  border-radius: 14px;
+  background: var(--ui-card);
+}
+.about-card svg:last-child {
+  margin-left: auto;
+}
+.about-card:hover,
+.about-link:hover,
+.about-guide button:hover {
+  background: var(--ui-action);
+}
+body:has(.about-guide[open]) {
+  overflow: hidden;
+}
+.about-guide {
+  --inset: clamp(1rem, 5vw, 1.75rem);
+  width: min(34rem, 100% - 1.5rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  background: var(--ui-card);
+  color: var(--ui-muted);
+  border: 1px solid var(--ui-line);
+  border-radius: 22px;
+  line-height: 1.55;
+  font-size: 0.94rem;
+  overscroll-behavior: contain;
+}
+.about-guide::backdrop {
+  background: rgb(5 16 24 / 68%);
+}
+.about-guide header {
+  position: sticky;
+  top: 0;
+  padding: 0.65rem var(--inset);
+  background: var(--ui-card);
+  border-bottom: 1px solid var(--ui-line);
+  justify-content: space-between;
+  color: var(--ui-text);
+  font-size: clamp(1.05rem, 5vw, 1.35rem);
+  letter-spacing: -0.03em;
+}
+.about-guide button {
+  justify-content: center;
+  min-width: 44px;
+  border-radius: 50%;
+  background: var(--ui-surface);
+}
+.about-guide > div {
+  padding: 1.15rem var(--inset) var(--inset);
+}
+.about-guide h3 {
+  margin: 1.25rem 0 0.75rem;
+  font-size: 1.1rem;
+  color: var(--ui-brand);
+  font-weight: 800;
+}
+.about-guide ol {
+  counter-reset: step;
+}
+.about-guide li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  column-gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.about-guide li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  background: var(--ui-action);
+  color: var(--ui-brand);
+  border-radius: 50%;
+  font-weight: 800;
+}
+.about-guide strong {
+  color: var(--ui-text);
+}
+.about-note {
+  border-radius: var(--radius);
+  background: var(--ui-surface);
+  padding: 0.9rem 1rem;
+  font-size: 0.875rem;
+}
