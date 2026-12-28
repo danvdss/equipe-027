@@ -1,13 +1,4 @@
-import {
-  Activity,
-  Suspense,
-  lazy,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useAccess } from './auth/AuthProvider'
 import { LogOut, LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react'
 import { NavLink, Navigate, useNavigate, useLocation } from 'react-router-dom'
@@ -19,13 +10,7 @@ import ModuleSearch from './components/ModuleSearch'
 import { activeModules, laboratory } from './components/modules'
 import { captureEdit, resumeEdit, type PrescriptionEdit } from './features/prescriptionEdit'
 
-const RenewalForm = lazy(() => import('./features/RenewalForm'))
-const SpecialtyForm = lazy(() => import('./features/SpecialtyForm'))
-const ClinicalForm = lazy(() => import('./features/ClinicalForm'))
-const Occupational = lazy(() => import('./features/Occupational'))
-const Prescription = lazy(() => import('./features/Prescription'))
-const ControlledCatalog = lazy(() => import('./features/ControlledCatalog'))
-const QuickExam = lazy(() => import('./features/QuickExam'))
+import ModuleSlot from './components/ModuleSlot'
 
 export default function App() {
   const navigate = useNavigate()
@@ -161,6 +146,7 @@ export default function App() {
           <span>Novo atendimento</span>
         </button>
         <ModuleSearch
+          drafts={drafts}
           onFavorite={toggleFavorite}
           trigger={searchTrigger}
           recent={recent}
@@ -300,34 +286,15 @@ export default function App() {
           )}
           {activeModules
             .filter((m) => m === current || recent.includes(m.path))
-            .map((m) =>
-              m.kind === 'ot' ? (
-                <Suspense
-                  key={m.path}
-                  fallback={current === m ? <p role="status">Carregando módulo…</p> : null}
-                >
-                  <Occupational active={current === m} path={m.path} onDraft={trackDraft} />
-                </Suspense>
-              ) : (
-                <Activity key={m.path} mode={current === m ? 'visible' : 'hidden'}>
-                  <Suspense fallback={<p role="status">Carregando módulo…</p>}>
-                    {m.kind === 'rx' ? (
-                      <Prescription onDraft={trackDraft} onEdit={trackEdit} />
-                    ) : m.kind === 'catalog' ? (
-                      <ControlledCatalog />
-                    ) : m.kind === 'lab' ? (
-                      <QuickExam onDraft={trackDraft} />
-                    ) : m.kind === 'renewal' ? (
-                      <RenewalForm path={m.path} onDraft={trackDraft} />
-                    ) : 'specialty' in m ? (
-                      <SpecialtyForm module={m} onDraft={trackDraft} />
-                    ) : (
-                      <ClinicalForm module={m} onDraft={trackDraft} />
-                    )}
-                  </Suspense>
-                </Activity>
-              ),
-            )}
+            .map((m) => (
+              <ModuleSlot
+                key={m.path}
+                active={current === m}
+                module={m}
+                onDraft={trackDraft}
+                onEdit={trackEdit}
+              />
+            ))}
         </main>
       </SaveReview>
     </div>

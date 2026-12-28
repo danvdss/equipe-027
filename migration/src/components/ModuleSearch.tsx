@@ -1,14 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, Search, X, Star } from 'lucide-react'
+import { ArrowRight, Search, X, Star, FilePenLine, Check } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { findModules } from './modules'
 
 export default function ModuleSearch({
+  drafts,
   trigger,
   onFavorite,
   favorites,
   recent,
 }: {
+  drafts: readonly string[]
   onFavorite: (path: string) => void
   trigger: React.Ref<HTMLButtonElement>
   favorites: string[]
@@ -17,7 +19,15 @@ export default function ModuleSearch({
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const matches = findModules(query, favorites, recent)
+  const [draftsOnly, setDraftsOnly] = useState(false)
+  const filtered = draftsOnly && drafts.length > 0
+  const matches = findModules(query, favorites, recent).filter(
+    (m) => !filtered || (m.path && drafts.includes(m.path)),
+  )
+  const results = useRef<HTMLUListElement>(null)
+  useLayoutEffect(() => {
+    if (results.current) results.current.scrollTop = 0
+  }, [query, filtered])
   const navigate = useNavigate()
 
   function move(direction: number) {
@@ -30,6 +40,7 @@ export default function ModuleSearch({
   function openSearch() {
     dialog.current?.showModal()
     input.current?.focus()
+    if (results.current) results.current.scrollTop = 0
   }
 
   useLayoutEffect(() => {
@@ -70,7 +81,10 @@ export default function ModuleSearch({
         className="module-dialog"
         ref={dialog}
         aria-labelledby="search-title"
-        onClose={() => setQuery('')}
+        onClose={() => {
+          setQuery('')
+          setDraftsOnly(false)
+        }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey)
             return
@@ -113,21 +127,40 @@ export default function ModuleSearch({
             }
           }}
         />
-        <p role="status" className="search-status">
-          {matches.length === 0
-            ? 'Nenhum módulo encontrado.'
-            : matches.length === 1
-              ? '1 módulo encontrado'
-              : matches.length + ' módulos encontrados'}
-        </p>
-        <ul>
+        <div className="module-summary">
+          <p role="status" className="search-status">
+            {matches.length === 0
+              ? filtered
+                ? 'Nenhum rascunho encontrado.'
+                : 'Nenhum módulo encontrado.'
+              : matches.length === 1
+                ? filtered
+                  ? '1 rascunho'
+                  : '1 módulo encontrado'
+                : matches.length + (filtered ? ' rascunhos' : ' módulos encontrados')}
+          </p>
+          {drafts.length > 0 && (
+            <button type="button" aria-pressed={filtered} onClick={() => setDraftsOnly(!filtered)}>
+              {filtered ? <Check size={16} aria-hidden /> : <FilePenLine size={16} aria-hidden />}
+              Rascunhos ({drafts.length})
+            </button>
+          )}
+        </div>
+        <ul ref={results}>
           {matches.map(({ name, icon: Icon, path }) => (
             <li className="module-result" key={name}>
               {path ? (
                 <>
-                  <Link to={path} onClick={() => dialog.current?.close()}>
+                  <Link
+                    to={path}
+                    aria-description={drafts.includes(path) ? 'Rascunho nesta sessão' : undefined}
+                    onClick={() => dialog.current?.close()}
+                  >
                     <Icon size={18} />
-                    {name}
+                    <span>
+                      {name}
+                      {drafts.includes(path) && <small aria-hidden="true">Rascunho</small>}
+                    </span>
                     <ArrowRight size={18} />
                   </Link>
                   <button

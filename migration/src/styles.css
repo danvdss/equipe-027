@@ -140,7 +140,7 @@
   color: var(--ui-text);
 }
 .nav-action.active,
-.module-dialog a {
+.module-dialog a[aria-description] {
   background: var(--ui-action);
   color: var(--ui-brand);
 }
@@ -186,6 +186,50 @@
   border-radius: 20px;
   background: var(--ui-warning-bg);
   color: var(--ui-warning);
+}
+.module-failure {
+  max-width: 36rem;
+  margin: clamp(1rem, 7vh, 5rem) auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-card);
+  border-radius: 1rem;
+}
+.module-failure > svg {
+  color: var(--ui-warning);
+}
+.module-failure :is(h1, h2) {
+  font-size: 1.35rem;
+  font-weight: 750;
+  margin: 0.75rem 0 0.5rem;
+}
+.module-failure p {
+  color: var(--ui-muted);
+  line-height: 1.55;
+}
+.module-failure div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.module-failure :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  min-height: 44px;
+  border-radius: var(--radius);
+  font-weight: 700;
+  color: var(--ui-brand);
+}
+.module-failure button {
+  background: var(--ui-action);
+  border: 1px solid currentColor;
+}
+.module-failure :is(a, button):hover {
+  background: var(--ui-hover);
 }
 .dashboard h1 {
   font-weight: 800;
@@ -233,7 +277,68 @@
   overscroll-behavior: contain;
 }
 .module-dialog[open] {
+  display: flex;
+  flex-direction: column;
   animation: appear var(--entry);
+}
+.module-dialog > :not(ul) {
+  flex: none;
+}
+.module-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.module-summary button {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--ui-control);
+  font-weight: 700;
+  color: var(--ui-brand);
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.module-summary button:is(:hover, [aria-pressed='true']) {
+  background: var(--ui-action);
+  border-color: currentColor;
+}
+.module-dialog .module-result a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
+}
+.module-result a small {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: inherit;
+}
+@media (max-height: 560px), (max-width: 400px) {
+  .module-dialog[open] {
+    max-height: 96dvh;
+    padding: 12px;
+  }
+  .module-dialog[open] input {
+    margin-block: 6px;
+    padding: 0.6rem;
+  }
+  .module-dialog[open] ul {
+    margin-top: 4px;
+    max-height: 55dvh;
+  }
+  .module-dialog .search-status {
+    font-size: 0.8rem;
+  }
+  .module-dialog .module-result a {
+    padding: 10px;
+    min-height: 44px;
+    gap: 6px;
+  }
 }
 .module-dialog::backdrop {
   background: #040f19b8;
@@ -252,6 +357,8 @@
   font-size: 0.875rem;
 }
 .module-dialog ul {
+  display: grid;
+  gap: 6px;
   margin-top: 12px;
   max-height: 40dvh;
   overflow: auto;
@@ -265,6 +372,14 @@
   border-radius: var(--radius);
   padding: 12px;
   font-weight: 650;
+}
+.module-dialog .module-result a:not([aria-description], :hover, :focus-visible) {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+.module-dialog .module-result a:focus-visible {
+  background: var(--ui-action);
+  color: var(--ui-brand);
 }
 .module-dialog a svg:last-child,
 .module-dialog small {

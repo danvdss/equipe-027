@@ -10,7 +10,8 @@ import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
 import { SectionTitle } from './SectionTitle'
 import { FormTitle } from './FormTitle'
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { deferredForm } from '../components/deferredForm'
 import type { ActiveModule } from '../components/modules'
 import {
   exams,
@@ -28,7 +29,7 @@ import './quickexam.css'
 import './clinical.css'
 import './specialty.css'
 
-const Growth = lazy(() => import('./Growth'))
+const Growth = deferredForm(() => import('./Growth'))
 type Props = {
   module: Extract<ActiveModule, { specialty: true }>
   onDraft: (path: string, active: boolean) => void
@@ -339,9 +340,7 @@ export default function SpecialtyForm({ module: { kind, path, name }, onDraft }:
                   {groups.length > 0 && <FormReferences kind="child" />}
                   {!inputs.length && examList()}
                   {kind === 'child' && inputs.some((f) => f.key === 'pcWeight') && (
-                    <Suspense fallback={<p role="status">Preparando curvas…</p>}>
-                      <Growth values={values} />
-                    </Suspense>
+                    <Growth active embedded name="Curvas de crescimento" fields={{ values }} />
                   )}
                 </div>
               </details>

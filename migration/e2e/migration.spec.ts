@@ -96,6 +96,79 @@ test('Sobre antes e depois da entrada, com teclado e tela pequena', async ({ pag
   await expect(page.locator('.dash-card')).toHaveCount(14)
 })
 
+test('Falha de rede ao abrir exames preserva a ficha e permite tentar novamente', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Receituário', exact: true }).click()
+  const field = page.getByLabel('Nome fictício', { exact: true })
+  await field.fill('Exemplo temporário')
+  await page.route('**/QuickExam-*.js', (route) => route.abort())
+  await page.getByRole('link', { name: 'Exames', exact: true }).click()
+  const retry = page.getByRole('button', { name: 'Tentar novamente' })
+  await expect(retry).toBeVisible()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Exames')
+  await page.unroute('**/QuickExam-*.js')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(retry).toBeInViewport({ ratio: 1 })
+  await retry.press('Enter')
+  await expect(search(page)).toBeVisible()
+  await page.keyboard.press('Control+k')
+  const palette = page.getByRole('searchbox', { name: 'Buscar módulos' })
+  await palette.fill('receituário')
+  await palette.press('Enter')
+  await expect(field).toHaveValue('Exemplo temporário')
+})
+
+test('Busca de rascunhos filtra por teclado e preserva a leitura em altura reduzida', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Receituário', exact: true }).click()
+  const name = page.getByLabel('Nome fictício', { exact: true })
+  await name.fill('Texto somente na ficha')
+  await page.getByRole('link', { name: 'Exames', exact: true }).click()
+  await expect(search(page)).toBeVisible()
+  const dialog = page.getByRole('dialog', { name: 'Buscar módulos' })
+  const input = dialog.getByRole('searchbox')
+  const drafts = dialog.getByRole('button', { name: /Rascunhos.*1/ })
+  await page.keyboard.press('Control+k')
+  await expect(input).toBeFocused()
+  await input.press('Tab')
+  await expect(drafts).toBeFocused()
+  await drafts.press('Space')
+  await expect(drafts).toHaveAttribute('aria-pressed', 'true')
+  await expect(dialog.getByRole('link')).toHaveCount(1)
+  await expect(dialog).not.toContainText('Texto somente na ficha')
+  await input.fill('exames')
+  await expect(dialog.getByRole('status')).toContainText('Nenhum rascunho')
+  await input.fill('')
+  await input.press('Enter')
+  await expect(name).toHaveValue('Texto somente na ficha')
+  for (const [width, height] of [
+    [1920, 1080],
+    [683, 384],
+    [390, 480],
+    [320, 420],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.keyboard.press('Control+k')
+    await expect(drafts).toHaveAttribute('aria-pressed', 'false')
+    await expect(dialog.getByRole('link')).toHaveCount(14)
+    await input.press('ArrowUp')
+    await expect(dialog.getByRole('link').last()).toBeFocused()
+    await expect(dialog.getByRole('link').last()).toBeInViewport({ ratio: 1 })
+    await expect(input).toBeInViewport({ ratio: 1 })
+    expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  }
+})
+
 test('Desktop mantém o módulo ativo à vista e os atalhos junto ao título', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('./')
@@ -1270,6 +1343,25 @@ test('solicitação e avaliação separam narrativas, listas, recuperação e bu
   await expect(narrative(page)).toHaveValue(/6,4%.*Laudo simulado/s)
   await expect(narrative(page)).not.toHaveValue(/pedido|Creatinina/)
 })
+test('Falha de rede nas curvas mantém a puericultura editável', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  await demo(page)
+  await page.route('**/Growth-*.js', (route) => route.abort())
+  await page.getByRole('link', { name: 'Puericultura', exact: true }).click()
+  await page.getByRole('button', { name: 'Ir para Crescimento' }).click({ timeout: 5000 })
+  const retry = page.getByRole('button', { name: 'Tentar novamente' })
+  await expect(retry).toBeVisible()
+  const weight = page.locator('[name=pcWeight]')
+  await weight.fill('10,24')
+  await page.unroute('**/Growth-*.js')
+  await retry.click()
+  await expect(
+    page.getByRole('region', { name: 'Curvas de crescimento', exact: true }),
+  ).toBeVisible()
+  await expect(weight).toHaveValue('10,24')
+})
+
 test('curvas permitem conferir as medidas, ampliar e voltar à ficha pelo teclado', async ({
   page,
 }) => {
