@@ -52,10 +52,13 @@
     margin-top: 0.35rem;
   }
   .qe-grid :is(input, textarea, select, button) {
+    scroll-margin-top: 4rem;
+  }
+  .qe-grid :is(.qe-search input, .lab-categories input, .renew-row) {
     /* Reserva espaço para o rótulo abaixo da prévia fixa e para o contorno do foco. */
     scroll-margin-block: 6rem 1rem;
   }
-  .qe-grid:has(.live-strip[data-open='true']) :is(input, textarea, select, button) {
+  .qe-grid:has(.live-strip[data-open='true']) :is(input, textarea, select, button, .renew-row) {
     scroll-margin-top: calc(7rem + min(8rem, 20dvh));
   }
 }
@@ -190,7 +193,7 @@
   color: var(--v-on);
 }
 @container (max-width:51.99rem) {
-  .qe-grid:has(.live-switch) :is(input, textarea, select, button, summary),
+  .qe-grid:has(.live-switch) :is(input, textarea, select, button, summary, .renew-row),
   .qe-grid:has(.live-switch) [data-sheet] {
     scroll-margin-block-start: calc(11rem + min(8rem, 20dvh));
   }

@@ -2234,6 +2234,17 @@ test('atalhos de renovação separam pedido e uso e preservam a linha parcial', 
   await expect(page.locator('[name=muc_1_name]')).toHaveValue('Ácido fólico')
   await expect(page.locator('[name=req_2_name]')).toHaveValue('Insulina')
   await expect(search).toHaveValue('')
+  const selected = page.locator('[name=muc_1_name]')
+  await expect(selected).toBeFocused()
+  await expect
+    .poll(() =>
+      selected.evaluate((field) => {
+        const title = field.closest('fieldset')!.querySelector('legend')!.getBoundingClientRect()
+        const strip = document.querySelector('.live-strip')!.getBoundingClientRect()
+        return title.top >= strip.bottom && field.getBoundingClientRect().bottom < innerHeight / 2
+      }),
+    )
+    .toBe(true)
   await scan(page, 'atalhos-renovacao')
 })
 

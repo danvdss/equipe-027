@@ -138,12 +138,15 @@ export default function RenewalForm({ path, onDraft }: Props) {
   const editor = useRef<HTMLTextAreaElement>(null)
   const id = useId()
   useEffect(() => onDraft(path, draft), [draft, onDraft, path])
-  function focus(group: Group, index: number) {
+  function focus(group: Group, index: number, fromShortcut = false) {
     requestAnimationFrame(() => {
       const input = document.getElementById(id + group + '_' + (index + 1) + '_name')
       const parent = input?.closest('details')
       if (parent) parent.open = true
-      input?.focus()
+      input?.focus({ preventScroll: fromShortcut })
+      // Ao sair da lista de atalhos, mostra qual linha recebeu o item.
+      if (fromShortcut)
+        input?.closest('fieldset')?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
     })
   }
   function control(
@@ -221,7 +224,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
             set({ ...data, [group]: items })
             setFilters({ ...filters, [group]: '' })
             message('Nome adicionado. Confira os demais campos.')
-            focus(group, index)
+            focus(group, index, true)
           }}
         />
         {rows.map((item, i) => {
