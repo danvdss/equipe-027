@@ -319,6 +319,112 @@ test('Projeto-TO revalida a identidade, tenta novamente e mantém a evolução r
   await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Exemplo inicial')
 })
 
+async function openPrivateTools(page: Page) {
+  await page.route('**/api/projeto-to', (route) =>
+    route.fulfill({
+      contentType: 'application/octet-stream',
+      path: '../ot-embedded/projeto-to-embedded.js',
+    }),
+  )
+  await page.goto('./')
+  await fillLogin(page)
+  await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+  await page.locator('[name=otDemand]:visible').fill('Somente na ficha rápida')
+  await page.getByRole('tab', { name: 'Ferramentas de TO' }).click()
+  const host = page.locator('.projeto-to-host')
+  await expect(host.locator('.session-editor-grid')).toBeVisible()
+  return host
+}
+
+test('TO privada mantém a prévia ao lado dos instrumentos e o foco no registro novo', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  const host = await openPrivateTools(page)
+  const add = host.getByRole('button', { name: /Adicionar instrumento/ })
+  await add.click()
+  const print = host.getByRole('button', { name: 'Imprimir / PDF' })
+  await expect(print).toBeInViewport({ ratio: 1 })
+  const instrument = host.getByRole('combobox', { name: 'Instrumento', exact: true })
+  await expect(instrument).toBeFocused()
+  await instrument.selectOption({ label: 'Índice de Katz' })
+  const result = host.getByRole('textbox', { name: /Resultado informado/ })
+  await result.fill('Registro fictício')
+  await button(page, 'Expandir menu').click()
+  for (const width of [1920, 1024, 900, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 768 })
+    await button(page, 'Ir aos instrumentos').click()
+    await expect(host.getByRole('heading', { name: 'Instrumentos de avaliação' })).toBeInViewport()
+    await button(page, 'Revisar evolução').click()
+    await expect(print).toBeInViewport({ ratio: 1 })
+    await button(page, 'Ir aos instrumentos').click()
+    await expect(result).toHaveValue('Registro fictício')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+  }
+  await page.getByRole('tab', { name: 'Evolução rápida' }).click()
+  await expect(button(page, 'Ir aos instrumentos')).toBeHidden()
+  await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Somente na ficha rápida')
+})
+
+test('TO privada revisa instrumentos e imprime apenas a ficha ativa em A4', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  const host = await openPrivateTools(page)
+  const print = host.locator('.session-print-button')
+  await expect(print).toBeDisabled()
+  await host.getByRole('button', { name: /Adicionar instrumento/ }).click()
+  const instrument = host.getByRole('combobox', { name: 'Instrumento', exact: true })
+  const choices = await instrument
+    .locator('option')
+    .evaluateAll((nodes) =>
+      nodes.filter((n) => n.getAttribute('value') !== '').map((n) => n.textContent!.trim()),
+    )
+  expect(choices).toHaveLength(8)
+  const preview = host.locator('.session-preview textarea').first()
+  for (const label of choices) {
+    await instrument.selectOption({ label })
+    await expect(instrument.locator('option:checked')).toHaveText(label)
+    if (label !== 'Outro') await expect.poll(() => preview.inputValue()).toContain(label)
+  }
+  await instrument.selectOption({ label: 'Índice de Katz' })
+  const result = host.getByRole('textbox', { name: /Resultado informado/ })
+  await result.fill('Linha fictícia para revisar a paginação.\n'.repeat(52) + 'FIM DO TESTE')
+  await expect(preview).toHaveValue(/FIM DO TESTE/)
+  await page.evaluate(() => {
+    window.print = () => {
+      document.body.dataset.printed = 'true'
+    }
+    window.addEventListener('beforeprint', () => {
+      const text = document.querySelector(
+        'body > .session-print-sheet .clinical-print-text',
+      )?.textContent
+      document.body.dataset.sheet = !text
+        ? 'ausente'
+        : text.includes('FIM DO TESTE') &&
+            text.includes('Índice de Katz') &&
+            !text.includes('Somente na ficha rápida')
+          ? 'revisada'
+          : 'inesperada'
+    })
+  })
+  await print.click()
+  const body = page.locator('body')
+  await expect(body).toHaveAttribute('data-printed', 'true')
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1')
+  await expect(body).toHaveAttribute('data-sheet', 'revisada')
+  expect(pdf.match(/\/Type\s*\/Page\b/g)?.length).toBeGreaterThan(1)
+  const size = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/)
+  expect(Math.abs(Number(size?.[1]) - 595)).toBeLessThan(2)
+  expect(Math.abs(Number(size?.[2]) - 842)).toBeLessThan(2)
+  await expect(page.locator('body > .session-print-sheet')).toHaveCount(0)
+  await page.getByRole('tab', { name: 'Evolução rápida' }).click()
+  await expect(page.locator('.private-tools')).toHaveAttribute('data-active', 'false')
+  await page.emulateMedia({ media: 'print' })
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+  await expect(page.locator('body > .session-print-sheet')).toBeHidden()
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+  await expect(page.locator('body > .session-print-sheet')).toHaveCount(0)
+})
+
 test('fechar enquanto o pacote chega impede montagem tardia', async ({ page }) => {
   let release!: () => void
   const paused = new Promise<void>((done) => {

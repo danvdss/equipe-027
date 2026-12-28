@@ -1,4 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
+import { FileCheck2, ListChecks } from 'lucide-react'
+
+function jumpToSection(shadow: ShadowRoot, review: boolean) {
+  const switches = shadow.querySelectorAll<HTMLButtonElement>('.session-mobile-switch button')
+  const toggle = switches[review ? 1 : 0]
+  if (toggle?.offsetWidth && toggle.getAttribute('aria-pressed') === 'false') toggle.click()
+  requestAnimationFrame(() => {
+    const heading = review
+      ? shadow.querySelector<HTMLElement>('.session-preview-toolbar h2')
+      : Array.from(shadow.querySelectorAll<HTMLElement>('.session-panel > h2')).find(
+          (h) => h.textContent?.trim() === 'Instrumentos de avaliação',
+        )
+    if (!heading?.offsetWidth) return
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView({ block: 'start', behavior: 'instant' })
+  })
+}
+
+function focusNewRow(event: Event) {
+  if (!(event.target instanceof Element)) return
+  const button = event.target.closest('button')
+  const panel = button?.closest('.session-panel')
+  if (!panel || !/Adicionar (instrumento|atividade)/i.test(button?.textContent ?? '')) return
+  const rows = panel.getElementsByClassName('session-repeat')
+  const count = rows.length
+  requestAnimationFrame(() => {
+    if (rows.length <= count) return
+    const field = rows[count].querySelector<HTMLElement>('select,input,textarea')
+    if (!field?.offsetWidth) return
+    field.focus({ preventScroll: true })
+    field.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
+}
 type Identity = () => Promise<{ userId: string } | null>
 type Instance = {
   host?: HTMLElement
@@ -18,6 +52,7 @@ export default function PrivateTools({
   report,
 }: PrivateAccess & { active: boolean; close: () => void; report: (dirty: boolean) => void }) {
   const [confirmed, confirmAccess] = useState(false)
+  const [editor, setEditor] = useState<ShadowRoot | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const current = useRef<Instance | null>(null)
   const [retry, again] = useState(0)
@@ -25,6 +60,7 @@ export default function PrivateTools({
   useEffect(() => {
     const node = root.current!
     let entry: MutationObserver | undefined
+    const listeners = new AbortController()
     let live = true
     const check = async () => {
       if (!live) return null
@@ -56,6 +92,7 @@ export default function PrivateTools({
         // Avançar apenas uma vez. A própria ação do módulo revalida a identidade.
         const shadow = instance.host?.shadowRoot
         if (shadow) {
+          shadow.addEventListener('click', focusNewRow, { capture: true, signal: listeners.signal })
           // A aba da Equipe 027 fornece navegação, título e tema. Conservar os avisos da ficha.
           const skin = document.createElement('style')
           skin.textContent = `
@@ -71,19 +108,28 @@ export default function PrivateTools({
             }
             .embedded-shell #main {padding:clamp(.65rem,1.6vw,1.3rem)}
             .embedded-shell .session-preview-toolbar {flex-wrap:wrap}
+            .embedded-shell h2 {scroll-margin-top:6rem}
           }
           @media screen and (min-width:861px) {
             .embedded-shell .session-editor-grid {grid-template-columns:minmax(0,1fr) minmax(0,32%)}
+            .embedded-shell .session-preview {position:sticky;top:4.5rem;align-self:start;max-height:calc(100dvh - 5.5rem);overflow:auto}
           }
           `
           shadow.append(skin)
+          let entered = false
           const enter = () => {
             if (!live) return
+            if (shadow.querySelector('.session-editor-grid')) {
+              entry?.disconnect()
+              setEditor(shadow)
+              return
+            }
+            if (entered) return
             const action = Array.from(
               shadow.querySelectorAll<HTMLButtonElement>('.embedded-shell.heritage-home button'),
             ).find((b) => b.textContent?.trim() === 'Entrar na plataforma')
             if (action) {
-              entry?.disconnect()
+              entered = true
               action.click()
             }
           }
@@ -102,6 +148,7 @@ export default function PrivateTools({
     }
     void start()
     return () => {
+      listeners.abort()
       entry?.disconnect()
       live = false
       const instance = current.current
@@ -126,6 +173,7 @@ export default function PrivateTools({
       const instance = current.current
       current.current = null
       if (instance) instance.unmount(true)
+      setEditor(null)
       report(false)
       set('error')
     }
@@ -156,7 +204,7 @@ export default function PrivateTools({
     close()
   }
   return (
-    <div className="private-tools">
+    <div className="private-tools" data-active={active && confirmed && state === 'ready'}>
       {(state === 'loading' || (state === 'ready' && !confirmed)) && (
         <p role="status">Verificando acesso às ferramentas…</p>
       )}
@@ -177,6 +225,22 @@ export default function PrivateTools({
             Tentar novamente
           </button>
         </div>
+      )}
+      {active && confirmed && state === 'ready' && editor && (
+        <nav className="tools-jumps" aria-label="Atalhos das ferramentas de TO">
+          <button
+            type="button"
+            aria-label="Ir aos instrumentos"
+            onClick={() => jumpToSection(editor, false)}
+          >
+            <ListChecks size={18} aria-hidden />
+            Instrumentos
+          </button>
+          <button type="button" onClick={() => jumpToSection(editor, true)}>
+            <FileCheck2 size={18} aria-hidden />
+            Revisar evolução
+          </button>
+        </nav>
       )}
       <div ref={root} hidden={!active || !confirmed || state !== 'ready'} />
       {state === 'ready' && (

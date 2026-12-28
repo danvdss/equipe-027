@@ -20,7 +20,37 @@
   display: none;
 }
 @media print {
-  body:has(> .clinical-print) > :not(.clinical-print),
+  @page to-session {
+    size: A4 portrait;
+    margin: 18mm 20mm;
+  }
+  body > .clinical-print.session-print-sheet {
+    page: to-session;
+    white-space: normal;
+  }
+  body:not(:has(.private-tools[data-active='true'])) > .clinical-print.session-print-sheet {
+    display: none !important;
+  }
+  .session-print-sheet h1 {
+    margin: 0 0 6pt;
+    font-size: 17pt;
+    line-height: 1.2;
+    break-after: avoid;
+  }
+  .session-print-sheet .clinical-print-meta {
+    margin: 0 0 12pt;
+    padding-bottom: 8pt;
+    border-bottom: 1pt solid #555;
+    font-size: 10pt;
+    break-after: avoid;
+  }
+  .session-print-sheet .clinical-print-text {
+    white-space: pre-wrap;
+    orphans: 3;
+    widows: 3;
+  }
+  body:has(> .clinical-print:not(.session-print-sheet)) > :not(.clinical-print),
+  body:has(.private-tools[data-active='true']):has(> .session-print-sheet) > :not(.clinical-print),
   .review-document,
   .review-document::backdrop {
     display: none !important;

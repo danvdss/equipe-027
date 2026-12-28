@@ -415,10 +415,41 @@
 }
 .private-tools {
   min-width: 0;
-  overflow: auto;
+  overflow: clip;
   background: var(--ui-card);
   border-radius: 1rem;
   border: 1px solid var(--ui-line);
+}
+.tools-jumps {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem;
+  gap: 0.35rem;
+  background: var(--ui-card);
+  border-bottom: 1px solid var(--ui-line);
+}
+.qe .tools-jumps button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: var(--ui-brand);
+  background: var(--ui-action);
+}
+@media (max-width: 480px) {
+  .qe .tools-jumps button {
+    font-size: 0.825rem;
+    flex: 1;
+    padding: 0.35rem;
+    min-width: 0;
+  }
+  .tools-jumps svg {
+    display: none;
+  }
 }
 .private-tools > .tools-about,
 .private-tools > button,
