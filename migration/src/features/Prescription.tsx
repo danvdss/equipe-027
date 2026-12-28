@@ -2,6 +2,7 @@ import CalibrationPanel from './CalibrationPanel'
 import { FormTitle } from './FormTitle'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { BookOpen } from 'lucide-react'
 import { background, fields } from '../domain/sheet'
 import {
   defaults,
@@ -17,8 +18,10 @@ import './documents.css'
 
 export default function Prescription({
   onDraft,
+  onEdit,
 }: {
   onDraft: (path: string, active: boolean) => void
+  onEdit: (field: HTMLInputElement | null) => void
 }) {
   const [form, set] = useState<Draft>({})
   const [undo, save] = useState<Draft | null>(null)
@@ -69,7 +72,13 @@ export default function Prescription({
           aria-describedby={(dirty && describedBy) || undefined}
           autoComplete="off"
           value={form[key] ?? ''}
-          onChange={(e) => update({ ...form, [key]: e.target.value })}
+          onFocus={(e) => onEdit(e.currentTarget)}
+          onSelect={(e) => onEdit(e.currentTarget)}
+          onBlur={(e) => onEdit(e.currentTarget)}
+          onChange={(e) => {
+            onEdit(e.currentTarget)
+            update({ ...form, [key]: e.target.value })
+          }}
         />
       </label>
     )
@@ -154,6 +163,7 @@ export default function Prescription({
                 onClick={() => {
                   if (window.confirm('Limpar o receituário atual?')) {
                     save(form)
+                    onEdit(null)
                     update({})
                   }
                 }}
@@ -172,11 +182,15 @@ export default function Prescription({
                   Desfazer limpeza
                 </button>
               )}
-              <Link to="/controlados">Consultar controlados</Link>
             </div>
           </div>
-          <div className="qe-card">
-            <h2>Medicamentos</h2>
+          <div className="qe-card" data-field-group="Medicamentos">
+            <div className="rx-tools">
+              <h2>Medicamentos</h2>
+              <Link className="document-link" to="/controlados">
+                <BookOpen size={18} aria-hidden="true" /> Consultar controlados
+              </Link>
+            </div>
             {medications.map((key, i) => (
               <div className="qe-stack rx-item" key={key}>
                 {input(key, fields[key].label)}

@@ -888,6 +888,80 @@ test('receituário confere margens, PNG, limpeza e nova revisão após edição'
   await expect(field('Posologia 1')).toHaveValue('Exemplo')
   await expect(png).toBeDisabled()
 })
+for (const [width, height] of [
+  [1366, 768],
+  [1920, 1080],
+  [390, 720],
+]) {
+  test(`retorno do catálogo recupera o item 8, a seleção e a posição do receituário em ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('./')
+    await demo(page)
+    const link = (name: string) => page.getByRole('link', { name, exact: true })
+    const field = (name: string) => page.getByLabel(name, { exact: true })
+    const item = field('Medicamento 8')
+    const line = field('Posologia 8')
+    const catalog = link('Consultar controlados')
+    const back = link('Ir ao receituário')
+    await link('Receituário').click()
+    await field('Nome fictício').fill('Pessoa fictícia')
+    await item.fill('Item fictício')
+    await line.fill('Teste para revisão')
+    const y = await line.evaluate((el: HTMLInputElement) => {
+      el.scrollIntoView({ block: 'center' })
+      el.setSelectionRange(6, 10, 'backward')
+      return el.getBoundingClientRect().top
+    })
+    await catalog.click()
+    await page.getByRole('searchbox').fill('xyz-inexistente')
+    await expect(page.getByText(/Nenhum resultado. Revise/)).toBeVisible()
+    await back.click()
+    await expect(line).toBeFocused()
+    await expect(line).toBeInViewport({ ratio: 1 })
+    expect(Math.abs((await line.boundingBox())!.y - y)).toBeLessThan(2)
+    expect(
+      await line.evaluate((el: HTMLInputElement) => [
+        el.selectionStart,
+        el.selectionEnd,
+        el.selectionDirection,
+      ]),
+    ).toEqual([6, 10, 'backward'])
+    await page.keyboard.type('de')
+    await expect(line).toHaveValue('Teste de revisão')
+    await expect(item).toHaveValue('Item fictício')
+    await expect(field('Nome fictício')).toHaveValue('Pessoa fictícia')
+    await expect(catalog).toBeInViewport()
+    expect((await catalog.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await catalog.click()
+    await expect(page.getByRole('searchbox')).toHaveValue('xyz-inexistente')
+    await page.getByText('Limpar filtros').click()
+    await page.getByText('Mostrar mais resultados').click()
+    await expect(back).toBeInViewport()
+    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await page.goBack()
+    await expect(line).toBeFocused()
+    await expect(line).toBeInViewport({ ratio: 1 })
+    await page.keyboard.type(' nova')
+    await expect(line).toHaveValue('Teste de nova revisão')
+    await catalog.click()
+    await link('Painel').click()
+    await link('Catálogo de controlados').click()
+    await back.click()
+    await expect(page.getByRole('main')).toBeFocused()
+    await expect(line).toHaveValue('Teste de nova revisão')
+    await item.click()
+    await catalog.click()
+    page.once('dialog', (d) => d.accept())
+    await page.getByRole('button', { name: 'Novo atendimento' }).click()
+    await link('Receituário').click()
+    await expect(item).toHaveValue('')
+    await expect(line).toHaveValue('')
+    await expect(page.getByRole('main')).toBeFocused()
+  })
+}
+
 test('catálogo filtra por sinônimo, lista e modalidade sem transferir dados', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 810 })
   await page.goto('./')

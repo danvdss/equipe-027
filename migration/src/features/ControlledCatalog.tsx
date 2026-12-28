@@ -1,5 +1,6 @@
 import { FormTitle } from './FormTitle'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { ArrowLeft, ExternalLink, ListFilter, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
   data,
@@ -18,6 +19,7 @@ const index = data.registros.map((entry) => ({
   words: normalize(entry.n + ' ' + (entry.s ?? '')),
 }))
 export default function ControlledCatalog() {
+  const search = useRef<HTMLInputElement>(null)
   const [filter, set] = useState({ query: '', list: '', type: '' })
   const [limit, show] = useState(24)
   function change(part: Partial<typeof filter>) {
@@ -32,13 +34,13 @@ export default function ControlledCatalog() {
       terms.every((t) => words.includes(t)),
   )
   return (
-    <section className="qe qe-stack docs">
+    <section className="qe qe-stack docs catalog">
       <header>
         <FormTitle kind="catalog" title="Catálogo de controlados" />
-        <p>
+        <p className="qe-caption">
           Base local de {data.publicacao} · {data.norma}
         </p>
-        <p>
+        <p className="qe-caption">
           Consulta de demonstração. Confira a apresentação, os adendos e a versão vigente na{' '}
           <a href={data.paginaAnvisa} target="_blank" rel="noreferrer">
             Anvisa
@@ -46,15 +48,35 @@ export default function ControlledCatalog() {
           .
         </p>
       </header>
-      <div className="qe-card">
+      <nav className="catalog-tools" aria-label="Atalhos do catálogo">
+        <Link className="document-link" to="/receituario">
+          <ArrowLeft size={18} aria-hidden="true" /> Ir ao receituário
+        </Link>
+        <button
+          type="button"
+          onClick={() => {
+            search.current?.focus({ preventScroll: true })
+            search.current?.scrollIntoView({ block: 'center' })
+          }}
+        >
+          <ListFilter size={17} aria-hidden="true" /> Filtros
+        </button>
+      </nav>
+      <div className="qe-card catalog-filters">
         <label>
           Substância ou sinônimo
-          <input
-            type="search"
-            autoComplete="off"
-            value={filter.query}
-            onChange={(e) => change({ query: e.target.value })}
-          />
+          <span className="qe-field">
+            <Search size={18} aria-hidden="true" />
+            <input
+              ref={search}
+              type="search"
+              enterKeyHint="search"
+              placeholder="Digite para pesquisar"
+              autoComplete="off"
+              value={filter.query}
+              onChange={(e) => change({ query: e.target.value })}
+            />
+          </span>
         </label>
         <div className="qe-pair">
           <label>
@@ -81,25 +103,38 @@ export default function ControlledCatalog() {
           </label>
         </div>
         <div className="qe-actions">
-          <button onClick={() => change({ query: '', type: '', list: '' })}>Limpar filtros</button>
-          <Link to="/receituario">Ir ao receituário</Link>
+          <p role="status" aria-atomic="true">
+            {results.length === 0
+              ? 'Nenhum resultado. Revise os filtros.'
+              : results.length === 1
+                ? '1 resultado'
+                : results.length + ' resultados'}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              change({ query: '', type: '', list: '' })
+              search.current?.focus()
+            }}
+          >
+            Limpar filtros
+          </button>
         </div>
       </div>
-      <p role="status">
-        {results.length ? results.length + ' resultado(s)' : 'Nenhum resultado. Revise os filtros.'}
-      </p>
       <div className="qe-pair">
         {results.slice(0, limit).map(({ entry: r, type }) => {
           const note = exceptionFor(r)
           return (
             <article className="qe-card" key={r.l + '-' + r.i}>
               <div>
-                Lista {r.l} · Nº {r.i}
-                <h3>{r.n}</h3>
+                <p className="catalog-meta">
+                  <span>Lista {r.l}</span> Nº {r.i}
+                </p>
+                <h2>{r.n}</h2>
               </div>
               <div>
                 <strong>{TYPE[type].title}</strong>
-                <p>
+                <p className="qe-caption">
                   {RECIPE_OVERRIDES[r.l + '|' + normalize(r.n)]
                     ? 'Modalidade definida por adendo específico'
                     : TYPE[type].subtitle}
@@ -107,11 +142,13 @@ export default function ControlledCatalog() {
               </div>
               {note && <p className="qe-warning">{note}</p>}
               <details>
-                <summary>Sinônimos e adendos de {r.n}</summary>
+                <summary>
+                  Sinônimos e adendos<span className="sr-only"> de {r.n}</span>
+                </summary>
                 {r.s && <p>{r.s}</p>}
                 <p style={{ whiteSpace: 'pre-line' }}>{data.adendos[r.l]}</p>
                 <a href={data.fonte} target="_blank" rel="noreferrer">
-                  Consultar texto da edição
+                  Consultar texto da edição <ExternalLink size={16} aria-hidden="true" />
                 </a>
               </details>
             </article>

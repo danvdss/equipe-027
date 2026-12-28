@@ -91,3 +91,129 @@
   padding: 0;
   accent-color: var(--ui-brand);
 }
+.docs .document-link,
+.catalog details a,
+.catalog-tools,
+.rx-tools,
+.catalog-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rx-tools,
+.catalog-tools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--ui-line);
+}
+.rx-tools {
+  background: var(--ui-card);
+}
+.catalog-tools {
+  background: var(--ui-page);
+}
+.docs .document-link {
+  min-height: 46px;
+  justify-content: center;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.8rem;
+  background: var(--ui-action);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.docs .document-link:hover {
+  background: var(--ui-action-hover);
+  text-decoration: underline;
+}
+.docs .rx-item {
+  scroll-margin-top: 8rem;
+}
+.rx-tools + .rx-item {
+  border-top: 0;
+  padding-top: 0;
+}
+.rx-item input,
+.catalog :is(input, select, summary, details a, button) {
+  scroll-margin-block: 7rem 1rem;
+}
+.rx-item:focus-within label:focus-within {
+  color: var(--ui-brand);
+}
+.rx-item input:focus {
+  border-color: var(--ui-brand);
+  box-shadow: 0 0 0 3px var(--ui-action);
+}
+.catalog-filters .qe-field {
+  margin: 0;
+}
+.catalog-filters .qe-actions {
+  justify-content: space-between;
+}
+.catalog [role='status'] {
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+.catalog-meta {
+  font-size: 0.82rem;
+  color: var(--ui-muted);
+  font-weight: 650;
+  margin-bottom: 0.55rem;
+}
+.catalog-meta span {
+  padding: 0.2rem 0.6rem;
+  background: var(--ui-action);
+  color: var(--ui-brand);
+  border-radius: 0.5rem;
+}
+.catalog article h2 {
+  font-size: 1.12rem;
+  line-height: 1.4;
+}
+.catalog details {
+  border-top: 1px solid var(--ui-line);
+}
+.catalog summary {
+  padding-top: 0.75rem;
+  color: var(--ui-brand);
+  font-size: 0.92rem;
+}
+.catalog details p {
+  margin-block: 0.75rem;
+}
+.catalog details a {
+  min-height: 44px;
+}
+@container (min-width: 58rem) {
+  .catalog-filters {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+    align-items: end;
+  }
+  .catalog-filters .qe-actions {
+    grid-column: 1 / -1;
+  }
+  .catalog article {
+    height: 100%;
+    grid-template-rows: auto 1fr;
+  }
+}
+@container (max-width: 26rem) {
+  .rx-tools .document-link {
+    width: 100%;
+  }
+  .catalog-tools :is(button, .document-link) {
+    padding-inline: 0.6rem;
+  }
+  .catalog select {
+    font-size: 1rem;
+  }
+}
+@media (max-height: 420px) {
+  .rx-tools h2 {
+    position: absolute;
+    clip-path: inset(100%);
+  }
+}

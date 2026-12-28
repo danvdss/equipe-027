@@ -1,6 +1,8 @@
 # Equipe 027 · plano unificado de desenvolvimento e TCR
 
-**20 de dezembro de 2026 · React e TypeScript · TCR - pesquisa em desenvolvimento**
+**28 de dezembro de 2026 · React e TypeScript · TCR - pesquisa em desenvolvimento**
+
+**Prioridade da versão desktop.** A equipe utiliza o sistema principalmente no computador. Começar cada etapa de design, implementação e validação pelo fluxo de trabalho no desktop. Priorizar teclado, mouse, leitura simultânea da ficha e da prévia e continuidade da edição. Manter o acesso pelo celular e verificar a experiência por toque em cada entrega.
 
 A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais na atenção primária à saúde (APS). A pessoa que assina o registro decide o que foi observado, interpretado, realizado ou planejado. A prioridade é recuperar o comportamento anterior, preservar a autoria e reduzir o trabalho de preenchimento.
 
@@ -13,8 +15,8 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | Depois de [categorias e coletas](https://github.com/danvdss/equipe-027/pull/28), a puericultura React ganhou seleção das quatro medidas, tabela acessível, janela ampliada e retorno pelo teclado. [Mudança do Pages](https://github.com/danvdss/equipe-027/pull/29) separada da aplicação React. |
-| Próxima entrega | P0.1. Conferir a matriz com o profissional e ampliar a validação do catálogo de controlados com retorno à ficha. Em P1.2, medir a primeira interação e o uso de teclado virtual em dispositivo físico. Seguir com TO, impressão e acesso nas linhas abaixo. |
+| Última mudança | Após as [curvas de puericultura](https://github.com/danvdss/equipe-027/pull/30), o [guia Sobre](https://github.com/danvdss/equipe-027/pull/31) passou a orientar a entrada e o painel. A volta direta do catálogo ao receituário recupera a edição na mesma sessão. A [mudança do Pages](https://github.com/danvdss/equipe-027/pull/29) segue separada da aplicação React. |
+| Próxima entrega | P0.1. Conferir a matriz com o profissional em uma estação de trabalho. Em P1.2, medir a primeira interação no desktop, verificar a leitura com zoom e repetir os fluxos com teclado virtual em dispositivo físico. Seguir com TO, impressão e acesso nas linhas abaixo. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
 
 ### Uso pela equipe e limites do editor
@@ -95,7 +97,7 @@ Caminhos curtos partem de `migration/src/`. Os arquivos-fonte usam extensões .t
 | Implanon | SpecialtyForm, FieldReview, specialty/engines/implante | Repetir “Implanon revisa datas” em 390 px. No cliente anterior a data de retorno também preenchia a exigência de inserção agendada. No React, `insertionDate` só participa com inserção agendada. Conferir decisão, consentimento, cadastro, datas, cópia, impressão e recuperação. Pedido não comprova inserção. |
 | Citopatológico / DNA-HPV | SpecialtyForm, FieldReview, specialty/engines/cervical | Em `e2e/migration.spec.ts`, repetir “DNA-HPV separa” e “citopatológico revisa”. No legado, mudar o exame podia afirmar coleta com o identificador do outro exame. História e achados são comuns, cada coleta preserva decisão, amostra, envio, laudo e retorno próprios. Data de envio entra somente com encaminhamento registrado. Conferir edição, impressão, limpeza e recuperação dos dois registros. |
 | Receituário | Prescription, CalibrationPanel, domain/calibration | Conferir duas vias, conflitos de posição, fonte, PNG e PDF. Alterar a ficha invalida revisão anterior. Exportar layout sem conteúdo da ficha. |
-| Catálogo de controlados | ControlledCatalog, domain/controlled | Fonte, edição e data da lista visíveis. Consultar e voltar sem perder rascunho. Revisão normativa antes de atualizar. |
+| Catálogo de controlados | ControlledCatalog, domain/controlled | Fonte, edição e data da lista visíveis. Repetir “retorno do catálogo” com o item 8. Conferir rascunho, seleção, cursor e rolagem pelo link e pelo Voltar do navegador. Novo atendimento deve descartar a posição. Revisão normativa antes de atualizar. |
 | Terapia Ocupacional | Occupational, PrivateTools, domain/ot e otRules | Sessão, ausência, tarefas adicionais, ajuda, análise, instrumentos e plano. Ver seção 6. |
 
 **Referência de comparação.** Narrativas em `notes.js`, `care.js`, `workflow.js` e `app.js`. Exames em `quickexam.js` e `lab-details.js`. Documentos em `renewal.js` e `rx-workflow.js`. Identidade em `viva.js` e `viva.css`. Testes de paridade em `migration/src/domain` e cenários de navegador em `migration/e2e`. Mudanças de regras entram nos testes antes da migração seguinte.
@@ -138,7 +140,8 @@ Preservar paleta, tipografia, formas, ilustrações da página inicial, temas e 
 | Área | Decisão e verificação |
 |---|---|
 | Ficha no computador | Barra lateral recolhida de 80 px ao iniciar. Permitir expandir para 258 px. A evolução abre em 32% e pode chegar a 55% quando há espaço. Manter a escolha ao alternar durante o atendimento. |
-| Tela estreita | Manter prévia compacta expansível, alternância entre gerado e manual, foco e teclado virtual. Conferir 320, 390, 768 e 1366 px, zoom e textos longos. |
+| Validação prioritária no desktop | Começar em 1366 × 768 e 1920 × 1080. Verificar ordem de tabulação, foco visível, atalhos, rolagem, textos longos, zoom e impressão quando aplicável. Registrar os resultados por fluxo antes de revisar telas menores. |
+| Tela estreita | Manter prévia compacta expansível, alternância entre gerado e manual, foco e teclado virtual. Conferir 768, 390 e 320 px, zoom e textos longos. |
 | Ícones e blocos | Um símbolo por função, rótulo acessível, estado selecionado perceptível sem cor, contagem de campos e ícones consistentes entre painel e ficha. Preservar ilustrações em Plates.tsx. |
 | Movimento | Reusar tempos de resposta e entrada de 160 e 260 ms. Preferir opacidade e transformação. Evitar deslocar o cursor, repetir animação a cada tecla ou animar a impressão. Desativar movimento decorativo quando solicitado ou em cores forçadas. |
 | Fluidez | Medir abertura, primeira interação e digitação com dez exames e ficha extensa. Registrar navegador, versão, tamanho da tela, repetições, mediana e pior caso. Comparar na mesma máquina. |

@@ -17,6 +17,7 @@ import { UserPlus, History, Star, Search } from 'lucide-react'
 import Dashboard from './components/Dashboard'
 import ModuleSearch from './components/ModuleSearch'
 import { activeModules, laboratory } from './components/modules'
+import { captureEdit, resumeEdit, type PrescriptionEdit } from './features/prescriptionEdit'
 
 const RenewalForm = lazy(() => import('./features/RenewalForm'))
 const SpecialtyForm = lazy(() => import('./features/SpecialtyForm'))
@@ -78,11 +79,18 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(true)
   const searchTrigger = useRef<HTMLButtonElement>(null)
   const main = useRef<HTMLElement>(null)
+  const edit = useRef<PrescriptionEdit | null>(null)
+  function trackEdit(field: HTMLInputElement | null) {
+    edit.current = field ? captureEdit(field, edit.current) : null
+  }
   const themeLabel = dark ? 'Usar tema claro' : 'Usar tema escuro'
   const toggleLabel = collapsed ? 'Expandir menu' : 'Recolher menu'
 
   useLayoutEffect(() => {
     document.title = (current?.name ?? 'Painel') + ' · Equipe 027'
+    const lastEdit = edit.current
+    if (current?.kind !== 'catalog') edit.current = null
+    if (current?.kind === 'rx' && lastEdit && resumeEdit(lastEdit)) return
     // O foco automático após o login pode deslocar o cabeçalho para fora da tela.
     main.current?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
@@ -287,7 +295,7 @@ export default function App() {
                 <Activity key={m.path} mode={current === m ? 'visible' : 'hidden'}>
                   <Suspense fallback={<p role="status">Carregando módulo…</p>}>
                     {m.kind === 'rx' ? (
-                      <Prescription onDraft={trackDraft} />
+                      <Prescription onDraft={trackDraft} onEdit={trackEdit} />
                     ) : m.kind === 'catalog' ? (
                       <ControlledCatalog />
                     ) : m.kind === 'lab' ? (
