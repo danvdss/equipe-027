@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Equipe 027 · Novo endereço</title>
+    <link rel="icon" href="equipe-027.svg" type="image/svg+xml" />
+    <style>
+      @font-face { font-family: Manrope; src: url(manrope.woff2) format("woff2"); font-weight: 200 800; font-display: swap }
+      * { box-sizing: border-box }
+      :root {
+        --bg: #f4faf8; --text: #112f37; --sub: #456069; --brand: #006d65;
+        --on: #fff; --line: #c9dfdc; --wash: #d3f3ea; --leaf: #10a396;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1a22; --text: #f2faf9; --sub: #bed4d8; --brand: #89ebd9;
+          --on: #092d2f; --line: #314b55; --wash: #103e42; --leaf: #21b7a5;
+        }
+      }
+      body { margin: 0; color: var(--text); font: 500 1rem/1.6 Manrope,system-ui,sans-serif; background: var(--bg) }
+      .page { width: min(1100px, 88%); margin: auto; min-height: 100svh; display: flex; flex-direction: column }
+      header, footer { display: flex; gap: .6rem; align-items: center; padding: 1.4rem 0 }
+      header { border-bottom: 1px solid var(--line); font-weight: 800; font-size: 1.28rem; letter-spacing: -.045em }
+      header b, h1 span { color: var(--brand) }
+      main { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 5%; align-items: center; padding: 3rem 0 }
+      h1 { font-size: clamp(3rem, 6vw, 5.1rem); line-height: 1.06; letter-spacing: -.065em; margin: 0; font-weight: 800 }
+      h1 span { display: block }
+      p { max-width: 40ch; font-size: clamp(1rem, 1.8vw, 1.2rem); color: var(--sub); margin: 1.5rem 0 2rem }
+      a { color: var(--brand); text-underline-offset: .25em; font-weight: 750; overflow-wrap: anywhere }
+      .open { width: fit-content; display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 54px;
+        padding: .9rem 1.45rem; background: var(--brand); color: var(--on); border-radius: 2rem; text-decoration: none; border: 1px solid transparent }
+      .open:hover { text-decoration: underline }
+      a:focus-visible { outline: 3px solid var(--brand); outline-offset: 5px }
+      .address { display: inline-flex; align-items: center; min-height: 44px; margin-top: .4rem; font-size: .95rem }
+      .art { width: 100%; max-width: 440px; justify-self: end; color: var(--brand) }
+      footer { border-top: 1px solid var(--line); color: var(--sub); font-size: .88rem }
+      @media (max-width: 760px) {
+        .page { max-width: 490px }
+        main { grid-template-columns: 1fr; gap: 0; padding: 2rem 0 }
+        h1 { font-size: clamp(2.25rem, 10.6vw, 3.6rem) }
+        .open { width: 100%; padding-inline: .75rem }
+        .art { display: none }
+        p { margin: 1.25rem 0 1.5rem }
+        header,footer { padding: 1rem 0 }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header><img src="equipe-027.svg" width="38" height="38" alt="" /><span>Equipe <b>027</b></span></header>
+      <main>
+        <div>
+          <h1>Mudamos <span>de endereço.</span></h1>
+          <p>O Equipe 027 agora está na Vercel. Use o novo endereço para entrar na sua conta.</p>
+          <a class="open" href="https://equipe-027.vercel.app/">
+            Acessar o Equipe 027
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </a>
+          <a class="address" href="https://equipe-027.vercel.app/">https://equipe-027.vercel.app/</a>
+        </div>
+        <svg class="art" viewBox="0 0 420 400" fill="none" aria-hidden="true">
+          <circle cx="217" cy="202" r="173" fill="var(--wash)" />
+          <circle cx="217" cy="202" r="145" stroke="currentColor" stroke-opacity=".22" stroke-dasharray="2 8" stroke-width="2"/>
+          <path d="M12 297c37 19 89 23 112-14 18-28-6-58-25-39-33 35 30 99 106 35l42-38" stroke="currentColor" stroke-width="3" stroke-dasharray="5 10" stroke-linecap="round"/>
+          <g stroke-linejoin="round" stroke-width="3">
+            <path d="M101 159 369 76 277 306 218 222Z" fill="#8ce9d6" stroke="#09635c"/>
+            <path d="m218 222-117-63 268-83Z" fill="#f7fffc" stroke="#09635c"/>
+            <path d="m369 76-174 132-2 69 49-21-24-34Z" fill="var(--leaf)" stroke="#09635c"/>
+            <path d="m193 277 25-55 24 34Z" fill="#087c71" stroke="#09635c"/>
+          </g>
+          <path d="M98 73v30m-15-15h30m221 188v24m-12-12h24" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="390" cy="210" r="6" fill="var(--leaf)"/>
+        </svg>
+      </main>
+      <footer>Salve o novo endereço nos favoritos para usar no próximo acesso.</footer>
+    </div>
+  </body>
+</html>
