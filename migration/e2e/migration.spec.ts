@@ -96,6 +96,35 @@ test('Sobre antes e depois da entrada, com teclado e tela pequena', async ({ pag
   await expect(page.locator('.dash-card')).toHaveCount(14)
 })
 
+test('Desktop mantém o módulo ativo à vista e os atalhos junto ao título', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Implanon', exact: true }).press('Enter')
+  const active = page.getByRole('link', { name: 'Implanon · atalho' })
+  await expect(active).toBeInViewport({ ratio: 1 })
+  const title = page.getByRole('heading', { level: 1 })
+  const team = page.getByText('Atalhos da equipe', { exact: true })
+  await expect(team).toBeVisible()
+  const center = async (el: typeof title) =>
+    el.evaluate((node) => {
+      const rect = node.getBoundingClientRect()
+      return rect.top + rect.height / 2
+    })
+  expect(Math.abs((await center(title)) - (await center(team)))).toBeLessThan(4)
+  const top = await center(team)
+  await team.click()
+  expect(Math.abs((await center(team)) - top)).toBeLessThan(2)
+  await expect(page.getByRole('link', { name: /SISPEC/ })).toBeVisible()
+  await team.press('Enter')
+  await page.getByRole('button', { name: 'Localizar campo' }).click()
+  await expect(page.getByRole('searchbox')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Expandir menu' }).click()
+  await expect(active).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
+
 test('Busca global e entrada de dez exames pelo teclado', async ({ page }) => {
   await page.goto('./')
   await demo(page)

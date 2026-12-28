@@ -85,7 +85,7 @@ export function FormTitle({
     el.scrollIntoView({ block: 'center', behavior: 'instant' })
   }
   return (
-    <>
+    <div className="form-toolbar">
       <div className="form-heading">
         <h1>
           <span className="v-badge" aria-hidden="true">
@@ -222,6 +222,6 @@ export function FormTitle({
         )}
       </div>
       <TeamLinks />
-    </>
+    </div>
   )
 }

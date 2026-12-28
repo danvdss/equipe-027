@@ -79,6 +79,23 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(true)
   const searchTrigger = useRef<HTMLButtonElement>(null)
   const main = useRef<HTMLElement>(null)
+  const navigation = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    if (!current) return
+    const nav = navigation.current!
+    const reveal = () => {
+      const item = nav.querySelector<HTMLElement>('[aria-current="page"]')
+      if (!item || nav.scrollHeight <= nav.clientHeight) return
+      const bounds = nav.getBoundingClientRect()
+      const rect = item.getBoundingClientRect()
+      if (rect.top < bounds.top || rect.bottom > bounds.bottom)
+        nav.scrollTop += rect.top - bounds.top - (bounds.height - rect.height) / 2
+    }
+    reveal()
+    const observer = new ResizeObserver(reveal)
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [current, collapsed])
   const edit = useRef<PrescriptionEdit | null>(null)
   function trackEdit(field: HTMLInputElement | null) {
     edit.current = field ? captureEdit(field, edit.current) : null
@@ -149,7 +166,7 @@ export default function App() {
           recent={recent}
           favorites={favorites}
         />
-        <nav aria-label="Módulos">
+        <nav aria-label="Módulos" ref={navigation}>
           <NavLink
             onClick={() => {
               if (!current) window.scrollTo(0, 0)
