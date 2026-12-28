@@ -44,6 +44,7 @@ const shortcuts: Record<string, string[][]> = {
     ['Atividade e desempenho', 'Atividade'],
     ['Intervenção realizada', 'Intervenção'],
     ['Perfil ocupacional ampliado', 'Perfil'],
+    ['Avaliações e instrumentos', 'Instrumentos'],
   ],
   diu: [
     ['Exame ginecológico', 'Exame'],

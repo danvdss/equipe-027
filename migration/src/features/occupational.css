@@ -1,0 +1,42 @@
+.ot-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.qe .ot-index button {
+  background: var(--ui-action);
+}
+.ot-instrument {
+  container-type: inline-size;
+}
+.ot-result {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+}
+.ot-result legend {
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--ui-action);
+}
+.ot-values {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ot-values textarea {
+  min-height: 5rem;
+}
+@container (min-width: 34rem) {
+  .ot-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ot-values > :last-child {
+    grid-column: 1 / -1;
+  }
+  .ot-result > button {
+    justify-self: end;
+  }
+}

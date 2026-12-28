@@ -1072,6 +1072,51 @@ test('TO mantém evoluções independentes, revisão e recuperação em tela peq
   await field('otMode').selectOption('Ausência ou atendimento não realizado')
   await expect(field('otAbsentReason')).toHaveValue('Motivo simulado')
 })
+for (const width of [1366, 390]) {
+  test(`TO navega entre instrumentos, resultados e tarefas por teclado em ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 768 })
+    await page.goto('./')
+    await demo(page)
+    await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).press('Enter')
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    const enter = (name: string) => button(name).press('Enter')
+    const instrument = page.getByRole('combobox', { name: 'Instrumento', exact: true })
+    const domains = page.getByLabel('Domínio / subteste', { exact: true })
+    await enter('Ir para Instrumentos')
+    await enter('Adicionar instrumento')
+    await expect(instrument).toBeFocused()
+    await instrument.selectOption('Katz')
+    await domains.fill('Domínio A')
+    await enter('Adicionar resultado')
+    await expect(domains.nth(1)).toBeFocused()
+    await expect(domains.nth(1)).toBeInViewport({ ratio: 1 })
+    await page.keyboard.type('Teste B')
+    page.once('dialog', (d) => d.dismiss())
+    await enter('Remover resultado 2')
+    await expect(domains.nth(1)).toHaveValue('Teste B')
+    page.once('dialog', (d) => d.accept())
+    await enter('Remover resultado 2')
+    await expect(domains).toBeFocused()
+    await expect(domains).toHaveValue('Domínio A')
+    await enter('Adicionar instrumento')
+    await expect(instrument.nth(1)).toBeFocused()
+    await enter('1 · Katz')
+    await expect(instrument.first()).toBeFocused()
+    await enter('Remover instrumento 2')
+    await expect(instrument).toBeFocused()
+    await expect(instrument).toHaveValue('Katz')
+    await enter('Ir para Atividade')
+    await enter('Adicionar tarefa')
+    const tasks = page.getByLabel('Ocupação / tarefa', { exact: true })
+    await expect(tasks.nth(1)).toBeFocused()
+    await enter('Remover tarefa 2')
+    await expect(tasks).toBeFocused()
+    await enter('Remover tarefa 1')
+    await expect(button('Adicionar tarefa')).toBeFocused()
+  })
+}
 test('TO preserva instrumentos independentes e invalida seguimento após revisão', async ({
   page,
 }) => {
@@ -1106,11 +1151,51 @@ test('TO preserva instrumentos independentes e invalida seguimento após revisã
     .locator('summary:visible')
     .filter({ hasText: /Pontos para conferir \(/ })
     .click()
+  await page.getByRole('button', { name: 'Instrumento 2 · Não registrado: versão.' }).click()
+  await expect(field('3_version')).toBeFocused()
   await page.getByRole('button', { name: 'Não registrado: modalidade.' }).click()
   await expect(page.locator('[name=otMode]')).toBeFocused()
   await page.locator('[name=otMode]').selectOption('Reavaliação')
   await expect(page.locator('[data-ot-panel="8"]:visible')).toHaveJSProperty('open', true)
   await scan(page, 'to-instrumentos')
+})
+test('TO imprime apenas o texto revisado da sessão em A4', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+  await page.locator('[name=otMode]').selectOption('Acompanhamento')
+  await page.locator('[name=otDemand]:visible').fill('Demanda fictícia')
+  const edited = 'Atendimento simulado\nTexto revisado <exemplo> & conferência.'
+  await narrative(page).fill(edited)
+  await page.evaluate(() => {
+    const open = window.open.bind(window)
+    window.open = (...args) => {
+      const preview = open(...args)
+      if (preview)
+        preview.print = () => {
+          preview.document.body.dataset.ready = 'true'
+        }
+      return preview
+    }
+  })
+  const popup = page.waitForEvent('popup')
+  await page.getByRole('button', { name: 'Imprimir evolução simulada' }).click()
+  const preview = await popup
+  await expect(preview.locator('body')).toHaveAttribute('data-ready', 'true')
+  await expect(preview.locator('p')).toHaveJSProperty('textContent', edited)
+  await expect(preview.locator('h1')).toContainText('Simulação sem validade')
+  // Manter a janela de teste aberta até o navegador entregar o PDF.
+  await preview.evaluate(() => {
+    window.onafterprint = null
+  })
+  const pdf = (await preview.pdf({ preferCSSPageSize: true })).toString('latin1')
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
+  const size = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/)
+  expect(Math.abs(Number(size?.[1]) - 595)).toBeLessThan(2)
+  expect(Math.abs(Number(size?.[2]) - 842)).toBeLessThan(2)
+  await preview.close()
+  await expect(narrative(page)).toHaveValue(edited)
 })
 test('recuperação de exames permite cancelar a substituição e descartar a cópia', async ({
   page,

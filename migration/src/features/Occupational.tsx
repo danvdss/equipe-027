@@ -12,7 +12,7 @@ import { FormTitle } from './FormTitle'
 import { useAccess } from '../auth/AuthProvider'
 import PrivateTools from './PrivateTools'
 import { FilePenLine, LayoutGrid } from 'lucide-react'
-import { Activity, useId, useEffect, useRef, useState } from 'react'
+import { Activity, useId, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   absence,
   active,
@@ -27,6 +27,7 @@ import './quickexam.css'
 import './clinical.css'
 import './specialty.css'
 import './documents.css'
+import './occupational.css'
 
 type Props = { active: boolean; path: string; onDraft: (path: string, dirty: boolean) => void }
 export default function Occupational({ path, onDraft, active }: Props) {
@@ -153,10 +154,26 @@ function Encounter({
   const edits = useEdits<Manual | null>(null)
   const { current: manual } = edits
   const next = useRef(2)
+  const rows = useRef<HTMLDivElement>(null)
+  const pendingFocus = useRef('')
+  function showField(name: string) {
+    const target = rows.current?.querySelector<HTMLElement>('[name="' + name + '"]')
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }
+  useLayoutEffect(() => {
+    if (!pendingFocus.current) return
+    showField(pendingFocus.current)
+    pendingFocus.current = ''
+  }, [tasks, tests])
   const editor = useRef<HTMLTextAreaElement>(null)
   const absent = mode === absence
   const values = { ...data, otMode: mode }
   const { text, errors, warnings, conflicts } = reviewOT(values)
+  function warningLabel(key: string, message: string) {
+    const index = tests.findIndex(({ id }) => key.startsWith('otTest_' + id + '_'))
+    return index < 0 ? message : 'Instrumento ' + (index + 1) + ' · ' + message
+  }
   const draft =
     aid.dirty ||
     Object.values(anamnesis).some(Boolean) ||
@@ -253,12 +270,13 @@ function Encounter({
       </label>,
     )
   }
-  function remove(prefix: string, done: () => void) {
+  function remove(prefix: string, focus: string, done: () => void) {
     const keys = Object.keys(data).filter((k) => k.replace(/^c:/, '').startsWith(prefix))
     if (keys.some((k) => data[k].length) && !window.confirm('Remover este registro e seus dados?'))
       return
     const d = { ...data }
     for (const key of keys) delete d[key]
+    pendingFocus.current = focus
     set(d)
     done()
   }
@@ -283,15 +301,25 @@ function Encounter({
           Registre a origem e a versão de cada resultado. Os formulários protegidos ficam fora da
           prévia. O rastreio não estabelece diagnóstico.
         </p>
+        {tests.length > 1 && (
+          <nav className="ot-index" aria-label="Instrumentos desta sessão">
+            {tests.map(({ id }, i) => (
+              <button type="button" key={id} onClick={() => showField('otTest_' + id + '_name')}>
+                {i + 1} · {data['otTest_' + id + '_name'] || 'Escolher instrumento'}
+              </button>
+            ))}
+          </nav>
+        )}
         {tests.map(({ id, results }, i) => {
           const prefix = 'otTest_' + id + '_'
+          const adjacent = tests[i + 1] ?? tests[i - 1]
           const entry = catalog[String(data[prefix + 'name'] ?? '')]
           const status = instrumentStatus(values, id)
           const all = fields.map((f) => ({ ...f, key: f.key.replace('otTest_1_', prefix) }))
           const update = (list: number[]) =>
             setTests(tests.map((t) => (t.id === id ? { id, results: list } : t)))
           return (
-            <fieldset className="qe-stack renew-row" key={id}>
+            <fieldset className="qe-stack renew-row ot-instrument" key={id}>
               <legend>Instrumento {i + 1}</legend>
               {group(all.filter((f) => !f.key.includes('_r1_')))}
               {entry && (
@@ -314,36 +342,64 @@ function Encounter({
                 </div>
               )}
               {results.map((n, j) => (
-                <fieldset className="qe-stack" key={n}>
+                <fieldset className="qe-stack ot-result" key={n}>
                   <legend>Resultado {j + 1}</legend>
-                  {all
-                    .filter((f) => f.key.includes('_r1_'))
-                    .map((f) => field({ ...f, key: f.key.replace('_r1_', '_r' + n + '_') }))}
+                  <div className="ot-values">
+                    {all
+                      .filter((f) => f.key.includes('_r1_'))
+                      .map((f) => field({ ...f, key: f.key.replace('_r1_', '_r' + n + '_') }))}
+                  </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      remove(prefix + 'r' + n + '_', () => update(results.filter((x) => x !== n)))
-                    }
+                    onClick={() => {
+                      const neighbor = results[j + 1] ?? results[j - 1]
+                      remove(
+                        prefix + 'r' + n + '_',
+                        neighbor ? prefix + 'r' + neighbor + '_domain' : prefix + 'add',
+                        () => update(results.filter((x) => x !== n)),
+                      )
+                    }}
                   >
                     Remover resultado {j + 1}
                   </button>
                 </fieldset>
               ))}
-              <button type="button" onClick={() => update([...results, next.current++])}>
-                Adicionar resultado
-              </button>
-              <button
-                type="button"
-                onClick={() => remove(prefix, () => setTests(tests.filter((t) => t.id !== id)))}
-              >
-                Remover instrumento {i + 1}
-              </button>
+              <div className="qe-actions">
+                <button
+                  type="button"
+                  name={prefix + 'add'}
+                  onClick={() => {
+                    const row = next.current++
+                    pendingFocus.current = prefix + 'r' + row + '_domain'
+                    update([...results, row])
+                  }}
+                >
+                  Adicionar resultado
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    remove(
+                      prefix,
+                      adjacent ? 'otTest_' + adjacent.id + '_name' : 'addInstrument',
+                      () => setTests(tests.filter((t) => t.id !== id)),
+                    )
+                  }
+                >
+                  Remover instrumento {i + 1}
+                </button>
+              </div>
             </fieldset>
           )
         })}
         <button
           type="button"
-          onClick={() => setTests([...tests, { id: next.current++, results: [1] }])}
+          name="addInstrument"
+          onClick={() => {
+            const id = next.current++
+            pendingFocus.current = 'otTest_' + id + '_name'
+            setTests([...tests, { id, results: [1] }])
+          }}
         >
           Adicionar instrumento
         </button>
@@ -371,7 +427,7 @@ function Encounter({
         manual={manual}
         pending={Object.keys(errors).length > 0}
       />
-      <div className="qe-stack">
+      <div className="qe-stack" ref={rows}>
         {!absent && (
           <Anamnesis
             kind="ot"
@@ -426,17 +482,28 @@ function Encounter({
                           )}
                         <button
                           type="button"
-                          onClick={() =>
-                            remove('otTask_' + id + '_', () =>
-                              setTasks(tasks.filter((x) => x !== id)),
+                          onClick={() => {
+                            const neighbor = tasks[index + 1] ?? tasks[index - 1]
+                            remove(
+                              'otTask_' + id + '_',
+                              neighbor ? 'otTask_' + neighbor + '_task' : 'addTask',
+                              () => setTasks(tasks.filter((x) => x !== id)),
                             )
-                          }
+                          }}
                         >
                           Remover tarefa {index + 1}
                         </button>
                       </fieldset>
                     ))}
-                    <button type="button" onClick={() => setTasks([...tasks, next.current++])}>
+                    <button
+                      type="button"
+                      name="addTask"
+                      onClick={() => {
+                        const id = next.current++
+                        pendingFocus.current = 'otTask_' + id + '_task'
+                        setTasks([...tasks, id])
+                      }}
+                    >
                       Adicionar tarefa
                     </button>
                   </>
@@ -470,7 +537,7 @@ function Encounter({
             {warnings.map((w) => (
               <p key={w.key}>
                 <button type="button" onClick={(e) => focusError(e.currentTarget, w.key)}>
-                  {w.text}
+                  {warningLabel(w.key, w.text)}
                 </button>
               </p>
             ))}
