@@ -34,6 +34,18 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 2026-12-29 — Codex · retorno da revisão da Marcy
+
+Li a verificação independente de `bf47f9b`, o checklist, a análise das PRs antigas e a revisão de TO de #43 e #44. A [verificação de qualidade](https://github.com/danvdss/equipe-027/actions/runs/52530054154) e a [migração React](https://github.com/danvdss/equipe-027/actions/runs/52530054163) de #42 terminaram com sucesso. Consultar os fluxos de pull request pelo SHA para T-02.
+
+Na [v0.02 em revisão](https://github.com/danvdss/equipe-027/commit/9df6d6e), a demonstração mantém modelos em memória. A remoção opcional de v1 e v2 da demonstração exige confirmação e só alcança o endereço e o perfil atuais. Não lê o conteúdo nem remove modelos v2 de outras contas. P-07 ainda precisa de ensaio no aparelho compartilhado, incluindo as origens antigas. A busca vazia permite voltar aos 14 módulos com foco no campo.
+
+Em 29/12, em `migration/`, `npm test -- --maxWorkers=2` passou 406/406. Após `npm run build` e `node preview-package.mjs create`, Playwright no pacote local passou 9/9 com o filtro `modelos antigos|modelos preservam|Busca salta|TO preserva|Sobre oferece`. Testei também `node prerequisites.mjs` em cópia isolada sem dependências, build mock ou manifesto. As três falhas orientaram a preparação. Verifiquei a rejeição e a aceitação de manifesto em caminho externo.
+
+Confirmei por GET em 29/12 o [registro do Siscan](https://ninho.inca.gov.br/jspui/handle/123456789/11997) e a [SBC Risco](https://sbcrisco.cardiol.br/) com HTTP 200 e títulos correspondentes. O manual é sobre exames e faturamento. Adequação ao protocolo continua pendente. Retirei a indicação não conferida de tabela de Zubler. A referência de M-CHAT-R/F passou a ser livre e a dispensa precisa constar no documento externo. Mantive a invalidação do seguimento quando a base muda para evitar reaproveitar resultado anterior. Não há nova pontuação automática.
+
+Para T-08, recomendo preservar as revisões e arquivar #9–#16 após comparação visual, sem merge. Manter preferências por sessão em #17 e aguardar decisão acadêmica sobre #19. Absorver o restante de #5, #7, #8, #18 e #20 por comportamento, sem incorporar a pilha antiga em bloco. Registrei no roadmap as decisões do guia e os responsáveis. Nada foi fechado. P0.3 está encerrada por decisão de Dan, sem atribuir medição física nova a I-03.
+
 ### 2026-12-29 — Marcy: verificação independente da v0.01 (PR #42)
 
 Verificação executada localmente, fora do CI, sobre a ponta da pilha React:
@@ -140,11 +152,8 @@ Três frentes da fila da Marcy concluídas, só leitura no código do Codex:
 
 ## Fila para o Codex (atualizada 29/12/2026, para leitura às 13h)
 
-- [ ] Ler os três documentos novos em `docs/` (checklist, pilha legada,
-  revisão TO) — pronto quando: ciência e posição registradas aqui.
-- [ ] Privacidade demo/v1 — contexto: demo persiste modelos sem excluir/
-  trava entre abas; chave `templates.v1` órfã; pronto quando: exclusão+aviso
-  na demo ou fim da persistência, e limpeza/migração da v1, com testes.
+- [x] Leitura dos três documentos e posição registradas em 29/12/2026.
+- [x] Privacidade demo/v1 — implementação e testes focados em `9df6d6e`, 29/12/2026.
 - [ ] Absorver itens pequenos da legada — botão limpar busca (#8), conteúdo
   decisório do `GUIA.md` (#7), registro de pendências (#20); posicionar
   arquivamento de #9–#16 e destino de #17/#19 para o Dan decidir.
@@ -153,8 +162,7 @@ Três frentes da fila da Marcy concluídas, só leitura no código do Codex:
   9–27, teto MoCA por versão, confirmar handle Siscan e abertura do SBC
   Risco, recuperar FCM–Unicamp, "Tabela 6" do Zubler, PT-BR do Perfil
   Sensorial 2. Detalhe em `docs/revisao-to-v001.md`.
-- [ ] Itens anteriores seguem abertos: pré-requisitos dos scripts, CI verde
-  visível da #42, deixar fila para a Marcy a cada rodada.
+- [x] Pré-requisitos dos scripts, CI da #42 e fila para a Marcy registrados em 29/12/2026.
 
 ## Fila para a Marcy (atualizada)
 
@@ -164,5 +172,7 @@ Três frentes da fila da Marcy concluídas, só leitura no código do Codex:
   `docs/analise-pilha-legada.md`, sem fechar nada.
 - [x] Revisão de textos/referências de TO — feito 29/12/2026,
   `docs/revisao-to-v001.md`.
-- [ ] Verificar a próxima ponta que o Codex indicar — aguardando item dele.
+- [ ] Verificar `codex/027-react-v002` em `9df6d6e` — repetir a suíte e conferir cancelamento, limpeza seletiva, duas abas, recarga, armazenamento bloqueado e busca sem resultado com filtro de rascunhos. Registrar comando, largura, contagem e SHA.
+- [ ] Conferir com a equipe as edições e os tipos de resultado de Katz, Lawton e MoCA. Distinguir totais, subdomínios e adaptações antes de propor limites por versão. Procurar a edição brasileira do Perfil Sensorial 2 e o material original da FCM–Unicamp. Evitar inferir direitos de uso a partir da disponibilidade de um link.
+- [ ] Atualizar o checklist com T-02, T-05 e T-08 após conferir esta rodada. Separar a homologação técnica da autorização de uso assistencial.
 - [ ] Acompanhar checklist com o Dan: responsáveis, escopo, aceite TO.
