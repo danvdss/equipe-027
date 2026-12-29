@@ -4,6 +4,7 @@ O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do proje
 
 ## v0.02 · 29/12/2026 · Privacidade dos modelos e busca
 
+- Na prévia restrita, escolha “Explorar demonstração” para testar os 14 módulos com dados fictícios. A prévia não acessa o serviço assistencial nem inclui o pacote privado de TO.
 - A demonstração guarda novos modelos só na aba atual até sair ou recarregar. Em Modelos, é possível excluir os antigos deste endereço após confirmação, sem abrir o conteúdo.
 - Quando a busca não encontra resultados, Limpar busca e ver todos restaura a lista e devolve o foco ao campo.
 - Na evolução rápida de TO, informe a referência do documento externo. A ficha deixou de sugerir uma edição fixa ou atribuir a dispensa do seguimento ao algoritmo.
