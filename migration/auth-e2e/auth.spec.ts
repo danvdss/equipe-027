@@ -77,6 +77,7 @@ test('Sobre mantém a entrada intacta sem autenticar ou abrir módulos', async (
   const guide = page.getByRole('dialog', { name: 'Sobre o Equipe 027' })
   await expect(guide).toBeVisible()
   await expect(guide).not.toContainText('demonstração')
+  await expect(guide.getByRole('button', { name: 'Roteiro' })).toHaveCount(0)
   await accessible(page)
   await button(page, 'Fechar').click()
   await expect(button(page, 'Sobre')).toBeFocused()

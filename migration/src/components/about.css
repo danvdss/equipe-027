@@ -1,3 +1,80 @@
+.practice {
+  display: grid;
+  gap: 1rem;
+}
+.practice label,
+.practice strong {
+  display: grid;
+  gap: 0.45rem;
+  font-weight: 800;
+  color: var(--ui-text);
+}
+.practice select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  background: var(--ui-field);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-control);
+  border-radius: var(--radius);
+  padding: 0.55rem;
+}
+.practice > * {
+  min-width: 0;
+}
+.practice section h3 {
+  margin: 0 0 0.4rem;
+}
+.practice-check {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.practice-check p {
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--ui-brand);
+  background: var(--ui-surface);
+  border-radius: var(--radius);
+}
+.practice-check p + p {
+  border-color: var(--ui-warning);
+}
+.practice-actions,
+.practice-actions a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.practice-actions a {
+  min-height: 44px;
+  justify-content: center;
+  padding: 0.6rem 0.85rem;
+  color: var(--ui-brand);
+  font-weight: 800;
+  border-radius: var(--radius);
+}
+.practice-actions a:first-child {
+  background: var(--ui-action);
+}
+.practice-actions a:last-child {
+  text-decoration: underline;
+}
+@media (max-width: 560px) {
+  .practice-check {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .practice-actions a {
+    width: 100%;
+    text-align: center;
+  }
+  .about-guide .about-options button {
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+}
 .dashboard-support {
   display: grid;
   gap: 1.25rem;

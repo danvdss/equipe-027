@@ -86,8 +86,30 @@ export default function ModuleSearch({
           setDraftsOnly(false)
         }}
         onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+          if (
+            event.nativeEvent.isComposing ||
+            event.altKey ||
+            event.defaultPrevented ||
+            event.shiftKey
+          )
             return
+          if (event.ctrlKey || event.metaKey) {
+            if (event.key.toLowerCase() === 'k') {
+              event.preventDefault()
+              input.current?.focus()
+              input.current?.select()
+            }
+            return
+          }
+          if (
+            results.current?.contains(event.target as Node) &&
+            (event.key === 'Home' || event.key === 'End')
+          ) {
+            event.preventDefault()
+            const links = results.current.querySelectorAll('a')
+            links[event.key === 'Home' ? 0 : links.length - 1]?.focus()
+            return
+          }
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault()
             move(event.key === 'ArrowDown' ? 1 : -1)
@@ -108,6 +130,8 @@ export default function ModuleSearch({
         <input
           type="search"
           ref={input}
+          aria-keyshortcuts="Control+k Meta+k"
+          aria-describedby="module-keyboard-help"
           aria-labelledby="search-title"
           autoComplete="off"
           placeholder="Nome ou sigla"
@@ -146,6 +170,10 @@ export default function ModuleSearch({
             </button>
           )}
         </div>
+        <p id="module-keyboard-help" className="sr-only">
+          Use as setas para percorrer os módulos. Nos resultados, Home e End levam ao primeiro e ao
+          último. Ctrl + K seleciona a busca.
+        </p>
         <ul ref={results}>
           {matches.map(({ name, icon: Icon, path }) => (
             <li className="module-result" key={name}>

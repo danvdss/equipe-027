@@ -1,6 +1,6 @@
 # Equipe 027 · plano unificado de desenvolvimento e TCR
 
-**28 de dezembro de 2026 · React e TypeScript · TCR - pesquisa em desenvolvimento**
+**29 de dezembro de 2026 · React e TypeScript · TCR - pesquisa em desenvolvimento**
 
 **Prioridade da versão desktop.** A equipe utiliza o sistema principalmente no computador. Começar cada etapa de design, implementação e validação pelo fluxo de trabalho no desktop. Priorizar teclado, mouse, leitura simultânea da ficha e da prévia e continuidade da edição. Manter o acesso pelo celular e verificar a experiência por toque em cada entrega.
 
@@ -15,7 +15,7 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | O Sobre no topo do painel e na entrada reúne o guia e o [histórico de mudanças](migration/CHANGELOG.md). A renovação distingue avaliação não realizada de avaliação ainda sem confirmação. O receituário indica o campo incompleto e imprime uma prova sem dados do atendimento. |
+| Última mudança | No painel da demonstração, Sobre → Roteiro reúne 14 casos fictícios e uma matriz para baixar. A busca permite saltar ao primeiro e ao último resultado e selecionar o termo com Ctrl + K. Consulte o [histórico de mudanças](migration/CHANGELOG.md). |
 | Próxima entrega | P0.1. Conferir os textos da matriz com o profissional na estação de trabalho, incluindo pedidos com esquemas diferentes para o mesmo medicamento. Em P0.3, medir a impressão física das duas vias. Em P1.2, conferir zoom nativo, leitor de tela e teclado virtual em aparelho físico. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
 
@@ -56,7 +56,7 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 | P0.5 | Acesso simulado · revisão institucional pendente | Verificados login, troca de conta, falha de rede, expiração e perda de confirmação com dados fictícios. Em Windows, `connected-smoke.mjs` usa renderização por software para comparar exatamente os painéis e as duas vias. A equipe responsável ainda precisa confirmar contas, permissões e políticas do ambiente real. |
 | P1.1 | Após paridade · redação | Revisão profissional por módulo da matriz abaixo, com exemplos permitidos e proibidos. Ampliar variantes só quando houver distinção de fonte, tempo ou ação. |
 | P1.2 | Contínuo · estética, desempenho e acesso | Em `e2e/migration.spec.ts`, repetir “Falha de rede”, “Busca de rascunhos”, “altura reduzida”, “atalhos recuperam seções”, “Renovação mantém a busca” e as duas trocas de coleta. Conferir a lista com Ctrl+K, Tab, Espaço e setas. Manter alvos de 44 px e o campo de busca à vista. Revisar os 14 módulos em 320, 390, 768 e 1366 px. Seguir com teclado virtual, leitor de tela, impressão e rede lenta. |
-| TCR.1 | Pode avançar agora | Preparar casos sintéticos, dicionário de indicadores, roteiro do avaliador e matriz de requisitos. Orientação confirma desenho, amostra, instrumentos e análise. |
+| TCR.1 | Proposta técnica pronta para revisão | Em `migration/src/components/PracticeGuide.tsx`, os casos A–N cobrem os 14 módulos. O arquivo baixado pela demonstração reúne tarefa, critérios de falha, regras de ajuda e parada, indicadores e 28 verificações pendentes em 1366 e 390 px. A tarefa D cobre somente evolução rápida. A orientação ainda precisa revisar os gabaritos, o desenho, a amostra, os instrumentos e a análise. |
 | TCR.2 | Depende de autorização | Após as decisões acadêmicas e institucionais, pilotar, corrigir, congelar versão, coletar conforme protocolo, analisar e preparar defesa. |
 
 **Como medir a migração.** Usar uma linha por módulo, fluxo e estado. Marcar pendente, falhou, passou ou inaplicável com justificativa. Fixar o denominador antes da comparação. Cobertura de paridade = 100 × casos aprovados / casos aplicáveis. Casos não executados permanecem no denominador. Relatar à parte bloqueadores críticos, aceite clínico e progresso do TCR.

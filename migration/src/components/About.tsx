@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { BookOpen, ChevronRight, Download, X } from 'lucide-react'
 import history from '../../CHANGELOG.md?raw'
+import PracticeGuide from './PracticeGuide'
 import './about.css'
 
 const [intro, ...sections] = history.trim().split(/^## /m)
@@ -37,7 +38,9 @@ function Changes() {
 export default function About({ compact = false }: { compact?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
-  const [changes, setChanges] = useState(false)
+  const [section, setSection] = useState('Como usar')
+  const options =
+    __DEMO__ && !compact ? ['Como usar', 'O que mudou', 'Roteiro'] : ['Como usar', 'O que mudou']
   return (
     <>
       <button
@@ -45,7 +48,7 @@ export default function About({ compact = false }: { compact?: boolean }) {
         className={compact ? 'about-link' : 'about-card'}
         aria-haspopup="dialog"
         onClick={() => {
-          setChanges(false)
+          setSection('Como usar')
           dialog.current?.showModal()
           dialog.current?.scrollTo(0, 0)
         }}
@@ -63,13 +66,13 @@ export default function About({ compact = false }: { compact?: boolean }) {
             </button>
           </header>
           <div className="about-options" role="group" aria-label="Conteúdo do Sobre">
-            {['Como usar', 'O que mudou'].map((label, i) => (
+            {options.map((label) => (
               <button
                 type="button"
                 key={label}
-                aria-pressed={changes === (i === 1)}
+                aria-pressed={section === label}
                 onClick={() => {
-                  setChanges(i === 1)
+                  setSection(label)
                   dialog.current?.scrollTo(0, 0)
                 }}
               >
@@ -78,7 +81,9 @@ export default function About({ compact = false }: { compact?: boolean }) {
             ))}
           </div>
         </div>
-        {changes ? (
+        {__DEMO__ && section === 'Roteiro' ? (
+          <PracticeGuide />
+        ) : section === 'O que mudou' ? (
           <Changes />
         ) : (
           <div className="about-body">
@@ -94,7 +99,8 @@ export default function About({ compact = false }: { compact?: boolean }) {
                 <strong>Escolha um módulo</strong>
                 {__DEMO__ && 'Na demonstração, use apenas dados fictícios. '}
                 No painel, pressione Ctrl + K ou use “Buscar módulo”. Para começar uma nota livre,
-                escolha “Evolução geral”.
+                escolha “Evolução geral”. Nos resultados, use Home e End para ir ao início ou ao fim
+                da lista. Ctrl + K seleciona o termo para uma nova busca.
               </li>
               <li>
                 <strong>Registre e confira</strong>
