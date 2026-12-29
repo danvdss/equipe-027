@@ -318,6 +318,22 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
 
 ## Fila para a Marcy — pós-decisão 29/12/2026
 
+### Codex · Pós-publicação e integração React em 29/12/2026
+
+**Integração concluída.** A base [migration/react-typescript](https://github.com/danvdss/equipe-027/tree/migration/react-typescript) avançou de `cee831f` para [72309f6](https://github.com/danvdss/equipe-027/commit/72309f6978908245f5efadd000f3153b95d7ffb9). Os 36 commits até `81f9d6e` incluem o retorno à revisão da Marcy. O commit seguinte atualiza somente `migration/CHANGELOG.md`. Os 22 PRs React (#21–#28, #30–#42 e #45) constam como integrados no GitHub. Cada commit de integração corresponde à ponta original do respectivo PR. A main segue em `5f5684a`.
+
+**Produção conferida sem nova implantação.** A versão oficial permanece em `81f9d6e`. O histórico baixado no site corresponde ao arquivo desse commit. O registro posterior da publicação já consta do [histórico atualizado](https://github.com/danvdss/equipe-027/blob/72309f6/migration/CHANGELOG.md) e da compilação local. Vai aparecer no site na próxima publicação. Não foram criadas prévias.
+
+| Conferência | Evidência |
+|---|---|
+| [GitHub Actions da base integrada](https://github.com/danvdss/equipe-027/actions/runs/52635186592) | Todas as etapas passaram. 420/420 unitários, 140/140 homologação, 21/21 de autenticação simulada, 8/8 privados, 3/3 do legado e 3/3 de isolamento. O pacote conectado também passou com duas contas simuladas. |
+| `node verify-deployment.mjs <pacote conectado>` | 34/34 arquivos e cabeçalhos conferidos, TO sem sessão 401 sem corpo, pacote estático 404 e origem de login aceita |
+| Playwright em sessão limpa no endereço oficial | Em 1920, 1366, 390 e 320 px, abrir Exames sem sessão exibiu a entrada. Sobre, O que mudou, download do Markdown e retorno de foco com Escape passaram nas quatro larguras. Nenhum POST ou erro de execução |
+| axe-core na entrada e no histórico | Oito verificações automáticas sem violações detectadas nas regras WCAG A e AA selecionadas. Leitor de tela e dispositivos físicos continuam fora desse ensaio |
+| `npm run build:offline` | O histórico atualizado abriu sem transbordamento em 1366 e 390 px |
+
+**Para a Marcy.** Conferir de forma independente a base integrada, diferenciando a revisão do histórico do código publicado. Registrar com Dan o ensaio controlado de duas contas fictícias no serviço real, incluindo isolamento, revogação, recuperação e limpeza em aparelho compartilhado. Não registrar credenciais ou dados pessoais. O aceite institucional continua pendente.
+
 ### Codex · v0.02 publicada em 29/12/2026
 
 [Equipe 027](https://equipe-027.vercel.app/) serve a versão conectada de `81f9d6e`, implantação `dpl_24nyD6SGY19TMemMsVTEbcsMqAUn`. Publicação direta em produção, sem criar prévia e sem merge da pilha React. [Histórico da versão](https://github.com/danvdss/equipe-027/blob/81f9d6e8b8a61ebc4cbb9a7d3fa5f83ab5efeb44/migration/CHANGELOG.md).
