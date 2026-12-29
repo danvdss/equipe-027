@@ -6,7 +6,8 @@ O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do proje
 
 - Em Terapia Ocupacional, o registro de Katz separa classificação e escore, sem percentil. Lawton e MoCA distinguem o total da versão informada dos resultados por subdomínio. A conferência não calcula escores nem interpreta o resultado.
 - Após a revisão da Marcy, a tela de Modelos orienta a fechar as outras abas antes de excluir modelos antigos. A exclusão preserva favoritos e tema.
-- A v0.02 foi publicada em 29/12/2026 em https://equipe-027.vercel.app/ (revisão `81f9d6e`). Conferimos os 34 arquivos públicos, a entrada, o histórico de mudanças e o bloqueio da área privada de TO sem sessão. Os testes de isolamento entre contas usaram dados e contas simulados.
+- A v0.02 foi publicada em 29/12/2026 em https://equipe-027.vercel.app/ (revisão `81f9d6e`). Conferimos os 34 arquivos públicos, a entrada, o histórico de mudanças e o bloqueio da área privada de TO sem sessão.
+- No site oficial, duas sessões de teste mantiveram rascunhos fictícios de TO separados. Sair de uma preservou o rascunho da outra. Depois de sair, voltar ou recarregar a página não reabriu a ficha.
 - A demonstração guarda novos modelos só na aba atual até sair ou recarregar. Em Modelos, é possível excluir os antigos deste endereço após confirmação, sem abrir o conteúdo.
 - Quando a busca não encontra resultados, Limpar busca e ver todos restaura a lista e devolve o foco ao campo.
 - Na evolução rápida de TO, informe a referência do documento externo. A ficha deixou de sugerir uma edição fixa ou atribuir a dispensa do seguimento ao algoritmo.
