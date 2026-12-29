@@ -276,6 +276,20 @@ body:has(.about-guide[open]) {
   gap: 0.5rem;
   text-decoration: underline;
 }
+.about-guide .about-version {
+  color: var(--ui-brand);
+  font-weight: 750;
+  margin-bottom: 0.65rem;
+}
+.about-changes section:first-of-type {
+  border-color: var(--ui-brand);
+  background: var(--ui-action);
+  padding: 0.9rem 1rem;
+  border-radius: 0 0.8rem 0.8rem 0;
+}
+.about-changes section:first-of-type h3 {
+  margin-top: 0;
+}
 .about-changes section {
   padding-left: 1.1rem;
   border-left: 2px solid var(--ui-line);

@@ -1,3 +1,29 @@
+.ot-source {
+  display: grid;
+  align-items: center;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.ot-source p {
+  font-weight: 500;
+  color: var(--ui-text);
+  margin: 0.35rem 0 0;
+}
+.ot-source a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ot-source [role='status'] {
+  grid-column: 1 / -1;
+}
+@container (min-width: 36rem) {
+  .ot-source:has(a) {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 30%);
+  }
+}
 .ot-index {
   display: flex;
   flex-wrap: wrap;

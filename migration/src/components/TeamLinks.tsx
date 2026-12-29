@@ -15,8 +15,8 @@ const entries = [
   ],
   [
     'Risco cardiovascular',
-    'Calculadora da SBC',
-    'https://departamentos.cardiol.br/sbc-da/2015/calculadoraer2017/etapa1.html',
+    'SBC Risco',
+    'https://sbcrisco.cardiol.br/',
     'M20 5c-3-3-7 0-8 2-1-2-5-5-8-2-5 5 8 16 8 16S25 10 20 5 M5 12h4l2-4 3 8 2-4h3',
   ],
   [

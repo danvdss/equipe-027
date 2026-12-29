@@ -60,8 +60,8 @@ it.each(modes)('compara evolução, pendências e alertas de %s com a referênci
 })
 it('mantém o resultado documental e os bloqueios nos limites de seguimento', () => {
   for (const initial of ['', '0', '2', '3', '7', '8', '20', '21'])
-    for (const follow of ['', '0', '1', '2', '8'])
-      compare({
+    for (const follow of ['', '0', '1', '2', '8']) {
+      const values = {
         otTest_1_name: 'M-CHAT-R/F',
         otTest_1_version: '2018',
         otTest_1_age: '24',
@@ -70,5 +70,21 @@ it('mantém o resultado documental e os bloqueios nos limites de seguimento', ()
         otTest_1_follow: follow,
         otTest_1_algorithm: 'M-CHAT-R/F · Português brasileiro · arquivo oficial 2018',
         otTest_1_followState: 'Concluída',
-      })
+      }
+      // Comparar os fatos com o legado sem habilitar a interpretação da escala.
+      const reference = { ...values, otTest_1_algorithm: '' }
+      const text = compose(values)
+      expect(text).not.toMatch(/rastreio (positivo|negativo|inicial de baixa)|seguimento indicado/i)
+      expect(text).toContain('Referência conferida: ' + values.otTest_1_algorithm)
+      const documentary = (s: string) =>
+        s
+          .replace('Referência conferida: ' + values.otTest_1_algorithm + '. ', '')
+          .split('Interpretação automática indisponível')[0]
+          .trim()
+      expect(documentary(text)).toBe(documentary(baseline.compose(reference)))
+      expect(warnings(values)).toEqual(baseline.warnings(values))
+      expect(issues(values)).toEqual(
+        baseline.issues(values).map(({ message, keys }) => ({ message, keys })),
+      )
+    }
 })

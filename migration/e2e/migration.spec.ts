@@ -78,13 +78,14 @@ for (const width of [1366, 320])
     const guide = page.getByRole('dialog', { name: 'Sobre o Equipe 027' })
     await expect(guide).toContainText('folha de teste')
     await guide.getByRole('button', { name: 'O que mudou' }).press('Enter')
+    await expect(guide.getByRole('heading', { name: /v0\.01 · 29\/12\/2026/ })).toBeVisible()
     await expect(guide).toContainText('28/12/2026')
     await expect(guide).toContainText('17/12/2026')
     await scan(page, 'mudancas-' + width)
     const download = page.waitForEvent('download')
-    await guide.getByRole('link', { name: 'Baixar histórico' }).click()
+    await guide.getByRole('link', { name: 'Baixar O que mudou' }).click()
     const file = await download
-    expect(file.suggestedFilename()).toBe('CHANGELOG.md')
+    expect(file.suggestedFilename()).toBe('Equipe027-O-que-mudou-v0.01.md')
     expect(Buffer.concat(await (await file.createReadStream()).toArray()).toString()).toContain(
       '28d31d6',
     )
@@ -1464,6 +1465,23 @@ for (const width of [1366, 390]) {
     await enter('Ir para Instrumentos')
     await enter('Adicionar instrumento')
     await expect(instrument).toBeFocused()
+    for (const [name, domain] of [
+      ['PEDI-CAT', 'www.pearsonassessments.com'],
+      ['Perfil Sensorial 2', 'www.pearsonassessments.com'],
+      ['MoCA', 'www.mocacognition.com'],
+    ]) {
+      await instrument.selectOption(name)
+      const source = page.getByRole('link', { name: 'Consultar fonte de ' + name + ' (nova aba)' })
+      await expect(source).toBeVisible()
+      await expect(source).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(new URL((await source.getAttribute('href'))!).hostname).toBe(domain)
+      expect(await source.evaluate((a) => a.getBoundingClientRect().height)).toBeGreaterThanOrEqual(
+        44,
+      )
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+    }
     await instrument.selectOption('Katz')
     await domains.fill('Domínio A')
     await enter('Adicionar resultado')
@@ -1510,6 +1528,13 @@ test('TO preserva instrumentos independentes e invalida seguimento após revisã
     /mchatscreen/,
   )
   await field('2_initial').fill('5')
+  await expect(
+    page.locator('.ot-source').filter({ hasText: 'Interpretação automática indisponível' }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: /Consultar fonte de M-CHAT/ })).toHaveAttribute(
+    'rel',
+    'noopener noreferrer',
+  )
   await field('2_followState').selectOption('Concluída')
   await field('2_follow').fill('1')
   await field('2_conditions').fill('Condição fictícia')
@@ -2529,6 +2554,7 @@ test('organizar favoritos pela busca mantém a ficha e os quatro atalhos não en
   await expect(links).toHaveCount(4)
   const hrefs = await links.evaluateAll((els) => els.map((el) => el.getAttribute('href')))
   expect(hrefs.every((url) => url?.startsWith('https://'))).toBe(true)
+  expect(hrefs).toContain('https://sbcrisco.cardiol.br/')
   await page.getByRole('button', { name: 'Organizar', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Buscar módulos' })
   const star = dialog.getByRole('button', { name: 'Favoritar Terapia Ocupacional', exact: true })
@@ -2881,7 +2907,12 @@ test('marcos motores recuperam referências, fonte, seleção por teclado e text
   await expect(row.locator('select')).toHaveValue('Observado nesta consulta')
   await expect(narrative(page)).toHaveValue(/situação não informada.*Registro fictício/)
   await page.getByText('Referências científicas e limites', { exact: true }).click()
-  await expect(page.locator('.form-refs a[rel="noopener noreferrer"]')).toHaveCount(5)
+  const references = page.locator('.form-refs')
+  await expect(references.getByRole('listitem')).toHaveCount(5)
+  await expect(references.locator('a[rel="noopener noreferrer"]')).toHaveCount(4)
+  await expect(references.locator('a[href^="https://pubmed.ncbi.nlm.nih.gov/"]')).toHaveCount(3)
+  await expect(references.getByText(/FCM–Unicamp.*Endereço em revisão/)).toBeVisible()
+  await expect(references.getByRole('link', { name: /Unicamp/ })).toHaveCount(0)
   await scan(page, 'marcos-motores')
 })
 

@@ -31,12 +31,16 @@ export function FormReferences({ kind }: { kind: keyof typeof guidance.refs }) {
         {limits[kind] && <p>{limits[kind]}</p>}
         <ul>
           {guidance.refs[kind].map(({ title, url }) => (
-            <li key={url}>
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {title}
-                <ArrowUpRight size={16} aria-hidden="true" />
-                <span className="sr-only"> (nova aba)</span>
-              </a>
+            <li key={title}>
+              {url ? (
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  {title}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="sr-only"> (nova aba)</span>
+                </a>
+              ) : (
+                title
+              )}
             </li>
           ))}
         </ul>

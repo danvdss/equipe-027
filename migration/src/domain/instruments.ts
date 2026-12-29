@@ -10,9 +10,18 @@ export const instruments: Record<string, [string, string]> = {
     'Atividades instrumentais de vida diária',
     'https://bvsms.saude.gov.br/bvs/publicacoes/envelhecimento_saude_pessoa_idosa_n19.pdf',
   ],
-  'PEDI-CAT': ['Desempenho funcional pediátrico', 'https://www.pedicat.com/'],
-  'Perfil Sensorial 2': ['Padrões sensoriais no cotidiano', 'https://www.pearsonassessments.com/'],
-  MoCA: ['Rastreio cognitivo', 'https://mocacognition.com/paper'],
+  'PEDI-CAT': [
+    'Desempenho funcional pediátrico · Pearson (EUA)',
+    'https://www.pearsonassessments.com/store/usd/p/100002037.html',
+  ],
+  'Perfil Sensorial 2': [
+    'Padrões sensoriais no cotidiano · Pearson (EUA)',
+    'https://www.pearsonassessments.com/en-us/Store/Professional-Assessments/Motor-Sensory/Sensory-Profile-2/p/100000822',
+  ],
+  MoCA: [
+    'Rastreio cognitivo · MoCA Cognition',
+    'https://www.mocacognition.com/moca-tools/moca-paper-tests',
+  ],
   Outro: ['Instrumento ou método informado', ''],
 }
 type Question = { id: string; options: { value: string | number; points: number }[] }

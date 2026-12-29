@@ -67,7 +67,7 @@
   "refs": {
     "child": [
       {
-        "url": "https://doi.org/10.1542/peds.2021-052138",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35132439/",
         "title": "Zubler et al. Pediatrics. 2022;149(3):e2021052138. Tabela 6."
       },
       {
@@ -75,22 +75,22 @@
         "title": "WHO Motor Development Study. Acta Paediatr Suppl. 2006;450:86–95. Tabela OMS."
       },
       {
-        "url": "https://doi.org/10.1155/2012/191562",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/22778756/",
         "title": "Futagi, Toribe e Suzuki. International Journal of Pediatrics. 2012:191562."
       },
       {
-        "url": "https://www.fcm.unicamp.br/fcm/neuropediatria-conteudo-didatico/exame-neurologico/reflexos-primitivos",
-        "title": "FCM–Unicamp. Reflexos primitivos. Material didático acadêmico complementar (não é artigo de revista)."
+        "url": null,
+        "title": "FCM–Unicamp. Reflexos primitivos. Material didático complementar. Endereço em revisão."
       },
       {
-        "url": "https://www.scielo.br/j/anp/a/nMyVy6WXGgNyrTSFg7cY5cK/?lang=pt",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/16100977/",
         "title": "Olhweiler, Silva e Rotta. Arq Neuropsiquiatr. 2005. Estudo em prematuros: variação mesmo com idade corrigida."
       }
     ],
     "cervical": [
       {
-        "url": "https://www.inca.gov.br/publicacoes/formularios/requisicao-de-exame-citopatologico-colo-do-utero",
-        "title": "INCA · requisição citopatológica"
+        "url": "https://ninho.inca.gov.br/jspui/handle/123456789/11997",
+        "title": "INCA · Manual do Siscan, módulo 2 (2021) · requisição de exames"
       },
       {
         "url": "https://linhasdecuidado.saude.gov.br/portal/cancer-do-colo-do-utero/unidade-de-atencao-primaria/vigilancia-em-saude/tecnica-exame-citopatologico",

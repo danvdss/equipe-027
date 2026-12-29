@@ -159,6 +159,9 @@ it('mantém os textos de apoio vinculados às seções e referências externas e
     expect(keys.length).toBeGreaterThan(0)
     for (const k of keys) expect(labels).toContain(k)
   }
-  for (const list of Object.values(guidance.refs))
-    for (const item of list) expect(new URL(item.url).protocol).toBe('https:')
+  const references = Object.values(guidance.refs).flat()
+  expect(references.filter((item) => !item.url).map((item) => item.title)).toEqual([
+    expect.stringMatching(/^FCM–Unicamp.*em revisão/),
+  ])
+  for (const item of references) if (item.url) expect(new URL(item.url).protocol).toBe('https:')
 })

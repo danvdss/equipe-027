@@ -35,6 +35,24 @@ const assets = new Map(
     }),
 )
 const config = JSON.parse(readFileSync(join(path, 'vercel.json'), 'utf8'))
+// Verificar o que será servido pela Vercel, inclusive os avisos fora dos módulos JS.
+const notices = readFileSync(join(root, 'LICENSES.md'), 'utf8')
+for (const library of ['react', 'react-dom', 'lucide-react', '@supabase/supabase-js']) {
+  const { version } = JSON.parse(
+    readFileSync(join('node_modules', library, 'package.json'), 'utf8'),
+  )
+  assert.ok(
+    notices.includes('## ' + library + ' - ' + version + ' ('),
+    'Aviso ausente ou desatualizado de ' + library,
+  )
+}
+assert.match(notices, /Feather project/)
+for (const [name, original] of [
+  ['MANROPE-OFL.txt', '../MANROPE-OFL.txt'],
+  ['TAILWIND-LICENSE.txt', 'node_modules/tailwindcss/LICENSE'],
+]) {
+  assert.deepEqual(readFileSync(join(root, name)), readFileSync(original))
+}
 for (const [name, file] of assets) {
   if (name.endsWith('.js')) {
     const script = readFileSync(file, 'utf8')

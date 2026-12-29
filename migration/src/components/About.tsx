@@ -5,16 +5,17 @@ import PracticeGuide from './PracticeGuide'
 import './about.css'
 
 const [intro, ...sections] = history.trim().split(/^## /m)
+const version = sections[0].split(' · ')[0]
 function Changes() {
   return (
     <div className="about-changes">
       <p>{intro.replace(/^# .*/, '').trim()}</p>
       <a
         href={'data:text/markdown;charset=utf-8,' + encodeURIComponent(history)}
-        download="CHANGELOG.md"
+        download={'Equipe027-O-que-mudou-' + version + '.md'}
       >
         <Download size={18} aria-hidden="true" />
-        Baixar histórico
+        Baixar O que mudou
       </a>
       {sections.map((section) => {
         const [title, ...lines] = section.trim().split(/\r?\n/)
@@ -54,7 +55,7 @@ export default function About({ compact = false }: { compact?: boolean }) {
         }}
       >
         <BookOpen aria-hidden="true" size={compact ? 18 : 24} />
-        <span>Sobre {!compact && <small>Guia de uso e novidades</small>}</span>
+        <span>Sobre {!compact && <small>Guia de uso e novidades · {version}</small>}</span>
         {!compact && <ChevronRight aria-hidden="true" size={19} />}
       </button>
       <dialog className="about-guide" aria-labelledby={title} ref={dialog}>
@@ -87,6 +88,7 @@ export default function About({ compact = false }: { compact?: boolean }) {
           <Changes />
         ) : (
           <div className="about-body">
+            <p className="about-version">{version} · Em desenvolvimento</p>
             <p>
               O Equipe 027 é um Trabalho de Conclusão de Residência (TCR) em desenvolvimento para a
               Atenção Primária à Saúde. Reúne 14 módulos para organizar consultas, revisar exames e

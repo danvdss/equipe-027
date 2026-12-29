@@ -1,6 +1,14 @@
-# Equipe 027 · Histórico de mudanças
+# Equipe 027 · O que mudou
 
-Marcos do desenvolvimento em React e TypeScript, do mais recente para o mais antigo. As datas indicam mudanças no código. A publicação e a validação profissional são etapas separadas.
+O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do projeto. As datas indicam mudanças no código. Publicação e validação profissional são etapas separadas.
+
+## v0.01 · 29/12/2026 · Terapia Ocupacional e referências
+
+- A evolução rápida de TO preserva os escores informados e a interpretação profissional. O M-CHAT-R/F deixou de gerar classificação e sugestão automáticas.
+- Os instrumentos apresentam a referência junto das orientações de uso. PEDI-CAT, Perfil Sensorial 2 e MoCA têm links diretos para as páginas dos responsáveis.
+- Puericultura agora permite localizar três estudos de desenvolvimento motor pelo PubMed.
+- O atalho de risco cardiovascular abre a SBC Risco. A ficha de coleta aponta para o manual do Siscan. A referência da Unicamp aguarda um novo endereço.
+- O painel Sobre mostra a versão e permite baixar O que mudou com a identificação da versão. Os registros anteriores documentam a preparação da v0.01.
 
 ## 29/12/2026 · Paridade dos 14 módulos
 

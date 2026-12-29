@@ -66,6 +66,25 @@ it('valida datas, percentil e origem do instrumento', () => {
     'otTest_5_r1_value',
   ])
 })
+it('preserva o escore informado sem interpretar uma edição divergente ou de idioma incompatível', () => {
+  const base = {
+    otTest_1_name: 'M-CHAT-R/F',
+    otTest_1_status: 'Completa',
+    otTest_1_initial: '8',
+    otTest_1_age: '24',
+    otTest_1_algorithm: 'M-CHAT-R/F · Português brasileiro · arquivo oficial 2018',
+  }
+  for (const fields of [
+    { otTest_1_version: '2019', otTest_1_language: 'Português brasileiro' },
+    { otTest_1_version: '2018', otTest_1_language: 'Português brasileiro' },
+    { otTest_1_version: '2018', otTest_1_language: 'Inglês' },
+  ]) {
+    const { text } = reviewOT({ ...base, ...fields })
+    expect(text).toContain('Escore inicial informado: 8')
+    expect(text).toContain('indisponível')
+    expect(text).not.toMatch(/rastreio positivo|seguimento dispensável/i)
+  }
+})
 it('não interpreta rastreio sem referência conferida', () => {
   expect(
     reviewOT({ otTest_1_name: 'M-CHAT-R/F', otTest_1_status: 'Completa', otTest_1_initial: '8' })

@@ -35,7 +35,7 @@ function ids(d: Values, p: string) {
     .sort((a, b) => a - b)
 }
 function mchat(r: Record<string, string>) {
-  const out = { errors: [] as [string, string][], text: '', suggestion: '' }
+  const out = { errors: [] as [string, string][], text: '' }
   const num = (s: string, max: number) => s !== '' && /^\d+$/.test(s) && +s <= max
   if (r.initial && !num(r.initial, 20))
     out.errors.push(['initial', 'O escore inicial deve ser inteiro entre 0 e 20.'])
@@ -50,45 +50,8 @@ function mchat(r: Record<string, string>) {
     ])
   if (out.errors.length) return out
   if (!r.initial) return out
-  if (r.status !== 'Completa') {
-    out.text = 'Aplicação inicial não concluída; sem interpretação final.'
-    return out
-  }
-  if (
-    r.algorithm !== 'M-CHAT-R/F · Português brasileiro · arquivo oficial 2018' ||
-    !r.version ||
-    !r.age ||
-    +r.age < 16 ||
-    +r.age > 30 ||
-    r.conditions
-  ) {
-    out.text =
-      'Interpretação automática indisponível: conferir referência oficial, versão, idade de 16–30 meses e condições de aplicação.'
-    return out
-  }
-  const n = +r.initial
-  if (n <= 2) {
-    out.text =
-      'Rastreio inicial de baixa probabilidade; resultado negativo não afasta preocupações clínicas.'
-    if (+r.age < 24)
-      out.suggestion =
-        'Algoritmo: repetir rastreio aos 24 meses e manter vigilância do desenvolvimento.'
-  } else if (n >= 8) {
-    out.text = 'Rastreio positivo na etapa inicial; seguimento dispensável pelo algoritmo.'
-    out.suggestion = 'Algoritmo: avaliação diagnóstica e de elegibilidade para intervenção precoce.'
-  } else if (r.followState === 'Dispensada conforme algoritmo')
-    out.errors.push(['followState', 'Pontuação inicial de 3–7 indica entrevista de seguimento.'])
-  else if (r.followState !== 'Concluída' || !r.follow) {
-    out.text = 'Seguimento indicado e ainda não concluído; sem resultado final do rastreio.'
-  } else {
-    out.text =
-      +r.follow >= 2
-        ? 'Rastreio positivo após seguimento.'
-        : 'Rastreio negativo após seguimento; manter vigilância do desenvolvimento.'
-    if (+r.follow >= 2)
-      out.suggestion =
-        'Algoritmo: avaliação diagnóstica e de elegibilidade para intervenção precoce.'
-  }
+  // Registro documental enquanto a autorização para interpretação eletrônica estiver pendente.
+  out.text = 'Interpretação automática indisponível.'
   return out
 }
 export function instrumentStatus(data: Values, id: number) {

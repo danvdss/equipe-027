@@ -298,8 +298,8 @@ function Encounter({
     return (
       <>
         <p>
-          Registre a origem e a versão de cada resultado. Os formulários protegidos ficam fora da
-          prévia. O rastreio não estabelece diagnóstico.
+          Informe a origem, a edição e o idioma usados na avaliação. Registre apenas resultados
+          obtidos com acesso autorizado. O rastreio não estabelece diagnóstico.
         </p>
         {tests.length > 1 && (
           <nav className="ot-index" aria-label="Instrumentos desta sessão">
@@ -323,12 +323,15 @@ function Encounter({
               <legend>Instrumento {i + 1}</legend>
               {group(all.filter((f) => !f.key.includes('_r1_')))}
               {entry && (
-                <div className="specialty-summary">
-                  <strong>{entry[0]}</strong>
-                  <p>
-                    Registre os resultados do instrumento aplicado externamente. Os itens do
-                    questionário não estão incluídos.
-                  </p>
+                <div className="specialty-summary ot-source">
+                  <div>
+                    <strong>{entry[0]}</strong>
+                    <p>
+                      {entry[1]
+                        ? 'A referência serve para consulta. Confira a edição e as condições de uso antes da aplicação.'
+                        : 'Identifique o método e a fonte do resultado.'}
+                    </p>
+                  </div>
                   {entry[1] && (
                     <a href={entry[1]} target="_blank" rel="noopener noreferrer">
                       Consultar fonte de {data[prefix + 'name']} (nova aba)
@@ -336,7 +339,7 @@ function Encounter({
                   )}
                   {status?.text && (
                     <p role="status">
-                      {status.text} {status.suggestion}
+                      {status.text} Registre a avaliação profissional no campo de interpretação.
                     </p>
                   )}
                 </div>
