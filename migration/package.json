@@ -20,6 +20,7 @@
     "test:legacy": "node --test characterization.test.cjs",
     "build:mock": "npm run typecheck && vite build --mode mock",
     "build:connected": "npm run typecheck && vite build --mode connected",
+    "pretest:auth": "node prerequisites.mjs auth",
     "test:auth": "playwright test --config playwright.auth.config.ts",
     "build:offline": "node offline.mjs",
     "pretest:homolog": "node prerequisites.mjs homolog",

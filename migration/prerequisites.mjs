@@ -1,8 +1,10 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
+const mock = ['dist-mock/index.html', 'Execute npm run build:mock em migration/.']
 const requirements = {
   legacy: ['../node_modules/jsdom/package.json', 'Execute npm ci na raiz do repositório.'],
-  private: ['dist-mock/index.html', 'Execute npm run build:mock em migration/.'],
+  auth: mock,
+  private: mock,
   homolog: [
     'test-results/preview.json',
     'Em migration/, execute npm run build e depois node preview-package.mjs create.',

@@ -270,8 +270,8 @@ export default function Templates({
         legacy.length > 0 && (
           <div className="qe-stack">
             <p>
-              Há modelos antigos neste navegador. Eles não são carregados. Em aparelho
-              compartilhado, confirme com a equipe antes de excluir.
+              Há modelos antigos neste navegador. Eles não são carregados. Feche as outras abas do
+              Equipe 027 antes de excluir. Em aparelho compartilhado, confirme com a equipe.
             </p>
             <button type="button" onClick={clearOld}>
               Excluir modelos antigos

@@ -209,7 +209,13 @@ test('Busca de rascunhos filtra por teclado e preserva a leitura em altura reduz
   await expect(dialog).not.toContainText('Texto somente na ficha')
   await input.fill('exames')
   await expect(dialog.getByRole('status')).toContainText('Nenhum rascunho')
-  await input.fill('')
+  await dialog.getByRole('button', { name: 'Limpar busca e ver todos' }).press('Enter')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('')
+  await expect(drafts).toHaveAttribute('aria-pressed', 'false')
+  await expect(dialog.getByRole('link')).toHaveCount(14)
+  await drafts.press('Space')
+  await expect(dialog.getByRole('link')).toHaveCount(1)
   await input.press('Enter')
   await expect(name).toHaveValue('Texto somente na ficha')
   for (const [width, height] of [
@@ -2224,6 +2230,29 @@ test('modelos preservam somente títulos e separam avaliação, solicitação e 
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
 
+test('modelos antigos com armazenamento bloqueado não impedem a criação na aba', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Acesso bloqueado', 'SecurityError')
+      },
+    })
+  })
+  await page.goto('./')
+  await demo(page, true)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Modelos').click()
+  await expect(page.getByRole('dialog')).toContainText('não permitiu verificar modelos antigos')
+  await expect(button('Excluir modelos antigos')).toHaveCount(0)
+  await button('Criar modelo').click()
+  await page.getByLabel('Nome do modelo').fill('Modelo temporário')
+  await page.getByLabel(/Seções do modelo/).fill('Texto fictício')
+  await button('Salvar modelo').click()
+  await expect(page.getByRole('option', { name: 'Modelo temporário' })).toHaveCount(1)
+})
+
 test('modelos antigos ficam ocultos e só são removidos após confirmação', async ({ page }) => {
   await page.goto('./')
   const keys = [
@@ -2241,6 +2270,7 @@ test('modelos antigos ficam ocultos e só são removidos após confirmação', a
   await button('Modelos').click()
   await expect(page.getByRole('dialog')).not.toContainText('Modelo fictício antigo')
   const remove = button('Excluir modelos antigos')
+  await expect(page.getByRole('dialog')).toContainText('Feche as outras abas')
   page.once('dialog', (d) => d.dismiss())
   await remove.click()
   const stored = () =>
