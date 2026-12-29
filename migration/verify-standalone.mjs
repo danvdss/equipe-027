@@ -21,6 +21,7 @@ try {
   }
   for (const name of [
     'src',
+    'CHANGELOG.md',
     'index.html',
     'package.json',
     'tsconfig.json',

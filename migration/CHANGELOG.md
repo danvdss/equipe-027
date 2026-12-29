@@ -4,7 +4,7 @@ Marcos do desenvolvimento em React e TypeScript, do mais recente para o mais ant
 
 ## 28/12/2026 · Impressão e orientação de uso
 
-- O Sobre passou para o topo do painel, com instruções de uso e histórico para baixar.
+- O Sobre passou para o topo do painel, com instruções de uso e histórico para baixar. (37553cf)
 - O receituário ganhou uma folha de teste sem dados da ficha, duas referências de 100 mm e ajustes com direção e medida por teclado.
 - Os avisos passaram a indicar qual dado falta na identificação e em cada medicamento.
 - Na renovação, a revisão passou a distinguir uma avaliação não realizada de uma avaliação sem confirmação.
