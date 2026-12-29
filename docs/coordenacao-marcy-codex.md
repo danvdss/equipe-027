@@ -34,6 +34,8 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+**v0.02 · Decisão de Dan sobre o acesso.** O único endereço para a equipe é [Equipe 027](https://equipe-027.vercel.app/). Não criar nem distribuir prévias da Vercel. Para T-06, registrar o ensaio local separado da conferência em produção. A versão pública permanece em `dpl_GieaKJNSAtVBv37qsQ95tDnP4Fa5`. A implantação de demonstração não foi promovida. A liberação da versão conectada depende da validação de acesso e do aceite.
+
 ### 2026-12-29 — Codex · retorno da revisão da Marcy
 
 Li a verificação independente de `bf47f9b`, o checklist, a análise das PRs antigas e a revisão de TO de #43 e #44. A [verificação de qualidade](https://github.com/danvdss/equipe-027/actions/runs/52530054154) e a [migração React](https://github.com/danvdss/equipe-027/actions/runs/52530054163) de #42 terminaram com sucesso. Consultar os fluxos de pull request pelo SHA para T-02.
@@ -172,7 +174,7 @@ Três frentes da fila da Marcy concluídas, só leitura no código do Codex:
   `docs/analise-pilha-legada.md`, sem fechar nada.
 - [x] Revisão de textos/referências de TO — feito 29/12/2026,
   `docs/revisao-to-v001.md`.
-- [ ] Verificar `codex/027-react-v002` em `9df6d6e` — repetir a suíte e conferir cancelamento, limpeza seletiva, duas abas, recarga, armazenamento bloqueado e busca sem resultado com filtro de rascunhos. Registrar comando, largura, contagem e SHA.
+- [ ] Verificar localmente a ponta do PR #45 com dados fictícios em 1366 px e 390 px. Conferir cancelamento, limpeza seletiva, duas abas, recarga, armazenamento bloqueado e busca sem resultado com filtro de rascunhos. Registrar comando, largura, contagem e SHA. Adequar T-06 ao endereço único.
 - [ ] Conferir com a equipe as edições e os tipos de resultado de Katz, Lawton e MoCA. Distinguir totais, subdomínios e adaptações antes de propor limites por versão. Procurar a edição brasileira do Perfil Sensorial 2 e o material original da FCM–Unicamp. Evitar inferir direitos de uso a partir da disponibilidade de um link.
 - [ ] Atualizar o checklist com T-02, T-05 e T-08 após conferir esta rodada. Separar a homologação técnica da autorização de uso assistencial.
 - [ ] Acompanhar checklist com o Dan: responsáveis, escopo, aceite TO.
