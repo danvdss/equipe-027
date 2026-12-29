@@ -1,6 +1,9 @@
 // Catálogo reproduzido do cliente anterior. Nenhum item de questionário é incorporado.
 export const instruments: Record<string, [string, string]> = {
-  'M-CHAT-R/F': ['Rastreio do desenvolvimento · M chat', 'https://www.mchatscreen.com/mchat-rf/'],
+  'M-CHAT-R/F': [
+    'Rastreio do desenvolvimento · M-CHAT-R/F',
+    'https://www.mchatscreen.com/mchat-rf/',
+  ],
   COPM: ['Prioridades, desempenho e satisfação ocupacional', 'https://www.thecopm.ca/about/'],
   Katz: [
     'Atividades básicas de vida diária',

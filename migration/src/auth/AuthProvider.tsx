@@ -15,7 +15,6 @@ import type { sessionController } from './session'
 const Workspace = lazy(() => import('../App'))
 type Controls = {
   templates: Map<string, { name: string; sections: string[] }[]>
-  modelOwner: string
   tools?: PrivateAccess
   dark: boolean
   onTheme: () => void
@@ -76,7 +75,6 @@ function ProtectedWorkspace({
         dark,
         onTheme,
         templates,
-        modelOwner: session.modelOwner(),
         logout: session.logout,
         offline,
         tools: __PROJECT_PATH__

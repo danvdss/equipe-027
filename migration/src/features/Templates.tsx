@@ -138,23 +138,22 @@ function suggestions(scope: string): Model[] {
   return specific === narrative ? [specific, soap] : [specific, narrative, soap]
 }
 
-function read(key: string): Model[] {
+// Não ler o conteúdo nem oferecer exclusão de modelos de outras contas.
+function oldModels() {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
-    if (Array.isArray(raw))
-      return raw
-        .filter(
-          (m) =>
-            m &&
-            typeof m.name === 'string' &&
-            Array.isArray(m.sections) &&
-            m.sections.every((s: unknown) => typeof s === 'string'),
-        )
-        .map(({ name, sections }) => ({ name, sections }))
+    return Object.keys(localStorage).filter((key) => {
+      if (key === 'equipe027.ui.templates.v1') return true
+      if (!key.startsWith('["equipe027.ui.templates.v2","demo",')) return false
+      try {
+        const parts = JSON.parse(key)
+        return Array.isArray(parts) && parts.length === 3 && typeof parts[2] === 'string'
+      } catch {
+        return false
+      }
+    })
   } catch {
-    return []
+    return null
   }
-  return []
 }
 export default function Templates({
   scope,
@@ -165,9 +164,31 @@ export default function Templates({
   append: (text: string) => void
   close: () => void
 }) {
-  const { modelOwner, templates } = useAccess()
-  const key = JSON.stringify(['equipe027.ui.templates.v2', modelOwner, scope])
-  const [models, setModels] = useState(() => (__DEMO__ ? read(key) : (templates.get(scope) ?? [])))
+  const { templates } = useAccess()
+  const [models, setModels] = useState(() => templates.get(scope) ?? [])
+  const [legacy, refresh] = useState(oldModels)
+  function clearOld() {
+    if (
+      !legacy ||
+      !window.confirm(
+        'Excluir os modelos antigos da versão anterior e da demonstração em todos os módulos deste endereço? Isso pode afetar outras pessoas neste navegador e não pode ser desfeito.',
+      )
+    )
+      return
+    try {
+      for (const key of legacy) localStorage.removeItem(key)
+      const remaining = oldModels()
+      refresh(remaining)
+      say(
+        remaining?.length === 0
+          ? 'Modelos antigos excluídos deste endereço.'
+          : 'Não foi possível confirmar a limpeza.',
+      )
+    } catch {
+      refresh(oldModels())
+      say('Não foi possível concluir a limpeza neste navegador.')
+    }
+  }
   const [index, select] = useState(-1)
   const [name, rename] = useState(initial.name)
   const [titles, setTitles] = useState(initial.sections.join('\n'))
@@ -221,17 +242,8 @@ export default function Templates({
     select(i)
     rename(model.name)
     setTitles(labels.join('\n'))
-    if (!__DEMO__) {
-      templates.set(scope, list)
-      say('Modelo salvo até o fim desta sessão.')
-      return
-    }
-    try {
-      localStorage.setItem(key, JSON.stringify(list))
-      say('Modelo salvo neste navegador.')
-    } catch {
-      say('Armazenamento indisponível. Use o modelo nesta janela.')
-    }
+    templates.set(scope, list)
+    say('Modelo salvo até o fim desta sessão.')
   }
   return (
     <dialog
@@ -249,11 +261,24 @@ export default function Templates({
         </button>
       </header>
       <p>
-        {__DEMO__
-          ? 'Somente o nome e os títulos ficam neste navegador.'
-          : 'Os modelos ficam disponíveis até sair ou recarregar a página.'}{' '}
-        Não inclua dados do atendimento no nome ou nos títulos.
+        Os modelos ficam disponíveis nesta aba até sair ou recarregar a página. Não inclua dados do
+        atendimento no nome ou nos títulos.
       </p>
+      {legacy === null ? (
+        <p>O navegador não permitiu verificar modelos antigos.</p>
+      ) : (
+        legacy.length > 0 && (
+          <div className="qe-stack">
+            <p>
+              Há modelos antigos neste navegador. Eles não são carregados. Em aparelho
+              compartilhado, confirme com a equipe antes de excluir.
+            </p>
+            <button type="button" onClick={clearOld}>
+              Excluir modelos antigos
+            </button>
+          </div>
+        )
+      )}
       <label>
         Modelo
         <select value={index} onChange={(e) => choose(Number(e.target.value))}>

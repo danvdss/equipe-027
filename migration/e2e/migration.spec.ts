@@ -78,14 +78,14 @@ for (const width of [1366, 320])
     const guide = page.getByRole('dialog', { name: 'Sobre o Equipe 027' })
     await expect(guide).toContainText('folha de teste')
     await guide.getByRole('button', { name: 'O que mudou' }).press('Enter')
-    await expect(guide.getByRole('heading', { name: /v0\.01 · 29\/12\/2026/ })).toBeVisible()
+    await expect(guide.getByRole('heading', { name: /v0\.02 · 29\/12\/2026/ })).toBeVisible()
     await expect(guide).toContainText('28/12/2026')
     await expect(guide).toContainText('17/12/2026')
     await scan(page, 'mudancas-' + width)
     const download = page.waitForEvent('download')
     await guide.getByRole('link', { name: 'Baixar O que mudou' }).click()
     const file = await download
-    expect(file.suggestedFilename()).toBe('Equipe027-O-que-mudou-v0.01.md')
+    expect(file.suggestedFilename()).toBe('Equipe027-O-que-mudou-v0.02.md')
     expect(Buffer.concat(await (await file.createReadStream()).toArray()).toString()).toContain(
       '28d31d6',
     )
@@ -674,6 +674,11 @@ for (const width of [1366, 320])
     const dialog = page.getByRole('dialog', { name: 'Buscar módulos' })
     const input = dialog.getByRole('searchbox')
     const links = dialog.getByRole('link')
+    await input.fill('sem-correspondencia-027')
+    await dialog.getByRole('button', { name: 'Limpar busca e ver todos' }).press('Enter')
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue('')
+    await expect(links).toHaveCount(14)
     await input.press('ArrowDown')
     await page.keyboard.press('End')
     await expect(links.last()).toBeFocused()
@@ -1523,6 +1528,12 @@ test('TO preserva instrumentos independentes e invalida seguimento após revisã
   await add.click()
   const field = (key: string) => page.locator('[name="otTest_' + key + '"]')
   await field('2_name').selectOption('M-CHAT-R/F')
+  await field('2_algorithm').fill('Referência fictícia')
+  await field('2_followState').selectOption('Dispensada no documento externo')
+  await expect(narrative(page)).toHaveValue(
+    /Referência fictícia.*dispensada no documento externo/is,
+  )
+  await expect(narrative(page)).not.toHaveValue(/conforme algoritmo|arquivo oficial 2018/i)
   await expect(page.getByRole('link', { name: /Consultar fonte de M-CHAT/ })).toHaveAttribute(
     'href',
     /mchatscreen/,
@@ -2189,7 +2200,7 @@ test('modelos preservam somente títulos e separam avaliação, solicitação e 
   await button('Acrescentar seções preenchidas').click()
   await expect(narrative(page)).toHaveValue('Relato: Informação fictícia protegida')
   const storage = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))
-  expect(storage).toContain('Roteiro A')
+  expect(storage).not.toContain('Roteiro A')
   expect(storage).not.toContain('Informação fictícia')
   await button('Solicitação de exames').click()
   await expect(button('Desfazer edição')).toBeDisabled()
@@ -2211,6 +2222,44 @@ test('modelos preservam somente títulos e separam avaliação, solicitação e 
   await button('Restaurar seções iniciais').click()
   await expect(dialog.getByLabel('Demanda (opcional)')).toBeVisible()
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+})
+
+test('modelos antigos ficam ocultos e só são removidos após confirmação', async ({ page }) => {
+  await page.goto('./')
+  const keys = [
+    'equipe027.ui.templates.v1',
+    JSON.stringify(['equipe027.ui.templates.v2', 'demo', 'Exames']),
+    JSON.stringify(['equipe027.ui.templates.v2', 'outra', 'Exames']),
+    'outra.chave',
+  ]
+  await page.evaluate(
+    (keys) => keys.forEach((k) => localStorage.setItem(k, 'Modelo fictício antigo')),
+    keys,
+  )
+  await demo(page, true)
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Modelos').click()
+  await expect(page.getByRole('dialog')).not.toContainText('Modelo fictício antigo')
+  const remove = button('Excluir modelos antigos')
+  page.once('dialog', (d) => d.dismiss())
+  await remove.click()
+  const stored = () =>
+    page.evaluate((keys) => keys.map((k) => localStorage.getItem(k) !== null), keys)
+  expect(await stored()).toEqual([true, true, true, true])
+  page.once('dialog', (d) => d.accept())
+  await remove.click()
+  await expect(remove).toHaveCount(0)
+  expect(await stored()).toEqual([false, false, true, true])
+  await button('Criar modelo').click()
+  await page.getByLabel('Nome do modelo').fill('Somente na aba')
+  await page.getByLabel(/Seções do modelo/).fill('Texto')
+  await button('Salvar modelo').click()
+  await expect(page.getByRole('option', { name: 'Somente na aba' })).toHaveCount(1)
+  await page.goto('./')
+  await page.reload()
+  await demo(page, true)
+  await button('Modelos').click()
+  await expect(page.getByRole('option', { name: 'Somente na aba' })).toHaveCount(0)
 })
 
 test('editor ampliado, atalhos, inserção e descarte do histórico', async ({ page }) => {

@@ -15,11 +15,21 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | v0.01 · Revisão de TO, fontes e avisos de distribuição. Consultar [O que mudou](migration/CHANGELOG.md) e a [matriz de paridade](#paridade). |
-| Próxima entrega | Homologar a v0.01 com dados fictícios. Conferir as autorizações de TO e os acessos com o serviço. Revisar a redação de Renovação em P0.1 e testar leitor de tela, zoom e teclado virtual em P1.2. |
+| Última mudança | v0.02 · Modelos temporários na demonstração, limpeza opcional de versões anteriores, recuperação da busca e redação de TO. Consultar [O que mudou](migration/CHANGELOG.md) e a [matriz](#paridade). |
+| Próxima entrega | Solicitar revisão independente da v0.02 na [fila compartilhada](https://github.com/danvdss/equipe-027/blob/main/docs/coordenacao-marcy-codex.md). Conferir autorizações, acessos e edições dos instrumentos com a equipe. Manter a v0.01 como referência de homologação até nova decisão. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
 
 ### Uso pela equipe e limites do editor
+
+Em aparelhos compartilhados, os novos modelos ficam na aba até sair ou recarregar. Em Modelos, a exclusão opcional abrange o armazenamento antigo v1 e os modelos v2 da demonstração no endereço atual. Fechar abas antigas antes de confirmar. O navegador separa endereços, perfis e dispositivos. O aplicativo na Vercel não consegue limpar o armazenamento do antigo GitHub Pages.
+
+### Decisões preservadas do [guia anterior](https://github.com/danvdss/equipe-027/blob/5f496c8/GUIA.md)
+
+- Recomenda-se arquivar #9–#16 após preservar revisões e conferir as diferenças visuais na estação e no celular. Manter #17 em espera, com tema e favoritos por sessão. Preservar #19 até a orientação decidir se o TCR terá medição. Nenhuma retirada automática.
+- #5, #7, #8, #18 e #20 fornecem referências para privacidade, busca, documentação e verificação. Conferir os pontos restantes na [análise da Marcy](https://github.com/danvdss/equipe-027/blob/main/docs/analise-pilha-legada.md) antes de encerrar a pilha em ordem inversa. Manter os arquivos e as revisões históricas.
+- Dan e a equipe definem responsáveis, escopo, linguagem, condutas e aceite em aparelhos físicos. Administração e instituição validam acesso, expiração, retenção e privacidade. Dan e a orientação definem amostra, instrumentos, desfechos e análise. Consentimento e autorização ética precedem a coleta. Registrar o aceite da versão e a decisão de publicar separadamente no [checklist](https://github.com/danvdss/equipe-027/blob/main/docs/homologacao-v001-checklist.md).
+
+### Atendimento
 
 1. Entre com a conta individual. Trabalhe com um atendimento por vez e use apenas as informações necessárias. A adoção assistencial depende da avaliação e da autorização do serviço. A identificação do TCR não implica coleta de dados para pesquisa.
 2. Confira a autoria, os achados, as condutas e as pendências. **Copiar revisão** envia o texto à área de transferência. **Salvar no histórico** guarda uma cópia em memória por escolha explícita. Não há envio automático ao prontuário.

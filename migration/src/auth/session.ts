@@ -35,7 +35,6 @@ export function sessionController(factory: (() => Promise<Gateway>) | null) {
   const listeners = new Set<() => void>()
   let current: State = { screen: 'login', busy: false, locked: false, notice: '' }
   let client: Gateway | undefined
-  let modelOwner = 'demo'
   let serial = 0
   const invalid = 'Não foi possível validar o acesso. Solicite um novo link.'
   function show(screen: Access, notice = '', busy = false, locked = false) {
@@ -43,7 +42,6 @@ export function sessionController(factory: (() => Promise<Gateway>) | null) {
     listeners.forEach((fn) => fn())
   }
   function discard() {
-    modelOwner = 'demo'
     serial++
     const previous = client
     client = undefined
@@ -130,7 +128,6 @@ export function sessionController(factory: (() => Promise<Gateway>) | null) {
         const id = await source.login(values.username, values.password)
         if (!id) throw Error('auth')
         if (ticket === serial) {
-          modelOwner = id
           show('workspace')
         }
       } else if (screen === 'recovery') {
@@ -159,7 +156,6 @@ export function sessionController(factory: (() => Promise<Gateway>) | null) {
   return {
     start,
     submit,
-    modelOwner: () => modelOwner,
     async projectBytes() {
       const source = client
       const ticket = serial

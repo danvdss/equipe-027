@@ -170,6 +170,20 @@ export default function ModuleSearch({
             </button>
           )}
         </div>
+        {!matches.length && (
+          <div className="module-summary">
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('')
+                setDraftsOnly(false)
+                input.current?.focus()
+              }}
+            >
+              Limpar busca e ver todos
+            </button>
+          </div>
+        )}
         <p id="module-keyboard-help" className="sr-only">
           Use as setas para percorrer os módulos. Nos resultados, Home e End levam ao primeiro e ao
           último. Ctrl + K seleciona a busca.

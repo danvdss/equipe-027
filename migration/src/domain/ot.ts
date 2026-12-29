@@ -9,7 +9,29 @@ export type Field = {
   options?: string[][]
   value?: string
 }
-export const sections: { title: string; fields: Field[] }[] = schema
+// A fonte gerada espelha o legado. A evolução rápida registra o documento externo.
+export const sections: { title: string; fields: Field[] }[] = schema.map((section) => ({
+  ...section,
+  fields: section.fields.map((field) => {
+    if (field.key === 'otTest_1_algorithm')
+      return {
+        ...field,
+        title: 'Referência do documento externo',
+        type: 'text',
+        options: undefined,
+      }
+    if (field.key === 'otTest_1_followState')
+      return {
+        ...field,
+        options: field.options?.map((option) =>
+          option[0] === 'Dispensada conforme algoritmo'
+            ? ['Dispensada no documento externo', 'Dispensada no documento externo']
+            : option,
+        ),
+      }
+    return field
+  }),
+}))
 export { absence }
 export const observations = ['Antes', 'Depois'].flatMap((stage, i) =>
   ['Sinais registrados', 'Condições de observação'].map((label, j) => ({
