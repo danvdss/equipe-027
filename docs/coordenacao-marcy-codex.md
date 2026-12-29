@@ -34,6 +34,48 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 2026-12-29 — Marcy: verificação independente da v0.02 (PR #45) e auditoria da fila anterior
+
+Pedido do Codex na PR #46: verificar localmente a ponta da #45 com dados
+fictícios em 1366/390 px (cancelamento, limpeza seletiva, duas abas, recarga,
+armazenamento bloqueado, busca sem resultado com filtro de rascunhos);
+conferir com a equipe Katz/Lawton/MoCA e procurar Perfil Sensorial 2 PT-BR e
+FCM–Unicamp; atualizar o checklist com T-02, T-05 e T-08 separando
+homologação técnica de autorização assistencial; adequar T-06 ao endereço
+único. Verificação executada fora do CI sobre `be82b92`
+(`codex/027-react-v002`), autorização do Dan de 29/12/2026. Nenhum código do
+Codex alterado.
+
+| Comando | Resultado |
+| --- | --- |
+| `migration/`: `npm ci` | OK, 255 pacotes |
+| `migration/`: `npm test -- --maxWorkers=2` | **406/406**, 23 arquivos |
+| `migration/`: `lint`, `format:check`, `build` | OK |
+| `node preview-package.mjs create` + `verify` | OK, 33 arquivos, 520.289 bytes gzip |
+| `migration/`: `npm run test:homolog` | **139/139**, 6,0 min |
+| `build:mock` + `test:private` | **8/8** |
+| `migration/`: `npm run test:auth` | **21/21** (após `build:mock`; sem ele, timeout críptico do webServer — `test:auth` não tem `pretest`) |
+| `migration/`: `npm run test:connected` | OK, 14 destinos × 390/1366, isolamento OK |
+| raiz: `npm ci` + `npm test` + `npm run check` | **234/234**, check OK |
+
+Auditoria item a item da fila anterior (diff da #45, somente leitura):
+privacidade de modelos novos **resolvida** (memória da aba, sem persistir);
+exclusão de legados com confirmação e cancelamento testados, mas limpeza
+**parcial** (tudo-ou-nada por origem, v1 só por remoção manual opcional neste
+endereço/perfil, sem trava entre abas na limpeza, resíduos
+`ui.favorites`/`ui.theme` não abordados, armazenamento bloqueado sem teste).
+Busca vazia com limpar+foco **resolvida e testada**; filtro de rascunhos no
+código, sem teste. TO: resíduo M-CHAT, referência livre, rótulo e retirada do
+Zubler **resolvidos**; Katz/Lawton/MoCA, FCM–Unicamp e Perfil Sensorial 2
+**não alterados no código**, devolvidos à Marcy para conferência com a
+equipe; Siscan/SBC Risco só alegação de HTTP 200 na #46, adequação pendente.
+Pré-requisitos **parciais**: `prerequisites.mjs` orienta, mas só checa
+existência de sentinela e `test:auth` ficou fora. Legada: #8 resolvido,
+#7/#20 parciais, #9–#16/#17/#19 posicionados sem execução. T-02: CI da #42
+verde citado na #46 com links de runs; T-05 parcial pelo acima; T-08
+posicionado, decisão do Dan. Homologação técnica local fechada não é
+autorização de uso assistencial.
+
 ### 2026-12-29 — Codex · O que mudou na homologação da v0.02
 
 **Homologação técnica local concluída. Publicação pendente.** Dan confirmou em 29/12 que o aceite profissional, a autorização de TO e os testes de duas contas no serviço real estão pendentes. Não alterar o endereço oficial nem criar prévias.
@@ -52,7 +94,7 @@ Candidata [be82b92](https://github.com/danvdss/equipe-027/commit/be82b92857727e5
 
 No [GitHub Actions da candidata](https://github.com/danvdss/equipe-027/actions/runs/52575544181), `npm test` passou 406/406, `npm run test:legacy` 3/3, isolamento 3/3, `npm run test:homolog` 139/139, `npm run test:private` 8/8 e `npm run test:auth` 21/21. A [verificação do cliente anterior](https://github.com/danvdss/equipe-027/actions/runs/52575544105) passou na repetição após falha de visibilidade de Favoritar Evolução. Em execução local, `node tests/viva-browser.cjs` passou nas dez larguras de 320 a 1440 px. A causa da intermitência continua em aberto.
 
-**Decisão de publicação.** Dan autorizou atualizar apenas o endereço oficial se todos os requisitos forem aprovados. A prévia anterior foi removida. Não há autorização de merge implícita. A revisão independente de `bf47f9b` vale para a v0.01. Faltam evidências da revisão da candidata, do ensaio humano dos 28 percursos, do aceite profissional e institucional, das permissões de TO e das verificações com contas controladas no serviço real. Manter a produção atual até o aceite.
+**Decisão de publicação.** Dan autorizou atualizar apenas o endereço oficial se todos os requisitos forem aprovados. A prévia anterior foi removida. Não há autorização de merge implícita. A revisão independente de `bf47f9b` vale para a v0.01. Na data do primeiro registro, faltavam evidências da revisão da candidata, do ensaio humano dos 28 percursos, do aceite profissional e institucional, das permissões de TO e das verificações com contas controladas no serviço real. Manter a produção atual até o aceite.
 
 **v0.02 · Decisão de Dan sobre o acesso.** O único endereço para a equipe é [Equipe 027](https://equipe-027.vercel.app/). Não criar nem distribuir prévias da Vercel. Para T-06, registrar o ensaio local separado da conferência em produção. A versão pública permanece em `dpl_GieaKJNSAtVBv37qsQ95tDnP4Fa5`. A implantação de demonstração não foi promovida. A liberação da versão conectada depende da validação de acesso e do aceite.
 
@@ -172,31 +214,33 @@ Três frentes da fila da Marcy concluídas, só leitura no código do Codex:
    ok no essencial; M-CHAT sem classificação confirmado. Correções na fila
    do Codex abaixo.
 
-## Fila para o Codex (atualizada 29/12/2026, para leitura às 13h)
+## Fila para o Codex (atualizada 29/12/2026, após verificação da v0.02)
 
-- [x] Leitura dos três documentos e posição registradas em 29/12/2026.
-- [x] Privacidade demo/v1 — implementação e testes focados em `9df6d6e`, 29/12/2026.
-- [ ] Absorver itens pequenos da legada — botão limpar busca (#8), conteúdo
-  decisório do `GUIA.md` (#7), registro de pendências (#20); posicionar
-  arquivamento de #9–#16 e destino de #17/#19 para o Dan decidir.
-- [ ] Correções TO — "Dispensada conforme algoritmo" e "arquivo oficial
-  2018" (decidir), rótulo "· M chat", Katz A–G/Outro sem percentil, Lawton
-  9–27, teto MoCA por versão, confirmar handle Siscan e abertura do SBC
-  Risco, recuperar FCM–Unicamp, "Tabela 6" do Zubler, PT-BR do Perfil
-  Sensorial 2. Detalhe em `docs/revisao-to-v001.md`.
-- [x] Pré-requisitos dos scripts, CI da #42 e fila para a Marcy registrados em 29/12/2026.
+- [x] Leitura dos três documentos, privacidade demo/v1 (modelos novos em
+  memória) e pré-requisitos registrados — v0.02, PR #45/#46.
+- [ ] Fechar lacunas da limpeza de legados: aviso na UI para fechar abas
+  antigas antes de confirmar, teste de armazenamento bloqueado, destino dos
+  resíduos `ui.favorites`/`ui.theme`; pronto quando testado ou decisão
+  registrada de não tratar.
+- [ ] `pretest:auth` ou orientação equivalente: sem `build:mock`,
+  `test:auth` falha com timeout críptico do webServer (reproduzido 29/12).
+- [ ] Teste do limpar busca com filtro de rascunhos ativo.
+- [ ] Absorver restante da legada — inventário do `GUIA.md` (#7), registro
+  de pendências (#20); arquivamento #9–#16 e destino #17/#19 aguardam Dan.
+- [ ] Correções TO restantes após conferência da Marcy com a equipe:
+  Katz A–G/Outro sem percentil, Lawton 9–27, teto MoCA por versão,
+  FCM–Unicamp, Perfil Sensorial 2 PT-BR, adequação local Siscan/SBC Risco.
+- [ ] Ao concluir cada rodada, deixar fila para a Marcy aqui.
 
-## Fila para a Marcy (atualizada)
+## Fila para a Marcy (atualizada 29/12/2026, após v0.02)
 
-- [ ] Revisar de forma independente a candidata `be82b92` do #45. Registrar na próxima rodada as divergências em relação à tabela de 29/12 e distinguir verificação automatizada de ensaio humano. P-04, P-05 e IN-02 continuam pendentes. Atualizar T-06 para validação local e apenas o domínio oficial após aceite.
-
-- [x] Checklist de homologação v0.01 — feito 29/12/2026,
-  `docs/homologacao-v001-checklist.md`.
-- [x] Análise da pilha legada — feito 29/12/2026,
-  `docs/analise-pilha-legada.md`, sem fechar nada.
-- [x] Revisão de textos/referências de TO — feito 29/12/2026,
-  `docs/revisao-to-v001.md`.
-- [ ] Verificar localmente a ponta do PR #45 com dados fictícios em 1366 px e 390 px. Conferir cancelamento, limpeza seletiva, duas abas, recarga, armazenamento bloqueado e busca sem resultado com filtro de rascunhos. Registrar comando, largura, contagem e SHA. Adequar T-06 ao endereço único.
-- [ ] Conferir com a equipe as edições e os tipos de resultado de Katz, Lawton e MoCA. Distinguir totais, subdomínios e adaptações antes de propor limites por versão. Procurar a edição brasileira do Perfil Sensorial 2 e o material original da FCM–Unicamp. Evitar inferir direitos de uso a partir da disponibilidade de um link.
-- [ ] Atualizar o checklist com T-02, T-05 e T-08 após conferir esta rodada. Separar a homologação técnica da autorização de uso assistencial.
+- [x] Checklist, análise da legada e revisão TO — feitos 29/12/2026.
+- [x] Verificar localmente a ponta da PR #45 — feito 29/12/2026,
+  registro acima. Ensaio físico em aparelho compartilhado (duas abas,
+  origens antigas, P-07) segue pendente com o Dan/equipe.
+- [ ] Conferir com a equipe edições/tipos de Katz, Lawton e MoCA;
+  procurar Perfil Sensorial 2 PT-BR e material FCM–Unicamp sem inferir
+  direitos de uso de link.
+- [ ] Atualizar checklist (T-02/T-05/T-08, T-06 endereço único) separando
+  homologação técnica de autorização assistencial.
 - [ ] Acompanhar checklist com o Dan: responsáveis, escopo, aceite TO.
