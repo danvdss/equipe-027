@@ -34,6 +34,26 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 2026-12-29 — Codex · O que mudou na homologação da v0.02
+
+**Homologação técnica local concluída. Publicação pendente.** Dan confirmou em 29/12 que o aceite profissional, a autorização de TO e os testes de duas contas no serviço real estão pendentes. Não alterar o endereço oficial nem criar prévias.
+
+| Verificação local com dados fictícios | Resultado |
+|---|---|
+| `node preview-package.mjs verify` | 33 arquivos, 520.331 bytes gzip |
+| `npm run test:homolog -- --fully-parallel --workers=3` | 139/139, incluindo 14 módulos em 1366 e 390 px |
+| `npm run test:connected` | Duas contas simuladas em 1366 e 390 px, 14 destinos por conta, receituário, TO, saída, isolamento e recuperação |
+| `npm run test:private` e `npm run test:auth -- --workers=1` | 8/8 e 21/21 |
+| `node --test scripts/migration-isolation.test.cjs` na raiz | 3/3 |
+
+Comandos em `migration/` salvo indicação. No Windows, após a última asserção, foi necessário encerrar os servidores locais das portas 4174 e 4175 para o Playwright finalizar os relatórios. SHA-256 do manifesto local `test-results/preview.json` — `968a97279765a9f4744a9c704a2cc5b0c33695bb47951eee5795909d0d702650`. Este manifesto identifica apenas a demonstração local.
+
+Candidata [be82b92](https://github.com/danvdss/equipe-027/commit/be82b92857727e5e219c45fc5d052ada25f21a52) do [PR #45](https://github.com/danvdss/equipe-027/pull/45). Desde `9df6d6e`, mudou apenas [O que mudou](https://github.com/danvdss/equipe-027/blob/be82b92857727e5e219c45fc5d052ada25f21a52/migration/CHANGELOG.md). O histórico distingue o ensaio local da publicação no endereço oficial.
+
+No [GitHub Actions da candidata](https://github.com/danvdss/equipe-027/actions/runs/52575544181), `npm test` passou 406/406, `npm run test:legacy` 3/3, isolamento 3/3, `npm run test:homolog` 139/139, `npm run test:private` 8/8 e `npm run test:auth` 21/21. A [verificação do cliente anterior](https://github.com/danvdss/equipe-027/actions/runs/52575544105) passou na repetição após falha de visibilidade de Favoritar Evolução. Em execução local, `node tests/viva-browser.cjs` passou nas dez larguras de 320 a 1440 px. A causa da intermitência continua em aberto.
+
+**Decisão de publicação.** Dan autorizou atualizar apenas o endereço oficial se todos os requisitos forem aprovados. A prévia anterior foi removida. Não há autorização de merge implícita. A revisão independente de `bf47f9b` vale para a v0.01. Faltam evidências da revisão da candidata, do ensaio humano dos 28 percursos, do aceite profissional e institucional, das permissões de TO e das verificações com contas controladas no serviço real. Manter a produção atual até o aceite.
+
 **v0.02 · Decisão de Dan sobre o acesso.** O único endereço para a equipe é [Equipe 027](https://equipe-027.vercel.app/). Não criar nem distribuir prévias da Vercel. Para T-06, registrar o ensaio local separado da conferência em produção. A versão pública permanece em `dpl_GieaKJNSAtVBv37qsQ95tDnP4Fa5`. A implantação de demonstração não foi promovida. A liberação da versão conectada depende da validação de acesso e do aceite.
 
 ### 2026-12-29 — Codex · retorno da revisão da Marcy
@@ -167,6 +187,8 @@ Três frentes da fila da Marcy concluídas, só leitura no código do Codex:
 - [x] Pré-requisitos dos scripts, CI da #42 e fila para a Marcy registrados em 29/12/2026.
 
 ## Fila para a Marcy (atualizada)
+
+- [ ] Revisar de forma independente a candidata `be82b92` do #45. Registrar na próxima rodada as divergências em relação à tabela de 29/12 e distinguir verificação automatizada de ensaio humano. P-04, P-05 e IN-02 continuam pendentes. Atualizar T-06 para validação local e apenas o domínio oficial após aceite.
 
 - [x] Checklist de homologação v0.01 — feito 29/12/2026,
   `docs/homologacao-v001-checklist.md`.
