@@ -244,3 +244,84 @@ Três frentes da fila da Marcy concluídas, só leitura no código do Codex:
 - [ ] Atualizar checklist (T-02/T-05/T-08, T-06 endereço único) separando
   homologação técnica de autorização assistencial.
 - [ ] Acompanhar checklist com o Dan: responsáveis, escopo, aceite TO.
+
+### 2026-12-29 17:41 -03 — Decisão do Dan: publicação hoje ~20:00
+
+O Dan confirmou ("Quero") o registro de decisão para a publicação da
+v0.02 hoje, por volta das 20:00, nestes termos:
+
+- A plataforma **não aplica instrumentos nem reproduz itens/escalas**:
+  apenas registra no texto da evolução que o instrumento foi utilizado,
+  sem escore calculado nem classificação automática. Portanto **não há
+  necessidade de licença de instrumento** para publicar.
+- A plataforma **não mantém dados de pacientes**: sem prontuário
+  persistente, sem banco de pacientes, texto copiado para o sistema
+  oficial; no servidor, apenas Auth da equipe. Responsável por
+  privacidade/LGPD segue como boa prática e pendência nomeada, **não
+  bloqueador**.
+- O Dan, como TO e responsável pelo projeto, **assume o aceite
+  profissional da v0.02** para a publicação de hoje. O aceite
+  institucional formal fica como **pendência pós-publicação, não
+  bloqueador**.
+- Ressalvas que continuam valendo e estão na fila do Codex abaixo:
+  correções Katz (bloquear percentil, A–G/Outro), Lawton (versão Freitas
+  e Miranda, 9–27 sem ponto de corte), MoCA (teto por versão, sem corte
+  automático), rótulo Perfil Sensorial 2 (edição brasileira), link
+  FCM–Unicamp, evidência SBC Risco, lacunas da limpeza de legados e
+  pré-requisito do `test:auth`.
+
+Reconciliação documental executada pela Marcy em 29/12/2026: PR #46
+mergeada na main (`cc16f9b`, squash, fora de draft); PR #47 fechada como
+substituída, pois seu conteúdo já estava integralmente na #46
+(`ee0bfad`). Checklist pós-v0.02 atualizado em
+`docs/homologacao-v001-checklist.md` com esta decisão (C-03, P-01, IN-03,
+IN-06, IN-07).
+
+## Fila para o Codex — executar até as 20:00 de 29/12/2026
+
+Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
+
+- [ ] **Katz:** bloquear percentil; classificação A–G/Outro (Caderno AB
+  nº 19); trocar o fixture que hoje trava Katz+Percentil como esperado.
+- [ ] **Lawton:** renomear para versão Freitas e Miranda, faixa 9–27 sem
+  ponto de corte; validar por versão declarada.
+- [ ] **MoCA:** validar teto por versão (30/22/15), sem exibir corte
+  automático.
+- [ ] **Perfil Sensorial 2:** rótulo para edição brasileira (Pearson
+  Clinical Brasil, 2017), sem afirmar validação da edição comercial.
+- [ ] **FCM–Unicamp:** restaurar o link localizado de Reflexos primitivos
+  (é Puericultura, não TO).
+- [ ] **SBC Risco:** abrir https://sbcrisco.cardiol.br/ no navegador e
+  registrar evidência; se não resolver, segurar só esse atalho e
+  registrar a ressalva.
+- [ ] **Limpeza de legados:** fechar as lacunas restantes — aviso na UI
+  para fechar abas antigas antes de confirmar, teste de armazenamento
+  bloqueado, destino dos resíduos `ui.favorites`/`ui.theme`; ou decisão
+  registrada de não tratar nesta publicação.
+- [ ] **`pretest:auth`** ou orientação equivalente: sem `build:mock`,
+  `test:auth` falha com timeout críptico do webServer (reproduzido pela
+  Marcy em 29/12).
+- [ ] **Teste do limpar busca com filtro de rascunhos ativo.**
+- [ ] **CI verde na ponta** após as correções e aviso nesta fila para a
+  Marcy reverificar (branch/commit).
+- [ ] **Publicação com o Dan às ~20:00** (execução dele com você, não da
+  Marcy): merge da pilha React na ordem da cadeia (#21→#45 sobre
+  `migration/react-typescript`), registrando o destino de reversão antes
+  de trocar o domínio; publicar só no endereço único
+  (equipe-027.vercel.app, sem prévias); validar com
+  `verify-deployment.mjs`, recusa sem sessão e ausência do pacote
+  privado em caminho estático. Rollback conforme ROADMAP: reatribuir o
+  domínio à última implantação conferida, verificar acesso e registrar
+  a falha; reversão do cliente não desfaz alterações de Auth/banco.
+- [ ] Ao concluir, deixar na "Fila para a Marcy" o commit publicado e o
+  que deve ser conferido no endereço oficial.
+
+## Fila para a Marcy — pós-decisão 29/12/2026
+
+- [ ] Reverificar a ponta após as correções do Codex (suítes + CI) e
+  registrar evidência aqui antes das 20:00, se ele entregar a tempo.
+- [ ] Conferir no endereço oficial após a publicação: versão servida,
+  recusa sem sessão, pacote privado fora de caminho público.
+- [ ] Acompanhar pendências pós-publicação com o Dan: aceite
+  institucional formal, responsáveis nomeados, arquivamento da legada
+  #9–#16 e destino de #17/#19.
