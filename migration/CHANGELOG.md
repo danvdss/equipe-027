@@ -4,6 +4,7 @@ O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do proje
 
 ## v0.02 · 29/12/2026 · Privacidade dos modelos e busca
 
+- Em Terapia Ocupacional, o registro de Katz separa classificação e escore, sem percentil. Lawton e MoCA distinguem o total da versão informada dos resultados por subdomínio. A conferência não calcula escores nem interpreta o resultado.
 - Após a revisão da Marcy, a tela de Modelos orienta a fechar as outras abas antes de excluir modelos antigos. A exclusão preserva favoritos e tema.
 - O endereço único da equipe é https://equipe-027.vercel.app/. A homologação da v0.02 começa localmente com dados fictícios. Esta entrada não indica que a atualização já está no ar.
 - A demonstração guarda novos modelos só na aba atual até sair ou recarregar. Em Modelos, é possível excluir os antigos deste endereço após confirmação, sem abrir o conteúdo.

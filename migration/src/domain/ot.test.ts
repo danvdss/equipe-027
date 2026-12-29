@@ -20,15 +20,40 @@ it('preserva o zero e distingue origem, resultados, análise e plano', () => {
     otTest_1_name: 'Katz',
     otTest_1_origin: 'Resultado externo apresentado',
     otTest_1_r1_value: '0',
-    otTest_1_r1_type: 'Percentil',
+    otTest_1_r1_type: 'Bruto',
     otTest_1_r2_value: 'segundo resultado',
     otTest_1_interpretation: 'Análise fictícia',
     otTest_1_plan: 'Plano fictício',
   })
   expect(out.errors).toEqual({})
   expect(out.text).toMatch(
-    /O: Apresentado resultado de Katz.*0.*Percentil.*Segundo resultado.*A: .*Análise fictícia.*P: .*Plano fictício/is,
+    /O: Apresentado resultado de Katz.*0.*Bruto.*Segundo resultado.*A: .*Análise fictícia.*P: .*Plano fictício/is,
   )
+})
+it.each([
+  ['Katz', '', 'Percentil', '30', false],
+  ['Katz', '', 'Classificação do relatório', 'G', true],
+  ['Katz', '', 'Classificação do relatório', 'Outro', true],
+  ['Katz', '', 'Classificação do relatório', 'H', false],
+  ['Lawton e Brody', 'Freitas e Miranda', 'Bruto', '9', true],
+  ['Lawton e Brody', 'Freitas e Miranda', 'Bruto', '8', false],
+  ['Lawton e Brody', 'Freitas e Miranda', 'Bruto', '28', false],
+  ['Lawton e Brody', 'Freitas e Miranda', 'Subdomínio', '2', true],
+  ['MoCA', '', 'Bruto', '12', false],
+  ['MoCA', '30 pontos', 'Bruto', '30', true],
+  ['MoCA', '30 pontos', 'Bruto', '31', false],
+  ['MoCA', '22 pontos', 'Bruto', '23', false],
+  ['MoCA', '15 pontos', 'Bruto', '16', false],
+  ['MoCA', '15 pontos', 'Bruto', '0', true],
+])('confere o resultado externo %s %s %s %s', (name, version, type, value, valid) => {
+  const out = reviewOT({
+    otTest_3_name: name,
+    otTest_3_version: version,
+    otTest_3_origin: 'Resultado externo apresentado',
+    otTest_3_r2_type: type,
+    otTest_3_r2_value: value,
+  })
+  expect(Object.keys(out.errors).length === 0).toBe(valid)
 })
 it('exclui campos inativos e não presume uma sessão', () => {
   expect(reviewOT({}).text).toBe('')

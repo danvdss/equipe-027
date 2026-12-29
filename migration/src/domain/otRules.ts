@@ -1,4 +1,5 @@
 import type { Values } from './ot'
+import { katzClasses, totals } from './instruments'
 export const absence = 'Ausência ou atendimento não realizado'
 function selection(data: Values, key: string) {
   const value = data[key]
@@ -110,6 +111,34 @@ export function issues(d: Values) {
     if (r.followDate && d.recordDate && r.followDate > d.recordDate)
       add('Seguimento posterior ao atendimento. Confira a data registrada.', [p + 'followDate'])
     if (r.name === 'M-CHAT-R/F') mchat(r).errors.forEach(([k, m]) => add(m, [p + k]))
+    for (const key of Object.keys(r).filter((k) => /^r\d+_(type|value)$/.test(k))) {
+      const row = key.slice(0, key.lastIndexOf('_') + 1)
+      const type = r[row + 'type']
+      if (key.endsWith('_type')) {
+        if (r.name === 'Katz' && type === 'Percentil')
+          add('Katz não utiliza percentil. Confira o tipo no relatório.', [p + key])
+        continue
+      }
+      const value = r[key]
+      if (
+        r.name === 'Katz' &&
+        type === 'Classificação do relatório' &&
+        !katzClasses.includes(value)
+      )
+        add('Confira a classificação de Katz de A a G ou Outro.', [p + key])
+      const versions = totals[r.name]
+      if (!versions) continue
+      if (!type)
+        add('Indique se o resultado é total, subdomínio ou outro tipo.', [p + row + 'type'])
+      if (type !== 'Bruto') continue
+      if (!Object.hasOwn(versions, r.version)) {
+        add('Selecione a versão indicada no documento externo.', [p + 'version'])
+        continue
+      }
+      const [min, max] = versions[r.version]
+      if (!/^\d+$/.test(value) || +value < min || +value > max)
+        add(`Confira o total inteiro de ${min} a ${max} pontos no documento externo.`, [p + key])
+    }
     for (const k of Object.keys(r).filter((k) => /^r\d+_type$/.test(k) && r[k] === 'Percentil')) {
       const value = r[k.replace('_type', '_value')]
       if (value && (!/^\d+(?:[.,]\d+)?$/.test(value) || +value.replace(',', '.') > 100))

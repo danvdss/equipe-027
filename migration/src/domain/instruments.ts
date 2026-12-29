@@ -6,11 +6,11 @@ export const instruments: Record<string, [string, string]> = {
   ],
   COPM: ['Prioridades, desempenho e satisfação ocupacional', 'https://www.thecopm.ca/about/'],
   Katz: [
-    'Atividades básicas de vida diária',
+    'Atividades básicas de vida diária · Classificação externa A a G ou Outro',
     'https://bvsms.saude.gov.br/bvs/publicacoes/envelhecimento_saude_pessoa_idosa_n19.pdf',
   ],
   'Lawton e Brody': [
-    'Atividades instrumentais de vida diária',
+    'Lawton e Brody · Freitas e Miranda · Total de 9 a 27 pontos',
     'https://bvsms.saude.gov.br/bvs/publicacoes/envelhecimento_saude_pessoa_idosa_n19.pdf',
   ],
   'PEDI-CAT': [
@@ -18,7 +18,7 @@ export const instruments: Record<string, [string, string]> = {
     'https://www.pearsonassessments.com/store/usd/p/100002037.html',
   ],
   'Perfil Sensorial 2': [
-    'Padrões sensoriais no cotidiano · Pearson (EUA)',
+    'Edição brasileira · Pearson Clinical Brasil, 2017 · Referência internacional em inglês',
     'https://www.pearsonassessments.com/en-us/Store/Professional-Assessments/Motor-Sensory/Sensory-Profile-2/p/100000822',
   ],
   MoCA: [
@@ -26,6 +26,11 @@ export const instruments: Record<string, [string, string]> = {
     'https://www.mocacognition.com/moca-tools/moca-paper-tests',
   ],
   Outro: ['Instrumento ou método informado', ''],
+}
+export const katzClasses = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Outro']
+export const totals: Record<string, Record<string, [number, number]>> = {
+  'Lawton e Brody': { 'Freitas e Miranda': [9, 27] },
+  MoCA: { '30 pontos': [0, 30], '22 pontos': [0, 22], '15 pontos': [0, 15] },
 }
 type Question = { id: string; options: { value: string | number; points: number }[] }
 type Spec = { permissionVerified: boolean; version: string; items: Question[] }

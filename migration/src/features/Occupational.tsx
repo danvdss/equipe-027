@@ -1,7 +1,7 @@
 import { FormGuidance } from './FormGuidance'
 import { SectionNav } from './SectionNav'
 import Anamnesis from './Anamnesis'
-import { instruments as catalog } from '../domain/instruments'
+import { instruments as catalog, totals, katzClasses } from '../domain/instruments'
 import { instrumentStatus } from '../domain/otRules'
 import { focusError } from './LiveIssues'
 import { useWritingAid } from './WritingAid'
@@ -180,7 +180,42 @@ function Encounter({
     !!(manual || tests.length || tasks.length > 1 || Object.values(data).some((v) => v.length))
   useEffect(() => report(draft), [draft, report])
   function field(f: Field) {
-    const { title, key, type, value, options } = f
+    const { key, value } = f
+    let { title, type, options } = f
+    const instrument = key.match(/^(otTest_\d+_)(.*)$/)
+    if (instrument) {
+      const [, prefix, part] = instrument
+      const name = String(data[prefix + 'name'] ?? '')
+      const versions = totals[name]
+      if (part === 'name')
+        options = options?.map(([id, label]) => [
+          id,
+          id === 'Lawton e Brody' ? label + ' · Freitas e Miranda' : label,
+        ])
+      if (part === 'version' && versions) {
+        type = 'select'
+        title = name === 'MoCA' ? 'Versão · máximo indicado no relatório' : 'Versão / edição'
+        options = Object.keys(versions).map((v) => [v, v])
+      }
+      if (/^r\d+_type$/.test(part)) {
+        if (name === 'Katz') options = options?.filter(([id]) => id !== 'Percentil')
+        if (versions)
+          options = [
+            ['Bruto', 'Total bruto'],
+            ['Subdomínio', 'Subdomínio'],
+            ...(options ?? []).filter(([id]) => id !== 'Bruto'),
+          ]
+      }
+      if (
+        name === 'Katz' &&
+        /^r\d+_value$/.test(part) &&
+        data[key.replace(/value$/, 'type')] === 'Classificação do relatório'
+      ) {
+        type = 'select'
+        title = 'Classificação de Katz no relatório'
+        options = katzClasses.map((v) => [v, v])
+      }
+    }
     if (!active(key, values) || key === 'otMode') return null
     const raw = data[key] ?? ''
     function change(v: string | string[]) {
