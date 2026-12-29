@@ -133,7 +133,8 @@ function documentText() {
           '**Falha** — ' + s.forbidden,
         ]
       }),
-      '## Matriz de requisitos',
+      '## Matriz de requisitos do ensaio do TCR',
+      'As 28 tarefas aguardam avaliação humana. A matriz de testes automáticos está no roadmap, em P0.1.',
       '| Caso | Módulo | Estado | Largura | Resultado | Justificativa |\n|---|---|---|---|---|---|\n' +
         modules
           .flatMap(({ kind, name }) =>

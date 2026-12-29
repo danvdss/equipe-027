@@ -15,8 +15,8 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | No painel da demonstração, Sobre → Roteiro reúne 14 casos fictícios e uma matriz para baixar. A busca permite saltar ao primeiro e ao último resultado e selecionar o termo com Ctrl + K. Consulte o [histórico de mudanças](migration/CHANGELOG.md). |
-| Próxima entrega | P0.1. Conferir os textos da matriz com o profissional na estação de trabalho, incluindo pedidos com esquemas diferentes para o mesmo medicamento. Em P0.3, medir a impressão física das duas vias. Em P1.2, conferir zoom nativo, leitor de tela e teclado virtual em aparelho físico. |
+| Última mudança | [Matriz de paridade](#paridade) dos 14 módulos em desktop e celular. P0.3 concluída. Ver [histórico](migration/CHANGELOG.md). |
+| Próxima entrega | P0.1 e P1.1. Conferir textos com o profissional na estação de trabalho, começando por pedidos com esquemas diferentes na Renovação. Em paralelo, revisar os instrumentos de TO em P0.2 e testar zoom, leitor de tela e teclado virtual em aparelho físico em P1.2. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
 
 ### Uso pela equipe e limites do editor
@@ -49,9 +49,9 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 
 | ID | Estado e trabalho | Evidência necessária para concluir |
 |---|---|---|
-| P0.1 | Em curso · onze fluxos na matriz | Repetir vazio, parcial, válido, conflitante, edição manual, limpar e recuperar em cada fluxo do mapa. Conferir fatos, campos condicionais, impressão e cópia. Falta a revisão profissional. |
+| P0.1 | Matriz técnica completa · aceite profissional pendente | [14 módulos e oito estados](#paridade) em 1366 e 390 px. Registrar divergências e revisar autoria, fatos e campos condicionais com a equipe. |
 | P0.2 | Em curso · TO dentro da ficha | Repetir “TO navega”, “TO preserva” e “TO imprime” na evolução rápida e “TO privada” no ambiente simulado. Conferir o foco, a prévia e a separação dos rascunhos. Validar com a equipe de TO a terminologia dos instrumentos, os resultados informados e a impressão de uma evolução fictícia de duas páginas na estação de trabalho. |
-| P0.3 | Prova digital · receituário | Em Calibrar impressão, use Imprimir folha de teste. Confira os dois quadrados de 100 mm em A4 paisagem a 100%. Se as medidas divergirem, corrija a escala de impressão antes de ajustar o texto. A equipe local deve registrar impressora, driver, papel, escala, largura e altura medidas e deslocamentos por via. Os testes em `e2e/migration.spec.ts` conferem o PDF de uma página, o isolamento da prova e a exportação de 3368 × 2380 px. |
+| P0.3 | Concluída em 29/12/2026 | Calibração do receituário encerrada por decisão do responsável pelo projeto. Preservar a folha de teste com dois quadrados de 100 mm em A4 paisagem a 100%. A regressão digital cobre PDF de uma página, isolamento da prova e PNG de 3368 × 2380 px. Sem novas medições físicas nesta revisão. |
 | P0.4 | Em curso · fontes e permissões | Rever cinco links com 403/503 e calculadora da SBC. Validar destino e edição antes de substituir. Confirmar direitos de instrumentos, imagens, fontes e dependências. |
 | P0.5 | Acesso simulado · revisão institucional pendente | Verificados login, troca de conta, falha de rede, expiração e perda de confirmação com dados fictícios. Em Windows, `connected-smoke.mjs` usa renderização por software para comparar exatamente os painéis e as duas vias. A equipe responsável ainda precisa confirmar contas, permissões e políticas do ambiente real. |
 | P1.1 | Após paridade · redação | Revisão profissional por módulo da matriz abaixo, com exemplos permitidos e proibidos. Ampliar variantes só quando houver distinção de fonte, tempo ou ação. |
@@ -61,23 +61,42 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 
 **Como medir a migração.** Usar uma linha por módulo, fluxo e estado. Marcar pendente, falhou, passou ou inaplicável com justificativa. Fixar o denominador antes da comparação. Cobertura de paridade = 100 × casos aprovados / casos aplicáveis. Casos não executados permanecem no denominador. Relatar à parte bloqueadores críticos, aceite clínico e progresso do TCR.
 
-## Matriz de regressão de P0.1 · 28/12/2026
+<a id="paridade"></a>
 
-Para repetir a revisão, usar apenas dados fictícios. Comparar o texto automático com a versão editada e a cópia. Marcar como divergência qualquer fato que apareça sem origem no formulário. Manter menu recolhido e evolução em 32% na abertura em computador.
+## Matriz de paridade de P0.1 · 29/12/2026
 
-| Fluxo | Cenário e resultado esperado | Teste em `migration/` |
-|---|---|---|
-| Exames | Separar pedido mencionado, exame solicitado e resultado avaliado. Ao escolher outro motivo em atendimento confirmado, exigir descrição. Desfazer a exclusão do último resultado restaura a confirmação anterior. | `e2e/migration.spec.ts` |
-| Receituário | Selecionar texto no último item, conferir as vias e voltar pelo teclado. Limpar e recuperar deve restaurar a seleção e exigir nova conferência. Verificar o aviso ao sair com rascunho e o isolamento entre abas. | `e2e/migration.spec.ts` |
-| Renovação entre listas | Copiar para MUC e voltar com variação de caixa e espaços. Manter a decisão e o texto anterior. Distinguir frequências diferentes. Conferir a ordem de 12 solicitações com a versão anterior e o foco na etapa médica ausente. | `src/domain/renewal.test.ts` e `e2e/migration.spec.ts` |
-| Renovação | Distinguir uso atual, pedido, avaliação e decisão por item. Responsável sem confirmação fica a conferir. Decisões conflitantes para um mesmo esquema impedem confirmar esses itens e não justificam data de renovação. | `src/domain/renewal.test.ts` e `e2e/migration.spec.ts` |
-| TO | Manter “O:” digitado no relato. Inserir sinais antes e depois no bloco objetivo. Em ausência, registrar a data da ocorrência sem afirmar atendimento. Conferir incompatibilidades entre aplicação, resultados e seguimento. | `src/domain/ot.test.ts` e `src/domain/otParity.test.ts` |
-| Hipertensão | Em 390 px, registrar PA 128/80 na ficha e 120/70 no diário. Conservar origem, data opcional e unidade. Uma data posterior ao atendimento bloqueia a saída e permite voltar ao campo. | `src/domain/clinical/clinical.test.ts` e `e2e/migration.spec.ts` |
-| Diabetes | Em 768 px, separar HGT 101 dos laudos de glicemia 98 e HbA1c 6,2%. Conferir que a anotação não cria ações de aferição ou avaliação dos pés. | `src/domain/clinical/clinical.test.ts` e `e2e/migration.spec.ts` |
-| Hipertensão + Diabetes | Em 320 e 1366 px, conferir os três registros, a edição após mudança de data, a cópia, o texto de impressão e a recuperação. Conferir também a visibilidade do foco. | `e2e/migration.spec.ts` · Registros apresentados |
-| Pré-natal | Em 390 px, alternar DUM e USG e preservar zero dia na prévia incompleta. Conferir exames por trimestre, edição, recuperação, cópia e texto de impressão. Em computador, distinguir coletas do Protege e retorno orientado ou agendado. | `src/domain/specialty/specialty.test.ts` e `e2e/migration.spec.ts` |
+**14 módulos, oito estados, duas larguras.** Executar primeiro em 1366 × 768 e repetir em 390 × 844. São 28 percursos com dados fictícios, 218 verificações aplicáveis e seis posições sem aplicação. Cada linha vale para ambas as larguras. O ensaio humano do TCR tem registro próprio em Sobre → Roteiro.
 
-**Aceite ainda aberto.** Em cada fluxo, revisar em tela pequena e computador a sequência preencher → corrigir → editar manualmente → recuperar → comparar impressão. Registrar na própria linha do módulo a diferença remanescente e o caso de teste. A revisão técnica não substitui a validação profissional dos textos.
+| Módulo | Parcial | Conflito | Válido | Estados por largura |
+|---|---|---|---|---|
+| Evolução geral | Negação de dor | Administração sem dose | Negação, item e dose preservados | 8 de 8 |
+| Exames laboratoriais | HbA1c sem data | Duplicata avisa e mantém o original | Cancelar substituição e datar o resultado de 7,2% | 8 de 8 |
+| Renovação | Pedido com um item | Alteração sem avaliação | Confirmar avaliação e recuperar novo esquema | 8 de 8 |
+| Hipertensão | PA da ficha | Diário futuro | Distinguir PA 128/80 de 120/70 no diário | 8 de 8 |
+| Diabetes | HGT da ficha | Laudo futuro | Distinguir HGT 101 de glicemia 98 no laudo | 8 de 8 |
+| Hipertensão + Diabetes | PA da ficha | Diário futuro | Distinguir ficha, diário e laudo | 8 de 8 |
+| Pré-natal | USG com zero dia | Sete dias adicionais | Corrigir para zero e obter 13 semanas | 8 de 8 |
+| Puericultura | Peso sem estatura | Data com teste não realizado gera aviso | Retirar data, conferir 12 meses e IMC 16,00 | 8 de 8 |
+| DIU | Inserção sem desfecho | Conclusão com recusa | Retirar recusa fictícia e conferir o desfecho informado | 8 de 8 |
+| Implanon | Agendamento sem data | Agendamento com recusa | Conferir 11/01/2027 após corrigir o registro | 8 de 8 |
+| Citopatológico / DNA-HPV | Citopatológico selecionado | Coleta com recusa gera aviso | Corrigir concordância e conferir coleta | 8 de 8 |
+| Receituário | Item sem posologia | Texto excede a via | Corrigir largura e conferir as vias | 8 de 8 |
+| Catálogo de controlados | Trecho de sinônimo | Busca sem resultados avisa e esvazia lista | Recuperar Fenobarbital com B1 e RCE | 5 de 8 |
+| Terapia Ocupacional | Demanda em SOAP | Graus de ajuda incompatíveis | Preservar demanda e tarefa após correção | 8 de 8 |
+
+**Cinco estados comuns que completam cada linha**
+
+| Estado | 12 fichas de evolução | Receituário | Catálogo de controlados |
+|---|---|---|---|
+| Vazio | Texto vazio e cópia desabilitada | Nome vazio e PNG desabilitado | Busca vazia e 24 itens |
+| Edição | Manter a revisão digitada | Alteração do nome invalida conferência | Não se aplica. Consulta sem documento editável. |
+| Limpeza | Esvaziar evolução após confirmar | Limpar identificação | Zerar busca e voltar a 24 itens |
+| Recuperação | Restaurar texto editado integralmente | Restaurar nome e posologia sem autorizar exportação | Não se aplica. Filtros sem ação de desfazer. |
+| Saída | Comparar cópia e texto de impressão com a revisão recuperada | Reconfirmar, habilitar impressão e exportar PNG de 3368 × 2380 px | Não se aplica. Sem emissão de documento. |
+
+**Como verificar.** Em `migration/`, executar `npm run build` e `npm run test:e2e -- e2e/parity.spec.ts`. Localizar “Paridade · módulo · largura” e abrir o estado no relatório. A [suíte](migration/e2e/parity.spec.ts) confere também a largura da página no estado válido. Nos conflitos das fichas, conferir o aviso indicado ou, nos demais casos, o bloqueio de cópia e impressão. Registrar divergências pelo módulo, estado e largura. A contagem mede cobertura dos cenários selecionados. O aceite profissional dos textos e a comparação integral com o cliente anterior continuam abertos.
+
+**Verificações complementares.** Em [migration.spec.ts](migration/e2e/migration.spec.ts), conferir pedido, avaliação e exclusão do último exame, foco e retorno ao item 8, isolamento entre abas, PDF, DUM e USG, coletas do Protege, autocoleta de DNA-HPV e fontes de PA e glicemia. Em [Renovação](migration/src/domain/renewal.test.ts), conferir pedidos e uso contínuo, espaços, caixa, decisões incompatíveis, esquemas diferentes e ordem de 12 itens. Em [TO](migration/src/domain/otParity.test.ts), conferir relato com “O:”, sinais, ausência e seguimento junto aos testes de instrumentos. A linha de TO cobre a evolução rápida. Ferramentas privadas seguem em P0.2.
 
 <a id="mapa"></a>
 <a id="16-migração-arquitetural--react--typescript"></a>

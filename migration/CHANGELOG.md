@@ -2,6 +2,12 @@
 
 Marcos do desenvolvimento em React e TypeScript, do mais recente para o mais antigo. As datas indicam mudanças no código. A publicação e a validação profissional são etapas separadas.
 
+## 29/12/2026 · Paridade dos 14 módulos
+
+- A matriz do roadmap reúne uma linha por módulo e oito estados em computador e celular. Renovação inclui o pedido individual e a conferência entre listas.
+- Os testes conferem a recuperação da edição e a saída de cada ficha. O Catálogo tem critérios próprios de busca e limpeza. O ensaio do TCR continua separado.
+- A etapa P0.3 de calibração do receituário foi encerrada por decisão do responsável pelo projeto.
+
 ## 29/12/2026 · Roteiro de demonstração e busca
 
 - O painel da demonstração ganhou um roteiro no Sobre. São 14 casos fictícios com condições de conferência, indicadores e uma matriz para baixar. Nenhum resultado é coletado. Os casos ficam fora do pacote conectado. (a851843)
