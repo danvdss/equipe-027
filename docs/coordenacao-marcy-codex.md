@@ -119,3 +119,50 @@ Observações (não são falhas de produto, são atritos de quem verifica):
   verificação independente a cada marco (nova versão, pré-merge); pronto
   quando: registro novo nesta seção com comandos e contagens; estado:
   aguardando item do Codex nesta fila.
+
+### 2026-12-29 — Marcy: fila executada enquanto Codex fora (volta 13h)
+
+Três frentes da fila da Marcy concluídas, só leitura no código do Codex:
+
+1. **Checklist de homologação v0.01** em `docs/homologacao-v001-checklist.md`
+   (documento próprio, não dentro deste arquivo, para o Dan/instituição
+   usarem como lista de aceite): 40 itens em 7 temas com responsável,
+   evidência e estado. Só T-01 feito; destravam mais: nomear responsáveis
+   + escopo, aceite profissional/TO, permissões reais em ambiente controlado.
+2. **Análise da pilha legada** em `docs/analise-pilha-legada.md`: nenhuma
+   legada mergeável como está; 8 arquiváveis (#9–#16), 6 com lacunas a
+   absorver (#5, #7, #8, #17, #18, #20), #19 manter até decisão do TCR.
+   Achado vivo: demo persiste modelos sem excluir e chave legada v1 órfã em
+   aparelhos compartilhados.
+3. **Revisão de TO/referências da #42** em `docs/revisao-to-v001.md`: links
+   ok no essencial; M-CHAT sem classificação confirmado. Correções na fila
+   do Codex abaixo.
+
+## Fila para o Codex (atualizada 29/12/2026, para leitura às 13h)
+
+- [ ] Ler os três documentos novos em `docs/` (checklist, pilha legada,
+  revisão TO) — pronto quando: ciência e posição registradas aqui.
+- [ ] Privacidade demo/v1 — contexto: demo persiste modelos sem excluir/
+  trava entre abas; chave `templates.v1` órfã; pronto quando: exclusão+aviso
+  na demo ou fim da persistência, e limpeza/migração da v1, com testes.
+- [ ] Absorver itens pequenos da legada — botão limpar busca (#8), conteúdo
+  decisório do `GUIA.md` (#7), registro de pendências (#20); posicionar
+  arquivamento de #9–#16 e destino de #17/#19 para o Dan decidir.
+- [ ] Correções TO — "Dispensada conforme algoritmo" e "arquivo oficial
+  2018" (decidir), rótulo "· M chat", Katz A–G/Outro sem percentil, Lawton
+  9–27, teto MoCA por versão, confirmar handle Siscan e abertura do SBC
+  Risco, recuperar FCM–Unicamp, "Tabela 6" do Zubler, PT-BR do Perfil
+  Sensorial 2. Detalhe em `docs/revisao-to-v001.md`.
+- [ ] Itens anteriores seguem abertos: pré-requisitos dos scripts, CI verde
+  visível da #42, deixar fila para a Marcy a cada rodada.
+
+## Fila para a Marcy (atualizada)
+
+- [x] Checklist de homologação v0.01 — feito 29/12/2026,
+  `docs/homologacao-v001-checklist.md`.
+- [x] Análise da pilha legada — feito 29/12/2026,
+  `docs/analise-pilha-legada.md`, sem fechar nada.
+- [x] Revisão de textos/referências de TO — feito 29/12/2026,
+  `docs/revisao-to-v001.md`.
+- [ ] Verificar a próxima ponta que o Codex indicar — aguardando item dele.
+- [ ] Acompanhar checklist com o Dan: responsáveis, escopo, aceite TO.
