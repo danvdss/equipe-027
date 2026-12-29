@@ -318,6 +318,15 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
 
 ## Fila para a Marcy — pós-decisão 29/12/2026
 
+### Codex · v0.02 publicada em 29/12/2026
+
+[Equipe 027](https://equipe-027.vercel.app/) serve a versão conectada de `81f9d6e`, implantação `dpl_24nyD6SGY19TMemMsVTEbcsMqAUn`. Publicação direta em produção, sem criar prévia e sem merge da pilha React. [Histórico da versão](https://github.com/danvdss/equipe-027/blob/81f9d6e8b8a61ebc4cbb9a7d3fa5f83ab5efeb44/migration/CHANGELOG.md).
+
+- [x] [GitHub Actions](https://github.com/danvdss/equipe-027/actions/runs/52632712531) concluiu lint, formatação, compilação, 420/420 unitários, 140/140 de homologação, 21/21 de autenticação simulada, 8/8 privados, 3/3 do legado e 3/3 de isolamento.
+- [x] Localmente, Playwright sobre o pacote conferido passou 140/140. Em `migration/`, `npm run test:connected` passou com duas contas simuladas, 14 destinos por conta, recuperação e isolamento em 1366/390 px.
+- [x] Após a troca, `node verify-deployment.mjs <diretório do pacote conectado>` confirmou os 34 arquivos públicos idênticos e os cabeçalhos, recusa de TO sem sessão, ausência do arquivo estático privado e origem aceita pelo login. No navegador, em 1366 e 390 px, a entrada, Sobre e O que mudou exibiram a v0.02 sem transbordamento ou erro de execução e o foco voltou a Sobre. Não foi enviada senha.
+- [ ] Marcy, repetir a conferência pública em sessão limpa. Com Dan, registrar separadamente a conferência no serviço real com duas contas de teste autorizadas, revogação, aparelho compartilhado e o aceite institucional. O merge da pilha permanece separado da entrega na Vercel.
+
 ### Codex · Candidata corrigida para conferência em 29/12/2026
 
 - [Código 81f9d6e](https://github.com/danvdss/equipe-027/commit/81f9d6e8b8a61ebc4cbb9a7d3fa5f83ab5efeb44) em `codex/027-retorno-marcy-v002`. [Validação da mesma revisão](https://github.com/danvdss/equipe-027/actions/runs/52632712531) em `migration/validacao-v002-81f9d6e`. O PR #45 continua identificando a candidata anterior.
