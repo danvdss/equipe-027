@@ -8,7 +8,7 @@ import { UserPlus, History, Star, Search } from 'lucide-react'
 import Dashboard from './components/Dashboard'
 import ModuleSearch from './components/ModuleSearch'
 import { activeModules, laboratory } from './components/modules'
-import { captureEdit, resumeEdit, type PrescriptionEdit } from './features/prescriptionEdit'
+import { resumeEdit, type PrescriptionEdit } from './features/prescriptionEdit'
 
 import ModuleSlot from './components/ModuleSlot'
 
@@ -48,6 +48,16 @@ export default function App() {
     setFavorites((prev) => (prev.includes(path) ? prev.filter((x) => x !== path) : [...prev, path]))
   }
   const [drafts, setDrafts] = useState<string[]>([])
+  const protectMedicationDraft = drafts.includes('/receituario') || drafts.includes('/renovacao')
+  useEffect(() => {
+    if (!protectMedicationDraft) return
+    function beforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', beforeUnload)
+    return () => window.removeEventListener('beforeunload', beforeUnload)
+  }, [protectMedicationDraft])
   const trackDraft = useCallback((path: string, active: boolean) => {
     setDrafts((prev) =>
       prev.includes(path) === active
@@ -82,8 +92,8 @@ export default function App() {
     return () => observer.disconnect()
   }, [current, collapsed])
   const edit = useRef<PrescriptionEdit | null>(null)
-  function trackEdit(field: HTMLInputElement | null) {
-    edit.current = field ? captureEdit(field, edit.current) : null
+  function trackEdit(position: PrescriptionEdit | null) {
+    edit.current = position
   }
   const themeLabel = dark ? 'Usar tema claro' : 'Usar tema escuro'
   const toggleLabel = collapsed ? 'Expandir menu' : 'Recolher menu'

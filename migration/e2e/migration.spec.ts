@@ -687,6 +687,46 @@ test('mesclagem seletiva bloqueia colisões, preserva texto e permite desfazer',
   await expect(narrative(page)).toHaveValue(original)
   await expect(page.getByRole('button', { name: 'Copiar revisão' })).toBeDisabled()
 })
+for (const width of [1366, 390, 320]) {
+  test(
+    'Renovação confere etapas, preserva decisão e protege recuperação em ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('./')
+      await demo(page)
+      await page.getByRole('link', { name: 'Renovação', exact: true }).click()
+      const field = (name: string) => page.locator('[name=' + name + ']')
+      const guard = () =>
+        page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
+      await field('req_1_name').fill('Item fictício A')
+      await field('req_1_result').selectOption('Renovado com alteração')
+      await field('req_1_newRegimen').fill('Transcrição fictícia')
+      await field('medicalDone').selectOption('Sim')
+      const pending = page.getByRole('group', { name: /Solicitação 1 · confira/ })
+      await expect(pending).toBeVisible()
+      await pending.getByRole('button', { name: /Avaliação médica solicitada/ }).press('Enter')
+      await expect(field('medicalRequested')).toBeFocused()
+      await field('medicalRequested').selectOption('Sim')
+      await expect(pending).toHaveCount(0)
+      await page.getByRole('button', { name: 'Copiar para MUC e conferir' }).click()
+      await field('muc_1_name').fill(' ITEM  FICTÍCIO A ')
+      await page.getByRole('button', { name: 'Solicitar renovação deste medicamento' }).click()
+      await expect(field('req_2_name')).toHaveCount(0)
+      await expect(field('req_1_newRegimen')).toHaveValue('Transcrição fictícia')
+      await page.getByText('Revisar medicamentos · 2', { exact: true }).click()
+      await page.getByRole('button', { name: /Solicitação 1 · Item fictício A/ }).click()
+      await expect(field('req_1_result')).toBeFocused()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      )
+      page.once('dialog', (d) => d.accept())
+      await page.getByRole('button', { name: 'Limpar este rascunho' }).click()
+      await expect.poll(guard).toBe(true)
+      await page.getByRole('button', { name: 'Descartar recuperação' }).click()
+      await expect.poll(guard).toBe(false)
+    },
+  )
+}
 test('lote com consentimento explícito preserva decisões e permite cancelar', async ({ page }) => {
   await page.goto('./')
   await demo(page)
@@ -967,6 +1007,54 @@ test('DIU não mistura tentativa e avaliação; implante e DNA-HPV mantêm rascu
   await expect(narrative(page)).toHaveValue(/autocoleta/)
   await scan(page, 'dna-hpv')
 })
+
+for (const width of [1366, 390, 320])
+  test(
+    'Receituário volta da conferência à seleção e protege a recuperação em ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 768 })
+      await page.goto('./')
+      await demo(page)
+      const guard = () =>
+        page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
+      const button = (name: string) => page.getByRole('button', { name, exact: true })
+      await page.getByRole('link', { name: 'Receituário', exact: true }).click()
+      const pos = page.getByLabel('Posologia 8', { exact: true })
+      await expect(pos).toBeVisible()
+      expect(await guard()).toBe(false)
+      await pos.fill('Registro fictício para conferir')
+      await pos.evaluate((el: HTMLInputElement) => el.setSelectionRange(9, 17, 'backward'))
+      await pos.press('Control+Enter')
+      const review = page.getByRole('region', { name: 'Conferência das duas vias' })
+      await expect(review).toBeFocused()
+      await button('Voltar à edição').press('Enter')
+      await expect(pos).toBeFocused()
+      await expect(pos).toBeInViewport({ ratio: 1 })
+      expect(
+        await pos.evaluate((el: HTMLInputElement) => [
+          el.selectionStart,
+          el.selectionEnd,
+          el.selectionDirection,
+        ]),
+      ).toEqual([9, 17, 'backward'])
+      await button('Pré-visualizar').click()
+      await button('Preencher').click()
+      await expect(pos).toBeFocused()
+      await expect.poll(guard).toBe(true)
+      page.once('dialog', (d) => d.accept())
+      await button('Limpar ficha').click()
+      await expect(page.getByLabel('Nome fictício', { exact: true })).toBeFocused()
+      expect(await guard()).toBe(true)
+      await button('Desfazer limpeza').click()
+      await expect(pos).toBeFocused()
+      await expect(pos).toHaveValue('Registro fictício para conferir')
+      await page.getByRole('link', { name: 'Painel', exact: true }).click()
+      expect(await guard()).toBe(true)
+      page.once('dialog', (d) => d.accept())
+      await button('Novo atendimento').click()
+      await expect.poll(guard).toBe(false)
+    },
+  )
 
 test('receituário confere margens, PNG, limpeza e nova revisão após edição', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

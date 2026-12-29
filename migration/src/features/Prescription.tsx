@@ -1,4 +1,5 @@
 import CalibrationPanel from './CalibrationPanel'
+import { captureEdit, resumeEdit, type PrescriptionEdit } from './prescriptionEdit'
 import { FormTitle } from './FormTitle'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -18,13 +19,14 @@ import './documents.css'
 
 export default function Prescription({
   onDraft,
-  onEdit,
+  onEdit: reportEdit,
 }: {
   onDraft: (path: string, active: boolean) => void
-  onEdit: (field: HTMLInputElement | null) => void
+  onEdit: (position: PrescriptionEdit | null) => void
 }) {
   const [form, set] = useState<Draft>({})
-  const [undo, save] = useState<Draft | null>(null)
+  const lastEdit = useRef<PrescriptionEdit | null>(null)
+  const [undo, save] = useState<{ form: Draft; position: PrescriptionEdit | null } | null>(null)
   const [cal, calibrate] = useState(defaults)
   const [guides, showGuides] = useState(false)
   const start = useRef<HTMLDivElement>(null)
@@ -55,6 +57,19 @@ export default function Prescription({
         : [{ message: 'Prévia indisponível neste navegador.' }],
     )
   }, [image, form, cal, guides])
+  function onEdit(field: HTMLInputElement | null) {
+    lastEdit.current = field ? captureEdit(field, lastEdit.current) : null
+    reportEdit(lastEdit.current)
+  }
+  function returnToForm(position = lastEdit.current) {
+    if (position && resumeEdit(position)) return
+    start.current?.querySelector('input')?.focus()
+  }
+  function review() {
+    preview.current?.focus({ preventScroll: true })
+    preview.current?.scrollTo(0, 0)
+    preview.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
   function update(next: Draft) {
     confirmSheet(false)
     set(next)
@@ -131,7 +146,23 @@ export default function Prescription({
     }
   }
   return (
-    <section className="qe docs">
+    <section
+      className="qe docs"
+      onKeyDown={(event) => {
+        if (
+          event.key !== 'Enter' ||
+          !(event.ctrlKey || event.metaKey) ||
+          event.altKey ||
+          event.nativeEvent.isComposing ||
+          event.defaultPrevented ||
+          event.repeat
+        )
+          return
+        event.preventDefault()
+        if (preview.current?.contains(event.target as Node)) returnToForm()
+        else review()
+      }}
+    >
       <header>
         <FormTitle kind="rx" title="Receituário" searchable />
         <p>
@@ -141,15 +172,11 @@ export default function Prescription({
         </p>
       </header>
       <nav className="qe-actions rx-switch" aria-label="Visualização do receituário">
-        <button onClick={() => start.current?.querySelector('input')?.focus()}>Preencher</button>
-        <button
-          onClick={() => {
-            preview.current?.focus({ preventScroll: true })
-            preview.current?.scrollIntoView({ block: 'start' })
-          }}
-        >
+        <button onClick={() => returnToForm()}>Preencher</button>
+        <button onClick={review} aria-keyshortcuts="Control+Enter Meta+Enter">
           Pré-visualizar
         </button>
+        <span className="qe-caption">Ctrl + Enter alterna entre edição e conferência.</span>
       </nav>
       <div className="qe-grid">
         <div className="qe-stack" ref={start}>
@@ -162,9 +189,10 @@ export default function Prescription({
                 disabled={!dirty}
                 onClick={() => {
                   if (window.confirm('Limpar o receituário atual?')) {
-                    save(form)
+                    save({ form, position: lastEdit.current })
                     onEdit(null)
                     update({})
+                    requestAnimationFrame(() => returnToForm(null))
                   }
                 }}
               >
@@ -174,8 +202,9 @@ export default function Prescription({
                 <button
                   onClick={() => {
                     if (!dirty || window.confirm('Substituir o conteúdo atual?')) {
-                      update(undo)
+                      update(undo.form)
                       save(null)
+                      requestAnimationFrame(() => returnToForm(undo.position))
                     }
                   }}
                 >
@@ -199,8 +228,19 @@ export default function Prescription({
             ))}
           </div>
         </div>
-        <div className="qe-card rx-review" ref={preview} tabIndex={-1}>
-          <h2>Conferência das duas vias</h2>
+        <div
+          className="qe-card rx-review"
+          ref={preview}
+          tabIndex={-1}
+          role="region"
+          aria-labelledby={issueId + 'review'}
+        >
+          <div className="rx-review-heading">
+            <h2 id={issueId + 'review'}>Conferência das duas vias</h2>
+            <button type="button" onClick={() => returnToForm()}>
+              Voltar à edição
+            </button>
+          </div>
           <div className="qe-actions">
             <p>A4 paisagem · 297 × 210 mm · PNG 3368 × 2380</p>
             <button aria-pressed={guides} onClick={() => showGuides(!guides)}>

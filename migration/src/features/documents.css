@@ -83,6 +83,20 @@
 .rx-switch {
   margin-top: 0.75rem;
 }
+.rx-review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.rx-review-heading button {
+  min-height: 44px;
+}
+.docs .rx-review:focus-visible {
+  outline: 3px solid var(--ui-brand);
+  outline-offset: 2px;
+}
 .rx-review button[aria-pressed='true'] {
   background: var(--ui-action);
   color: var(--ui-brand);

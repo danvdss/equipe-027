@@ -92,6 +92,35 @@ it.each([
   expect(Object.keys(result.errors)).not.toHaveLength(0)
   expect(result.text).not.toContain('Prescrição renovada sem alteração')
 })
+it('respeita a decisão anterior e distingue frequências na transferência', () => {
+  const decided = { ...sample, result: 'Não renovado', newRegimen: 'Nota anterior' }
+  const item = { ...sample, name: '  ITEM   SIMULADO ' }
+  expect(transfer(item, [decided])).toEqual({ rows: [decided], index: 0, duplicate: true })
+  expect(transfer({ ...decided, frequency: 'Outro horário' }, [decided]).rows).toEqual([
+    decided,
+    { ...sample, frequency: 'Outro horário' },
+  ])
+})
+it('localiza a etapa médica ausente mesmo com realização registrada', () => {
+  const d = {
+    ...blankRenewal(),
+    medicalDone: 'Sim',
+    req: [{ ...sample, result: 'Renovado sem alteração' }],
+  }
+  expect(reviewRenewal(d).errors.medicalRequested).toBeTruthy()
+  expect(batchCandidates(d)).toEqual([])
+})
+it('preserva a ordem e o texto anterior em uma lista extensa', () => {
+  const d = {
+    ...blankRenewal(),
+    req: Array.from({ length: 12 }, (_, i) => ({
+      ...sample,
+      name: 'Item fictício ' + i,
+      result: 'Não renovado',
+    })),
+  }
+  expect(reviewRenewal(d).text).toBe(baseline(d))
+})
 it('não duplica nem transfere o desfecho entre listas', () => {
   const item = { ...sample, result: 'Não renovado', newRegimen: 'motivo' }
   expect(transfer(item, [medicine()]).rows).toEqual([sample])

@@ -1,5 +1,6 @@
 import { Activity } from 'react'
 import type { ActiveModule } from './modules'
+import type { PrescriptionEdit } from '../features/prescriptionEdit'
 import { deferredForm } from './deferredForm'
 
 const RenewalForm = deferredForm(() => import('../features/RenewalForm'))
@@ -14,7 +15,7 @@ type Props = {
   active: boolean
   module: ActiveModule
   onDraft: (path: string, dirty: boolean) => void
-  onEdit: (field: HTMLInputElement | null) => void
+  onEdit: (position: PrescriptionEdit | null) => void
 }
 
 export default function ModuleSlot({ active, module: m, onDraft, onEdit }: Props) {

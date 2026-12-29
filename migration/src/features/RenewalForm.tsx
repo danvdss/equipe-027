@@ -6,7 +6,8 @@ import LiveStrip from './LiveStrip'
 import { useEdits } from './useEdits'
 import Anamnesis from './Anamnesis'
 import { FormTitle } from './FormTitle'
-import { useEffect, useRef, useState, useId, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, useId, type ChangeEvent } from 'react'
+import { FieldReview } from './FieldReview'
 import {
   batchCandidates,
   blankRenewal,
@@ -123,7 +124,8 @@ export default function RenewalForm({ path, onDraft }: Props) {
   const edits = useEdits<Manual | null>(null)
   const { current: manual, edit: setManual } = edits
   const [notice, message] = useState('')
-  const { started, text: generated, errors } = reviewRenewal(data)
+  const [recoverable, setRecoverable] = useState(false)
+  const { started, text: generated, errors } = useMemo(() => reviewRenewal(data), [data])
   const text =
     generated &&
     !errors.followStatus &&
@@ -132,12 +134,62 @@ export default function RenewalForm({ path, onDraft }: Props) {
       : started
         ? renewalDraft(data)
         : ''
-  const batch = batchCandidates(data)
+  const batch = useMemo(() => batchCandidates(data), [data])
+  const conflicts = useMemo(
+    () =>
+      data.medicalRequested === 'Sim' && data.medicalDone === 'Sim'
+        ? []
+        : data.req.flatMap((row, i) =>
+            row.result.startsWith('Renovado')
+              ? [
+                  {
+                    keys: ['req_' + (i + 1) + '_result', 'medicalRequested', 'medicalDone'],
+                    message:
+                      'Solicitação ' +
+                      (i + 1) +
+                      ' · confira a decisão e as etapas da avaliação médica.',
+                  },
+                ]
+              : [],
+          ),
+    [data.medicalRequested, data.medicalDone, data.req],
+  )
+  const links = useMemo(() => {
+    const issues = new Map<string, string>()
+    for (const key of Object.keys(errors)) {
+      const prefix = key.match(/^(req|muc)_\d+_/)?.[0]
+      if (prefix && !issues.has(prefix)) issues.set(prefix, key)
+    }
+    return (['req', 'muc'] as const).flatMap((group) =>
+      data[group].flatMap((row, i) => {
+        if (!filled(row)) return []
+        const prefix = group + '_' + (i + 1) + '_'
+        const request = group === 'req'
+        return [
+          {
+            field: issues.get(prefix) ?? prefix + (request ? 'result' : 'name'),
+            label:
+              (request ? 'Solicitação ' : 'MUC ') +
+              (i + 1) +
+              ' · ' +
+              (row.name.trim() || 'Nome pendente'),
+            detail: issues.has(prefix)
+              ? 'Revisar campo'
+              : request
+                ? row.result.startsWith('Renovado') && conflicts.length
+                  ? 'Conferir avaliação'
+                  : row.result || 'Sem decisão'
+                : 'Uso informado',
+          },
+        ]
+      }),
+    )
+  }, [data, errors, conflicts])
   const [anamnesis, setAnamnesis] = useState<Record<string, string>>({})
   const draft = Object.values(anamnesis).some(Boolean) || started || manual !== null
   const editor = useRef<HTMLTextAreaElement>(null)
   const id = useId()
-  useEffect(() => onDraft(path, draft), [draft, onDraft, path])
+  useEffect(() => onDraft(path, draft || recoverable), [draft, recoverable, onDraft, path])
   function focus(group: Group, index: number, fromShortcut = false) {
     requestAnimationFrame(() => {
       const input = document.getElementById(id + group + '_' + (index + 1) + '_name')
@@ -371,6 +423,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
         />
         <form autoComplete="off" className="qe-stack" onSubmit={(e) => e.preventDefault()}>
           <SectionNav kind="renewal" editor={editor} />
+          <FieldReview title={'Revisar medicamentos · ' + links.length} items={links} />
           <Anamnesis
             kind={'renewal'}
             values={anamnesis}
@@ -475,6 +528,8 @@ export default function RenewalForm({ path, onDraft }: Props) {
         </form>
         <ClinicalReview
           name="Renovação"
+          conflicts={conflicts.length ? conflicts : undefined}
+          onRecoveryChange={setRecoverable}
           editor={editor}
           draft={draft}
           text={text}
@@ -483,6 +538,7 @@ export default function RenewalForm({ path, onDraft }: Props) {
           edits={edits}
           snapshot={() => () => {
             setAnamnesis(anamnesis)
+            setFilters(filters)
             set(data)
             message('Rascunho recuperado.')
           }}

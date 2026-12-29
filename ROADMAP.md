@@ -15,8 +15,8 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | Após a [busca de rascunhos](https://github.com/danvdss/equipe-027/pull/36), o pré-natal recuperou a busca de exames e os resumos recolhíveis. O seletor por trimestre leva diretamente ao registro. A edição atualiza os registros afetados e a prévia. Em puericultura, limpar a situação devolve o foco ao mesmo marco e preserva a fonte e a nota. |
-| Próxima entrega | P0.1. Conferir a matriz com o profissional em uma estação de trabalho. Em P1.2, validar estes fluxos com zoom nativo, leitor de tela e teclado virtual em aparelho físico. Continuar a comparação do receituário e da renovação com a versão anterior. |
+| Última mudança | Na base React, Ctrl + Enter alterna entre a edição do receituário e as duas vias. O retorno preserva o campo e a seleção. Na renovação, o resumo leva ao item ou à pendência e a transferência preserva decisões existentes. Enquanto houver rascunho ou recuperação disponível nesses módulos, o sistema solicita ao navegador um aviso antes de sair. |
+| Próxima entrega | P0.1. Conferir os textos da matriz com o profissional na estação de trabalho, incluindo pedidos com esquemas diferentes para o mesmo medicamento. Em P0.3, medir a impressão física das duas vias. Em P1.2, conferir zoom nativo, leitor de tela e teclado virtual em aparelho físico. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
 
 ### Uso pela equipe e limites do editor
@@ -61,13 +61,15 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 
 **Como medir a migração.** Usar uma linha por módulo, fluxo e estado. Marcar pendente, falhou, passou ou inaplicável com justificativa. Fixar o denominador antes da comparação. Cobertura de paridade = 100 × casos aprovados / casos aplicáveis. Casos não executados permanecem no denominador. Relatar à parte bloqueadores críticos, aceite clínico e progresso do TCR.
 
-## Matriz de regressão de P0.1 · 27/12/2026
+## Matriz de regressão de P0.1 · 28/12/2026
 
 Para repetir a revisão, usar apenas dados fictícios. Comparar o texto automático com a versão editada e a cópia. Marcar como divergência qualquer fato que apareça sem origem no formulário. Manter menu recolhido e evolução em 32% na abertura em computador.
 
 | Fluxo | Cenário e resultado esperado | Teste em `migration/` |
 |---|---|---|
 | Exames | Separar pedido mencionado, exame solicitado e resultado avaliado. Ao escolher outro motivo em atendimento confirmado, exigir descrição. Desfazer a exclusão do último resultado restaura a confirmação anterior. | `e2e/migration.spec.ts` |
+| Receituário | Selecionar texto no último item, conferir as vias e voltar pelo teclado. Limpar e recuperar deve restaurar a seleção e exigir nova conferência. Verificar o aviso ao sair com rascunho e o isolamento entre abas. | `e2e/migration.spec.ts` |
+| Renovação entre listas | Copiar para MUC e voltar com variação de caixa e espaços. Manter a decisão e o texto anterior. Distinguir frequências diferentes. Conferir a ordem de 12 solicitações com a versão anterior e o foco na etapa médica ausente. | `src/domain/renewal.test.ts` e `e2e/migration.spec.ts` |
 | Renovação | Distinguir uso atual, pedido, avaliação e decisão por item. Responsável sem confirmação fica a conferir. Decisões conflitantes para um mesmo esquema impedem confirmar esses itens e não justificam data de renovação. | `src/domain/renewal.test.ts` e `e2e/migration.spec.ts` |
 | TO | Manter “O:” digitado no relato. Inserir sinais antes e depois no bloco objetivo. Em ausência, registrar a data da ocorrência sem afirmar atendimento. Conferir incompatibilidades entre aplicação, resultados e seguimento. | `src/domain/ot.test.ts` e `src/domain/otParity.test.ts` |
 | Hipertensão | Em 390 px, registrar PA 128/80 na ficha e 120/70 no diário. Conservar origem, data opcional e unidade. Uma data posterior ao atendimento bloqueia a saída e permite voltar ao campo. | `src/domain/clinical/clinical.test.ts` e `e2e/migration.spec.ts` |

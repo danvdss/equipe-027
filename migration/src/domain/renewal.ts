@@ -79,9 +79,8 @@ export function filled(item: Medicine) {
 }
 export function transfer(item: Medicine, rows: Medicine[]) {
   const copy = { ...item, result: '', newRegimen: '' }
-  const index = rows.findIndex((row) =>
-    keys.every((k) => k === 'result' || k === 'newRegimen' || row[k].trim() === copy[k].trim()),
-  )
+  const key = identity(copy)
+  const index = rows.findIndex((row) => identity(row) === key)
   if (index >= 0) return { rows, index, duplicate: true }
   const empty = rows.findIndex((row) => !filled(row))
   const next = rows.slice()
@@ -137,11 +136,17 @@ function withUseType(r: Medicine) {
   return describe(r) + usage
 }
 // Comparar o esquema inteiro. Apresentações ou horários distintos podem ter decisões distintas.
+function normalized(value: string) {
+  return value.trim().toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ')
+}
+function counts(values: string[]) {
+  const result = new Map<string, number>()
+  for (const value of values) result.set(value, (result.get(value) ?? 0) + 1)
+  return result
+}
 function identity(r: Medicine) {
   return JSON.stringify(
-    keys
-      .filter((k) => k !== 'result' && k !== 'newRegimen')
-      .map((k) => r[k].trim().toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ')),
+    keys.filter((k) => k !== 'result' && k !== 'newRegimen').map((k) => normalized(r[k])),
   )
 }
 function rowIssue(r: Row, d: Encounter): [string, string] | null {
@@ -156,7 +161,7 @@ function rowIssue(r: Row, d: Encounter): [string, string] | null {
     return [r.prefix + 'name', 'Especifique o tipo de insulina conforme a receita.']
   if (r.result?.startsWith('Renovado') && (d.medicalRequested !== 'Sim' || d.medicalDone !== 'Sim'))
     return [
-      'medicalDone',
+      d.medicalRequested !== 'Sim' ? 'medicalRequested' : 'medicalDone',
       'Confirme a solicitação e a realização da avaliação médica antes de registrar a renovação.',
     ]
   if (r.result === 'Renovado sem alteração' && (!r.strength || !r.dose || !r.frequency))
@@ -181,12 +186,13 @@ function rows(input: Renewal, group: Group) {
 export function batchCandidates(data: Renewal) {
   if (data.medicalRequested !== 'Sim' || data.medicalDone !== 'Sim') return []
   const identities = data.req.map(identity)
+  const occurrences = counts(identities)
   return data.req.flatMap((item, index) => {
     if (
       !item.name.trim() ||
       item.result ||
       item.newRegimen.trim() ||
-      identities.indexOf(identities[index]) !== identities.lastIndexOf(identities[index])
+      occurrences.get(identities[index]) !== 1
     )
       return []
     const row = { ...item, prefix: 'req_' + (index + 1) + '_' }
@@ -296,11 +302,10 @@ export function reviewRenewal(input: Renewal) {
     record.push('Registro a conferir, avaliação sem confirmação: ' + d.renewAssessment)
   else if (d.renewAssessment)
     medical.push('Registro informado da avaliação/conduta médica: ' + d.renewAssessment)
+  const names = counts(req.map((row) => normalized(row.name)))
   for (const r of req) {
     const name =
-      req.filter((x) => x.name === r.name).length > 1
-        ? describe(r)
-        : r.name || 'Medicamento não identificado'
+      names.get(normalized(r.name)) !== 1 ? describe(r) : r.name || 'Medicamento não identificado'
     if (disputed.has(r)) {
       record.push(
         'Item ' +

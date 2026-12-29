@@ -18,6 +18,7 @@ type Props = {
   manual: Manual | null
   edits: ReturnType<typeof useEdits<Manual | null>>
   snapshot: () => () => void
+  onRecoveryChange?: (available: boolean) => void
   clear: () => void
 }
 export default function ClinicalReview({
@@ -32,9 +33,16 @@ export default function ClinicalReview({
   edits,
   clear,
   snapshot,
+  onRecoveryChange,
 }: Props) {
   const setManual = edits.edit
-  const [recovery, save] = useState<{ restore: () => void; manual: Manual | null } | null>(null)
+  const [recovery, setRecovery] = useState<{ restore: () => void; manual: Manual | null } | null>(
+    null,
+  )
+  function save(next: typeof recovery) {
+    setRecovery(next)
+    onRecoveryChange?.(!!next)
+  }
   const [previous, setPrevious] = useState<Manual | null>(null)
   const pending = Object.keys(errors).length > 0
   const stale = manual !== null && manual.source !== text

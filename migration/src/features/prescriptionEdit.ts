@@ -1,4 +1,4 @@
-// A referência só acompanha a ida direta ao catálogo, sem copiar valores da ficha.
+// A conferência e o catálogo usam a posição da seleção sem copiar o texto do campo.
 export type PrescriptionEdit = {
   field: HTMLInputElement
   start: number
