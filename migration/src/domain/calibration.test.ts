@@ -49,7 +49,10 @@ it('as oito linhas cabem nas duas vias e o limite inferior impede corte', () => 
   expect(longName).toEqual(
     ['esquerda', 'direita'].map((side) => ({
       field: 'nome',
-      message: 'Nome excede a largura da via ' + side + '. Encurte o texto antes de exportar.',
+      message:
+        'Nome excede a largura da via ' +
+        side +
+        '. Confira a quebra de linha e o tamanho do texto.',
     })),
   )
   const longDirections = drawSheet(ctx, image, { ...form, medicamento1Pos: 'P'.repeat(200) })

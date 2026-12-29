@@ -83,6 +83,22 @@
 .rx-switch {
   margin-top: 0.75rem;
 }
+.rx-proof {
+  display: grid;
+  gap: 0.6rem;
+  background: var(--ui-surface);
+  border-left: 3px solid var(--ui-brand);
+  padding: 1rem;
+  border-radius: var(--radius);
+  margin-block: 0.75rem;
+}
+.rx-review .rx-proof p {
+  margin: 0;
+}
+.rx-proof button {
+  justify-self: start;
+  min-height: 44px;
+}
 .rx-review-heading {
   display: flex;
   align-items: center;

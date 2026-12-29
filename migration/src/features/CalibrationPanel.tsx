@@ -72,6 +72,11 @@ export default function CalibrationPanel({
                   <input
                     type="range"
                     aria-label={label}
+                    aria-valuetext={
+                      point[axis].toLocaleString('pt-BR') +
+                      '% ' +
+                      (axis === 'x' ? 'da largura' : 'da altura')
+                    }
                     min={0}
                     max={100}
                     step={0.1}
@@ -107,6 +112,7 @@ export default function CalibrationPanel({
               <input
                 type="range"
                 aria-label={title}
+                aria-valuetext={style[id].toLocaleString('pt-BR') + '% da altura da folha'}
                 value={style[id]}
                 min={min}
                 max={max}

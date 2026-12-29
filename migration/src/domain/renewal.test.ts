@@ -101,6 +101,18 @@ it('respeita a decisão anterior e distingue frequências na transferência', ()
     { ...sample, frequency: 'Outro horário' },
   ])
 })
+it('distingue avaliação não realizada de avaliação sem registro', () => {
+  const d = {
+    ...blankRenewal(),
+    medicalRequested: 'Sim',
+    req: [{ ...sample, result: 'Renovado sem alteração' }],
+  }
+  expect(reviewRenewal(d).errors.medicalDone).toContain('se a avaliação médica foi realizada')
+  const denied = reviewRenewal({ ...d, medicalDone: 'Não' })
+  expect(denied.errors.medicalDone).toContain('não realizada')
+  expect(denied.text).toContain('Resultado de renovação assinalado para Item simulado')
+  expect(denied.text).not.toMatch(/renovado sem alteração|Prescrição renovada/i)
+})
 it('localiza a etapa médica ausente mesmo com realização registrada', () => {
   const d = {
     ...blankRenewal(),

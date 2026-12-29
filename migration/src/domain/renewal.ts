@@ -159,11 +159,22 @@ function rowIssue(r: Row, d: Encounter): [string, string] | null {
     return [r.prefix + 'dose', 'Informe uma quantidade maior que zero.']
   if (r.name.toLowerCase() === 'insulina')
     return [r.prefix + 'name', 'Especifique o tipo de insulina conforme a receita.']
-  if (r.result?.startsWith('Renovado') && (d.medicalRequested !== 'Sim' || d.medicalDone !== 'Sim'))
-    return [
-      d.medicalRequested !== 'Sim' ? 'medicalRequested' : 'medicalDone',
-      'Confirme a solicitação e a realização da avaliação médica antes de registrar a renovação.',
-    ]
+  if (r.result?.startsWith('Renovado')) {
+    if (d.medicalRequested !== 'Sim')
+      return [
+        'medicalRequested',
+        d.medicalRequested === 'Não'
+          ? 'Avaliação marcada como não solicitada. Confira a solicitação e o resultado do item.'
+          : 'Informe se a avaliação médica foi solicitada.',
+      ]
+    if (d.medicalDone !== 'Sim')
+      return [
+        'medicalDone',
+        d.medicalDone === 'Não'
+          ? 'Avaliação marcada como não realizada. Confira a avaliação e o resultado do item.'
+          : 'Informe se a avaliação médica foi realizada.',
+      ]
+  }
   if (r.result === 'Renovado sem alteração' && (!r.strength || !r.dose || !r.frequency))
     return [
       r.prefix + (!r.strength ? 'strength' : !r.dose ? 'dose' : 'frequency'),
@@ -324,15 +335,17 @@ export function reviewRenewal(input: Renewal) {
         medical.push(
           'Resultado de renovação assinalado para ' +
             name +
-            ' (' +
-            r.result.toLowerCase() +
-            '); ' +
+            '. ' +
             (!confirmed
-              ? d.medicalDone === 'Sim'
-                ? 'Solicitação da avaliação médica não confirmada ou divergente neste registro'
-                : 'Realização da avaliação médica não confirmada neste registro'
-              : 'esquema da prescrição incompleto; conferir antes de confirmar a renovação') +
-            (r.newRegimen ? ': ' + r.newRegimen : ''),
+              ? d.medicalDone === 'Não'
+                ? 'Avaliação médica registrada como não realizada. Confira o resultado informado'
+                : d.medicalRequested === 'Não'
+                  ? 'Avaliação médica registrada como não solicitada. Confira o resultado informado'
+                  : d.medicalDone === 'Sim'
+                    ? 'Solicitação da avaliação médica não confirmada ou divergente neste registro'
+                    : 'Realização da avaliação médica não confirmada neste registro'
+              : 'Dados da prescrição incompletos. Confira o registro antes de confirmar a renovação') +
+            (r.newRegimen ? '. Anotação a conferir — ' + r.newRegimen : ''),
         )
       else if (r.result === 'Renovado sem alteração')
         medical.push(

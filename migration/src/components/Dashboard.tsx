@@ -91,9 +91,12 @@ export default function Dashboard({ search, drafts, favorites, recent, onFavorit
 
   return (
     <div className="dashboard">
+      <div className="project-intro">
+        <div className="v-kicker">TCR em desenvolvimento</div>
+        <About />
+      </div>
       <section className="v-hero" aria-label="Área de trabalho">
         <div>
-          <div className="v-kicker">TCR em desenvolvimento</div>
           <h1>
             <span className="sr-only">Painel de módulos · </span>Seu próximo
             <br />
@@ -133,7 +136,6 @@ export default function Dashboard({ search, drafts, favorites, recent, onFavorit
         ))}
       </nav>
       <div className="dashboard-support">
-        <About />
         <section className="saved-modules" aria-label="Seus favoritos">
           <header>
             <h2>Seus favoritos</h2>

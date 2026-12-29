@@ -67,6 +67,35 @@ for (const width of [320, 390, 768, 1366]) {
   })
 }
 
+for (const width of [1366, 320])
+  test('Sobre oferece guia e histórico de mudanças no topo em ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 540 : 768 })
+    await page.goto('./')
+    await demo(page)
+    const open = page.getByRole('button', { name: /^Sobre\b/ })
+    await expect(open).toBeInViewport({ ratio: 1 })
+    await open.press('Enter')
+    const guide = page.getByRole('dialog', { name: 'Sobre o Equipe 027' })
+    await expect(guide).toContainText('folha de teste')
+    await guide.getByRole('button', { name: 'O que mudou' }).press('Enter')
+    await expect(guide).toContainText('28/12/2026')
+    await expect(guide).toContainText('17/12/2026')
+    await scan(page, 'mudancas-' + width)
+    const download = page.waitForEvent('download')
+    await guide.getByRole('link', { name: 'Baixar histórico' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe('CHANGELOG.md')
+    expect(Buffer.concat(await (await file.createReadStream()).toArray()).toString()).toContain(
+      '28d31d6',
+    )
+    await page.keyboard.press('Escape')
+    await expect(open).toBeFocused()
+    await open.click()
+    await expect(guide.getByRole('button', { name: 'Como usar' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
 test('Sobre antes e depois da entrada, com teclado e tela pequena', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 })
   await page.goto('./')
@@ -1056,6 +1085,63 @@ for (const width of [1366, 390, 320])
     },
   )
 
+for (const width of [1366, 320])
+  test('Prova de calibração sem identificação em ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('./')
+    await demo(page)
+    await page.getByRole('link', { name: 'Receituário', exact: true }).click()
+    await page.getByLabel('Nome fictício', { exact: true }).fill('IDENTIFICADOR-FICTICIO')
+    await expect(page.getByLabel('Endereço fictício', { exact: true })).toHaveAccessibleDescription(
+      /Informe o endereço/,
+    )
+    await page.getByText('Calibrar impressão', { exact: true }).press('Enter')
+    const slider = page.getByRole('slider', { name: 'Esquerda horizontal' })
+    await slider.press('ArrowRight')
+    await expect(slider).toHaveAttribute('aria-valuetext', '0,1 mm para a direita')
+    await page.getByRole('slider', { name: 'Direita vertical' }).press('ArrowLeft')
+    await expect(page.getByRole('button', { name: 'Imprimir', exact: true })).toBeDisabled()
+    await page.evaluate(() => {
+      const open = window.open.bind(window)
+      window.open = (...args) => {
+        const target = open(...args)
+        if (target)
+          target.print = () => {
+            target.document.body.dataset.ready = 'true'
+          }
+        return target
+      }
+    })
+    const popup = page.waitForEvent('popup')
+    await page.getByRole('button', { name: 'Imprimir folha de teste' }).press('Enter')
+    const proof = await popup
+    await expect(proof.locator('body')).toHaveAttribute('data-ready', 'true')
+    await proof.evaluate(() => {
+      window.onafterprint = null
+    })
+    expect(await proof.content()).not.toContain('IDENTIFICADOR-FICTICIO')
+    await expect(proof.locator('img,canvas')).toHaveCount(0)
+    const squares = proof.getByRole('img', { name: /Referência de 100 mm/ })
+    await expect(squares).toHaveCount(2)
+    for (const square of await squares.all()) {
+      const rect = await square.boundingBox()
+      for (const side of [rect!.width, rect!.height]) expect((side * 25.4) / 96).toBeCloseTo(100, 1)
+    }
+    await expect(proof.locator('body')).toContainText('0,1 mm para a direita')
+    await expect(proof.locator('body')).toContainText('0,1 mm para cima')
+    const pdf = (await proof.pdf({ preferCSSPageSize: true })).toString('latin1')
+    expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
+    const box = pdf.match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/)
+    expect(Math.abs(Number(box?.[1]) - 842)).toBeLessThan(2)
+    expect(Math.abs(Number(box?.[2]) - 595)).toBeLessThan(2)
+    await proof.close()
+    await expect(page.getByLabel('Nome fictício', { exact: true })).toHaveValue(
+      'IDENTIFICADOR-FICTICIO',
+    )
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1)
+  })
 test('receituário confere margens, PNG, limpeza e nova revisão após edição', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./')

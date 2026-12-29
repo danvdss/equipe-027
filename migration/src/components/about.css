@@ -6,11 +6,21 @@
 .dashboard-support .saved-modules {
   margin: 0;
 }
-@container (min-width: 720px) {
-  .dashboard-support {
-    grid-template-columns: minmax(300px, 35%) 1fr;
-    gap: 2rem;
-    align-items: start;
+.project-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.project-intro + .v-hero {
+  padding-top: 0.6rem;
+}
+@container (max-width: 35rem) {
+  .project-intro .v-kicker {
+    display: none;
+  }
+  .project-intro .about-card {
+    width: 100%;
   }
 }
 .about-link,
@@ -24,6 +34,8 @@
   font-weight: 800;
 }
 .about-link {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
   margin-inline: auto 0.5rem;
   padding-inline: 0.6rem;
   font-size: 0.9rem;
@@ -36,8 +48,7 @@
   }
 }
 .about-card {
-  width: 100%;
-  padding: 1rem;
+  padding: 0.38rem 0.85rem;
   text-align: left;
   gap: 0.8rem;
   color: var(--ui-text);
@@ -46,7 +57,7 @@
   border-radius: 18px;
 }
 .about-card small {
-  display: block;
+  margin-left: 0.6rem;
   font-weight: 550;
   color: var(--ui-muted);
   font-size: 0.875rem;
@@ -74,7 +85,8 @@ body:has(.about-guide[open]) {
 }
 .about-guide {
   --inset: clamp(1rem, 5vw, 1.75rem);
-  width: min(34rem, 100% - 1.5rem);
+  width: min(43rem, 100% - 1.5rem);
+  scroll-padding-top: 8.5rem;
   max-height: calc(100dvh - 2rem);
   margin: auto;
   background: var(--ui-card);
@@ -88,9 +100,14 @@ body:has(.about-guide[open]) {
 .about-guide::backdrop {
   background: rgb(5 16 24 / 68%);
 }
-.about-guide header {
+.about-top {
   position: sticky;
   top: 0;
+  z-index: 1;
+  background: var(--ui-card);
+  border-bottom: 1px solid var(--ui-line);
+}
+.about-guide header {
   padding: 0.65rem var(--inset);
   background: var(--ui-card);
   border-bottom: 1px solid var(--ui-line);
@@ -105,7 +122,7 @@ body:has(.about-guide[open]) {
   border-radius: 50%;
   background: var(--ui-surface);
 }
-.about-guide > div {
+.about-guide > div:not(.about-top) {
   padding: 1.15rem var(--inset) var(--inset);
 }
 .about-guide h3 {
@@ -117,14 +134,14 @@ body:has(.about-guide[open]) {
 .about-guide ol {
   counter-reset: step;
 }
-.about-guide li {
+.about-guide ol li {
   counter-increment: step;
   display: grid;
   grid-template-columns: 2rem 1fr;
   column-gap: 0.8rem;
   margin-bottom: 1rem;
 }
-.about-guide li::before {
+.about-guide ol li::before {
   content: counter(step);
   grid-row: span 2;
   display: grid;
@@ -139,8 +156,62 @@ body:has(.about-guide[open]) {
   color: var(--ui-text);
 }
 .about-note {
+  margin-top: 1rem;
   border-radius: var(--radius);
   background: var(--ui-surface);
   padding: 0.9rem 1rem;
   font-size: 0.875rem;
+}
+.about-options {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.4rem var(--inset);
+}
+.about-guide .about-options button {
+  flex: 1;
+  border-radius: 12px;
+  color: var(--ui-text);
+  font-size: 0.88rem;
+  background: transparent;
+}
+.about-guide .about-options button[aria-pressed='true'] {
+  color: var(--ui-brand);
+  background: var(--ui-action);
+  box-shadow: inset 0 -3px var(--ui-brand);
+}
+.about-guide summary,
+.about-changes a {
+  cursor: pointer;
+  font-weight: 750;
+  color: var(--ui-brand);
+  min-height: 44px;
+  padding-block: 0.7rem;
+}
+.about-guide details {
+  border-top: 1px solid var(--ui-line);
+}
+.about-guide details p {
+  padding-bottom: 1rem;
+}
+.about-changes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: underline;
+}
+.about-changes section {
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--ui-line);
+}
+.about-changes ul {
+  list-style: disc;
+  padding-left: 1.15rem;
+}
+.about-changes li {
+  margin-bottom: 0.55rem;
+}
+@media (max-height: 420px) {
+  .about-top {
+    position: static;
+  }
 }

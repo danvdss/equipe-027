@@ -1,0 +1,43 @@
+# Equipe 027 · Histórico de mudanças
+
+Marcos do desenvolvimento em React e TypeScript, do mais recente para o mais antigo. As datas indicam mudanças no código. A publicação e a validação profissional são etapas separadas.
+
+## 28/12/2026 · Impressão e orientação de uso
+
+- O Sobre passou para o topo do painel, com instruções de uso e histórico para baixar.
+- O receituário ganhou uma folha de teste sem dados da ficha, duas referências de 100 mm e ajustes com direção e medida por teclado.
+- Os avisos passaram a indicar qual dado falta na identificação e em cada medicamento.
+- Na renovação, a revisão passou a distinguir uma avaliação não realizada de uma avaliação sem confirmação.
+
+## 28/12/2026 · Continuidade do atendimento
+
+- Receituário e renovação passaram a preservar o ponto de edição e as decisões ao copiar entre listas. (28d31d6)
+- Pré-natal ganhou busca e revisão de exames por trimestre. A busca geral passou a localizar rascunhos. (022f649, d72bdec)
+- Terapia Ocupacional ganhou conferência lado a lado e impressão da evolução em A4. (51c7dc7, 643cfb9)
+- As 14 fichas ganharam mais espaço no computador. A consulta de controlados passou a devolver o foco ao receituário. (0fc30a8, f2793e9)
+- O guia do projeto chegou à entrada e ao painel. (409523e)
+
+## 27/12/2026 · Conferência das fichas
+
+- Puericultura ganhou ampliação das curvas e tabela de medidas, com revisão dos marcos motores e da fonte vacinal. (7118698, bdfb377)
+- Citopatológico e DNA-HPV passaram a separar as coletas. DIU e implante passaram a distinguir as etapas e datas. (0d1b368, 7b263e9)
+- Exames passaram a abrir as categorias expandidas. Os avisos do receituário passaram a levar ao campo correspondente. (c71ec88, b349fa6)
+
+## 20/12/2026 · Revisão e autoria
+
+- A equipe passou a escolher quando copiar, guardar no histórico da sessão e descartar o atendimento. (cee831f)
+- A edição ganhou modelos, revisão textual e evolução em tempo real. O receituário recuperou a calibração das vias. (5e21014, f8e8592, b01bb18)
+
+## 19/12/2026 · Módulos e sessão
+
+- Entraram renovação por item, pré-natal, puericultura, contracepção e coleta cervical. (329a3d1, 3b52439)
+- O projeto incorporou o receituário em duas vias, o catálogo de controlados, as curvas locais e ferramentas de Terapia Ocupacional. (e218d8c, af696e7)
+- Os testes passaram a conferir o isolamento entre contas. (a1aa2bb)
+
+## 18/12/2026 · Fichas e exames
+
+- Quatro fichas clínicas foram integradas ao painel. Os conjuntos de exames passaram a incluir EAS, EPF e hemograma. (dedc26d, 89c2977)
+
+## 17/12/2026 · Início da migração
+
+- A base React e TypeScript começou com o painel, a busca de exames, a revisão manual e os testes de comparação com a versão anterior. (da8baf7, f9d98a4, bb0e740)

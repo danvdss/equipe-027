@@ -1,4 +1,5 @@
 import CalibrationPanel from './CalibrationPanel'
+import { displacement, printWindow, printProof } from './printSheet'
 import { captureEdit, resumeEdit, type PrescriptionEdit } from './prescriptionEdit'
 import { FormTitle } from './FormTitle'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -119,21 +120,12 @@ export default function Prescription({
     }
     const url = sheet.toDataURL('image/png')
     if (print) {
-      const target = window.open('', '_blank')
-      if (!target) {
-        window.alert('Permita abrir a janela de impressão.')
-        return
-      }
-      target.opener = null
+      const target = printWindow(__DEMO__ ? 'Simulação • Equipe 027' : 'Receituário • Minuta')
+      if (!target) return
       const doc = target.document
-      doc.title = __DEMO__ ? 'Simulação • Equipe 027' : 'Receituário • Minuta'
-      const style = doc.createElement('style')
-      style.textContent =
-        '@page{size:A4 landscape;margin:0}body{margin:0}img{display:block;width:297mm;height:210mm}'
-      doc.head.append(style)
       const img = doc.createElement('img')
+      img.alt = doc.title + ' · duas vias'
       img.onload = () => {
-        target.onafterprint = () => target.close()
         target.print()
       }
       img.src = url
@@ -252,9 +244,33 @@ export default function Prescription({
           </div>
           <details>
             <summary>Calibrar impressão</summary>
+            <div className="rx-proof">
+              <strong>Confira a escala antes de ajustar</strong>
+              <p>
+                Selecione A4 em paisagem, tamanho real (100%) e margens zero. Desative cabeçalhos e
+                rodapés.
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  printProof({
+                    leftX: cal.leftX,
+                    leftY: cal.leftY,
+                    rightX: cal.rightX,
+                    rightY: cal.rightY,
+                  })
+                }
+              >
+                Imprimir folha de teste
+              </button>
+              <p>
+                A folha não inclui dados da ficha. Meça os dois quadrados. Se algum lado não medir
+                100 mm, confira a escala na impressora.
+              </p>
+            </div>
             <p>
-              Desloque o texto de cada via em até 3 mm. Valores positivos movem para a direita ou
-              para baixo.
+              Ajuste o texto de cada via em até 3 mm. Use as setas para mover 0,1 mm por vez. O
+              tamanho do texto não altera a escala da folha.
             </p>
             <div className="qe-pair">
               {(['leftX', 'leftY', 'rightX', 'rightY', 'scale'] as const).map((k) => {
@@ -271,6 +287,7 @@ export default function Prescription({
                       name={k}
                       data-field-label={title}
                       aria-label={title}
+                      aria-valuetext={scale ? cal[k] + '%' : displacement(cal[k], k.endsWith('X'))}
                       min={scale ? 90 : -3}
                       max={scale ? 105 : 3}
                       step={scale ? 1 : 0.1}

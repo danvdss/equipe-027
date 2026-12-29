@@ -23,21 +23,18 @@ export function drawSheet(
     return [{ message: 'Confira os limites da calibração.' }]
   const errors: SheetIssue[] = []
   const get = (key: string) => form[key]?.trim() ?? ''
-  if (!get('nome') || !get('endereco'))
+  if (!get('nome')) errors.push({ field: 'nome', message: 'Informe o nome.' })
+  if (!get('endereco')) errors.push({ field: 'endereco', message: 'Informe o endereço.' })
+  if (!medications.some((key) => get(key) || get(key + 'Pos')))
     errors.push({
-      field: !get('nome') ? 'nome' : 'endereco',
-      message: 'Complete o nome e o endereço.',
-    })
-  if (!medications.some((key) => get(key)))
-    errors.push({
-      field: medications.find((key) => get(key + 'Pos')) ?? medications[0],
+      field: medications[0],
       message: 'Inclua ao menos um medicamento.',
     })
   for (const key of medications) {
     if (Boolean(get(key)) !== Boolean(get(key + 'Pos')))
       errors.push({
         field: get(key) ? key + 'Pos' : key,
-        message: fields[key].label + ' requer nome e posologia.',
+        message: fields[key].label + (get(key) ? ' requer posologia.' : ' requer nome.'),
       })
   }
 
@@ -76,7 +73,10 @@ export function drawSheet(
             const field = pos ? key + 'Pos' : key
             const label = pos ? 'Posologia ' + (medications.indexOf(key) + 1) : f.label
             const message =
-              label + ' excede a largura da via ' + via + '. Encurte o texto antes de exportar.'
+              label +
+              ' excede a largura da via ' +
+              via +
+              '. Confira a quebra de linha e o tamanho do texto.'
             if (!errors.some((issue) => issue.message === message)) errors.push({ field, message })
           } else if (row)
             ctx.fillText(
