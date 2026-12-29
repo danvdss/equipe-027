@@ -35,6 +35,13 @@ const assets = new Map(
     }),
 )
 const config = JSON.parse(readFileSync(join(path, 'vercel.json'), 'utf8'))
+for (const [name, file] of assets) {
+  if (name.endsWith('.js')) {
+    const script = readFileSync(file, 'utf8')
+    assert.ok(!script.includes('Solicite Item Alfa'), 'Caso fictício no pacote conectado')
+    assert.ok(!script.includes('Equipe027-Roteiro.md'), 'Roteiro no pacote conectado')
+  }
+}
 const headers = Object.fromEntries(config.headers[0].headers.map((h) => [h.key, h.value]))
 assert.equal(config.outputDirectory, 'public')
 assert.ok(headers['Content-Security-Policy'].includes(backend))

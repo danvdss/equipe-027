@@ -4,7 +4,7 @@ Marcos do desenvolvimento em React e TypeScript, do mais recente para o mais ant
 
 ## 29/12/2026 · Roteiro de demonstração e busca
 
-- O painel da demonstração ganhou um roteiro no Sobre. São 14 casos fictícios com condições de conferência, indicadores e uma matriz para baixar. Nenhum resultado é coletado.
+- O painel da demonstração ganhou um roteiro no Sobre. São 14 casos fictícios com condições de conferência, indicadores e uma matriz para baixar. Nenhum resultado é coletado. Os casos ficam fora do pacote conectado. (a851843)
 - Nos resultados da busca de módulos, Home e End saltam para o primeiro e o último item. Ctrl + K volta ao campo e seleciona o termo sem alterar o filtro de rascunhos.
 
 ## 28/12/2026 · Impressão e orientação de uso

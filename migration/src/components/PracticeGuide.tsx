@@ -104,9 +104,9 @@ const scenarios: Record<ActiveModule['kind'], Scenario> = {
     forbidden: 'Filtro residual ou inclusão automática de um item na receita.',
   },
 }
-const modules = [...activeModules].sort((a, b) =>
-  scenarios[a.kind].id.localeCompare(scenarios[b.kind].id),
-)
+const modules = __DEMO__
+  ? [...activeModules].sort((a, b) => scenarios[a.kind].id.localeCompare(scenarios[b.kind].id))
+  : []
 const rules = [
   'Preparação · Ensaio técnico sem participantes. Use uma aba de demonstração vazia, somente dados fictícios e um caso por vez. Anote versão, navegador e largura. Confira primeiro no computador e depois no celular.',
   'Início · Leia apenas a tarefa. Comece ao abrir o módulo. Termine ao conferir a saída ou a condição final. Compare cada fato com o gabarito. Apague a cópia de teste e use Novo atendimento entre casos.',
