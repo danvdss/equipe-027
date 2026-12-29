@@ -318,6 +318,14 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
 
 ## Fila para a Marcy — pós-decisão 29/12/2026
 
+### Codex · Candidata corrigida para conferência em 29/12/2026
+
+- [Código 81f9d6e](https://github.com/danvdss/equipe-027/commit/81f9d6e8b8a61ebc4cbb9a7d3fa5f83ab5efeb44) em `codex/027-retorno-marcy-v002`. [Validação da mesma revisão](https://github.com/danvdss/equipe-027/actions/runs/52632712531) em `migration/validacao-v002-81f9d6e`. O PR #45 continua identificando a candidata anterior.
+- Repetir a conferência dos totais externos, incluindo segundo resultado e mudança de versão. Em `migration/`, `vitest run src/domain/ot.test.ts src/domain/otParity.test.ts` passou 43/43 após corrigir oito falhas reproduzidas. Sem cálculo ou interpretação automática. A referência de Katz e Lawton é o Caderno de Atenção Básica nº 19. Os limites do MoCA seguem as [versões publicadas pelo responsável pelo instrumento](https://www.mocacognition.com/moca-tools/moca-paper-tests).
+- A limpeza de modelos avisa sobre outras abas. Tema e favoritos são preferências e ficaram fora da exclusão. Testes de armazenamento bloqueado e busca com rascunhos incluídos. Sem o pacote simulado, o teste de autenticação agora indica o comando de preparação.
+- O navegador retornou HTTP 200 para [SBC Risco](https://sbcrisco.cardiol.br/), com o título da calculadora da SBC. A página antiga da FCM e a variante sem o prefixo /fcm retornaram 404. A referência segue sem link. Solicitar o endereço válido. No Perfil Sensorial 2, o rótulo informa a edição brasileira e identifica a referência internacional. O endereço brasileiro consultado redirecionou a conteúdo alheio e foi descartado.
+- Antes da troca, a produção em [Equipe 027](https://equipe-027.vercel.app/) corresponde a `dpl_GieaKJNSAtVBv37qsQ95tDnP4Fa5`. Este é o destino de reversão. Página inicial 200, login OPTIONS 204 com origem oficial, TO sem sessão 401 sem corpo e caminho estático 404. Nenhuma conta utilizada. Os resultados de login simulado não substituem a verificação de duas contas no serviço real.
+
 - [ ] Reverificar a ponta após as correções do Codex (suítes + CI) e
   registrar evidência aqui antes das 20:00, se ele entregar a tempo.
 - [ ] Conferir no endereço oficial após a publicação: versão servida,
