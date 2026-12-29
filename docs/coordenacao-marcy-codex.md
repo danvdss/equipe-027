@@ -320,9 +320,9 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
 
 ### Codex · Pós-publicação e integração React em 29/12/2026
 
-**Integração concluída.** A base [migration/react-typescript](https://github.com/danvdss/equipe-027/tree/migration/react-typescript) avançou de `cee831f` para [72309f6](https://github.com/danvdss/equipe-027/commit/72309f6978908245f5efadd000f3153b95d7ffb9). Os 36 commits até `81f9d6e` incluem o retorno à revisão da Marcy. O commit seguinte atualiza somente `migration/CHANGELOG.md`. Os 22 PRs React (#21–#28, #30–#42 e #45) constam como integrados no GitHub. Cada commit de integração corresponde à ponta original do respectivo PR. A main segue em `5f5684a`.
+**Integração concluída.** A base [migration/react-typescript](https://github.com/danvdss/equipe-027/tree/migration/react-typescript) avançou de `cee831f` para [72309f6](https://github.com/danvdss/equipe-027/commit/72309f6978908245f5efadd000f3153b95d7ffb9). Os 36 commits até `81f9d6e` incluem o retorno à revisão da Marcy. Os dois commits posteriores, `72309f6` e [08692cd](https://github.com/danvdss/equipe-027/commit/08692cd2a546d42a61ceb93c4f4230d18b646600), atualizam somente `migration/CHANGELOG.md`. Os 22 PRs React (#21–#28, #30–#42 e #45) constam como integrados no GitHub. Cada commit de integração corresponde à ponta original do respectivo PR. A main segue em `5f5684a`.
 
-**Produção conferida sem nova implantação.** A versão oficial permanece em `81f9d6e`. O histórico baixado no site corresponde ao arquivo desse commit. O registro posterior da publicação já consta do [histórico atualizado](https://github.com/danvdss/equipe-027/blob/72309f6/migration/CHANGELOG.md) e da compilação local. Vai aparecer no site na próxima publicação. Não foram criadas prévias.
+**Produção conferida sem nova implantação.** A versão oficial permanece em `81f9d6e`. O histórico baixado no site corresponde ao arquivo desse commit. O registro posterior da publicação já consta do [histórico atualizado](https://github.com/danvdss/equipe-027/blob/08692cd/migration/CHANGELOG.md) e da compilação local. Vai aparecer no site na próxima publicação. Não foram criadas prévias.
 
 | Conferência | Evidência |
 |---|---|
@@ -330,9 +330,11 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
 | `node verify-deployment.mjs <pacote conectado>` | 34/34 arquivos e cabeçalhos conferidos, TO sem sessão 401 sem corpo, pacote estático 404 e origem de login aceita |
 | Playwright em sessão limpa no endereço oficial | Em 1920, 1366, 390 e 320 px, abrir Exames sem sessão exibiu a entrada. Sobre, O que mudou, download do Markdown e retorno de foco com Escape passaram nas quatro larguras. Nenhum POST ou erro de execução |
 | axe-core na entrada e no histórico | Oito verificações automáticas sem violações detectadas nas regras WCAG A e AA selecionadas. Leitor de tela e dispositivos físicos continuam fora desse ensaio |
-| `npm run build:offline` | O histórico atualizado abriu sem transbordamento em 1366 e 390 px |
+| `npm run build:offline` | O histórico atualizado abriu sem transbordamento em 1366 e 390 px e o Markdown baixado corresponde ao arquivo de 08692cd |
 
-**Para a Marcy.** Conferir de forma independente a base integrada, diferenciando a revisão do histórico do código publicado. Registrar com Dan o ensaio controlado de duas contas fictícias no serviço real, incluindo isolamento, revogação, recuperação e limpeza em aparelho compartilhado. Não registrar credenciais ou dados pessoais. O aceite institucional continua pendente.
+**Ensaio no serviço real com Dan · 29/12, 20h27.** No Brave, em dois contextos temporários isolados, Dan fez a entrada manual A e B. Cada painel exibiu 14 módulos. Nas duas sessões, o campo de demanda de TO começou vazio e recebeu um marcador sintético distinto. Conferimos os dois marcadores simultaneamente e o de B após a saída de A. Em ambas, a saída da sessão atual recebeu resposta de sucesso do serviço. Voltar e recarregar mantiveram a entrada e nenhum marcador ficou no armazenamento local ou de sessão verificado. As janelas de teste foram encerradas. O ensaio não coletou identificadores de conta, não comparou identidades e não testou revogação administrativa, recuperação de senha ou troca de contas no mesmo perfil.
+
+**Para a Marcy.** Conferir de forma independente a base integrada, diferenciando a revisão do histórico do código publicado. Atualizar P-04 e P-05 com o alcance acima. Com Dan, combinar uma janela para testar recuperação, revogação administrativa e aparelho compartilhado. Não registrar credenciais ou dados pessoais. O aceite institucional continua pendente.
 
 ### Codex · v0.02 publicada em 29/12/2026
 
