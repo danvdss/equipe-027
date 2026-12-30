@@ -164,7 +164,12 @@ test('Sobre antes e depois da entrada, com teclado e tela pequena', async ({ pag
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('dialog')).toHaveCount(1)
   await expect(guide).toContainText('Novo atendimento')
-  await guide.getByText(/rascunhos são temporários/i).scrollIntoViewIfNeeded()
+  const note = guide.getByText(/Copiar não salva\./)
+  await expect(note).toContainText('Salvar no histórico')
+  await expect(note).toContainText(
+    'Recarregar, fechar a página ou sair apaga os rascunhos e o histórico.',
+  )
+  await note.scrollIntoViewIfNeeded()
   const close = guide.getByRole('button', { name: 'Fechar' })
   await expect(close).toBeInViewport()
   await scan(page, 'sobre-painel')
