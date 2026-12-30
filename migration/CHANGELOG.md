@@ -5,10 +5,11 @@ O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do proje
 ## Próxima publicação
 
 - Na evolução geral, os rótulos “dose” e “via” deixam de se repetir quando já foram digitados. Puericultura escreve a idade no singular ou plural conforme o valor. (dc03736)
-- Ao ampliar a evolução ou voltar à ficha, o cursor e o trecho selecionado acompanham a edição. Ao abrir um aviso, o editor rola até a passagem indicada. (2536282)
-- A conferência textual mostra os trechos na ordem em que foram escritos. O realce leva em conta mais formas de negação, horários e fontes do relato, sem alterar a evolução. (cc6f59c)
+- Ao ampliar a evolução, voltar à ficha ou abrir um aviso, o editor mantém a seleção visível mesmo em telas baixas. (2536282, 0d475a1)
+- A conferência textual considera a ordem, a negação, os horários e as fontes do relato. Em linhas longas, o aviso destaca termos próximos no mesmo contexto, sem alterar a evolução. (cc6f59c, 0d475a1, 9675c59)
 - Só “Salvar no histórico” guarda uma cópia na aba, inclusive na demonstração. Textos iguais mantêm a origem de cada módulo. Salvar de novo no mesmo módulo traz o texto para o início da lista. (473dc63)
 - Em Painel → Histórico, a lista rola sem esconder o botão de fechar. Cada texto tem seu próprio botão de cópia. Limpar o histórico preserva os rascunhos. (473dc63)
+- Ampliamos os testes de texto, cópia e impressão em Exames, DIU, Implanon e Terapia Ocupacional. (cbd53ef, 0d475a1, a3b30cd, 8abe2d9)
 - Ao voltar à busca de módulos com Ctrl + K ou pelo campo de pesquisa, o primeiro resultado volta a ficar visível antes de pressionar Enter. (2dfef89)
 - Ao sair, a tela de acesso confirma que a sessão terminou nesta aba e lembra de sair também nas outras abas abertas. (2c7c732)
 - Nas fichas com “Localizar campo”, use Alt + L para buscar sem voltar ao topo. Nos resultados, Home e End vão ao primeiro e ao último campo. Esc devolve o foco à edição. (6946fc6)
