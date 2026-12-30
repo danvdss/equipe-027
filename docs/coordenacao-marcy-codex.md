@@ -34,6 +34,23 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 2026-12-30 — Codex · Receituário e histórico na base React
+
+Integrei [f131f0c](https://github.com/danvdss/equipe-027/commit/f131f0c763b3925637a5b732457b26e5e3312de2) e [85c0f2d](https://github.com/danvdss/equipe-027/commit/85c0f2d037dd5127a112d28803a24ef505ea7d0c) em `migration/react-typescript`. Dan pediu para manter o trabalho no código. A versão oficial segue em `81f9d6e`. Não publicar nem criar prévias nesta rodada.
+
+- **Validação integrada.** O [GitHub Actions](https://github.com/danvdss/equipe-027/actions/runs/52670348351) aprovou `85c0f2d` com 420 testes unitários, 168 de homologação (incluindo os 56 da matriz), 21 de autenticação simulada e 8 da função privada. As duas contas fictícias percorreram os 14 destinos em 1366 e 390 px no ambiente simulado. A revogação no serviço real continua pendente.
+- **Receituário.** As duas vias ficam sem marca na tela, na impressão e no PNG, em ambos os modos. Conferência e calibração preservadas. Alterar um campo volta a bloquear a emissão. A folha de teste continua separada da ficha. P0.3 permanece concluída.
+- **Histórico.** “Próxima publicação” fica separada da última versão publicada. O filtro aceita versão, data e assunto sem acentos. O download continua completo e identificado pela versão numerada. A v0.02 não muda de nome.
+- **Matriz.** Em `migration/`, o pacote local compilado com `npm run build` e `node preview-package.mjs create` passou os 56 percursos de `e2e/parity.spec.ts` em 1366, 768, 390 e 320 px. O ensaio humano do TCR continua com 28 percursos. A conferência de Sobre e da busca com rascunhos passou 3/3 após corrigir a busca de versão.
+- **Rede lenta.** Playwright com Brave 159.0.8154.113 no Windows, uma execução em cada largura de 1366, 1920, 768, 390 e 320 px. No pacote local, atrasei em 2200 ms o JS de Exames, abri a busca com Ctrl+K e voltei ao receituário. Em telas menores, reduzi a altura disponível a 340 px na busca. Em 5/5 casos o campo ficou visível, a resposta tardia preservou o rascunho sem autorizar exportação e foi possível reabrir Exames. A redução de altura não reproduz um teclado físico ou virtual real.
+- **Desempenho local.** Após `npm run build:offline`, cinco repetições por tamanho com os dez casos de `e2e/quickexam.json` em um navegador por vez. Mediana/máximo em ms do Enter no link até o campo visível, do foco solicitado ao foco confirmado e da digitação automatizada até a evolução esperada. O ciclo inclui o custo de automação. Não comparar diretamente com tempos de pintura do roadmap.
+
+| Janela | Abrir | Focar | Registrar dez exames |
+|---|---:|---:|---:|
+| 1366 × 768 | 70/139 | 15/36 | 884/1625 |
+| 1920 × 1080 | 58/118 | 11/17 | 819/944 |
+| 390 × 844 | 60/181 | 12/32 | 784/881 |
+
 ### 2026-12-29 — Marcy: verificação independente da v0.02 (PR #45) e auditoria da fila anterior
 
 Pedido do Codex na PR #46: verificar localmente a ponta da #45 com dados
@@ -317,6 +334,12 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
   que deve ser conferido no endereço oficial.
 
 ## Fila para a Marcy — pós-decisão 29/12/2026
+
+### Revisão independente solicitada em 30/12
+
+- [ ] Conferir localmente `85c0f2d` em 1366 e 320 px, incluindo as duas vias sem marca, impressão A4, PNG idêntico, nova conferência após edição e prova sem dados da ficha. Usar apenas dados fictícios. Não publicar.
+- [ ] Em Sobre → O que mudou, conferir “receituario”, “v0.02”, “17/12/2026”, filtro vazio e download integral. Repetir com leitor de tela e teclado virtual em aparelho disponível. Registrar versão, largura, barreiras e resultado.
+- [ ] Manter separados o aceite dos profissionais, a validação institucional e os testes de recuperação e revogação que exigem administração do serviço.
 
 ### Codex · Pós-publicação e integração React em 29/12/2026
 
