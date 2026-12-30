@@ -1,5 +1,5 @@
 import TeamLinks from '../components/TeamLinks'
-import { useId, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { CornerDownLeft, ArrowRight, CircleX, Search, X } from 'lucide-react'
 import { plates } from '../components/Plates'
 import { type ActiveModule } from '../components/modules'
@@ -60,11 +60,33 @@ export function FormTitle({
   searchable?: boolean
 }) {
   const id = useId()
+  const trigger = useRef<HTMLButtonElement>(null)
   const modal = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [entries, setEntries] = useState<Destination[]>([])
   const [query, setQuery] = useState('')
   const matches = searchFields(entries, query)
+  useLayoutEffect(() => {
+    if (!searchable) return
+    function locate(event: KeyboardEvent) {
+      if (
+        !event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.isComposing ||
+        event.repeat ||
+        event.defaultPrevented ||
+        event.key.toLowerCase() !== 'l' ||
+        document.querySelector('dialog[open]')
+      )
+        return
+      event.preventDefault()
+      trigger.current?.click()
+    }
+    document.addEventListener('keydown', locate)
+    return () => document.removeEventListener('keydown', locate)
+  }, [searchable])
   function updateQuery(value: string) {
     setQuery(value)
     modal.current?.querySelector('ul')?.scrollTo(0, 0)
@@ -96,8 +118,10 @@ export function FormTitle({
         {searchable && (
           <>
             <button
+              ref={trigger}
               className="field-trigger"
-              title="Localizar campo"
+              title="Localizar campo (Alt + L)"
+              aria-keyshortcuts="Alt+l"
               type="button"
               aria-label="Localizar campo"
               aria-haspopup="dialog"
@@ -112,6 +136,7 @@ export function FormTitle({
             >
               <Search size={18} aria-hidden="true" />
               <span>Localizar campo</span>
+              <kbd aria-hidden="true">Alt + L</kbd>
             </button>
             <dialog
               ref={modal}
@@ -124,18 +149,33 @@ export function FormTitle({
               onKeyDown={(e) => {
                 e.stopPropagation()
                 if (e.nativeEvent.isComposing) return
+                if (e.ctrlKey || e.metaKey || e.shiftKey) return
+                if (e.altKey) {
+                  if (e.key.toLowerCase() === 'l') {
+                    e.preventDefault()
+                    input.current?.focus()
+                    input.current?.select()
+                  }
+                  return
+                }
                 if (e.key === 'Escape') {
                   e.preventDefault()
                   modal.current?.close()
                   return
                 }
-                if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+                const edge = e.key === 'Home' || e.key === 'End'
+                if (!edge && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
                 const list = Array.from(
                   e.currentTarget.querySelectorAll<HTMLButtonElement>('li button'),
                 )
                 if (!list.length) return
-                e.preventDefault()
                 const index = list.findIndex((b) => b === document.activeElement)
+                if (edge && index < 0) return
+                e.preventDefault()
+                if (edge) {
+                  list[e.key === 'Home' ? 0 : list.length - 1].focus()
+                  return
+                }
                 if (index === 0 && e.key === 'ArrowUp') input.current?.focus()
                 else
                   list[
@@ -164,7 +204,8 @@ export function FormTitle({
                   spellCheck={false}
                   ref={input}
                   autoComplete="off"
-                  aria-describedby={id + '-status'}
+                  aria-describedby={id + '-status ' + id + '-help'}
+                  aria-keyshortcuts="Alt+l"
                   aria-label="Nome do campo ou seção"
                   placeholder="Nome do campo ou seção"
                   value={query}
@@ -197,6 +238,10 @@ export function FormTitle({
                   : matches.length === 1
                     ? '1 campo encontrado'
                     : matches.length + ' campos encontrados'}
+              </p>
+              <p id={id + '-help'} className="sr-only">
+                Use as setas para percorrer os campos. Nos resultados, Home e End levam ao primeiro
+                e ao último. Alt + L seleciona a busca. Escape volta à ficha.
               </p>
               <ul aria-label="Resultados da busca">
                 {matches.map((entry, index) => (

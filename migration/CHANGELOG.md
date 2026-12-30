@@ -4,6 +4,9 @@ O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do proje
 
 ## Próxima publicação
 
+- Ao sair, a tela de acesso confirma que a sessão terminou nesta aba e lembra de sair também nas outras abas abertas.
+- Nas fichas com “Localizar campo”, use Alt + L para buscar sem voltar ao topo. Nos resultados, Home e End vão ao primeiro e ao último campo. Esc devolve o foco à edição.
+- Em telas com pouca altura, a lista de campos rola sem esconder a busca ou o botão de fechar.
 - O receituário mostra as duas vias sem marca d’água na tela, na impressão e no arquivo receituario.png. A conferência antes de imprimir ou exportar continua obrigatória.
 - Em Sobre → O que mudou, busque por assunto, data ou versão, mesmo sem acentos. O download sempre inclui o histórico completo.
 

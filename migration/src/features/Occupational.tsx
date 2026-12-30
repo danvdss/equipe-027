@@ -53,7 +53,7 @@ export default function Occupational({ path, onDraft, active }: Props) {
   )
   return (
     <section hidden={!active} className="qe docs clinical specialty">
-      <FormTitle kind="ot" title="Terapia Ocupacional" searchable={!privateTab} />
+      <FormTitle kind="ot" title="Terapia Ocupacional" searchable={active && !privateTab} />
       {__PROJECT_PATH__ && tools && (
         <div className="ot-tabs" role="tablist" aria-label="Terapia Ocupacional" ref={tabs}>
           {['Evolução rápida', 'Ferramentas de TO'].map((label, i) => (
