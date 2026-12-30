@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { runInNewContext } from 'node:vm'
 import { readFileSync } from 'node:fs'
+import { legacyChildText } from '../../tests/legacyChild'
 import { expect, it } from 'vitest'
 import { reviewSpecialty, activeData, sections, exams, type Values, type Kind } from './index'
 
@@ -99,11 +100,7 @@ for (const kind of Object.keys(examples) as Kind[]) {
       expect(out.errors).toEqual({})
       expect(out.text).toBeTruthy()
       const original = legacy(data, kind)
-      expect(out.text).toBe(
-        kind === 'child'
-          ? original.replace('12 mês(es) completos', '12 meses completos')
-          : original,
-      )
+      expect(out.text).toBe(kind === 'child' ? legacyChildText(original) : original)
     }),
   )
   it(kind + ' percorre cada campo isolado sem falha interna', () => {

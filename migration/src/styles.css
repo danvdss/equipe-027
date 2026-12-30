@@ -1,4 +1,7 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
+@source '../index.html';
+@source './**/*.tsx';
+@source not './**/*.test.tsx';
 
 @font-face {
   font-family: Manrope;

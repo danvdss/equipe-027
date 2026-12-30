@@ -134,6 +134,12 @@ function complaintText(value: string, prefix = 'Refere ') {
   const phrase = explicit.test(text) ? text : prefix + text
   return /[!?…]$/.test(phrase) ? phrase.charAt(0).toUpperCase() + phrase.slice(1) : sentence(phrase)
 }
+function administrationDetail(label: 'dose' | 'via', value: string) {
+  if (!value) return ''
+  const hasLabel = value.split(/[\s:]/, 1)[0].toLowerCase() === label
+  return ', ' + (hasLabel ? '' : label + ' ') + value
+}
+
 export function compose(d: ClinicalData, p: ClinicalKind) {
   const values = (k: Group) => d[k],
     has = (k: keyof ClinicalData) => String(d[k]).trim() !== ''
@@ -232,12 +238,8 @@ export function compose(d: ClinicalData, p: ClinicalKind) {
     performed.push(
       'Medicação administrada' +
         (d.adminDrug ? ': ' + d.adminDrug : '') +
-        (d.adminDose
-          ? (/^dose(?:\s|:|$)/i.test(d.adminDose) ? ', ' : ', dose ') + d.adminDose
-          : '') +
-        (d.adminRoute
-          ? (/^via(?:\s|:|$)/i.test(d.adminRoute) ? ', ' : ', via ') + d.adminRoute
-          : '') +
+        administrationDetail('dose', d.adminDose) +
+        administrationDetail('via', d.adminRoute) +
         (d.adminTime ? ', às ' + d.adminTime : '') +
         (d.adminNotes ? '. ' + d.adminNotes : ''),
     )
