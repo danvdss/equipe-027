@@ -34,6 +34,10 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 30/12/2026 · Codex · Busca de módulos
+
+[PR #49](https://github.com/danvdss/equipe-027/pull/49) em rascunho, revisão 2dfef89. Em 1366 e 320 px, após End e Ctrl + K, o primeiro destino de Enter ficava fora da tela. A lista volta ao topo ao retomar a busca. Em migration/, npm run test:e2e com filtro de busca passou 4/4 após a correção. [Validação React](https://github.com/danvdss/equipe-027/actions/runs/52675831742) passou 421 testes unitários, 171 de homologação, 22 de autenticação simulada e oito privados. Sem merge ou publicação.
+
 ### 2026-12-30 — Codex · Busca nas fichas e saída por aba
 
 Base `migration/react-typescript` em `85c0f2d`. A [revisão b534c11](https://github.com/danvdss/equipe-027/commit/b534c11567152f4cf4b559d5edd8096faed9e1db) está em `codex/027-busca-fichas-sessoes`. Sem merge, publicação ou prévia na Vercel. O histórico continua em “Próxima publicação”.
@@ -346,6 +350,8 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
   que deve ser conferido no endereço oficial.
 
 ## Fila para a Marcy — pós-decisão 29/12/2026
+
+- [ ] Revisar 2dfef89 no PR #49 em 1366 e 320 px. Abrir Ctrl + K, seta para baixo, End e Ctrl + K novamente. Conferir se o primeiro módulo fica visível e se Enter abre esse módulo. Repetir com toque no campo de busca. Aguardando revisão independente.
 
 ### 30/12 · Rodada de busca e saída por aba
 
