@@ -32,6 +32,15 @@
 .qe .full-review textarea {
   min-height: 52dvh;
 }
+@media (max-height: 440px) {
+  .qe .live-input textarea {
+    height: 42dvh;
+    min-height: 6rem;
+  }
+  .qe .full-review .live-input textarea {
+    scroll-margin-block: 1rem;
+  }
+}
 body:has(.full-review[open], .editor-models[open]) {
   overflow: hidden;
 }

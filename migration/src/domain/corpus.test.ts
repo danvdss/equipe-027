@@ -109,6 +109,11 @@ it.each(cases)('confronta o registro fictício $id com o texto de referência', 
     expect(draft).not.toMatch(/inserção agendada: 30\/12\/2026/i)
   } else {
     expect(output.text).toBe(scenario.expected)
+    // A data de coleta é validada pela tela de exames. Conferir o bloqueio em LAB-AVA-002 no navegador.
+    if (scenario.finalError) {
+      expect(scenario.id).toBe('LAB-AVA-002')
+      expect(output.text).toContain('data não informada')
+    }
     expect(output.errors).toEqual({})
   }
 })

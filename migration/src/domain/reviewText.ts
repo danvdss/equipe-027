@@ -16,6 +16,17 @@ function firstAffirmation(line: string, pattern: RegExp) {
   }
 }
 
+// Um marcador comum às duas afirmações não comprova mudança de tempo ou de fonte.
+function differsInContext(line: string, start: number, next: number) {
+  const between = line.slice(start, next)
+  if (context.test(between)) return true
+  const boundary = /[;.!?]/
+  if (!boundary.test(between)) return false
+  const before = line.slice(0, start).split(boundary).at(-1) ?? ''
+  const after = line.slice(next).split(boundary, 1)[0]
+  return context.test(before) || context.test(after)
+}
+
 export function reviewText(value: string) {
   const issues: {
     first: string
@@ -31,8 +42,8 @@ export function reviewText(value: string) {
       if (!left) continue
       const right = firstAffirmation(line, b)
       if (!right) continue
-      if (context.test(line)) break
       const [first, second] = left.index < right.index ? [left, right] : [right, left]
+      if (differsInContext(line, first.index, second.index)) continue
       issues.push({
         ranges: [first, second].map((m) => ({
           start: part.index + m.index,
@@ -45,7 +56,7 @@ export function reviewText(value: string) {
       })
     }
   }
-  return issues
+  return issues.sort((a, b) => a.start - b.start)
 }
 
 export type TextRange = { start: number; end: number }

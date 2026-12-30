@@ -24,6 +24,8 @@ it.each([
   'Às 8h, febril. Às 15h30, afebril.',
   'Febril pela manhã, afebril à tarde.',
   'Febril na última consulta, agora afebril.',
+  'Afebril. Febril ontem.',
+  'Às 8h, febril e às 14h, afebril.',
 ])('respeita negação, contexto e linhas separadas em %s', (text) =>
   expect(reviewText(text)).toEqual([]),
 )
@@ -32,6 +34,11 @@ it.each([
   ['Sem queixas. Não refere dor. Refere dor.', 'Sem queixas. Não refere dor. Refere dor'],
   ['Não está febril. Afebril e febril.', 'Afebril e febril'],
   ['Mãe relata um episódio.\nFebril e afebril.', 'Febril e afebril'],
+  ['Mãe acompanhou. Febril e afebril.', 'Febril e afebril'],
+  ['Às 8h, febril e afebril.', 'febril e afebril'],
+  ['Agora febril e afebril.', 'febril e afebril'],
+  ['Febril e afebril. Laudo apresentado.', 'Febril e afebril'],
+  ['Sem queixas no momento, mãe refere dor. Febril e afebril.', 'Febril e afebril'],
 ])('destaca as afirmações na ordem escrita em %s', (text, passage) => {
   const issues = reviewText(text)
   expect(issues).toHaveLength(1)
@@ -39,6 +46,13 @@ it.each([
   expect(text.slice(start, end)).toBe(passage)
   expect(ranges.map((range) => text.slice(range.start, range.end))).toEqual([first, second])
   expect(ranges[0].start).toBeLessThan(ranges[1].start)
+})
+it('ordena os avisos pela posição no documento mesmo na mesma linha', () => {
+  const text = 'Febril e afebril. Sem queixas. Refere dor.'
+  expect(reviewText(text).map(({ start, end }) => text.slice(start, end))).toEqual([
+    'Febril e afebril',
+    'Sem queixas. Refere dor',
+  ])
 })
 it('realça opções literais e mantém os índices das frases originais', () => {
   const value = 'Afebril e febril. Sem queixas no momento. G/P/A (1).'

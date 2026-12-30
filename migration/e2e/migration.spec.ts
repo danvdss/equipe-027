@@ -1,4 +1,5 @@
 import baseline from './quickexam.json' with { type: 'json' }
+import cases from '../../docs/tcr/fase-2/corpus-inicial.json' with { type: 'json' }
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -428,6 +429,46 @@ test('Busca global e entrada de dez exames pelo teclado', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'Paciente solicitou avaliação dos exames' }).check()
   await expect(narrative(page)).toHaveValue(baseline.expected)
   await scan(page, 'exames-revisao')
+})
+
+test('LAB-AVA-002 preserva o texto parcial e exige data para concluir', async ({ page }) => {
+  const scenario = cases.find(({ id }) => id === 'LAB-AVA-002')!
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const actions = ['Copiar revisão', 'Salvar no histórico', 'Imprimir / exportar'].map(button)
+  await page.goto('./')
+  await demo(page, true)
+  await button('Solicitação de exames').click()
+  await page.getByLabel('Exames mencionados pelo paciente').fill(scenario.data.labRequestedExams!)
+  await button('Avaliação de exames').click()
+  await search(page).fill('hb')
+  await search(page).press('Enter')
+  const result = page.getByRole('textbox', { name: 'Resultado', exact: true })
+  await result.fill(scenario.data['lab:Hb']!)
+  // O caso de referência não informa unidade. A busca a sugere e permite removê-la.
+  const unit = page.getByRole('textbox', { name: 'Unidade do laudo', exact: true })
+  await expect(unit).toHaveValue('g/dL')
+  await unit.clear()
+  await result.press('Enter')
+  await page.getByRole('checkbox', { name: 'Paciente solicitou avaliação dos exames' }).check()
+  await page
+    .locator('summary:visible')
+    .filter({ hasText: /^Achados, contexto e condutas$/ })
+    .click()
+  await page
+    .getByRole('combobox', { name: 'Solicitação de avaliação médica' })
+    .selectOption(scenario.data.labEvaluationReferral!)
+  await expect(narrative(page)).toHaveValue(scenario.expected)
+  await expect(page.getByText('Informe a data geral antes de finalizar a avaliação.')).toBeVisible()
+  for (const action of actions) await expect(action).toBeDisabled()
+  const date = page.getByLabel('Data geral da coleta')
+  await date.fill('2026-01-02')
+  await expect(narrative(page)).toHaveValue(
+    scenario.expected.replace('data não informada', '02/01/2026'),
+  )
+  for (const action of actions) await expect(action).toBeEnabled()
+  await date.clear()
+  await expect(narrative(page)).toHaveValue(scenario.expected)
+  for (const action of actions) await expect(action).toBeDisabled()
 })
 
 test('Duplicidade, edição, remoção, desfazer e autoria manual', async ({ page }) => {
@@ -2569,15 +2610,34 @@ for (const [width, height] of [
   [1920, 1080],
   [390, 844],
   [320, 568],
+  [683, 384],
+  [320, 300],
 ]) {
-  test('editor ampliado preserva seleção, foco e cursor em ' + width, async ({ page }) => {
+  test(`editor ampliado preserva seleção, foco e cursor em ${width}x${height}`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height })
     await page.goto('./')
     await demo(page)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     await button('Criar evolução').click()
     const before = 'Linha fictícia.\n'.repeat(60)
-    const text = before + 'Afebril e febril.' + '\nOutra linha.'.repeat(35)
+    const text = before + 'Afebril e febril.' + '\nOutra linha.'.repeat(height < 400 ? 0 : 35)
+    async function visibleMark() {
+      const mark = page.locator('.live-mirror mark').first()
+      await expect(mark).toBeInViewport({ ratio: 0.99 })
+      await expect
+        .poll(() =>
+          mark.evaluate((el) => {
+            const box = el.getBoundingClientRect()
+            return (
+              document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) ===
+              el.closest('.live-input')?.querySelector('textarea')
+            )
+          }),
+        )
+        .toBe(true)
+    }
     const editor = narrative(page)
     const popup = page.getByRole('dialog', { name: 'Evolução do atendimento' })
     const wide = popup.getByRole('textbox', { name: 'Evolução', exact: true })
@@ -2595,11 +2655,18 @@ for (const [width, height] of [
     await expect(wide).toHaveJSProperty('selectionStart', start)
     await expect(wide).toHaveJSProperty('selectionEnd', end)
     await expect(wide).toHaveJSProperty('selectionDirection', 'backward')
-    await expect(popup.locator('.live-mirror mark').first()).toBeInViewport()
+    await visibleMark()
     await wide.press('Escape')
     await expect(editor).toBeFocused()
     await expect(editor).toHaveJSProperty('selectionDirection', 'backward')
-    await expect(page.locator('.live-mirror mark').first()).toBeInViewport()
+    await visibleMark()
+    await button('Afebril e febril').click()
+    await expect(editor).toBeFocused()
+    await visibleMark()
+    await editor.evaluate(
+      (el: HTMLTextAreaElement, to) => el.setSelectionRange(el.selectionStart, to),
+      end,
+    )
     await page.keyboard.insertText('Revisado')
     const position = start + 'Revisado'.length
     await expect(editor).toHaveValue(text.replace('Afebril', 'Revisado'))
