@@ -139,7 +139,7 @@ export function FormTitle({
             >
               <Search size={18} aria-hidden="true" />
               <span>Localizar campo</span>
-              <kbd aria-hidden="true">Alt + L</kbd>
+              <kbd aria-hidden="true" />
             </button>
             <dialog
               ref={modal}

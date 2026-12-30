@@ -38,6 +38,9 @@
   display: none;
 }
 @container (min-width: 65rem) {
+  .field-trigger kbd::before {
+    content: 'Alt + L';
+  }
   .field-trigger kbd {
     display: inline-block;
     font: inherit;
