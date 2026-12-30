@@ -272,6 +272,11 @@ test('Alt+L localiza campos da ficha ativa e devolve a edição ao cancelar', as
   await box.press('ArrowDown')
   await page.keyboard.press('End')
   await expect(results.last()).toBeFocused()
+  await page.keyboard.press('Alt+l')
+  await expect(box).toBeFocused()
+  await expect(results.first()).toBeInViewport({ ratio: 1 })
+  await box.press('ArrowUp')
+  await expect(results.last()).toBeFocused()
   await page.keyboard.press('Home')
   await expect(results.first()).toBeFocused()
   await page.keyboard.press('Alt+l')
@@ -308,6 +313,7 @@ test('Localizar campo mantém a busca e o resultado à vista com altura reduzida
   const last = dialog.getByRole('listitem').last().getByRole('button')
   for (const [width, height] of [
     [1366, 768],
+    [1920, 1080],
     [768, 340],
     [390, 340],
     [320, 300],
@@ -326,6 +332,31 @@ test('Localizar campo mantém a busca e o resultado à vista com altura reduzida
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
   }
+})
+
+test.describe('Localizar campo por toque', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 568 } })
+  test('abre, escolhe e fecha sem perder o preenchimento', async ({ page }) => {
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Explorar demonstração' }).tap()
+    await page.getByRole('link', { name: 'Puericultura', exact: true }).tap()
+    const trigger = page.getByRole('button', { name: 'Localizar campo' })
+    const dialog = page.getByRole('dialog', { name: 'Localizar campo' })
+    await trigger.tap()
+    await dialog.getByRole('searchbox').fill('cefalico')
+    await page.setViewportSize({ width: 320, height: 300 })
+    await dialog
+      .getByRole('button', { name: /cefálico/i })
+      .first()
+      .tap()
+    const head = page.locator('[name=pcHead]')
+    await expect(head).toBeFocused()
+    await head.fill('42')
+    await trigger.tap()
+    await dialog.getByRole('button', { name: 'Fechar busca de campos' }).tap()
+    await expect(dialog).toBeHidden()
+    await expect(head).toHaveValue('42')
+  })
 })
 
 test('Desktop mantém o módulo ativo à vista e os atalhos junto ao título', async ({ page }) => {

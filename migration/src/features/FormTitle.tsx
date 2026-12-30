@@ -87,9 +87,12 @@ export function FormTitle({
     document.addEventListener('keydown', locate)
     return () => document.removeEventListener('keydown', locate)
   }, [searchable])
+  function showFirstMatch() {
+    modal.current?.querySelector('ul')?.scrollTo(0, 0)
+  }
   function updateQuery(value: string) {
     setQuery(value)
-    modal.current?.querySelector('ul')?.scrollTo(0, 0)
+    showFirstMatch()
   }
   function choose(entry: Destination) {
     modal.current?.close()
@@ -155,6 +158,7 @@ export function FormTitle({
                     e.preventDefault()
                     input.current?.focus()
                     input.current?.select()
+                    showFirstMatch()
                   }
                   return
                 }
@@ -209,6 +213,7 @@ export function FormTitle({
                   aria-label="Nome do campo ou seção"
                   placeholder="Nome do campo ou seção"
                   value={query}
+                  onFocus={showFirstMatch}
                   onChange={(e) => updateQuery(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.nativeEvent.isComposing) {

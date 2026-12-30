@@ -69,7 +69,20 @@ test('Rota protegida, envio único, verificação e descarte na troca de usuári
   await expect(text).toHaveCount(0)
 })
 
-test('Duas contas no mesmo perfil mantêm rascunhos e saída por aba', async ({ page, context }) => {
+async function servePrivateTools(page: Page) {
+  await page.route('**/api/projeto-to', (route) =>
+    route.fulfill({
+      contentType: 'application/octet-stream',
+      path: '../ot-embedded/projeto-to-embedded.js',
+    }),
+  )
+}
+
+test('Duas contas no mesmo perfil mantêm rascunhos e saída por aba', async ({
+  page,
+  context,
+  server,
+}) => {
   const other = await context.newPage()
   const demand = (tab: Page) => tab.locator('[name=otDemand]:visible')
   async function open(tab: Page, username: string) {
@@ -86,20 +99,19 @@ test('Duas contas no mesmo perfil mantêm rascunhos e saída por aba', async ({ 
   await open(other, 'segundo')
   await demand(other).fill('Amostra beta')
 
-  // Revalidar a primeira identidade depois que a outra aba já entrou.
-  await page.route('**/api/projeto-to', (route) =>
-    route.fulfill({
-      contentType: 'application/octet-stream',
-      path: '../ot-embedded/projeto-to-embedded.js',
-    }),
-  )
-  await page.getByRole('tab', { name: 'Ferramentas de TO' }).click()
-  await expect(page.locator('.projeto-to-host .session-editor-grid')).toBeVisible()
-  await page.getByRole('tab', { name: 'Evolução rápida' }).click()
+  async function revalidate(tab: Page) {
+    await servePrivateTools(tab)
+    await tab.getByRole('tab', { name: 'Ferramentas de TO' }).click()
+    await expect(tab.locator('.projeto-to-host .session-editor-grid')).toBeVisible()
+    await tab.getByRole('tab', { name: 'Evolução rápida' }).click()
+  }
+  await revalidate(page)
   await expect(demand(page)).toHaveValue('Amostra alfa')
   await button(page, 'Sair').click()
   await expect(username(page)).toBeEnabled()
   await expect(page.getByText(/Sessão encerrada nesta aba.*outras abas/)).toBeVisible()
+  expect(server.logouts).toEqual(['primeiro'])
+  await revalidate(other)
   await expect(demand(other)).toHaveValue('Amostra beta')
   await open(page, 'segundo')
   await expect(demand(other)).toHaveValue('Amostra beta')
@@ -363,12 +375,7 @@ test('Projeto-TO revalida a identidade, tenta novamente e mantém a evolução r
 })
 
 async function openPrivateTools(page: Page) {
-  await page.route('**/api/projeto-to', (route) =>
-    route.fulfill({
-      contentType: 'application/octet-stream',
-      path: '../ot-embedded/projeto-to-embedded.js',
-    }),
-  )
+  await servePrivateTools(page)
   await page.goto('./')
   await fillLogin(page)
   await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
@@ -499,12 +506,7 @@ test('fechar enquanto o pacote chega impede montagem tardia', async ({ page }) =
 test('ponte privada envia só o identificador, confirma descarte e encerra a instância', async ({
   page,
 }) => {
-  await page.route('**/api/projeto-to', (route) =>
-    route.fulfill({
-      contentType: 'application/octet-stream',
-      path: '../ot-embedded/projeto-to-embedded.js',
-    }),
-  )
+  await servePrivateTools(page)
   // Espião do ciclo de vida instalado apenas no navegador do teste, após a validação dos bytes.
   await page.addInitScript(() => {
     const create = URL.createObjectURL.bind(URL)

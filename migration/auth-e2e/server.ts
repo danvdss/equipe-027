@@ -1,6 +1,7 @@
 import { expect, test as base } from '@playwright/test'
 
 const backend = 'https://equipe027-test.supabase.co'
+const secondId = 'ac9f4318-61e3-41c4-a733-157b496a074b'
 export const frontend = 'http://127.0.0.1:4174/'
 const user = {
   id: 'ac9f4318-61e3-41c4-a733-157b496a074a',
@@ -27,6 +28,7 @@ function tokens(lifetime = 3600, id = user.id) {
 }
 
 type Server = {
+  logouts: string[]
   callback: (type: 'invite' | 'recovery') => string
   calls: string[]
   loginStatus: number
@@ -50,6 +52,7 @@ export const test = base.extend<{ server: Server }>({
         return session
       }
       const server: Server = {
+        logouts: [],
         callback: (type) => './#' + new URLSearchParams({ ...issue(), type }),
         calls: [],
         loginStatus: 200,
@@ -87,10 +90,7 @@ export const test = base.extend<{ server: Server }>({
             if (server.loginStatus !== 200)
               return reply({ message: 'detalhe interno fictício' }, server.loginStatus)
             expect(req.postDataJSON().password).toBe('senha-ficticia')
-            const account =
-              req.postDataJSON().username === 'segundo'
-                ? 'ac9f4318-61e3-41c4-a733-157b496a074b'
-                : user.id
+            const account = req.postDataJSON().username === 'segundo' ? secondId : user.id
             return reply(issue(server.lifetime, account))
           }
           case 'GET /auth/v1/user':
@@ -119,9 +119,13 @@ export const test = base.extend<{ server: Server }>({
             })
           }
           case 'POST /auth/v1/logout':
-            return server.logoutStatus === 204
-              ? route.fulfill({ status: 204, headers })
-              : reply({ message: 'indisponível' }, server.logoutStatus)
+            expect(url.searchParams.get('scope')).toBe('local')
+            if (!id) return reply({}, 401)
+            if (server.logoutStatus !== 204)
+              return reply({ message: 'indisponível' }, server.logoutStatus)
+            server.logouts.push(id === secondId ? 'segundo' : 'primeiro')
+            accounts.delete(req.headers().authorization)
+            return route.fulfill({ status: 204, headers })
           default:
             unexpected.push(call)
             return route.abort()
