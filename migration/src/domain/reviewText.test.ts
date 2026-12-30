@@ -37,6 +37,11 @@ it.each([
   ['Mãe acompanhou. Febril e afebril.', 'Febril e afebril'],
   ['Às 8h, febril e afebril.', 'febril e afebril'],
   ['Agora febril e afebril.', 'febril e afebril'],
+  ['Ontem afebril. Hoje febril e afebril.', 'febril e afebril'],
+  ['Às 8h, febril. Às 12h, afebril e febril.', 'afebril e febril'],
+  ['Mãe refere dor. Sem queixas, refere dor.', 'Sem queixas, refere dor'],
+  ['Ontem afebril. Hoje afebril e febril.', 'afebril e febril'],
+  ['Ontem febril. Afebril hoje. Agora febril e afebril.', 'febril e afebril'],
   ['Febril e afebril. Laudo apresentado.', 'Febril e afebril'],
   ['Sem queixas no momento, mãe refere dor. Febril e afebril.', 'Febril e afebril'],
 ])('destaca as afirmações na ordem escrita em %s', (text, passage) => {
@@ -53,6 +58,16 @@ it('ordena os avisos pela posição no documento mesmo na mesma linha', () => {
     'Febril e afebril',
     'Sem queixas. Refere dor',
   ])
+})
+it('aponta a passagem atual sem incluir o relato anterior no início da seleção', () => {
+  const text = 'Ontem febril. Hoje afebril e febril.'
+  const issues = reviewText(text)
+  expect(issues.map(({ start }) => start)).toEqual([text.indexOf('afebril')])
+})
+it('limita o realce ao par mais próximo em um texto longo com termos repetidos', () => {
+  const prefix = 'Às 8h, febril. Afebril. '.repeat(500) + 'Hoje febril. ' + 'Febril. '.repeat(120)
+  const text = prefix + 'Febril e afebril.'
+  expect(reviewText(text).map(({ start }) => start)).toEqual([prefix.length])
 })
 it('realça opções literais e mantém os índices das frases originais', () => {
   const value = 'Afebril e febril. Sem queixas no momento. G/P/A (1).'

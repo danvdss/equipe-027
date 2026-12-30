@@ -10,9 +10,26 @@ const pairs = [
 ] as const
 const negated = /\b(?:não|nega|negou|sem)\s+(?:(?:se|está|estava|estar|ser|é)\s+)?$/i
 
-function firstAffirmation(line: string, pattern: RegExp) {
+function* affirmations(line: string, pattern: RegExp) {
   for (const match of line.matchAll(pattern)) {
-    if (!negated.test(line.slice(Math.max(0, match.index - 40), match.index))) return match
+    if (!negated.test(line.slice(Math.max(0, match.index - 40), match.index))) yield match
+  }
+}
+
+// Se o primeiro par se refere a momentos distintos, ainda pode haver um conflito mais adiante.
+function conflict(line: string, a: RegExp, b: RegExp) {
+  const left = affirmations(line, a)
+  const right = affirmations(line, b)
+  let x = left.next().value
+  let y = right.next().value
+  while (x && y) {
+    const [first, second] = x.index < y.index ? [x, y] : [y, x]
+    const next = (first === x ? left : right).next().value
+    // Com termos repetidos, comparar apenas vizinhos e limitar a seleção ao trecho atual.
+    if ((!next || next.index > second.index) && !differsInContext(line, first.index, second.index))
+      return [first, second]
+    if (x === first) x = next
+    else y = next
   }
 }
 
@@ -22,7 +39,9 @@ function differsInContext(line: string, start: number, next: number) {
   if (context.test(between)) return true
   const boundary = /[;.!?]/
   if (!boundary.test(between)) return false
-  const before = line.slice(0, start).split(boundary).at(-1) ?? ''
+  let from = start
+  while (from > 0 && !boundary.test(line[from - 1])) from--
+  const before = line.slice(from, start)
   const after = line.slice(next).split(boundary, 1)[0]
   return context.test(before) || context.test(after)
 }
@@ -38,12 +57,9 @@ export function reviewText(value: string) {
   for (const part of value.matchAll(/[^\n]+/g)) {
     const line = part[0]
     for (const [a, b] of pairs) {
-      const left = firstAffirmation(line, a)
-      if (!left) continue
-      const right = firstAffirmation(line, b)
-      if (!right) continue
-      const [first, second] = left.index < right.index ? [left, right] : [right, left]
-      if (differsInContext(line, first.index, second.index)) continue
+      const pair = conflict(line, a, b)
+      if (!pair) continue
+      const [first, second] = pair
       issues.push({
         ranges: [first, second].map((m) => ({
           start: part.index + m.index,
