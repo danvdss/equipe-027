@@ -2617,6 +2617,20 @@ test('conferência textual seleciona a passagem sem alterar o documento', async 
   await expect(narrative(page)).toHaveValue(text)
   await narrative(page).fill('Afebril ontem e febril hoje.')
   await expect(panel).toHaveCount(0)
+  const contextual = [
+    'Sem queixas no momento. Mãe refere dor.',
+    'Às 8h, febril. Às 15h30, afebril.',
+    'Afebril e não está febril.',
+  ].join('\n')
+  await narrative(page).fill(contextual)
+  await expect(panel).toHaveCount(0)
+  const note = contextual + '\nObservações importantes. Febril e afebril.'
+  await narrative(page).fill(note)
+  await panel.getByRole('button', { name: 'Febril e afebril', exact: true }).press('Enter')
+  await expect(narrative(page)).toBeFocused()
+  await expect(narrative(page)).toHaveJSProperty('selectionStart', note.lastIndexOf('Febril'))
+  await expect(narrative(page)).toHaveJSProperty('selectionEnd', note.length - 1)
+  await expect(narrative(page)).toHaveValue(note)
 })
 
 test('evolução em tempo real mantém prévia parcial, foca a pendência e preserva a edição', async ({

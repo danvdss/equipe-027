@@ -14,9 +14,32 @@ it.each([
   'Afebril',
   'Sem queixas, familiar refere dor',
   'Afebril 10:00, febril 13:30',
+  'Não está afebril, está febril.',
+  'Afebril e não está febril.',
+  'Não estava febril, estava afebril.',
+  'Sem queixas, não se apresenta como queixa principal.',
+  'Sem queixas no momento. Mãe refere dor.',
+  'Pai refere dor. Sem queixas no momento.',
+  'Conforme o prontuário, febril. Afebril.',
+  'Às 8h, febril. Às 15h30, afebril.',
+  'Febril pela manhã, afebril à tarde.',
+  'Febril na última consulta, agora afebril.',
 ])('respeita negação, contexto e linhas separadas em %s', (text) =>
   expect(reviewText(text)).toEqual([]),
 )
+it.each([
+  ['Observações importantes. Febril e afebril.', 'Febril e afebril'],
+  ['Sem queixas. Não refere dor. Refere dor.', 'Sem queixas. Não refere dor. Refere dor'],
+  ['Não está febril. Afebril e febril.', 'Afebril e febril'],
+  ['Mãe relata um episódio.\nFebril e afebril.', 'Febril e afebril'],
+])('destaca as afirmações na ordem escrita em %s', (text, passage) => {
+  const issues = reviewText(text)
+  expect(issues).toHaveLength(1)
+  const { start, end, first, second, ranges } = issues[0]
+  expect(text.slice(start, end)).toBe(passage)
+  expect(ranges.map((range) => text.slice(range.start, range.end))).toEqual([first, second])
+  expect(ranges[0].start).toBeLessThan(ranges[1].start)
+})
 it('realça opções literais e mantém os índices das frases originais', () => {
   const value = 'Afebril e febril. Sem queixas no momento. G/P/A (1).'
   const issues = reviewText(value)

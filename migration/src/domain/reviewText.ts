@@ -1,14 +1,21 @@
-// Regras textuais de workflow.js. Não interpretar o conteúdo nem modificar a evolução.
+// Aviso textual por linha. Não interpretar o conteúdo nem modificar a evolução.
 const context =
-  /(?:ontem|anterior|antes|após|depois|durante|hoje|familiar|responsável|acompanhante|documento|laudo|relatad[oa]|observad[oa])|\d{1,2}[/:-]\d{1,2}/i
+  /(?:^|[^\p{L}])(?:ontem|anterior(?:es)?|antes|após|depois|durante|hoje|agora|manhã|tarde|noite|última consulta|familiar(?:es)?|responsável|acompanhante|mãe|pai|cuidadora?|documento|laudo|prontuário|relatad[oa]s?|observad[oa]s?)(?!\p{L})|\d{1,2}(?:[/:-]\d{1,2}|h(?:\d{2})?\b)/iu
 const pairs = [
   [
-    /\bsem queixas(?: no momento)?/i,
-    /\b(?:refere|apresenta) (?:como queixa principal|queixas?|dor\b)[^;,.!?\n]*/i,
+    /\bsem queixas\b(?: no momento)?/gi,
+    /\b(?:refere|apresenta) (?:como queixa principal|queixas?|dor)\b[^;,.!?\n]*/gi,
   ],
-  [/\bafebril\b/i, /\bfebril\b/i],
+  [/\bafebril\b/gi, /\bfebril\b/gi],
 ] as const
-const negated = /(?:não|nega|negou|sem)\s*(?:(?:estar|ser)\s*)?$/i
+const negated = /\b(?:não|nega|negou|sem)\s+(?:(?:se|está|estava|estar|ser|é)\s+)?$/i
+
+function firstAffirmation(line: string, pattern: RegExp) {
+  for (const match of line.matchAll(pattern)) {
+    if (!negated.test(line.slice(Math.max(0, match.index - 40), match.index))) return match
+  }
+}
+
 export function reviewText(value: string) {
   const issues: {
     first: string
@@ -19,21 +26,22 @@ export function reviewText(value: string) {
   }[] = []
   for (const part of value.matchAll(/[^\n]+/g)) {
     const line = part[0]
-    if (context.test(line)) continue
     for (const [a, b] of pairs) {
-      const left = a.exec(line),
-        right = b.exec(line)
-      if (!left || !right || negated.test(line.slice(Math.max(0, right.index - 15), right.index)))
-        continue
+      const left = firstAffirmation(line, a)
+      if (!left) continue
+      const right = firstAffirmation(line, b)
+      if (!right) continue
+      if (context.test(line)) break
+      const [first, second] = left.index < right.index ? [left, right] : [right, left]
       issues.push({
-        ranges: [left, right].map((m) => ({
+        ranges: [first, second].map((m) => ({
           start: part.index + m.index,
           end: part.index + m.index + m[0].length,
         })),
-        first: left[0],
-        second: right[0],
-        start: part.index + Math.min(left.index, right.index),
-        end: part.index + Math.max(left.index + left[0].length, right.index + right[0].length),
+        first: first[0],
+        second: second[0],
+        start: part.index + first.index,
+        end: part.index + Math.max(first.index + first[0].length, second.index + second[0].length),
       })
     }
   }
