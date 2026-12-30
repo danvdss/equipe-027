@@ -1243,6 +1243,47 @@ test('puericultura separa fontes, alerta conflito e calcula idade e IMC', async 
   await expect(narrative(page)).toHaveValue(/Relato simulado.*Observação simulada/s)
   await scan(page, 'puericultura')
 })
+for (const width of [1366, 320]) {
+  test('DIU-001 e IMP-002 exigem fatos distintos em ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 })
+    await page.goto('./')
+    await demo(page)
+    const data = (id: string) => cases.find((item) => item.id === id)!.data
+    const link = (name: string) => page.getByRole('link', { name, exact: true })
+    const field = (key: string) => page.locator(`[name="${key}"]:visible`)
+    const review = page.locator('.field-review:visible')
+    const actions = ['Copiar revisão', 'Salvar no histórico', 'Imprimir / exportar'].map((name) =>
+      page.getByRole('button', { name, exact: true }),
+    )
+    await link('DIU').click()
+    await field('mode').selectOption(data('DIU-001').mode!)
+    await expect(narrative(page)).toHaveValue('')
+    for (const action of actions) await expect(action).toBeDisabled()
+    await link('Painel').click()
+    await link('Implanon').click()
+    const implant = data('IMP-002')
+    await field('age').fill(implant.age!)
+    await review.locator('summary').click()
+    await review.getByRole('button', { name: /^Solicitação/ }).click()
+    await field('requestStatus').selectOption(implant.requestStatus!)
+    await review.getByRole('button', { name: /^Data do retorno/ }).click()
+    await field('returnDate').fill(implant.returnDate!)
+    await expect(narrative(page)).toHaveValue(/Inserção agendada/)
+    await expect(narrative(page)).not.toHaveValue(/inserção agendada: 30\/12\/2026/i)
+    for (const action of actions) await expect(action).toBeDisabled()
+    await page
+      .getByRole('alert')
+      .getByRole('button', { name: /Informe a data da inserção/ })
+      .click()
+    await expect(field('insertionDate')).toBeFocused()
+    await field('insertionDate').fill('2026-12-23')
+    await expect(narrative(page)).toHaveValue(
+      /Data da inserção agendada: 23\/12\/2026.*Retorno informado \(situação não especificada\): 30\/12\/2026/s,
+    )
+    for (const action of actions) await expect(action).toBeEnabled()
+  })
+}
+
 test('DIU não mistura tentativa e avaliação; implante e DNA-HPV mantêm rascunhos separados', async ({
   page,
 }) => {
