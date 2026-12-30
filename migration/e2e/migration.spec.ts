@@ -2564,6 +2564,60 @@ test('modelos antigos ficam ocultos e só são removidos após confirmação', a
   await expect(page.getByRole('option', { name: 'Somente na aba' })).toHaveCount(0)
 })
 
+for (const [width, height] of [
+  [1366, 768],
+  [1920, 1080],
+  [390, 844],
+  [320, 568],
+]) {
+  test('editor ampliado preserva seleção, foco e cursor em ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('./')
+    await demo(page)
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    await button('Criar evolução').click()
+    const before = 'Linha fictícia.\n'.repeat(60)
+    const text = before + 'Afebril e febril.' + '\nOutra linha.'.repeat(35)
+    const editor = narrative(page)
+    const popup = page.getByRole('dialog', { name: 'Evolução do atendimento' })
+    const wide = popup.getByRole('textbox', { name: 'Evolução', exact: true })
+    const start = before.length
+    const end = start + 'Afebril'.length
+    await editor.fill(text)
+    await editor.evaluate(
+      (el: HTMLTextAreaElement, [from, to]) => {
+        el.setSelectionRange(from, to, 'backward')
+      },
+      [start, end],
+    )
+    await button('Expandir evolução').click()
+    await expect(wide).toBeFocused()
+    await expect(wide).toHaveJSProperty('selectionStart', start)
+    await expect(wide).toHaveJSProperty('selectionEnd', end)
+    await expect(wide).toHaveJSProperty('selectionDirection', 'backward')
+    await expect(popup.locator('.live-mirror mark').first()).toBeInViewport()
+    await wide.press('Escape')
+    await expect(editor).toBeFocused()
+    await expect(editor).toHaveJSProperty('selectionDirection', 'backward')
+    await expect(page.locator('.live-mirror mark').first()).toBeInViewport()
+    await page.keyboard.insertText('Revisado')
+    const position = start + 'Revisado'.length
+    await expect(editor).toHaveValue(text.replace('Afebril', 'Revisado'))
+    await button('Expandir evolução').click()
+    await expect(wide).toBeFocused()
+    await expect(wide).toHaveJSProperty('selectionStart', position)
+    await expect(wide).toHaveJSProperty('selectionEnd', position)
+    await page.keyboard.insertText('!')
+    await button('Voltar ao formulário').click()
+    await expect(editor).toBeFocused()
+    await expect(editor).toHaveJSProperty('selectionStart', position + 1)
+    await expect(editor).toHaveJSProperty('selectionEnd', position + 1)
+    await expect(editor).toHaveValue(text.replace('Afebril', 'Revisado!'))
+    await expect(editor).toBeInViewport()
+    expect(await editor.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+  })
+}
+
 test('editor ampliado, atalhos, inserção e descarte do histórico', async ({ page }) => {
   await page.goto('./')
   await demo(page)
@@ -2624,10 +2678,16 @@ test('conferência textual seleciona a passagem sem alterar o documento', async 
   ].join('\n')
   await narrative(page).fill(contextual)
   await expect(panel).toHaveCount(0)
-  const note = contextual + '\nObservações importantes. Febril e afebril.'
+  const note = contextual + '\n' + 'Observações importantes. '.repeat(160) + 'Febril e afebril.'
   await narrative(page).fill(note)
+  await narrative(page).evaluate((el) => {
+    el.scrollTop = 0
+  })
   await panel.getByRole('button', { name: 'Febril e afebril', exact: true }).press('Enter')
   await expect(narrative(page)).toBeFocused()
+  expect(
+    await narrative(page).evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop),
+  ).toBeLessThanOrEqual(2)
   await expect(narrative(page)).toHaveJSProperty('selectionStart', note.lastIndexOf('Febril'))
   await expect(narrative(page)).toHaveJSProperty('selectionEnd', note.length - 1)
   await expect(narrative(page)).toHaveValue(note)

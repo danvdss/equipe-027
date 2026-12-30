@@ -1,4 +1,4 @@
-import LiveMirror from './LiveMirror'
+import LiveMirror, { revealSelection } from './LiveMirror'
 import { reviewText, markedRanges } from '../domain/reviewText'
 import { useRef, useState, type RefObject } from 'react'
 import Templates from './Templates'
@@ -6,6 +6,20 @@ import CopyReview from './CopyReview'
 import type { useEdits } from './useEdits'
 import { Undo2, Redo2, Maximize2, NotebookTabs } from 'lucide-react'
 import './editor.css'
+
+function transferSelection(
+  source: HTMLTextAreaElement | null,
+  destination: RefObject<HTMLTextAreaElement | null>,
+) {
+  if (!source) return
+  const { selectionStart, selectionEnd, selectionDirection } = source
+  requestAnimationFrame(() => {
+    const field = destination.current
+    if (!field?.getClientRects().length) return
+    revealSelection(field, selectionStart, selectionEnd, selectionDirection)
+  })
+}
+
 type Props = {
   scope: string
   editor: RefObject<HTMLTextAreaElement | null>
@@ -65,9 +79,9 @@ export default function ReviewEditor({
               dialog.current?.close()
               return
             }
+            transferSelection(editor.current, wide)
             expand(true)
             dialog.current?.showModal()
-            requestAnimationFrame(() => wide.current?.focus())
           }}
         >
           <Maximize2 size={16} />
@@ -127,8 +141,7 @@ export default function ReviewEditor({
               onClick={() => {
                 const el = target.current
                 if (!el) return
-                el.focus()
-                el.setSelectionRange(start, end)
+                revealSelection(el, start, end)
               }}
             >
               {highlight ? (
@@ -162,9 +175,9 @@ export default function ReviewEditor({
         aria-label="Evolução do atendimento"
         ref={dialog}
         onClose={() => {
+          transferSelection(wide.current, editor)
           expand(false)
           show(false)
-          requestAnimationFrame(() => editor.current?.focus({ preventScroll: true }))
         }}
       >
         {expanded && (
