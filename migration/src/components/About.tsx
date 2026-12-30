@@ -1,37 +1,89 @@
 import { useId, useRef, useState } from 'react'
-import { BookOpen, ChevronRight, Download, X } from 'lucide-react'
+import { BookOpen, ChevronRight, Download, Search, X } from 'lucide-react'
+import { searchKey } from '../domain/searchKey'
 import history from '../../CHANGELOG.md?raw'
 import PracticeGuide from './PracticeGuide'
 import './about.css'
 
 const [intro, ...sections] = history.trim().split(/^## /m)
-const version = sections[0].split(' · ')[0]
+const version = history.match(/^## (v\d+\.\d+) ·/m)?.[1] ?? 'Em desenvolvimento'
+const downloadUrl = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(history)
+const entries = sections.map((section) => {
+  const [title, ...lines] = section.trim().split(/\r?\n/)
+  const changes = lines
+    .filter((line) => line.startsWith('- '))
+    .map((line) => {
+      const text = line.slice(2).replace(/ \([a-f0-9, ]+\)$/, '')
+      return { text, terms: searchKey(title + ' ' + text) }
+    })
+  return { title, changes }
+})
 function Changes() {
+  const [query, setQuery] = useState('')
+  const search = useRef<HTMLInputElement>(null)
+  const release = query.match(/\bv\d+\.\d+\b/i)?.[0]
+  const words = searchKey(release ? query.replace(release, '') : query).split(' ')
+  const filtered = entries
+    .filter(({ title }) => !release || title.split(' · ')[0] === release.toLowerCase())
+    .map(({ title, changes }) => ({
+      title,
+      changes: changes.filter(({ terms }) => words.every((word) => terms.includes(word))),
+    }))
+    .filter(({ changes }) => changes.length)
+  const count = filtered.reduce((sum, entry) => sum + entry.changes.length, 0)
   return (
     <div className="about-changes">
       <p>{intro.replace(/^# .*/, '').trim()}</p>
-      <a
-        href={'data:text/markdown;charset=utf-8,' + encodeURIComponent(history)}
-        download={'Equipe027-O-que-mudou-' + version + '.md'}
-      >
-        <Download size={18} aria-hidden="true" />
-        Baixar O que mudou
-      </a>
-      {sections.map((section) => {
-        const [title, ...lines] = section.trim().split(/\r?\n/)
-        return (
-          <section key={title}>
-            <h3>{title}</h3>
-            <ul>
-              {lines
-                .filter((line) => line.startsWith('- '))
-                .map((line) => (
-                  <li key={line}>{line.slice(2).replace(/ \([a-f0-9, ]+\)$/, '')}</li>
-                ))}
-            </ul>
-          </section>
-        )
-      })}
+      <div className="changes-filter">
+        <Search size={18} aria-hidden="true" />
+        <input
+          ref={search}
+          type="search"
+          aria-label="Buscar no histórico"
+          placeholder="Assunto, data ou versão"
+          autoComplete="off"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Limpar filtro"
+            onClick={() => {
+              setQuery('')
+              search.current?.focus()
+            }}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <div className="changes-actions">
+        <span role="status">
+          {count === 0
+            ? 'Nenhuma mudança encontrada.'
+            : count === 1
+              ? '1 mudança'
+              : count + ' mudanças'}
+        </span>
+        <a href={downloadUrl} download={'Equipe027-O-que-mudou-' + version + '.md'}>
+          <Download size={18} aria-hidden="true" />
+          Baixar O que mudou
+        </a>
+      </div>
+      {filtered.map(({ title, changes }) => (
+        <section
+          key={title}
+          className={title === 'Próxima publicação' ? 'changes-pending' : undefined}
+        >
+          <h3>{title}</h3>
+          <ul>
+            {changes.map(({ text }) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }

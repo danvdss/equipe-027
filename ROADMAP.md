@@ -1,6 +1,6 @@
 # Equipe 027 · plano unificado de desenvolvimento e TCR
 
-**29 de dezembro de 2026 · React e TypeScript · TCR - pesquisa em desenvolvimento**
+**30 de dezembro de 2026 · React e TypeScript · TCR - pesquisa em desenvolvimento**
 
 **Prioridade da versão desktop.** A equipe utiliza o sistema principalmente no computador. Começar cada etapa de design, implementação e validação pelo fluxo de trabalho no desktop. Priorizar teclado, mouse, leitura simultânea da ficha e da prévia e continuidade da edição. Manter o acesso pelo celular e verificar a experiência por toque em cada entrega.
 
@@ -15,8 +15,8 @@ A Equipe 027 apoia a elaboração e a revisão de registros multiprofissionais n
 | Onde trabalhar | Branch `migration/react-typescript`, aplicação em `migration/`. Comparar com o cliente original da raiz e o histórico Git. |
 | Versão conectada | [Equipe 027](https://equipe-027.vercel.app/). Editor temporário com sessão individual e área privada. Manter a demonstração e os testes separados, com dados fictícios. |
 | O que já existe | 14 destinos React. A cobertura de rotas não mede a equivalência integral de textos, estados, ícones ou impressões. |
-| Última mudança | v0.02 · Modelos temporários na demonstração, limpeza opcional de versões anteriores, recuperação da busca e redação de TO. Consultar [O que mudou](migration/CHANGELOG.md) e a [matriz](#paridade). |
-| Próxima entrega | Solicitar revisão independente da v0.02 na [fila compartilhada](https://github.com/danvdss/equipe-027/blob/main/docs/coordenacao-marcy-codex.md). Conferir autorizações, acessos e edições dos instrumentos com a equipe. Manter a v0.01 como referência de homologação até nova decisão. |
+| Versão publicada | [v0.02 em 29/12/2026](https://github.com/danvdss/equipe-027/commit/81f9d6e) · 22 PRs React integrados. A base inclui também o [histórico](migration/CHANGELOG.md) pós-publicação. |
+| Em preparação | Receituário sem marca nas duas vias, busca no histórico e [matriz de quatro larguras](#paridade). Sem nova publicação. Conferir a [fila da Marcy](https://github.com/danvdss/equipe-027/blob/codex/027-registro-publicacao-v002/docs/coordenacao-marcy-codex.md) para revisão independente, permissões e ensaio em estação compartilhada. |
 | Fora do escopo atual | Repositório de pacientes, prontuário persistente, decisão clínica automática, coleta de pesquisa, mudança de identidade visual ou declaração de aprovação clínica automática. |
 
 ### Uso pela equipe e limites do editor
@@ -47,7 +47,7 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 3. **Reproduza antes de editar.** Use uma entrada fictícia mínima. Anote o esperado, o observado e os fatos proibidos. Se o legado inventar uma conduta, registre a divergência e mantenha o texto neutro. Não replique o erro para obter igualdade literal.
 4. **Implemente por fluxo.** Altere o motor puro, depois o formulário, o feedback e os testes aplicáveis. Reutilize componentes, ícones, estilos e tipos. Evite dependências novas para tarefas que a base já resolve. Não edite bundles privados ou arquivos gerados à mão.
 5. **Economize execução.** Rode primeiro um teste filtrado. Redirecione logs longos para diretório temporário e extraia falhas com poucas linhas de contexto. Paralelize leituras e verificações independentes. Serialize builds que escrevam na mesma pasta. Rode a suíte completa na revisão final.
-6. **Entregue evidência.** Revise `git diff --check` e `git diff --stat`. Atualize a fila e o estado acima. Registre mudanças visíveis em `migration/CHANGELOG.md`, também exibido no Sobre. A cada nova versão, abra no topo um título `## v0.02 · DD/MM/AAAA · Tema` com a versão correspondente e uma linha com `- ` para cada mudança. A primeira seção identifica a versão no Sobre e no arquivo baixado. Reserve v1.0 para o projeto concluído. Acrescente os identificadores dos commits entre parênteses quando disponíveis. Evite dados pessoais e transcrições. Em caso de bloqueio externo, marque o responsável e avance no próximo item independente.
+6. **Entregue evidência.** Revise `git diff --check` e `git diff --stat`. Atualize a fila e o estado acima. Registre mudanças visíveis em `migration/CHANGELOG.md`, também exibido no Sobre. A cada nova versão, abra no topo um título `## v0.02 · DD/MM/AAAA · Tema` com a versão correspondente e uma linha com `- ` para cada mudança. Agrupe alterações ainda sem versão em `## Próxima publicação`. O primeiro título numerado identifica a versão no Sobre e no arquivo baixado. Reserve v1.0 para o projeto concluído. Acrescente os identificadores dos commits entre parênteses quando disponíveis. Evite dados pessoais e transcrições. Em caso de bloqueio externo, marque o responsável e avance no próximo item independente.
 7. **Feche em até cinco linhas de estado.** Revisão e branch, mudança percebida, testes efetivamente executados, risco restante, próximo passo. Informe separadamente código enviado, CI aprovado, versão servida e aceite profissional. Nunca apresente estimativa de progresso como medição.
 
 **Prompt curto de continuidade**
@@ -59,13 +59,13 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 
 | ID | Estado e trabalho | Evidência necessária para concluir |
 |---|---|---|
-| P0.1 | Matriz técnica completa · aceite profissional pendente | [14 módulos e oito estados](#paridade) em 1366 e 390 px. Registrar divergências e revisar autoria, fatos e campos condicionais com a equipe. |
-| P0.2 | Revisão técnica de TO · aceite pendente | Na evolução rápida, conferir resultados externos, fontes e ausência de classificação automática do M-CHAT-R/F. Repetir “TO navega”, “TO preserva”, “TO imprime” e “TO privada”. A equipe de TO precisa conferir terminologia, resultados e impressão de duas páginas na estação de trabalho. |
+| P0.1 | Matriz técnica ampliada · revisão por módulo com a equipe | [14 módulos e oito estados](#paridade) em 1366, 768, 390 e 320 px. Registrar divergências e revisar autoria, fatos e campos condicionais com a equipe. |
+| P0.2 | Aceite profissional de Dan para a v0.02 · conferência física pendente | Na evolução rápida, conferir resultados externos, fontes e ausência de classificação automática do M-CHAT-R/F. Repetir “TO navega”, “TO preserva”, “TO imprime” e “TO privada”. A equipe de TO precisa conferir terminologia, resultados e impressão de duas páginas na estação de trabalho. |
 | P0.3 | Concluída em 29/12/2026 | Calibração do receituário encerrada por decisão do responsável pelo projeto. Preservar a folha de teste com dois quadrados de 100 mm em A4 paisagem a 100%. A regressão digital cobre PDF de uma página, isolamento da prova e PNG de 3368 × 2380 px. Sem novas medições físicas nesta revisão. |
 | P0.4 | Referências revisadas · direitos pendentes | Ver [revisão da v0.01](#fontes). Recuperar endereço do material da FCM. Titular e instituição devem confirmar direitos sobre instrumentos, imagens e pacote privado, incluindo as versões redistribuídas. |
-| P0.5 | Acesso simulado · revisão institucional pendente | Verificados login, troca de conta, falha de rede, expiração e perda de confirmação com dados fictícios. Em Windows, `connected-smoke.mjs` usa renderização por software para comparar exatamente os painéis e as duas vias. A equipe responsável ainda precisa confirmar contas, permissões e políticas do ambiente real. |
+| P0.5 | Duas sessões reais conferidas em 29/12 · controles administrativos pendentes | O painel mostrou 14 módulos nas duas sessões. Rascunhos de TO separados e saída local confirmada em cada uma. Repetir em perfil compartilhado e validar com a administração a revogação, expiração e recuperação no serviço real. A simulação cobre troca de conta, perda de confirmação e falha de rede. |
 | P1.1 | Após paridade · redação | Revisão profissional por módulo da matriz abaixo, com exemplos permitidos e proibidos. Ampliar variantes só quando houver distinção de fonte, tempo ou ação. |
-| P1.2 | Contínuo · estética, desempenho e acesso | Em `e2e/migration.spec.ts`, repetir “Falha de rede”, “Busca de rascunhos”, “altura reduzida”, “atalhos recuperam seções”, “Renovação mantém a busca” e as duas trocas de coleta. Conferir a lista com Ctrl+K, Tab, Espaço e setas. Manter alvos de 44 px e o campo de busca à vista. Revisar os 14 módulos em 320, 390, 768 e 1366 px. Seguir com teclado virtual, leitor de tela, impressão e rede lenta. |
+| P1.2 | Contínuo · estética, desempenho e acesso | Em `e2e/migration.spec.ts`, repetir “Falha de rede”, “Busca de rascunhos”, “altura reduzida”, “atalhos recuperam seções”, “Renovação mantém a busca” e as duas trocas de coleta. Conferir a lista com Ctrl+K, Tab, Espaço e setas. Manter alvos de 44 px e o campo de busca à vista. A matriz automatizada cobre 14 módulos em quatro larguras. Repetir “Sobre oferece” para busca, foco e download completo. Seguir com teclado virtual, leitor de tela, impressão e rede lenta. |
 | TCR.1 | Proposta técnica pronta para revisão | Em `migration/src/components/PracticeGuide.tsx`, os casos A–N cobrem os 14 módulos. O arquivo baixado pela demonstração reúne tarefa, critérios de falha, regras de ajuda e parada, indicadores e 28 verificações pendentes em 1366 e 390 px. A tarefa D cobre somente evolução rápida. A orientação ainda precisa revisar os gabaritos, o desenho, a amostra, os instrumentos e a análise. |
 | TCR.2 | Depende de autorização | Após as decisões acadêmicas e institucionais, pilotar, corrigir, congelar versão, coletar conforme protocolo, analisar e preparar defesa. |
 
@@ -73,9 +73,9 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 
 <a id="paridade"></a>
 
-## Matriz de paridade de P0.1 · 29/12/2026
+## Matriz de paridade de P0.1 · 30/12/2026
 
-**14 módulos, oito estados, duas larguras.** Executar primeiro em 1366 × 768 e repetir em 390 × 844. São 28 percursos com dados fictícios, 218 verificações aplicáveis e seis posições sem aplicação. Cada linha vale para ambas as larguras. O ensaio humano do TCR tem registro próprio em Sobre → Roteiro.
+**14 módulos, oito estados, quatro larguras.** Executar primeiro em 1366 × 768 e repetir em 768 × 1024, 390 × 844 e 320 × 568. São 56 percursos com dados fictícios e 436 estados aplicáveis. Os três estados sem aplicação no catálogo somam 12 exclusões. O ensaio humano do TCR continua com 28 percursos próprios em Sobre → Roteiro.
 
 | Módulo | Parcial | Conflito | Válido | Estados por largura |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ Este arquivo concentra as decisões e a fila de trabalho. Relatórios, termos de
 | Recuperação | Restaurar texto editado integralmente | Restaurar nome e posologia sem autorizar exportação | Não se aplica. Filtros sem ação de desfazer. |
 | Saída | Comparar cópia e texto de impressão com a revisão recuperada | Reconfirmar, habilitar impressão e exportar PNG de 3368 × 2380 px | Não se aplica. Sem emissão de documento. |
 
-**Como verificar.** Em `migration/`, executar `npm run build` e `npm run test:e2e -- e2e/parity.spec.ts`. Localizar “Paridade · módulo · largura” e abrir o estado no relatório. A [suíte](migration/e2e/parity.spec.ts) confere também a largura da página no estado válido. Nos conflitos das fichas, conferir o aviso indicado ou, nos demais casos, o bloqueio de cópia e impressão. Registrar divergências pelo módulo, estado e largura. A contagem mede cobertura dos cenários selecionados. O aceite profissional dos textos e a comparação integral com o cliente anterior continuam abertos.
+**Como verificar.** Em `migration/`, executar `npm run build` e `npm run test:e2e -- e2e/parity.spec.ts`. Localizar “Paridade · módulo · largura” e abrir o estado no relatório. A [suíte](migration/e2e/parity.spec.ts) confere também a largura da página na abertura e no estado válido. Nos conflitos das fichas, conferir o aviso indicado ou, nos demais casos, o bloqueio de cópia e impressão. Registrar divergências pelo módulo, estado e largura. A contagem mede cobertura dos cenários selecionados. O aceite profissional dos textos e a comparação integral com o cliente anterior continuam abertos.
 
 **Verificações complementares.** Em [migration.spec.ts](migration/e2e/migration.spec.ts), conferir pedido, avaliação e exclusão do último exame, foco e retorno ao item 8, isolamento entre abas, PDF, DUM e USG, coletas do Protege, autocoleta de DNA-HPV e fontes de PA e glicemia. Em [Renovação](migration/src/domain/renewal.test.ts), conferir pedidos e uso contínuo, espaços, caixa, decisões incompatíveis, esquemas diferentes e ordem de 12 itens. Em [TO](migration/src/domain/otParity.test.ts), conferir relato com “O:”, sinais, ausência e seguimento junto aos testes de instrumentos. A linha de TO cobre a evolução rápida. Ferramentas privadas seguem em P0.2.
 

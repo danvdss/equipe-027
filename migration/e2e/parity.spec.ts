@@ -1,12 +1,17 @@
 import { expect, test } from '@playwright/test'
 import { activeModules } from '../src/components/modules'
 
-for (const width of [1366, 390])
+for (const [width, height] of [
+  [1366, 768],
+  [768, 1024],
+  [390, 844],
+  [320, 568],
+])
   for (const { kind, name } of activeModules) {
     test('Paridade · ' + name + ' · ' + width, async ({ page }) => {
       test.setTimeout(60000)
       page.setDefaultTimeout(10000)
-      await page.setViewportSize({ width, height: width === 1366 ? 768 : 844 })
+      await page.setViewportSize({ width, height })
       await page.addInitScript(() =>
         Object.defineProperty(navigator, 'clipboard', {
           value: {
@@ -25,6 +30,8 @@ for (const width of [1366, 390])
           width,
         )
       const step = test.step
+      await expect(page.locator('main h1:visible')).toBeVisible()
+      await fit()
       if (kind === 'catalog') {
         const search = page.getByRole('searchbox')
         const results = page.locator('article')

@@ -1,11 +1,4 @@
-function normalize(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-}
+import { searchKey as normalize } from '../domain/searchKey'
 
 export function indexLabel(label: string, group: string) {
   const name = normalize(label)

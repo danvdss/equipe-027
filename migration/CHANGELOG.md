@@ -2,7 +2,10 @@
 
 O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do projeto. As datas indicam mudanças no código. Publicação e validação profissional são etapas separadas.
 
-Próxima publicação — O receituário passa a exibir as duas vias sem marca d’água na tela, na impressão e no arquivo receituario.png. A conferência antes de imprimir ou exportar continua obrigatória.
+## Próxima publicação
+
+- O receituário mostra as duas vias sem marca d’água na tela, na impressão e no arquivo receituario.png. A conferência antes de imprimir ou exportar continua obrigatória.
+- Em Sobre → O que mudou, busque por assunto, data ou versão, mesmo sem acentos. O download sempre inclui o histórico completo.
 
 ## v0.02 · 29/12/2026 · Privacidade dos modelos e busca
 

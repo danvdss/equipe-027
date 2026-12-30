@@ -281,7 +281,44 @@ body:has(.about-guide[open]) {
   font-weight: 750;
   margin-bottom: 0.65rem;
 }
-.about-changes section:first-of-type {
+.changes-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.75rem;
+  margin-top: 1rem;
+  color: var(--ui-brand);
+  background: var(--ui-field);
+  border: 1px solid var(--ui-control);
+  border-radius: var(--radius);
+}
+.changes-filter:focus-within {
+  outline: 2px solid var(--ui-brand);
+  outline-offset: 2px;
+}
+.changes-filter input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  min-height: 46px;
+  font-size: 1rem;
+  color: var(--ui-text);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.changes-filter input::-webkit-search-cancel-button {
+  display: none;
+}
+.changes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+}
+.about-changes .changes-pending {
   border-color: var(--ui-brand);
   background: var(--ui-action);
   padding: 0.9rem 1rem;
