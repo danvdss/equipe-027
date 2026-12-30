@@ -4,6 +4,7 @@ O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do proje
 
 ## Próxima publicação
 
+- Ao voltar à busca de módulos com Ctrl + K ou pelo campo de pesquisa, o primeiro resultado volta a ficar visível antes de pressionar Enter.
 - Ao sair, a tela de acesso confirma que a sessão terminou nesta aba e lembra de sair também nas outras abas abertas. (2c7c732)
 - Nas fichas com “Localizar campo”, use Alt + L para buscar sem voltar ao topo. Nos resultados, Home e End vão ao primeiro e ao último campo. Esc devolve o foco à edição. (6946fc6)
 - Em telas com pouca altura, a lista de campos rola sem esconder a busca ou o botão de fechar. (6946fc6)
