@@ -232,8 +232,12 @@ export function compose(d: ClinicalData, p: ClinicalKind) {
     performed.push(
       'Medicação administrada' +
         (d.adminDrug ? ': ' + d.adminDrug : '') +
-        (d.adminDose ? ', dose ' + d.adminDose : '') +
-        (d.adminRoute ? ', via ' + d.adminRoute : '') +
+        (d.adminDose
+          ? (/^dose(?:\s|:|$)/i.test(d.adminDose) ? ', ' : ', dose ') + d.adminDose
+          : '') +
+        (d.adminRoute
+          ? (/^via(?:\s|:|$)/i.test(d.adminRoute) ? ', ' : ', via ') + d.adminRoute
+          : '') +
         (d.adminTime ? ', às ' + d.adminTime : '') +
         (d.adminNotes ? '. ' + d.adminNotes : ''),
     )

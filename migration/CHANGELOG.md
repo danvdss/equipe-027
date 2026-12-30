@@ -4,7 +4,8 @@ O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do proje
 
 ## Próxima publicação
 
-- Ao ampliar a evolução ou voltar à ficha, o cursor e o trecho selecionado acompanham a edição. Ao abrir um aviso, o editor rola até a passagem indicada.
+- Na evolução geral, os rótulos “dose” e “via” deixam de se repetir quando já foram digitados. Puericultura escreve a idade no singular ou plural conforme o valor.
+- Ao ampliar a evolução ou voltar à ficha, o cursor e o trecho selecionado acompanham a edição. Ao abrir um aviso, o editor rola até a passagem indicada. (2536282)
 - A conferência textual mostra os trechos na ordem em que foram escritos. O realce leva em conta mais formas de negação, horários e fontes do relato, sem alterar a evolução. (cc6f59c)
 - Só “Salvar no histórico” guarda uma cópia na aba, inclusive na demonstração. Textos iguais mantêm a origem de cada módulo. Salvar de novo no mesmo módulo traz o texto para o início da lista. (473dc63)
 - Em Painel → Histórico, a lista rola sem esconder o botão de fechar. Cada texto tem seu próprio botão de cópia. Limpar o histórico preserva os rascunhos. (473dc63)

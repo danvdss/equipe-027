@@ -1191,7 +1191,7 @@ test('puericultura separa fontes, alerta conflito e calcula idade e IMC', async 
   await page.locator('summary').getByText('Crescimento', { exact: true }).click()
   await field('pcWeight').fill('10,24')
   await field('pcLength').fill('80')
-  await expect(narrative(page)).toHaveValue(/12 mês.*16,00/s)
+  await expect(narrative(page)).toHaveValue(/12 meses completos.*16,00/s)
   await page.locator('summary').getByText('Desenvolvimento e contexto', { exact: true }).click()
   await field('pcDevReport').fill('Relato simulado')
   await field('pcDevObserved').fill('Observação simulada')

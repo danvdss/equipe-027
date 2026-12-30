@@ -212,7 +212,7 @@ it('compara a composição completa das medidas e da administração', () => {
             adminDrug: 'Fictício',
             adminDose: 'unidade simulada',
             adminTime: '10:00',
-            adminRoute: 'via simulada',
+            adminRoute: 'simulada',
             observations: 'Registro fictício',
           }
         : {
@@ -229,6 +229,25 @@ it('compara a composição completa das medidas e da administração', () => {
       ),
     )
   }
+})
+it.each([
+  ['fictícia', 'simulada', 'dose fictícia, via simulada'],
+  ['dose fictícia', 'via simulada', 'dose fictícia, via simulada'],
+  ['Dose: fictícia', 'VIA: simulada', 'Dose: fictícia, VIA: simulada'],
+  ['doseamento fictício', 'ViaX', 'dose doseamento fictício, via ViaX'],
+])('conserva o registro sem duplicar o rótulo em %s e %s', (adminDose, adminRoute, trecho) => {
+  const input = {
+    ...blank(),
+    actions: ['Medicação administrada'],
+    adminDrug: 'Item simulado',
+    adminDose,
+    adminRoute,
+    adminTime: '10:00',
+  }
+  const s = review('general', input)
+  expect(s.errors).toEqual({})
+  expect(s.text).toContain('Medicação administrada: Item simulado, ' + trecho + ', às 10:00.')
+  expect(s.text).not.toContain('prescrita')
 })
 it('ignora valores inativos, duplicatas e campos de outro módulo', () => {
   const result = review('has', {

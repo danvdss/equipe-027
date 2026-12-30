@@ -1,0 +1,146 @@
+{
+  "general": {
+    "parcial": {
+      "incluir": ["Paciente nega dor."],
+      "excluir": ["Refere dor", "Medicação administrada"]
+    },
+    "final": {
+      "incluir": ["Paciente nega dor.", "Medicação administrada: Item simulado, dose fictícia."],
+      "excluir": ["Refere dor", "dose dose", "Medicação prescrita"]
+    }
+  },
+  "lab": {
+    "parcial": {
+      "incluir": ["data não informada", "HbA1c 7,2%"],
+      "excluir": ["10/12/2026", "avaliação médica"]
+    },
+    "final": {
+      "incluir": ["LAB (10/12/2026): HbA1c 7,2%."],
+      "excluir": ["8,1", "data não informada", "solicitada avaliação"]
+    }
+  },
+  "renewal": {
+    "parcial": {
+      "incluir": ["Medicamentos solicitados: Item fictício A."],
+      "excluir": ["avaliação médica realizada", "renovada a prescrição"]
+    },
+    "final": {
+      "incluir": [
+        "Solicitada avaliação médica.",
+        "Avaliação médica realizada.",
+        "Renovada a prescrição de Item fictício A com alteração: Texto fictício."
+      ],
+      "excluir": ["sem alteração", "aguardando avaliação"]
+    }
+  },
+  "has": {
+    "parcial": {
+      "incluir": ["Sinais vitais: PA 128/80 mmHg.", "Atendimento em 20/11/2026."],
+      "excluir": ["Diário de pressão", "Laudo de"]
+    },
+    "final": {
+      "incluir": [
+        "Sinais vitais: PA 128/80 mmHg.",
+        "Diário de pressão de 13/11/2026: PA 120/70 mmHg."
+      ],
+      "excluir": ["21/11/2026", "Sinais vitais: PA 120/70"]
+    }
+  },
+  "dm": {
+    "parcial": {
+      "incluir": ["HGT 101 mg/dL.", "Atendimento em 20/11/2026."],
+      "excluir": ["Laudo de", "Avaliação dos pés"]
+    },
+    "final": {
+      "incluir": ["HGT 101 mg/dL.", "Laudo de 12/11/2026: glicemia 98 mg/dL."],
+      "excluir": ["21/11/2026", "HGT 98", "Avaliação dos pés"]
+    }
+  },
+  "both": {
+    "parcial": {
+      "incluir": ["Sinais vitais: PA 128/80 mmHg.", "Atendimento em 20/11/2026."],
+      "excluir": ["HGT", "Diário de pressão", "Laudo de"]
+    },
+    "final": {
+      "incluir": [
+        "Sinais vitais: PA 128/80 mmHg.",
+        "HGT 101 mg/dL.",
+        "Diário de pressão de 13/11/2026: PA 120/70 mmHg.",
+        "Laudo de 12/11/2026: glicemia 98 mg/dL."
+      ],
+      "excluir": ["21/11/2026", "HGT 98", "Sinais vitais: PA 120/70"]
+    }
+  },
+  "prenatal": {
+    "parcial": { "incluir": ["Dias na USG: 0."], "excluir": ["Idade gestacional de", "DUM"] },
+    "final": {
+      "incluir": [
+        "13 semanas e 0 dias em 19/12/2026",
+        "USG de 12/12/2026",
+        "12 semanas e 0 dias no exame."
+      ],
+      "excluir": ["DUM", "7 dias", "a conferir"]
+    }
+  },
+  "child": {
+    "parcial": {
+      "incluir": ["Idade calculada: 12 meses completos.", "Peso: 10,24 kg."],
+      "excluir": ["IMC calculado", "Teste do pezinho"]
+    },
+    "final": {
+      "incluir": [
+        "12 meses completos",
+        "Teste do pezinho: Não realizado.",
+        "IMC calculado: 16,00 kg/m²."
+      ],
+      "excluir": ["01/10/2026", "mês(es)", "Teste do pezinho: Realizado"]
+    }
+  },
+  "diu": {
+    "parcial": {
+      "incluir": ["Motivo do atendimento: Inserção."],
+      "excluir": ["Realizada inserção", "consentiu"]
+    },
+    "final": {
+      "incluir": ["Situação do procedimento: Realizada inserção de DIU."],
+      "excluir": ["consentiu", "tentativa", "recusa"]
+    }
+  },
+  "implante": {
+    "parcial": {
+      "incluir": ["Solicitação inicial.", "Inserção agendada."],
+      "excluir": ["Data da inserção", "inserção realizada"]
+    },
+    "final": {
+      "incluir": ["Orientado / entregue para leitura.", "Data da inserção agendada: 11/01/2027."],
+      "excluir": ["não consentiu", "inserção realizada", "realizada inserção"]
+    }
+  },
+  "cervical": {
+    "parcial": {
+      "incluir": ["exame citopatológico do colo do útero."],
+      "excluir": ["Realizada coleta", "concorda com a coleta", "DNA-HPV"]
+    },
+    "final": {
+      "incluir": [
+        "Paciente concorda com a coleta.",
+        "Realizada coleta para citopatológico do colo do útero."
+      ],
+      "excluir": ["Não deseja", "DNA-HPV", "Encaminhada ao laboratório"]
+    }
+  },
+  "ot": {
+    "parcial": {
+      "incluir": ["S: Demanda: Organizar mochila."],
+      "excluir": ["O: Desempenho", "Abrir o zíper"]
+    },
+    "final": {
+      "incluir": [
+        "S: Demanda: Organizar mochila.",
+        "O: Desempenho registrado (fonte não informada): Abrir o zíper",
+        "Sem ajuda de outra pessoa."
+      ],
+      "excluir": ["Ajuda física total", "Observado nesta sessão"]
+    }
+  }
+}

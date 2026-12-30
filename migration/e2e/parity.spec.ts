@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { activeModules } from '../src/components/modules'
+import trechos from './trechos.json' with { type: 'json' }
 
 for (const [width, height] of [
   [1366, 768],
@@ -121,6 +122,12 @@ for (const [width, height] of [
       const fill = (key: string, text: string) => field(key).fill(text)
       const choose = (key: string, value: string) => field(key).selectOption(value)
       const output = page.getByRole('textbox', { name: 'Evolução', exact: true })
+      const conferirTexto = async (etapa: 'parcial' | 'final') => {
+        const { incluir, excluir } = trechos[kind][etapa]
+        for (const trecho of incluir) await expect.poll(() => output.inputValue()).toContain(trecho)
+        const texto = (await output.inputValue()).toLowerCase()
+        for (const trecho of excluir) expect(texto, etapa).not.toContain(trecho.toLowerCase())
+      }
       const copy = button('Copiar revisão'),
         print = button('Imprimir / exportar')
       const review = page.locator('.field-review')
@@ -193,6 +200,7 @@ for (const [width, height] of [
             await expect(output).toHaveValue(/mochila/)
             break
         }
+        await conferirTexto('parcial')
       })
       await step('Conflito', async () => {
         switch (kind) {
@@ -299,7 +307,7 @@ for (const [width, height] of [
           case 'child':
             await fill('pcHeelDate', '')
             await expect(page.getByText(/Confira a situação do teste/)).toHaveCount(0)
-            await expect(output).toHaveValue(/12 mês.*16,00/s)
+            await expect(output).toHaveValue(/12 meses completos.*16,00/s)
             break
           case 'diu':
             await choose('consent', '')
@@ -319,6 +327,7 @@ for (const [width, height] of [
             break
         }
         await expect(copy).toBeEnabled()
+        await conferirTexto('final')
         await fit()
       })
       const edited = (await output.inputValue()) + '\n\nRevisão fictícia.'

@@ -33,9 +33,10 @@ function age(d: Data) {
     a.getUTCMonth() -
     b.getUTCMonth() -
     (a.getUTCDate() < b.getUTCDate() ? 1 : 0)
-  return months < 24
-    ? `${months} mês(es) completos`
-    : `${Math.floor(months / 12)} ano(s) e ${months % 12} mês(es) completos`
+  const countMonths = (n: number) => (n === 1 ? '1 mês' : n + ' meses')
+  if (months < 24) return months === 1 ? '1 mês completo' : countMonths(months) + ' completos'
+  const rest = months % 12
+  return Math.floor(months / 12) + ' anos' + (rest ? ' e ' + countMonths(rest) : '') + ' completos'
 }
 function bmi(d: Data) {
   const w = num(scalar(d, 'pcWeight')),

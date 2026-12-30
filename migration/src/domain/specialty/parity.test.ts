@@ -38,6 +38,12 @@ function snapshot(e: Engines, kind: Kind, input: Values) {
 // A mensagem, os alertas e os destinos já definidos continuam sendo comparados integralmente.
 function expectParity(kind: Kind, input: Values, key: string) {
   const expected = snapshot(previous, kind, input)
+  // A idade do caso combinado recebe somente a flexão textual no React.
+  if (kind === 'child' && expected.text)
+    expected.text = expected.text.replace(
+      'Idade calculada: 12 mês(es) completos',
+      'Idade calculada: 12 meses completos',
+    )
   if ((kind === 'diu' || kind === 'implante') && expected.error && !expected.field) {
     if (kind === 'diu' && !input.mode) expected.field = 'mode'
     else if (key === 'requestStatus') expected.field = 'insertionDate'

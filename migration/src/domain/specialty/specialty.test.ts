@@ -22,6 +22,25 @@ const legacy = runInNewContext(
     ) + '}\ncompose',
   ].join('\n'),
 ) as (d: Values, p: Kind, partial?: boolean) => string
+it.each([
+  ['2023-12-20', '1 dia'],
+  ['2023-12-27', '1 semana e 1 dia'],
+  ['2024-01-19', '1 mês completo'],
+  ['2024-12-19', '12 meses completos'],
+  ['2025-12-18', '23 meses completos'],
+  ['2025-12-19', '2 anos completos'],
+  ['2026-01-19', '2 anos e 1 mês completos'],
+  ['2026-02-19', '2 anos e 2 meses completos'],
+])('puericultura escreve a idade em %s como %s', (recordDate, age) => {
+  const input = { pcBirth: '2023-12-19', recordDate, pcWeight: '10', pcLength: '80' }
+  const output = reviewSpecialty('child', input)
+  expect(output.text).toContain('Idade calculada: ' + age + '.')
+  expect(output.text).not.toContain('(s)')
+  expect(output.text.replace(/Idade calculada: [^.]+/, 'Idade')).toBe(
+    legacy(input, 'child').replace(/Idade calculada: [^.]+/, 'Idade'),
+  )
+})
+
 const examples: Record<Kind, Values[]> = {
   prenatal: [
     { igMethod: 'dum', visitDate: '2026-12-19', dum: '2026-10-10' },
@@ -79,7 +98,12 @@ for (const kind of Object.keys(examples) as Kind[]) {
       const out = reviewSpecialty(kind, data)
       expect(out.errors).toEqual({})
       expect(out.text).toBeTruthy()
-      expect(out.text).toBe(legacy(data, kind))
+      const original = legacy(data, kind)
+      expect(out.text).toBe(
+        kind === 'child'
+          ? original.replace('12 mês(es) completos', '12 meses completos')
+          : original,
+      )
     }),
   )
   it(kind + ' percorre cada campo isolado sem falha interna', () => {
