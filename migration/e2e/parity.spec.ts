@@ -150,6 +150,8 @@ for (const [width, height] of [
           case 'lab':
             await exam('glicada 7,2')
             await expect(output).toHaveValue(/data não informada.*7,2/)
+            await expect(copy).toBeDisabled()
+            await expect(print).toBeDisabled()
             break
           case 'renewal':
             await fill('req_1_name', 'Item fictício A')
@@ -178,6 +180,8 @@ for (const [width, height] of [
           case 'diu':
             await review.locator('summary').click()
             await choose('mode', 'Inserção')
+            await expect(output).toHaveValue('')
+            await expect(copy).toBeDisabled()
             await choose('reason', 'Inserção')
             await expect(copy).toBeDisabled()
             break
