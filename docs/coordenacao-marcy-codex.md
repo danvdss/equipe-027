@@ -34,6 +34,18 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 2026-12-30 — Codex · Busca nas fichas e saída por aba
+
+Base `migration/react-typescript` em `85c0f2d`. A [revisão b534c11](https://github.com/danvdss/equipe-027/commit/b534c11567152f4cf4b559d5edd8096faed9e1db) está em `codex/027-busca-fichas-sessoes`. Sem merge, publicação ou prévia na Vercel. O histórico continua em “Próxima publicação”.
+
+- **Validação integrada em 30/12/2026** · [GitHub Actions](https://github.com/danvdss/equipe-027/actions/runs/52674217224) aprovou `b534c11` em `migration/validacao-campos-b534c11`. Em `migration/`, passaram `npm test` (421/421), `npm run test:homolog` (171/171, incluindo os 56 percursos de paridade e o toque simulado), `npm run test:auth` (22/22), `npm run test:private` (8/8) e `npm run test:legacy` (3/3). Na raiz, `node --test scripts/migration-isolation.test.cjs` passou 3/3. Em `npm run test:connected`, cada uma das duas contas fictícias percorreu os 14 destinos em 1366 e 390 px, incluindo receituário, TO, saída e isolamento. Recuperação e perda de confirmação passaram no simulador. O pacote de demonstração teve 33 arquivos verificados.
+
+- **P1.2** · Alt + L abre “Localizar campo” na ficha ativa. Esc devolve a seleção à edição. A lista agora volta ao início quando o foco retorna à busca, para mostrar o destino de Enter. Em 320 × 300 px, o fim da lista de pré-natal antes escondia o título e parte do botão de fechar. A rolagem agora fica na lista. O indicador visual do atalho segue o padrão de Ctrl + K após reproduzir uma divergência de nome acessível em 1366 px.
+- **P0.5** · A confirmação de saída orienta a conferir as outras abas. A aplicação continua solicitando saída local. No servidor simulado, cada consulta de identidade usa a conta da requisição. Antes, o último acesso substituía a identidade das duas abas. O ensaio abre TO nas duas contas, confere a saída da primeira, revalida a segunda e verifica os rascunhos ao entrar de novo. Em `migration/`, após `npm run build:mock`, passaram `npm run test:auth` (22/22) e `npm run test:private` (8/8) na revisão `253bebb`. O ajuste posterior em `b534c11` é restrito ao indicador do atalho.
+- **Demonstração local** · Em `migration/`, `npm run build:offline`, abrir o HTML pelo Brave com dados fictícios e conferir 1366 × 768, 1920 × 1080, 768 × 1024, 390 × 844 e 320 × 568. No ensaio automatizado de 30/12 em `b534c11`, Alt + L abriu o localizador e focou a pesquisa em 65/65 combinações das 13 fichas com as cinco larguras. O catálogo conservou sua consulta própria nas cinco larguras. Em 320 px, filtrar “Alt + L” e baixar o histórico preservou todo o conteúdo de `migration/CHANGELOG.md`. A demonstração não inclui autenticação real ou o pacote privado.
+- **Acessibilidade local** · Em 30/12, `npm run test:homolog -- --workers=2` em `253bebb` passou 163/171 e identificou oito falhas de nome acessível do botão de busca. Após a correção e a recompilação em `b534c11`, `node preview-package.mjs create`, `node preview-package.mjs verify` e `npm run test:homolog -- --last-failed --workers=2` confirmaram os 33 arquivos e os oito casos corrigidos. No HTML local de `b534c11`, abrir Pré-natal, localizar “a”, usar seta para cima e voltar com Alt + L. Em 1366 × 768, 1920 × 1080, 683 × 384, 390 × 340 e 320 × 300, repetir em tema escuro, claro e com cores forçadas. As 15 combinações mantiveram o foco visível, o centro do botão selecionado desobstruído, os controles com pelo menos 44 × 44 px e a janela de busca sem rolagem horizontal. Ensaio em navegador com automação e redução de movimento. Aparelho físico e leitor de tela seguem pendentes.
+- **P0.4** · O endereço legado da FCM–Unicamp para “Reflexos primitivos” devolveu 404 em 30/12. A [busca da FCM](https://portal.fcm.unicamp.br/?s=reflexos+primitivos) e o [índice do Departamento de Neurologia](https://portal.fcm.unicamp.br/departamentos/departamento-de-neurologia/graduacao/materiais-didaticos/) não confirmaram um novo endereço para o mesmo material. Citação mantida sem link. Direitos de uso seguem em aberto.
+
 ### 2026-12-30 — Codex · Receituário e histórico na base React
 
 Integrei [f131f0c](https://github.com/danvdss/equipe-027/commit/f131f0c763b3925637a5b732457b26e5e3312de2) e [85c0f2d](https://github.com/danvdss/equipe-027/commit/85c0f2d037dd5127a112d28803a24ef505ea7d0c) em `migration/react-typescript`. Dan pediu para manter o trabalho no código. A versão oficial segue em `81f9d6e`. Não publicar nem criar prévias nesta rodada.
@@ -334,6 +346,12 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
   que deve ser conferido no endereço oficial.
 
 ## Fila para a Marcy — pós-decisão 29/12/2026
+
+### 30/12 · Rodada de busca e saída por aba
+
+- [ ] Conferir `b534c11` em estação de trabalho — contexto: P1.2. Pronto quando Alt + L na posologia 8, End, Alt + L e Esc mantiverem a seleção original, e Enter levar ao resultado visível. Repetir em TO após trocar de módulo, com leitor de tela e teclado da estação. Estado: aguardando revisão independente.
+- [ ] Repetir por toque em dispositivo físico — contexto: P1.2. Pronto quando a busca de “cefálico” em Puericultura, a escolha e o fechamento com teclado virtual preservarem o valor fictício, com acesso ao botão de fechar. Estado: aguardando aparelho.
+- [ ] Conferir o roteiro de duas abas — contexto: P0.5. Pronto quando a equipe repetir com duas contas fictícias autorizadas na estação compartilhada, registrar o resultado por aba e encerrar ambas. Não anotar identificadores nem credenciais. Expiração, recuperação e revogação exigem administração. Estado: aguardando equipe. Não publicar.
 
 ### Revisão independente solicitada em 30/12
 
