@@ -2,6 +2,8 @@
 
 O projeto está em desenvolvimento. A versão 1.0 marcará a conclusão do projeto. As datas indicam mudanças no código. Publicação e validação profissional são etapas separadas.
 
+Próxima publicação — O receituário passa a exibir as duas vias sem marca d’água na tela, na impressão e no arquivo receituario.png. A conferência antes de imprimir ou exportar continua obrigatória.
+
 ## v0.02 · 29/12/2026 · Privacidade dos modelos e busca
 
 - Em Terapia Ocupacional, o registro de Katz separa classificação e escore, sem percentil. Lawton e MoCA distinguem o total da versão informada dos resultados por subdomínio. A conferência não calcula escores nem interpreta o resultado.

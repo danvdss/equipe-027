@@ -120,7 +120,7 @@ export default function Prescription({
     }
     const url = sheet.toDataURL('image/png')
     if (print) {
-      const target = printWindow(__DEMO__ ? 'Simulação • Equipe 027' : 'Receituário • Minuta')
+      const target = printWindow('Receituário')
       if (!target) return
       const doc = target.document
       const img = doc.createElement('img')
@@ -132,7 +132,7 @@ export default function Prescription({
       doc.body.append(img)
     } else {
       const a = document.createElement('a')
-      a.download = __DEMO__ ? 'receituario-simulacao.png' : 'receituario-minuta.png'
+      a.download = 'receituario.png'
       a.href = url
       a.click()
     }
@@ -157,11 +157,6 @@ export default function Prescription({
     >
       <header>
         <FormTitle kind="rx" title="Receituário" searchable />
-        <p>
-          {__DEMO__
-            ? 'Simulação com dados fictícios. A ferramenta não valida a prescrição.'
-            : 'Minuta para conferência. A emissão e a assinatura cabem ao profissional responsável.'}
-        </p>
       </header>
       <nav className="qe-actions rx-switch" aria-label="Visualização do receituário">
         <button onClick={() => returnToForm()}>Preencher</button>
@@ -327,11 +322,7 @@ export default function Prescription({
               ref={canvas}
               width={width}
               height={height}
-              aria-label={
-                __DEMO__
-                  ? 'Duas vias idênticas do preenchimento, sem validade'
-                  : 'Duas vias da minuta para conferência'
-              }
+              aria-label="Duas vias do receituário"
             />
           </div>
           <details>

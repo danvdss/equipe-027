@@ -1264,6 +1264,7 @@ test('receituário confere margens, PNG, limpeza e nova revisão após edição'
   const download = page.waitForEvent('download')
   await png.click()
   const file = await download
+  expect(file.suggestedFilename()).toBe('receituario.png')
   const bytes = await (await file.createReadStream()).toArray()
   const data = Buffer.concat(bytes)
   expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([3368, 2380])
@@ -1281,6 +1282,7 @@ test('receituário confere margens, PNG, limpeza e nova revisão após edição'
   const popup = page.waitForEvent('popup')
   await page.getByRole('button', { name: 'Imprimir', exact: true }).click()
   const print = await popup
+  await expect(print).toHaveTitle('Receituário')
   await expect(print.locator('body')).toHaveAttribute('data-ready', 'true')
   await print.evaluate(() => {
     window.onafterprint = null

@@ -233,6 +233,12 @@ try {
           await expect(dialog).not.toBeVisible()
         }
         if (name === 'Receituário') {
+          await expect(page.locator('.qe.docs:visible')).not.toContainText(
+            /minuta|simulação|sem validade/i,
+          )
+          await expect(page.locator('canvas:visible')).toHaveAccessibleName(
+            'Duas vias do receituário',
+          )
           const field = (label) => page.getByLabel(label, { exact: true })
           await expect(field('Nome do paciente')).toHaveValue('')
           for (const [label, value] of Object.entries({
@@ -254,6 +260,33 @@ try {
           )
           assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1684, 1190])
           const hash = createHash('sha256').update(png).digest('hex')
+          if (account === 'primeira') {
+            const pending = page.waitForEvent('download')
+            await button('Exportar PNG').click()
+            const download = await pending
+            assert.equal(download.suggestedFilename(), 'receituario.png')
+            const exported = Buffer.concat(await (await download.createReadStream()).toArray())
+            assert.deepEqual([exported.readUInt32BE(16), exported.readUInt32BE(20)], [3368, 2380])
+            await page.evaluate(() => {
+              const open = window.open.bind(window)
+              window.open = (...args) => {
+                const target = open(...args)
+                if (target)
+                  target.print = () => {
+                    target.document.body.dataset.printed = 'yes'
+                  }
+                return target
+              }
+            })
+            const popup = page.waitForEvent('popup')
+            await button('Imprimir').click()
+            const print = await popup
+            await expect(print).toHaveTitle('Receituário')
+            await expect(print.locator('body')).toHaveAttribute('data-printed', 'yes')
+            const source = await print.locator('img').getAttribute('src')
+            assert.ok(exported.equals(Buffer.from(source.split(',')[1], 'base64')))
+            await print.close()
+          }
           if (sheet) assert.equal(hash, sheet, 'Resultado gráfico da ficha divergiu')
           sheet = hash
           await field('Nome do paciente').fill('TESTE-027-' + account)

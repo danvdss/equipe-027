@@ -28,6 +28,7 @@ it('mantém duas vias com oito pares, sem cortar o rodapé ou invadir a outra vi
     values[k + 'Pos'] = 'modo ' + k
   }
   expect(drawSheet(context, {} as HTMLImageElement, values)).toEqual([])
+  expect(fillText).toHaveBeenCalledTimes(Object.keys(values).length * 2)
   for (const v of Object.values(values))
     expect(fillText.mock.calls.filter((c) => c[0] === v)).toHaveLength(2)
   for (const f of Object.values(fields)) {

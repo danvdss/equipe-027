@@ -123,14 +123,6 @@ export function drawSheet(
           })
       blocks.push({ x, y, end, bottom: cursor, label: f.label })
     }
-    ctx.save()
-    ctx.translate(width * (side === 'left' ? 0.25 : 0.75), height / 2)
-    ctx.rotate(-Math.PI / 4)
-    ctx.font = 'bold 44px sans-serif'
-    ctx.fillStyle = 'rgba(148,25,25,.33)'
-    ctx.textAlign = 'center'
-    ctx.fillText(__DEMO__ ? 'SIMULAÇÃO • SEM VALIDADE' : 'MINUTA PARA REVISÃO', 0, 0)
-    ctx.restore()
   }
   return errors
 }
