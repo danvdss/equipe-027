@@ -1,6 +1,8 @@
 import { expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { frontend, test } from './server'
+import corpus from '../../docs/tcr/fase-2/corpus-to-incorporado.json' with { type: 'json' }
+import { checkDocuments } from './documents'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const username = (page: Page) => page.getByLabel('Usuário', { exact: true })
@@ -453,6 +455,109 @@ test('TO privada mantém a prévia ao lado dos instrumentos e o foco no registro
   await expect(button(page, 'Ir aos instrumentos')).toBeHidden()
   await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Somente na ficha rápida')
 })
+
+for (const width of [1366, 390]) {
+  test('TO privada compara revisão, cópia e documento em ' + width, async ({ page }) => {
+    test.setTimeout(75_000)
+    await page.setViewportSize({ width, height: 800 })
+    const host = await openPrivateTools(page)
+    const outputs = await checkDocuments(page, host)
+    const field = (name: string) => host.getByRole('textbox', { name })
+    const choose = (name: string, label: string) =>
+      host.getByRole('combobox', { name, exact: true }).selectOption({ label })
+    const review = field('Prévia da evolução')
+    async function show(section: 'form' | 'review') {
+      if (width === 390)
+        await button(
+          page,
+          section === 'review' ? 'Revisar evolução' : 'Ir aos instrumentos',
+        ).click()
+    }
+    async function newRecord(sector: string) {
+      await show('form')
+      page.once('dialog', (dialog) => dialog.accept())
+      await host.getByRole('button', { name: 'Nova evolução / Limpar', exact: true }).click()
+      await choose('Contexto de atendimento', 'Hospitalar')
+      await choose('Modalidade', 'Acompanhamento')
+      await choose('Setor hospitalar', sector)
+    }
+    await test.step('Ambulatório, edição manual do SOAP e volta à modalidade', async () => {
+      const a = corpus.ambulatorial
+      await choose('Contexto de atendimento', 'Ambulatorial')
+      await choose('Modalidade', 'Acompanhamento')
+      await field('Demanda e relato').fill(a.demanda)
+      const interventions = field('Intervenções efetivamente realizadas, uma por linha')
+      await interventions.fill(a.intervencao)
+      await field('Plano ou retorno documentado').fill(a.plano)
+      await show('review')
+      await outputs(a.narrativa)
+      await choose('Formato', 'SOAP')
+      await expect(review).toHaveValue(a.soap)
+      await host.getByText(/Revisar e editar trechos da evolução/).click()
+      await field('Editar trecho: Intervenções').fill(a.edicao)
+      await show('form')
+      await interventions.fill('Texto de origem alterado após a revisão.')
+      await show('review')
+      await outputs(a.soapEditado)
+      await show('form')
+      await choose('Modalidade', 'Ausência / não atendimento')
+      await show('review')
+      await expect(field('Prévia da ocorrência')).toHaveValue(
+        'Modalidade registrada: Ausência / não atendimento\nContexto: Ambulatorial',
+      )
+      await expect(field('Editar trecho: Intervenções')).toHaveCount(0)
+      await show('form')
+      await choose('Modalidade', 'Acompanhamento')
+      await show('review')
+      await expect(review).toHaveValue(a.soapEditado)
+    })
+    await test.step('UTI, medidas antes e depois e registro de ausência separado', async () => {
+      const u = corpus.uti
+      await newRecord('UTI')
+      await field('RASS observado').fill(u.rass)
+      await field('Temperatura antes').fill(u.temperaturaAntes)
+      await field('Temperatura depois').fill(u.temperaturaDepois)
+      await field('Continuidade do cuidado').fill(u.continuidade)
+      await show('review')
+      await outputs(u.narrativa)
+      await show('form')
+      await choose('Contexto de atendimento', 'Ambulatorial')
+      await show('review')
+      await expect(review).toHaveValue(
+        'Modalidade registrada: Acompanhamento\nContexto: Ambulatorial',
+      )
+      await show('form')
+      await choose('Contexto de atendimento', 'Hospitalar')
+      await show('review')
+      await expect(review).toHaveValue(u.narrativa)
+      const f = corpus.ausencia
+      await show('form')
+      await choose('Modalidade', 'Ausência / não atendimento')
+      await field('Data da ocorrência').fill(f.data)
+      await show('review')
+      await expect(field('Prévia da ocorrência')).toHaveValue(f.cabecalho)
+      await show('form')
+      await field('Registro da ocorrência (opcional)').fill(f.ocorrencia)
+      await show('review')
+      await outputs(f.registro, 'ausência')
+      await show('form')
+      await choose('Modalidade', 'Acompanhamento')
+      await field('Data do atendimento').clear()
+      await show('review')
+      await expect(review).toHaveValue(u.narrativa)
+    })
+    for (const { setor, campos, narrativa } of corpus.outrosSetores) {
+      await test.step(setor, async () => {
+        await newRecord(setor)
+        for (const [name, value] of Object.entries(campos)) await field(name).fill(value)
+        await show('review')
+        await outputs(narrativa)
+      })
+    }
+    await page.getByRole('tab', { name: 'Evolução rápida' }).click()
+    await expect(page.locator('[name=otDemand]:visible')).toHaveValue('Somente na ficha rápida')
+  })
+}
 
 test('TO privada revisa instrumentos e imprime apenas a ficha ativa em A4', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
