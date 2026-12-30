@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { callback, frontend, test } from './server'
+import { frontend, test } from './server'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const username = (page: Page) => page.getByLabel('Usuário', { exact: true })
@@ -67,6 +67,45 @@ test('Rota protegida, envio único, verificação e descarte na troca de usuári
   await page.reload()
   await expect(username(page)).toBeVisible()
   await expect(text).toHaveCount(0)
+})
+
+test('Duas contas no mesmo perfil mantêm rascunhos e saída por aba', async ({ page, context }) => {
+  const other = await context.newPage()
+  const demand = (tab: Page) => tab.locator('[name=otDemand]:visible')
+  async function open(tab: Page, username: string) {
+    await fillLogin(tab, username)
+    await tab.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+    await expect(demand(tab)).toHaveValue('')
+  }
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await other.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await open(page, 'primeiro')
+  await demand(page).fill('Amostra alfa')
+  await other.goto('./')
+  await open(other, 'segundo')
+  await demand(other).fill('Amostra beta')
+
+  // Revalidar a primeira identidade depois que a outra aba já entrou.
+  await page.route('**/api/projeto-to', (route) =>
+    route.fulfill({
+      contentType: 'application/octet-stream',
+      path: '../ot-embedded/projeto-to-embedded.js',
+    }),
+  )
+  await page.getByRole('tab', { name: 'Ferramentas de TO' }).click()
+  await expect(page.locator('.projeto-to-host .session-editor-grid')).toBeVisible()
+  await page.getByRole('tab', { name: 'Evolução rápida' }).click()
+  await expect(demand(page)).toHaveValue('Amostra alfa')
+  await button(page, 'Sair').click()
+  await expect(username(page)).toBeEnabled()
+  await expect(page.getByText(/Sessão encerrada nesta aba.*outras abas/)).toBeVisible()
+  await expect(demand(other)).toHaveValue('Amostra beta')
+  await open(page, 'segundo')
+  await expect(demand(other)).toHaveValue('Amostra beta')
+  await other.reload()
+  await expect(username(other)).toBeEnabled()
+  await expect(demand(page)).toHaveValue('')
 })
 
 test('Sobre mantém a entrada intacta sem autenticar ou abrir módulos', async ({ page, server }) => {
@@ -160,7 +199,7 @@ for (const type of ['invite', 'recovery'] as const) {
   test(
     'Callback ' + type + ' exige senha válida antes de sair e remove tokens da URL',
     async ({ page, server }) => {
-      await page.goto(callback(type))
+      await page.goto(server.callback(type))
       await expect(page.getByLabel('Nova senha', { exact: true })).toBeVisible()
       await expect(page).not.toHaveURL(/access_token|refresh_token|refresh-ficticio/)
       await expect(panel(page)).toHaveCount(0)

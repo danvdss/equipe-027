@@ -23,6 +23,15 @@ function fixture() {
   return { session, gateway, expire: () => expire() }
 }
 describe('ciclo de sessão', () => {
+  it('após sair orienta a encerrar o acesso também nas outras abas', async () => {
+    const { session } = fixture()
+    await session.start(null)
+    await session.submit(data)
+    session.logout()
+    await vi.waitFor(() => expect(session.state().busy).toBe(false))
+    expect(session.state().notice).toMatch(/nesta aba.*outras abas/i)
+  })
+
   it('descarta login tardio ao sair da página', async () => {
     const { session, gateway } = fixture()
     await session.start(null)

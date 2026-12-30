@@ -197,7 +197,12 @@ export function sessionController(factory: (() => Promise<Gateway>) | null) {
         show(current.screen === 'login' ? 'recovery' : 'login')
     },
     logout() {
-      if (current.screen === 'workspace') void signOut()
+      if (current.screen === 'workspace')
+        void signOut(
+          factory
+            ? 'Sessão encerrada nesta aba. Se abriu o Equipe 027 em outras abas, saia da conta em cada uma.'
+            : 'Demonstração encerrada nesta aba.',
+        )
     },
     leave() {
       end('Sessão encerrada ao sair da página.')
