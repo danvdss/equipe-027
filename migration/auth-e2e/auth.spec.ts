@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { callback, frontend, test } from './server'
+import { frontend, test } from './server'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const username = (page: Page) => page.getByLabel('Usuário', { exact: true })
@@ -67,6 +67,57 @@ test('Rota protegida, envio único, verificação e descarte na troca de usuári
   await page.reload()
   await expect(username(page)).toBeVisible()
   await expect(text).toHaveCount(0)
+})
+
+async function servePrivateTools(page: Page) {
+  await page.route('**/api/projeto-to', (route) =>
+    route.fulfill({
+      contentType: 'application/octet-stream',
+      path: '../ot-embedded/projeto-to-embedded.js',
+    }),
+  )
+}
+
+test('Duas contas no mesmo perfil mantêm rascunhos e saída por aba', async ({
+  page,
+  context,
+  server,
+}) => {
+  const other = await context.newPage()
+  const demand = (tab: Page) => tab.locator('[name=otDemand]:visible')
+  async function open(tab: Page, username: string) {
+    await fillLogin(tab, username)
+    await tab.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
+    await expect(demand(tab)).toHaveValue('')
+  }
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await other.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await open(page, 'primeiro')
+  await demand(page).fill('Amostra alfa')
+  await other.goto('./')
+  await open(other, 'segundo')
+  await demand(other).fill('Amostra beta')
+
+  async function revalidate(tab: Page) {
+    await servePrivateTools(tab)
+    await tab.getByRole('tab', { name: 'Ferramentas de TO' }).click()
+    await expect(tab.locator('.projeto-to-host .session-editor-grid')).toBeVisible()
+    await tab.getByRole('tab', { name: 'Evolução rápida' }).click()
+  }
+  await revalidate(page)
+  await expect(demand(page)).toHaveValue('Amostra alfa')
+  await button(page, 'Sair').click()
+  await expect(username(page)).toBeEnabled()
+  await expect(page.getByText(/Sessão encerrada nesta aba.*outras abas/)).toBeVisible()
+  expect(server.logouts).toEqual(['primeiro'])
+  await revalidate(other)
+  await expect(demand(other)).toHaveValue('Amostra beta')
+  await open(page, 'segundo')
+  await expect(demand(other)).toHaveValue('Amostra beta')
+  await other.reload()
+  await expect(username(other)).toBeEnabled()
+  await expect(demand(page)).toHaveValue('')
 })
 
 test('Sobre mantém a entrada intacta sem autenticar ou abrir módulos', async ({ page, server }) => {
@@ -160,7 +211,7 @@ for (const type of ['invite', 'recovery'] as const) {
   test(
     'Callback ' + type + ' exige senha válida antes de sair e remove tokens da URL',
     async ({ page, server }) => {
-      await page.goto(callback(type))
+      await page.goto(server.callback(type))
       await expect(page.getByLabel('Nova senha', { exact: true })).toBeVisible()
       await expect(page).not.toHaveURL(/access_token|refresh_token|refresh-ficticio/)
       await expect(panel(page)).toHaveCount(0)
@@ -324,12 +375,7 @@ test('Projeto-TO revalida a identidade, tenta novamente e mantém a evolução r
 })
 
 async function openPrivateTools(page: Page) {
-  await page.route('**/api/projeto-to', (route) =>
-    route.fulfill({
-      contentType: 'application/octet-stream',
-      path: '../ot-embedded/projeto-to-embedded.js',
-    }),
-  )
+  await servePrivateTools(page)
   await page.goto('./')
   await fillLogin(page)
   await page.getByRole('link', { name: 'Terapia Ocupacional', exact: true }).click()
@@ -460,12 +506,7 @@ test('fechar enquanto o pacote chega impede montagem tardia', async ({ page }) =
 test('ponte privada envia só o identificador, confirma descarte e encerra a instância', async ({
   page,
 }) => {
-  await page.route('**/api/projeto-to', (route) =>
-    route.fulfill({
-      contentType: 'application/octet-stream',
-      path: '../ot-embedded/projeto-to-embedded.js',
-    }),
-  )
+  await servePrivateTools(page)
   // Espião do ciclo de vida instalado apenas no navegador do teste, após a validação dos bytes.
   await page.addInitScript(() => {
     const create = URL.createObjectURL.bind(URL)

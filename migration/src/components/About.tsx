@@ -158,8 +158,11 @@ export default function About({ compact = false }: { compact?: boolean }) {
               </li>
               <li>
                 <strong>Registre e confira</strong>
-                Preencha apenas o que foi informado ou realizado. Compare o texto gerado com a ficha
-                e corrija as pendências. Para retomar na mesma aba, abra “Rascunhos” no painel.
+                Nas fichas com “Localizar campo”, use Alt + L para buscar pelo nome ou pela seção.
+                Percorra os resultados com as setas e pressione Enter para ir ao campo ou Esc para
+                voltar à edição. Preencha apenas o que foi informado ou realizado. Compare o texto
+                gerado com a ficha e corrija as pendências. Para retomar na mesma aba, abra
+                “Rascunhos” no painel.
               </li>
               <li>
                 <strong>Transfira o texto revisado</strong>

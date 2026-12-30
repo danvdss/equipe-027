@@ -34,6 +34,24 @@
 .form-heading button.field-trigger:hover {
   background: var(--ui-action);
 }
+.field-trigger kbd {
+  display: none;
+}
+@container (min-width: 65rem) {
+  .field-trigger kbd::before {
+    content: 'Alt + L';
+  }
+  .field-trigger kbd {
+    display: inline-block;
+    font: inherit;
+    font-size: 0.78rem;
+    border-radius: 6px;
+    padding: 0.18rem 0.4rem;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-line);
+    color: var(--ui-muted);
+  }
+}
 @media (min-width: 901px) {
   .viva[data-home='false'] main {
     width: min(100%, 1480px);
@@ -99,6 +117,10 @@
   padding: 1.25rem;
   box-shadow: 0 20px 80px #06171e44;
 }
+.field-finder[open] {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
 .field-finder::backdrop {
   background: #07151fc4;
 }
@@ -131,7 +153,7 @@
 .qe .finder-query button:focus-visible {
   outline-offset: -4px;
 }
-.field-finder p {
+.field-finder p[role='status'] {
   font-size: 0.84rem;
   color: var(--ui-muted);
   margin: 0.85rem 0;
@@ -232,9 +254,25 @@
 @media (max-width: 540px) {
   .field-finder {
     width: 100%;
+    max-width: 100%;
     margin: auto auto 0;
     border-radius: 18px 18px 0 0;
     padding: 1rem;
+  }
+}
+@media (max-height: 460px) {
+  .field-finder {
+    max-height: 98dvh;
+    padding: 0.5rem 0.75rem;
+  }
+  .field-finder header {
+    margin-bottom: 0.25rem;
+  }
+  .field-finder p[role='status'] {
+    margin: 0.35rem 0;
+  }
+  .field-finder ul {
+    max-height: none;
   }
 }
 @keyframes finder-enter {

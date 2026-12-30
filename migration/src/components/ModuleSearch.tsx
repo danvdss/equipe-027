@@ -98,6 +98,7 @@ export default function ModuleSearch({
               event.preventDefault()
               input.current?.focus()
               input.current?.select()
+              if (results.current) results.current.scrollTop = 0
             }
             return
           }
@@ -135,6 +136,9 @@ export default function ModuleSearch({
           aria-labelledby="search-title"
           autoComplete="off"
           placeholder="Nome ou sigla"
+          onFocus={() => {
+            if (results.current) results.current.scrollTop = 0
+          }}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {

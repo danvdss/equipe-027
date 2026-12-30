@@ -254,6 +254,111 @@ test('Busca de rascunhos filtra por teclado e preserva a leitura em altura reduz
   }
 })
 
+test('Alt+L localiza campos da ficha ativa e devolve a edição ao cancelar', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Receituário', exact: true }).click()
+  const field = page.locator('[name=medicamento8Pos]')
+  await field.fill('Amostra de edição')
+  await field.press('Home')
+  await field.press('Shift+ArrowRight')
+  await field.press('Alt+l')
+  const dialog = page.getByRole('dialog', { name: 'Localizar campo' })
+  const box = dialog.getByRole('searchbox')
+  await expect(box).toBeFocused()
+  await box.fill('posologia')
+  const results = dialog.getByRole('listitem').getByRole('button')
+  await box.press('ArrowDown')
+  await page.keyboard.press('End')
+  await expect(results.last()).toBeFocused()
+  await page.keyboard.press('Alt+l')
+  await expect(box).toBeFocused()
+  await expect(results.first()).toBeInViewport({ ratio: 1 })
+  await box.press('ArrowUp')
+  await expect(results.last()).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(results.first()).toBeFocused()
+  await page.keyboard.press('Alt+l')
+  await expect(box).toBeFocused()
+  await box.press('Escape')
+  await expect(field).toBeFocused()
+  await expect(field).toHaveJSProperty('selectionStart', 0)
+  await expect(field).toHaveJSProperty('selectionEnd', 1)
+  await expect(field).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Control+k')
+  const modules = page.getByRole('dialog', { name: 'Buscar módulos' })
+  await modules.getByRole('searchbox').press('Alt+l')
+  await expect(dialog).toBeHidden()
+  await modules.getByRole('searchbox').fill('puericultura')
+  await page.keyboard.press('Enter')
+  const name = page.locator('[name=pcName]')
+  await name.press('Alt+l')
+  await box.fill('posologia 8')
+  await expect(dialog.getByRole('status')).toHaveText('Nenhum campo encontrado.')
+  await box.fill('cefalico')
+  await box.press('Enter')
+  await expect(page.locator('[name=pcHead]')).toBeFocused()
+})
+
+test('Localizar campo mantém a busca e o resultado à vista com altura reduzida', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('./')
+  await demo(page)
+  await page.getByRole('link', { name: 'Pré-natal', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Localizar campo' })
+  const input = dialog.getByRole('searchbox')
+  const last = dialog.getByRole('listitem').last().getByRole('button')
+  for (const [width, height] of [
+    [1366, 768],
+    [1920, 1080],
+    [768, 340],
+    [390, 340],
+    [320, 300],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.getByRole('button', { name: 'Localizar campo' }).click()
+    await input.press('ArrowUp')
+    await expect(last).toBeFocused()
+    await expect(dialog.getByRole('button', { name: 'Fechar busca de campos' })).toBeInViewport({
+      ratio: 1,
+    })
+    await expect(dialog.getByRole('heading')).toBeInViewport({ ratio: 1 })
+    await expect(last).toBeInViewport({ ratio: 1 })
+    await expect(input).toBeInViewport({ ratio: 1 })
+    expect(await dialog.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  }
+})
+
+test.describe('Localizar campo por toque', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 568 } })
+  test('abre, escolhe e fecha sem perder o preenchimento', async ({ page }) => {
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Explorar demonstração' }).tap()
+    await page.getByRole('link', { name: 'Puericultura', exact: true }).tap()
+    const trigger = page.getByRole('button', { name: 'Localizar campo' })
+    const dialog = page.getByRole('dialog', { name: 'Localizar campo' })
+    await trigger.tap()
+    await dialog.getByRole('searchbox').fill('cefalico')
+    await page.setViewportSize({ width: 320, height: 300 })
+    await dialog
+      .getByRole('button', { name: /cefálico/i })
+      .first()
+      .tap()
+    const head = page.locator('[name=pcHead]')
+    await expect(head).toBeFocused()
+    await head.fill('42')
+    await trigger.tap()
+    await dialog.getByRole('button', { name: 'Fechar busca de campos' }).tap()
+    await expect(dialog).toBeHidden()
+    await expect(head).toHaveValue('42')
+  })
+})
+
 test('Desktop mantém o módulo ativo à vista e os atalhos junto ao título', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('./')
@@ -705,6 +810,11 @@ for (const width of [1366, 320])
     await page.keyboard.press('End')
     await expect(links.last()).toBeFocused()
     await expect(links.last()).toBeInViewport({ ratio: 1 })
+    await page.keyboard.press('Control+k')
+    await expect(input).toBeFocused()
+    await expect(links.first()).toBeInViewport({ ratio: 1 })
+    await input.press('ArrowUp')
+    await expect(links.last()).toBeFocused()
     await page.keyboard.press('Tab')
     await page.keyboard.press('Home')
     await expect(links.first()).toBeFocused()

@@ -1,6 +1,7 @@
 import { expect, test as base } from '@playwright/test'
 
 const backend = 'https://equipe027-test.supabase.co'
+const secondId = 'ac9f4318-61e3-41c4-a733-157b496a074b'
 export const frontend = 'http://127.0.0.1:4174/'
 const user = {
   id: 'ac9f4318-61e3-41c4-a733-157b496a074a',
@@ -20,16 +21,15 @@ function tokens(lifetime = 3600, id = user.id) {
       encode({ sub: id, aud: user.aud, iat: now - 60, exp: now + lifetime }),
       'dGVzdGU',
     ].join('.'),
-    refresh_token: 'refresh-ficticio',
+    refresh_token: 'refresh-ficticio-' + id,
     token_type: 'bearer',
     expires_in: String(lifetime),
   }
 }
 
-export function callback(type: 'invite' | 'recovery') {
-  return './#' + new URLSearchParams({ ...tokens(), type })
-}
 type Server = {
+  logouts: string[]
+  callback: (type: 'invite' | 'recovery') => string
   calls: string[]
   loginStatus: number
   logoutStatus: number
@@ -42,7 +42,18 @@ type Server = {
 export const test = base.extend<{ server: Server }>({
   server: [
     async ({ context }, use) => {
+      // As abas compartilham o servidor, mas cada requisição usa a própria sessão.
+      const accounts = new Map<string, string>()
+      const renewals = new Map<string, string>()
+      function issue(lifetime = 3600, id = user.id) {
+        const session = tokens(lifetime, id)
+        accounts.set('Bearer ' + session.access_token, id)
+        renewals.set(session.refresh_token, id)
+        return session
+      }
       const server: Server = {
+        logouts: [],
+        callback: (type) => './#' + new URLSearchParams({ ...issue(), type }),
         calls: [],
         loginStatus: 200,
         logoutStatus: 204,
@@ -50,7 +61,6 @@ export const test = base.extend<{ server: Server }>({
         lifetime: 3600,
       }
       const unexpected: string[] = []
-      let id = user.id
       await context.routeWebSocket('**/*', (socket) => {
         unexpected.push('WebSocket')
         void socket.close()
@@ -73,38 +83,49 @@ export const test = base.extend<{ server: Server }>({
         const call = req.method() + ' ' + url.pathname
         server.calls.push(call)
         const reply = (json: object, status = 200) => route.fulfill({ json, status, headers })
+        const id = accounts.get(req.headers().authorization)
         switch (call) {
-          case 'POST /functions/v1/username-login':
+          case 'POST /functions/v1/username-login': {
             await server.holdLogin
             if (server.loginStatus !== 200)
               return reply({ message: 'detalhe interno fictício' }, server.loginStatus)
             expect(req.postDataJSON().password).toBe('senha-ficticia')
-            id =
-              req.postDataJSON().username === 'segundo'
-                ? 'ac9f4318-61e3-41c4-a733-157b496a074b'
-                : user.id
-            return reply(tokens(server.lifetime, id))
+            const account = req.postDataJSON().username === 'segundo' ? secondId : user.id
+            return reply(issue(server.lifetime, account))
+          }
           case 'GET /auth/v1/user':
+            if (!id) return reply({}, 401)
             return reply({
               ...user,
               id,
               email_confirmed_at: server.confirmed ? user.email_confirmed_at : null,
             })
           case 'PUT /auth/v1/user':
+            if (!id) return reply({}, 401)
             expect(req.postDataJSON().password).toBe('nova-senha-ficticia')
-            return reply(user)
+            return reply({ ...user, id })
           case 'POST /auth/v1/recover':
             server.redirect = url.searchParams.get('redirect_to')
             expect(req.postDataJSON().email).toBe(user.email)
             return reply({})
-          case 'POST /auth/v1/token':
+          case 'POST /auth/v1/token': {
             expect(url.searchParams.get('grant_type')).toBe('refresh_token')
-            expect(req.postDataJSON().refresh_token).toBe('refresh-ficticio')
-            return reply({ ...tokens(), expires_in: 3600, user })
+            const account = renewals.get(req.postDataJSON().refresh_token)
+            if (!account) return reply({}, 401)
+            return reply({
+              ...issue(3600, account),
+              expires_in: 3600,
+              user: { ...user, id: account },
+            })
+          }
           case 'POST /auth/v1/logout':
-            return server.logoutStatus === 204
-              ? route.fulfill({ status: 204, headers })
-              : reply({ message: 'indisponível' }, server.logoutStatus)
+            expect(url.searchParams.get('scope')).toBe('local')
+            if (!id) return reply({}, 401)
+            if (server.logoutStatus !== 204)
+              return reply({ message: 'indisponível' }, server.logoutStatus)
+            server.logouts.push(id === secondId ? 'segundo' : 'primeiro')
+            accounts.delete(req.headers().authorization)
+            return route.fulfill({ status: 204, headers })
           default:
             unexpected.push(call)
             return route.abort()
