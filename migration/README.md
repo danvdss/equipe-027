@@ -31,7 +31,7 @@ O comando `npm test` usa `specialty-source.mjs` como referência de compatibilid
 
 **Localizar campo** pesquisa os rótulos e títulos de seção das fichas de especialidade, evolução geral, hipertensão, diabetes, acompanhamento conjunto, TO, renovação de medicamentos e receituário. Para ir direto ao segundo pedido, digite `solic 2 frequ`. Para conferir a última posologia, digite `posologia 8`. Números devem coincidir por inteiro. A ordem prioriza o nome exato, o início do nome, palavras no rótulo e, por último, termos da seção. Use as setas para selecionar, Enter para abrir a seção e Esc para cancelar. A pesquisa é local e ignora os valores preenchidos.
 
-As fichas iniciam sem datas preenchidas. Valores de campos condicionais ficam no rascunho enquanto ocultos e saem da composição automática. Na versão conectada, copiar mantém a ficha aberta. Só a ação explícita de salvar inclui a evolução no histórico temporário. Os novos modelos ficam em memória até o fim da sessão. Consulte o [fluxo de uso pela equipe](../ROADMAP.md#uso-pela-equipe-e-limites-do-editor).
+As fichas iniciam sem datas preenchidas. Valores de campos condicionais ficam no rascunho enquanto ocultos e saem da composição automática. Copiar mantém a ficha aberta. Só **Salvar no histórico** inclui uma cópia temporária em **Painel → Histórico**, inclusive na demonstração. Textos iguais de módulos diferentes ficam separados. Salvar de novo o mesmo texto no mesmo módulo atualiza o horário e a posição na lista. Limpar o histórico preserva as fichas. Os novos modelos ficam em memória até o fim da sessão. Consulte o [fluxo de uso pela equipe](../ROADMAP.md#uso-pela-equipe-e-limites-do-editor).
 
 ### Puericultura
 

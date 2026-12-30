@@ -10,7 +10,6 @@ export default function CopyReview({ value, pending, select }: Props) {
   const [status, setStatus] = useState<{ source: string; message: string } | null>(null)
   async function copy() {
     if (pending || !value.trim()) return
-    if (__DEMO__) save?.(value)
     try {
       await navigator.clipboard.writeText(value)
       setStatus({

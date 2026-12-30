@@ -2134,6 +2134,150 @@ for (const width of [320, 1366]) {
   })
 }
 
+test('histórico da sessão exige salvar mesmo quando a cópia funciona ou é bloqueada', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await demo(page)
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          if (text === 'Bloqueado') throw new Error('Negado')
+        },
+      },
+    }),
+  )
+  await page.getByRole('button', { name: 'Criar evolução' }).click()
+  await narrative(page).fill('Teste de cópia')
+  await narrative(page).press('Control+Enter')
+  await expect(page.getByText('Texto da revisão copiado.')).toBeVisible()
+  await narrative(page).fill('Bloqueado')
+  await page.getByRole('button', { name: 'Copiar revisão' }).click()
+  await expect(page.getByText(/O navegador não permitiu a cópia/)).toBeVisible()
+  await page.getByRole('link', { name: 'Painel', exact: true }).click()
+  await page.getByRole('button', { name: 'Histórico', exact: true }).click()
+  const history = page.getByRole('dialog', { name: 'Histórico da sessão' })
+  await expect(history.getByRole('article')).toHaveCount(0)
+  await expect(history).toContainText('Nenhum texto nesta sessão')
+})
+
+test('histórico da sessão recopia a versão escolhida e ignora uma resposta antiga', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('./')
+  await demo(page)
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          if (text === 'Primeira nota') {
+            await new Promise((_, reject) =>
+              window.addEventListener('negar', () => reject(new Error('Negado')), { once: true }),
+            )
+          }
+          document.body.dataset.transcricao = text
+        },
+      },
+    }),
+  )
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const latest = 'Nota fictícia < & >\n  Segunda linha.'
+  await button('Criar evolução').click()
+  for (const text of [latest, 'Primeira nota', latest]) {
+    await narrative(page).fill(text)
+    await button('Salvar no histórico').click()
+  }
+  await page.getByRole('link', { name: 'Painel', exact: true }).click()
+  await button('Histórico').click()
+  const history = page.getByRole('dialog', { name: 'Histórico da sessão' })
+  const status = history.getByRole('status')
+  await expect(history.getByRole('article')).toHaveCount(2)
+  await button('Copiar texto 2 de Evolução geral').click()
+  await expect(status).toHaveText('Copiando…')
+  await button('Copiar texto 1 de Evolução geral').click()
+  await expect(status).toHaveText('Texto 1 copiado.')
+  await expect(page.locator('body')).toHaveAttribute('data-transcricao', latest)
+  await page.evaluate(() => window.dispatchEvent(new Event('negar')))
+  await expect(status).toHaveText('Texto 1 copiado.')
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('')
+  await button('Fechar histórico').click()
+  await expect(page.getByText('Primeira nota', { exact: true })).toHaveCount(0)
+})
+
+for (const [width, height] of [
+  [1366, 768],
+  [768, 1024],
+  [390, 844],
+  [320, 300],
+]) {
+  test(
+    'histórico da sessão preserva a origem e a leitura de textos longos em ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('./')
+      await demo(page)
+      const button = (name: string) => page.getByRole('button', { name, exact: true })
+      const panel = () => page.getByRole('link', { name: 'Painel', exact: true }).click()
+      const save = button('Salvar no histórico')
+      const open = button('Histórico')
+      const history = page.getByRole('dialog', { name: 'Histórico da sessão' })
+      const articles = history.getByRole('article')
+      const close = button('Fechar histórico')
+      const text = 'Nota fictícia <teste> & ' + 'a'.repeat(90) + '\nSegunda linha.'.repeat(35)
+      await button('Criar evolução').click()
+      await narrative(page).fill(text)
+      await save.click()
+      await save.click()
+      await page.getByRole('link', { name: 'Exames', exact: true }).click()
+      await page.getByLabel('Data geral da coleta').fill('2026-01-10')
+      await search(page).fill('glicada')
+      await search(page).press('Enter')
+      const result = page.getByRole('textbox', { name: 'Resultado', exact: true })
+      await result.fill('7,2')
+      await result.press('Enter')
+      await expect(narrative(page)).toHaveValue(/HbA1c 7,2%/)
+      await narrative(page).fill(text)
+      await expect(save).toBeEnabled()
+      await save.click()
+      await panel()
+      await open.click()
+      await expect(articles).toHaveCount(2)
+      await expect(articles.first().getByRole('heading')).toContainText('Exames laboratoriais')
+      await expect(articles.last().getByRole('heading')).toContainText('Evolução geral')
+      const copy = history.getByRole('button', { name: /Copiar.*Evolução geral/ })
+      await copy.focus()
+      await expect(copy).toBeInViewport({ ratio: 1 })
+      await expect(close).toBeInViewport({ ratio: 1 })
+      await expect(button('Limpar histórico')).toBeInViewport({ ratio: 1 })
+      expect(await history.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+      await scan(page, 'histórico-' + width)
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+      await copy.press('Enter')
+      await expect(history.getByRole('status')).toContainText('Copie manualmente')
+      await expect(history.getByRole('status')).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(text)
+      await page.keyboard.press('Escape')
+      await expect(open).toBeFocused()
+      await open.click()
+      await expect(articles.first().getByRole('button')).toBeInViewport({ ratio: 1 })
+      await expect(history.getByRole('status')).toBeEmpty()
+      page.once('dialog', (d) => d.dismiss())
+      await button('Limpar histórico').click()
+      await expect(articles).toHaveCount(2)
+      page.once('dialog', (d) => d.accept())
+      await button('Limpar histórico').click()
+      await expect(close).toBeFocused()
+      await expect(history).toContainText('Nenhum texto nesta sessão')
+      await close.click()
+      await expect(open).toBeFocused()
+      await button('Criar evolução').click()
+      await expect(narrative(page)).toHaveValue(text)
+    },
+  )
+}
+
 test('painel anterior, gravuras, histórico e filtros por área', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./')

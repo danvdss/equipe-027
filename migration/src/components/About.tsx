@@ -193,8 +193,9 @@ export default function About({ compact = false }: { compact?: boolean }) {
               </p>
             </details>
             <p className="about-note">
-              Os rascunhos são temporários. Recarregar ou fechar a página apaga o preenchimento. O
-              histórico da sessão também é temporário.
+              Para guardar uma cópia na aba, use “Salvar no histórico”. Consulte os textos em Painel
+              → Histórico. Copiar não salva. Recarregar, fechar a página ou sair apaga os rascunhos
+              e o histórico.
             </p>
           </div>
         )}

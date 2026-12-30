@@ -142,6 +142,44 @@ test('Sobre mantém a entrada intacta sem autenticar ou abrir módulos', async (
   expect(server.calls).not.toContain(loginCall)
 })
 
+test('histórico no mesmo perfil fica na aba e é descartado na troca de conta', async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage()
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await other.setViewportSize({ width: 390, height: 844 })
+  async function save(tab: Page, username: string, marker: string) {
+    await tab.goto('./')
+    await fillLogin(tab, username)
+    await tab.getByRole('link', { name: 'Evolução geral', exact: true }).click()
+    await tab.getByLabel('Queixa relatada').fill(marker)
+    await button(tab, 'Salvar no histórico').click()
+    await tab.getByRole('link', { name: 'Painel', exact: true }).click()
+    await button(tab, 'Histórico').click()
+    const history = tab.getByRole('dialog', { name: 'Histórico da sessão' })
+    await expect(history.getByRole('article')).toHaveCount(1)
+    await expect(history).toContainText(marker)
+    return history
+  }
+  const first = await save(page, 'primeiro', 'Exemplo alfa')
+  const second = await save(other, 'segundo', 'Exemplo beta')
+  await expect(first).not.toContainText('Exemplo beta')
+  await expect(second).not.toContainText('Exemplo alfa')
+  await button(page, 'Fechar histórico').click()
+  await button(page, 'Sair').click()
+  await expect(username(page)).toBeEnabled()
+  await fillLogin(page, 'segundo')
+  await button(page, 'Histórico').click()
+  await expect(first).toContainText('Nenhum texto nesta sessão')
+  await expect(second).toContainText('Exemplo beta')
+  await other.reload()
+  await expect(username(other)).toBeEnabled()
+  await fillLogin(other, 'segundo')
+  await button(other, 'Histórico').click()
+  await expect(second).toContainText('Nenhum texto nesta sessão')
+})
+
 test('SDK renova token vencido sem persistir sessão', async ({ page, server }) => {
   server.lifetime = -5
   await page.goto('./')

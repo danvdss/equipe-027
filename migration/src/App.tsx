@@ -32,7 +32,7 @@ export default function App() {
   const { pathname } = useLocation()
   const current = activeModules.find((m) => m.path === pathname)
   const [entries, setEntries] = useState<Entry[]>([])
-  const historyDialog = useRef<HTMLDialogElement>(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
   function remember(text: string) {
     if (!current || !text.trim()) return
     const entry = {
@@ -40,7 +40,10 @@ export default function App() {
       type: current.name,
       time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
     }
-    setEntries((list) => (list.some((item) => item.text === text) ? list : [entry, ...list]))
+    setEntries((list) => [
+      entry,
+      ...list.filter((item) => item.type !== entry.type || item.text !== text),
+    ])
   }
   const [recent, setRecent] = useState<string[]>([])
   const [favorites, setFavorites] = useState<string[]>([])
@@ -220,7 +223,7 @@ export default function App() {
               <button
                 className="nav-action home-history"
                 type="button"
-                onClick={() => historyDialog.current?.showModal()}
+                onClick={() => setHistoryOpen(true)}
               >
                 <History size={20} />
                 Histórico
@@ -264,7 +267,13 @@ export default function App() {
           <span>Sair</span>
         </button>
       </header>
-      <SessionHistory dialog={historyDialog} entries={entries} clear={() => setEntries([])} />
+      {historyOpen && (
+        <SessionHistory
+          entries={entries}
+          clear={() => setEntries([])}
+          onClose={() => setHistoryOpen(false)}
+        />
+      )}
       <SaveReview value={remember}>
         <main key={encounter} id="conteudo" tabIndex={-1} ref={main}>
           <p className="notice">
