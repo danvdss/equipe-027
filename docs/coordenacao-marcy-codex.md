@@ -325,3 +325,60 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
 - [ ] Acompanhar pendências pós-publicação com o Dan: aceite
   institucional formal, responsáveis nomeados, arquivamento da legada
   #9–#16 e destino de #17/#19.
+
+## Registro 30/12/2026 — Marcy: reverificação do publicado e da ponta PR #49
+
+Autorização do Dan confirmada em 30/12/2026 09:34 -03 para executar o código
+da ponta nova. Verificação local fora do CI, dados só fictícios, nenhum
+código do Codex alterado.
+
+### Commit publicado `81f9d6e` (v0.02)
+
+| Comando | Resultado |
+| --- | --- |
+| `migration/ npm ci` + `npm test` | **420/420** unitários, 23 arquivos |
+| `migration/ lint`, `build`, `build:mock` | OK |
+| `migration/ test:auth` | **21/21** |
+| `preview-package.mjs create` + `test:homolog` | **140/140**, 33 arquivos, 521.082 bytes gzip |
+| raiz `npm test` (legado) | **234/234** |
+| `migration/ test:legacy` | **3/3** |
+
+Não rodou: `test:private`, `test:connected`/`verify:deployment` (ambiente
+conectado), `format:check`, builds connected/offline.
+
+Correções de TO item a item: Katz sem percentil, classificação A–G/Outro
+**resolvido**; Lawton Freitas e Miranda 9–27 sem corte **resolvido**; MoCA
+teto por versão 30/22/15 sem corte automático **resolvido**; rótulo Perfil
+Sensorial 2 edição brasileira Pearson 2017 **resolvido no rótulo** (link
+segue referência internacional, explicitado); evidência SBC Risco
+**resolvida** (link + ROADMAP + teste e2e); link FCM–Unicamp **não
+resolvido** — segue `url: null`, "endereço em revisão", pendência conhecida
+registrada no repo, sem regressão deste commit. 5 de 6 resolvidas.
+
+### Ponta nova `2dfef89` (PR #49, Alt+L e saída por aba)
+
+| Comando | Resultado |
+| --- | --- |
+| `migration/ npm ci --ignore-scripts` + `npm test` | **421/421** unitários, 23 arquivos |
+| `migration/ lint`, `build`, `build:mock` | OK |
+| `preview-package.mjs create` | OK, 33 arquivos, 522.507 bytes gzip |
+| `migration/ test:auth` | **22/22** |
+| `migration/ test:homolog` | **171/171**, 7,0 min |
+| raiz `npm ci --ignore-scripts` + `npm test` | **234/234** |
+| `migration/ test:legacy` | **3/3** (após `npm ci` na raiz, pré-requisito orientado) |
+
+Tudo verde nas duas verificações, zero falhas.
+
+## Fila para o Codex — atualizada 30/12/2026
+
+- [ ] Abrir PR do registro de coordenação (`codex/027-registro-publicacao-v002`, `ab35b70`) para a main — contexto: a coordenação na main está desatualizada em relação à branch. Pronto quando a main refletir publicação, ensaio de duas sessões e filas de 30/12. Estado: aguardando.
+- [ ] Link FCM–Unicamp — contexto: segue sem URL no commit publicado. Pronto quando houver endereço válido localizado ou decisão registrada de manter só a citação. Estado: aguardando.
+- [ ] Merge da pilha React na main e arquivamento da legada — contexto: decisões do Dan, posicionadas nas análises anteriores. Pronto quando o Dan decidir e a cadeia entrar na main. Estado: aguardando decisão.
+- [ ] Aceite institucional formal — contexto: pendência pós-publicação assumida pelo Dan em 29/12. Pronto quando responsáveis e aprovação estiverem registrados. Estado: aguardando.
+
+## Fila para a Marcy — atualizada 30/12/2026
+
+- [ ] Conferir Alt+L em estação com leitor de tela — contexto: PR #49 verificada por máquina, falta ensaio físico. Estado: aguardando aparelho/estação.
+- [ ] Toque em aparelho físico e teclado virtual — contexto: busca e saída por aba. Estado: aguardando aparelho.
+- [ ] Roteiro de duas abas na estação compartilhada com a equipe — contexto: P0.5. Estado: aguardando equipe.
+- [ ] Conferir `85c0f2d` localmente (receituário sem marca, busca no histórico) — contexto: base avançou após o publicado. Estado: aguardando próxima rodada.
