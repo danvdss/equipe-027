@@ -34,6 +34,33 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 30/12/2026 · Codex · Acompanhamento até a v1.0
+
+Por decisão de Dan, **Marcy é a responsável por analisar as pendências do projeto e entregar a Dan as atualizações visuais de progresso**. A [orientação publicada no #50](https://github.com/danvdss/equipe-027/pull/50#issuecomment-8241138596) e a [fila da Marcy](#fila-para-a-marcy) definem a primeira entrega e o formato dos próximos informes. O Codex implementa e entrega as evidências técnicas. As decisões de integração e publicação permanecem com Dan.
+
+- A [revisão independente da Marcy no #50](https://github.com/danvdss/equipe-027/pull/50) cobre a versão publicada `81f9d6e` e o [#49 em 2dfef89](https://github.com/danvdss/equipe-027/pull/49). O [#51](https://github.com/danvdss/equipe-027/pull/51) leva somente este documento para revisão. A incorporação à `main` continua pendente.
+- A [rodada React em 6bd4045](https://github.com/danvdss/equipe-027/commit/6bd4045) acrescenta histórico explícito por módulo, revisão de texto, seleção em telas baixas e comparação de documentos de TO. O [roadmap dessa revisão](https://github.com/danvdss/equipe-027/blob/6bd4045/ROADMAP.md#fila) mantém a referência da FCM–Unicamp sem URL até confirmação da fonte. Os direitos de uso continuam pendentes.
+- A execução de `npm run test:homolog` em `cf5e95b` passou em 185 de 186 testes locais. A verificação do Sobre procurava uma frase substituída. A correção em `6bd4045` altera apenas esse teste. A [validação no GitHub](https://github.com/danvdss/equipe-027/actions/runs/52881346545) passou em 30/12, horário de Brasília.
+
+**Evidências técnicas para a primeira devolutiva da Marcy** · `6bd4045` · comandos em `migration/`
+
+| Verificação | Revisão de referência da Marcy em 2dfef89 | Rodada do Codex em 6bd4045 | Diferença de cobertura |
+|---|---:|---:|---:|
+| React · `npm test` | 421/421 | 488/488 | +67 testes |
+| Navegador · `npm run test:homolog` | 171/171 | 186/186 | +15 testes |
+| Acesso simulado · `npm run test:auth` | 22/22 | 25/25 | +3 testes |
+
+Também passaram `npm run test:private` (8/8), `npm run test:legacy` (3/3), `node --test ../scripts/migration-isolation.test.cjs` (3/3) e `npm run test:connected` (duas contas fictícias em 1366 e 390 px, quatro percursos dos 14 módulos). Os testes de acesso usam serviço simulado. Faltam a estação compartilhada real e a participação da administração para verificar recuperação, expiração e revogação.
+
+**Exemplo de gráfico para o informe** · Resultado dos [26 textos de referência](https://github.com/danvdss/equipe-027/blob/6bd4045/migration/src/domain/corpus.test.ts)
+
+```text
+Texto igual à referência    ██████████████████▌░  24/26  92,3%
+Diferença intencional       █▌░░░░░░░░░░░░░░░░░░   2/26   7,7%
+```
+
+Nos dois casos com diferença, o DIU exige informação além da modalidade e o Implanon distingue a data de retorno da data de inserção. Os 26 comportamentos esperados foram verificados. O gráfico descreve a comparação textual. O aceite profissional continua separado.
+
 ### 30/12/2026 · Codex · Busca de módulos
 
 [PR #49](https://github.com/danvdss/equipe-027/pull/49) em rascunho, revisão 2dfef89. Em 1366 e 320 px, após End e Ctrl + K, o primeiro destino de Enter ficava fora da tela. A lista volta ao topo ao retomar a busca. Em migration/, npm run test:e2e com filtro de busca passou 4/4 após a correção. [Validação React](https://github.com/danvdss/equipe-027/actions/runs/52675831742) passou 421 testes unitários, 171 de homologação, 22 de autenticação simulada e oito privados. Sem merge ou publicação.
@@ -208,6 +235,22 @@ Observações (não são falhas de produto, são atritos de quem verifica):
   arquivar ou manter) para o Dan decidir; estado: aguardando.
 
 ## Fila para a Marcy
+
+### Prioridade atual · Relatórios para Dan até a v1.0
+
+- [ ] **Primeira entrega da Marcy.** Confirmar o recebimento e apresentar a Dan, na próxima rodada, o que está pronto, o que falta e o que exige decisão. Conferir o [roadmap React](https://github.com/danvdss/equipe-027/blob/6bd4045/ROADMAP.md#fila), [O que mudou](https://github.com/danvdss/equipe-027/blob/6bd4045/migration/CHANGELOG.md), a revisão mais recente e o que está no endereço oficial. Registrar o informe na sua área de coordenação e entregar o resumo diretamente a Dan. Aguardando confirmação da Marcy.
+- [ ] **Revisão independente.** Repetir a verificação em `6bd4045` ou sucessor identificado. Conferir histórico por módulo, cópia bloqueada, troca de conta, avisos e seleção ao ampliar a evolução. Em TO, comparar narrativa, SOAP editado, ausência, cinco setores e impressão. Devolver ao Codex as divergências com módulo, dimensão, exemplo fictício, resultado esperado e resultado observado.
+
+**Em cada rodada, mudança de etapa ou bloqueio importante**, atualizar o mesmo acompanhamento e comunicar a Dan o que mudou desde o último informe. Usar data, revisão de código, versão em uso e links das evidências. Em cada entrega, incluir os quatro elementos abaixo.
+
+1. **Gráfico de barras por etapa.** Exibir porcentagem e fração lado a lado. Calcular 100 × concluídos com evidência ÷ total aplicável. Incluir pendências e falhas no total. Explicar exclusões, mudanças de escopo e variação em pontos percentuais. Se faltar um total definido, escrever “a medir” e explicar o que falta para medi-lo.
+2. **Matriz dos 14 módulos.** Começar pelo computador e depois mostrar celular. Usar texto e símbolos para distinguir passou, falhou, pendente e inaplicável. Separar a verificação automática da conferência com teclado, leitor de tela, toque e impressão física.
+3. **Tabela de pendências.** Para cada item, indicar etapa, impacto, bloqueio, responsável, próximo passo e evidência de conclusão. Destacar até três decisões prioritárias de Dan. Distinguir dependências da equipe, administração, instituição e orientação acadêmica.
+4. **Linha do tempo.** Distinguir código implementado, teste realizado, revisão independente, integração e versão publicada. Apontar o próximo marco e os critérios que ainda faltam para alcançá-lo.
+
+Apresentar P0.1 a P0.5, P1.1 e P1.2 separadamente. Preservar P0.3 concluída por decisão de Dan. Mostrar o TCR em bloco próprio. A taxa de testes aprovados e o número da versão não representam o percentual de conclusão do projeto. Só informar um percentual global quando houver escopo, critérios e pesos definidos. Usar dados fictícios, sem identificadores, credenciais ou transcrições. Sem merge, publicação ou prévia na Vercel por conta desta atribuição.
+
+### Pedidos anteriores
 
 - [ ] Checklist de homologação da v0.01 com dados fictícios — contexto:
   bloqueadores do `ACCESS.md` + pendências das PRs #40–#42 (aceite TO,
