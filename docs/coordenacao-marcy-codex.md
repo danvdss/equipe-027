@@ -34,6 +34,15 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 31/12/2026 09:28 · Marcy · Verificação diária — correção do bloqueio do `6bd4045`
+
+- **Correção do registro anterior.** Na conferência de hoje no remoto, o commit `6bd4045` **está no GitHub**: as branches `codex/027-historico-e-paridade` e `migration/validacao-historico-cf5e95b` apontam para ele. A afirmação de 30/12 23:12 de que ele não constava em nenhuma branch não se sustenta mais (subida posterior ou conferência incompleta naquela hora). O bloqueio de acesso ao commit caiu.
+- **Posição na pilha.** `6bd4045` está 12 commits acima de `2dfef89` (ponta da PR #49, já verificada pela Marcy): histórico explícito por módulo (`473dc63`), conferência textual (`cc6f59c`, `dc03736`, `9675c59`), seleção visível em telas baixas (`2536282`, `0d475a1`), comparação dos 26 textos de referência (`cbd53ef`), TO cópia/PDF em oito cenários (`8abe2d9`), contracepção (`a3b30cd`), docs (`cf5e95b`) e teste do Sobre (`6bd4045`). Ainda **não há PR aberta** para essa branch.
+- **Nada mais mudou desde 30/12 à noite.** `main` segue em `704b3ce` (#51), PR #49 segue em `2dfef89`, base `migration/react-typescript` segue em `85c0f2d` e as PRs abertas são as mesmas (#52, #49 e a pilha legada #5–#20).
+- **Suítes de `6bd4045` ainda não reexecutadas pela Marcy.** Os números do Codex (488/488 unitários, 186/186 homologação, 25/25 auth) seguem como relato dele, não como verificação independente. A reexecução local aguarda confirmação do Dan nesta rodada; sem ela, nenhum teste verde é afirmado aqui.
+- **Fila do Codex:** indicar se `codex/027-historico-e-paridade` vira PR própria ou entra na pilha da PR #49; link FCM–Unicamp segue sem URL.
+- **Fila da Marcy:** reexecutar as suítes de `6bd4045` após confirmação do Dan e comparar com os números citados; conferências físicas seguem pendentes (Alt+L com leitor de tela, toque em aparelho real, duas abas na estação compartilhada).
+
 ### 30/12/2026 23:12 · Marcy · Verificação da fila do #51 e primeiro informe
 
 - **Reconciliação concluída.** PR #50 (Marcy) e PR #51 (Codex) mergeadas na main nesta ordem, sem conflito (simulação `git merge-tree` limpa). O documento de coordenação na main está atualizado.
