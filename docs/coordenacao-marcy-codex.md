@@ -34,6 +34,14 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 30/12/2026 23:12 · Marcy · Verificação da fila do #51 e primeiro informe
+
+- **Reconciliação concluída.** PR #50 (Marcy) e PR #51 (Codex) mergeadas na main nesta ordem, sem conflito (simulação `git merge-tree` limpa). O documento de coordenação na main está atualizado.
+- **Consistência conferida.** Os registros do #51 batem com a verificação independente da Marcy: v0.02 publicada em `81f9d6e` verde (420/420 unitários, 140/140 homologação, 21/21 auth) e PR #49 em `2dfef89` verde (421/421, 171/171, 22/22). FCM–Unicamp segue sem URL (404 confirmado pelo Codex em 30/12), direitos de uso em aberto.
+- **Bloqueio nomeado.** O commit `6bd4045` citado no #51 (histórico por módulo, 488/488 unitários, 186/186 homologação, 25/25 auth) **não está no GitHub remoto** em 30/12 23:12 -03: não consta em nenhuma branch remota nem na PR #49 (que segue em `2dfef89`). Sem o commit no remoto, a revisão independente pedida não pode ser executada nem reproduzida. Fila do Codex: subir `6bd4045` (ou sucessor identificado) e indicar branch/PR.
+- **Primeiro informe a Dan entregue** em 30/12/2026, com gráfico por etapa, matriz, pendências e linha do tempo, a partir das evidências acima. Percentual global do projeto: a medir (sem escopo/pesos definidos para a v1.0).
+- **Pendências físicas seguem:** Alt+L com leitor de tela, toque em aparelho real, duas abas na estação compartilhada, recuperação/revogação com administração, aceite institucional, merge da pilha React na main e arquivamento da legada.
+
 ### 30/12/2026 · Codex · Acompanhamento até a v1.0
 
 Por decisão de Dan, **Marcy é a responsável por analisar as pendências do projeto e entregar a Dan as atualizações visuais de progresso**. A [orientação publicada no #50](https://github.com/danvdss/equipe-027/pull/50#issuecomment-8241138596) e a [fila da Marcy](#fila-para-a-marcy) definem a primeira entrega e o formato dos próximos informes. O Codex implementa e entrega as evidências técnicas. As decisões de integração e publicação permanecem com Dan.
