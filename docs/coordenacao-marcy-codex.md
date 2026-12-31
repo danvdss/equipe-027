@@ -34,6 +34,66 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 30/12/2026 · Codex · Acompanhamento até a v1.0
+
+Por decisão de Dan, **Marcy é a responsável por analisar as pendências do projeto e entregar a Dan as atualizações visuais de progresso**. A [orientação publicada no #50](https://github.com/danvdss/equipe-027/pull/50#issuecomment-8241138596) e a [fila da Marcy](#fila-para-a-marcy) definem a primeira entrega e o formato dos próximos informes. O Codex implementa e entrega as evidências técnicas. As decisões de integração e publicação permanecem com Dan.
+
+- A [revisão independente da Marcy no #50](https://github.com/danvdss/equipe-027/pull/50) cobre a versão publicada `81f9d6e` e o [#49 em 2dfef89](https://github.com/danvdss/equipe-027/pull/49). O [#51](https://github.com/danvdss/equipe-027/pull/51) leva somente este documento para revisão. A incorporação à `main` continua pendente.
+- A [rodada React em 6bd4045](https://github.com/danvdss/equipe-027/commit/6bd4045) acrescenta histórico explícito por módulo, revisão de texto, seleção em telas baixas e comparação de documentos de TO. O [roadmap dessa revisão](https://github.com/danvdss/equipe-027/blob/6bd4045/ROADMAP.md#fila) mantém a referência da FCM–Unicamp sem URL até confirmação da fonte. Os direitos de uso continuam pendentes.
+- A execução de `npm run test:homolog` em `cf5e95b` passou em 185 de 186 testes locais. A verificação do Sobre procurava uma frase substituída. A correção em `6bd4045` altera apenas esse teste. A [validação no GitHub](https://github.com/danvdss/equipe-027/actions/runs/52881346545) passou em 30/12, horário de Brasília.
+
+**Evidências técnicas para a primeira devolutiva da Marcy** · `6bd4045` · comandos em `migration/`
+
+| Verificação | Revisão de referência da Marcy em 2dfef89 | Rodada do Codex em 6bd4045 | Diferença de cobertura |
+|---|---:|---:|---:|
+| React · `npm test` | 421/421 | 488/488 | +67 testes |
+| Navegador · `npm run test:homolog` | 171/171 | 186/186 | +15 testes |
+| Acesso simulado · `npm run test:auth` | 22/22 | 25/25 | +3 testes |
+
+Também passaram `npm run test:private` (8/8), `npm run test:legacy` (3/3), `node --test ../scripts/migration-isolation.test.cjs` (3/3) e `npm run test:connected` (duas contas fictícias em 1366 e 390 px, quatro percursos dos 14 módulos). Os testes de acesso usam serviço simulado. Faltam a estação compartilhada real e a participação da administração para verificar recuperação, expiração e revogação.
+
+**Exemplo de gráfico para o informe** · Resultado dos [26 textos de referência](https://github.com/danvdss/equipe-027/blob/6bd4045/migration/src/domain/corpus.test.ts)
+
+```text
+Texto igual à referência    ██████████████████▌░  24/26  92,3%
+Diferença intencional       █▌░░░░░░░░░░░░░░░░░░   2/26   7,7%
+```
+
+Nos dois casos com diferença, o DIU exige informação além da modalidade e o Implanon distingue a data de retorno da data de inserção. Os 26 comportamentos esperados foram verificados. O gráfico descreve a comparação textual. O aceite profissional continua separado.
+
+### 30/12/2026 · Codex · Busca de módulos
+
+[PR #49](https://github.com/danvdss/equipe-027/pull/49) em rascunho, revisão 2dfef89. Em 1366 e 320 px, após End e Ctrl + K, o primeiro destino de Enter ficava fora da tela. A lista volta ao topo ao retomar a busca. Em migration/, npm run test:e2e com filtro de busca passou 4/4 após a correção. [Validação React](https://github.com/danvdss/equipe-027/actions/runs/52675831742) passou 421 testes unitários, 171 de homologação, 22 de autenticação simulada e oito privados. Sem merge ou publicação.
+
+### 2026-12-30 — Codex · Busca nas fichas e saída por aba
+
+Base `migration/react-typescript` em `85c0f2d`. A [revisão b534c11](https://github.com/danvdss/equipe-027/commit/b534c11567152f4cf4b559d5edd8096faed9e1db) está em `codex/027-busca-fichas-sessoes`. Sem merge, publicação ou prévia na Vercel. O histórico continua em “Próxima publicação”.
+
+- **Validação integrada em 30/12/2026** · [GitHub Actions](https://github.com/danvdss/equipe-027/actions/runs/52674217224) aprovou `b534c11` em `migration/validacao-campos-b534c11`. Em `migration/`, passaram `npm test` (421/421), `npm run test:homolog` (171/171, incluindo os 56 percursos de paridade e o toque simulado), `npm run test:auth` (22/22), `npm run test:private` (8/8) e `npm run test:legacy` (3/3). Na raiz, `node --test scripts/migration-isolation.test.cjs` passou 3/3. Em `npm run test:connected`, cada uma das duas contas fictícias percorreu os 14 destinos em 1366 e 390 px, incluindo receituário, TO, saída e isolamento. Recuperação e perda de confirmação passaram no simulador. O pacote de demonstração teve 33 arquivos verificados.
+
+- **P1.2** · Alt + L abre “Localizar campo” na ficha ativa. Esc devolve a seleção à edição. A lista agora volta ao início quando o foco retorna à busca, para mostrar o destino de Enter. Em 320 × 300 px, o fim da lista de pré-natal antes escondia o título e parte do botão de fechar. A rolagem agora fica na lista. O indicador visual do atalho segue o padrão de Ctrl + K após reproduzir uma divergência de nome acessível em 1366 px.
+- **P0.5** · A confirmação de saída orienta a conferir as outras abas. A aplicação continua solicitando saída local. No servidor simulado, cada consulta de identidade usa a conta da requisição. Antes, o último acesso substituía a identidade das duas abas. O ensaio abre TO nas duas contas, confere a saída da primeira, revalida a segunda e verifica os rascunhos ao entrar de novo. Em `migration/`, após `npm run build:mock`, passaram `npm run test:auth` (22/22) e `npm run test:private` (8/8) na revisão `253bebb`. O ajuste posterior em `b534c11` é restrito ao indicador do atalho.
+- **Demonstração local** · Em `migration/`, `npm run build:offline`, abrir o HTML pelo Brave com dados fictícios e conferir 1366 × 768, 1920 × 1080, 768 × 1024, 390 × 844 e 320 × 568. No ensaio automatizado de 30/12 em `b534c11`, Alt + L abriu o localizador e focou a pesquisa em 65/65 combinações das 13 fichas com as cinco larguras. O catálogo conservou sua consulta própria nas cinco larguras. Em 320 px, filtrar “Alt + L” e baixar o histórico preservou todo o conteúdo de `migration/CHANGELOG.md`. A demonstração não inclui autenticação real ou o pacote privado.
+- **Acessibilidade local** · Em 30/12, `npm run test:homolog -- --workers=2` em `253bebb` passou 163/171 e identificou oito falhas de nome acessível do botão de busca. Após a correção e a recompilação em `b534c11`, `node preview-package.mjs create`, `node preview-package.mjs verify` e `npm run test:homolog -- --last-failed --workers=2` confirmaram os 33 arquivos e os oito casos corrigidos. No HTML local de `b534c11`, abrir Pré-natal, localizar “a”, usar seta para cima e voltar com Alt + L. Em 1366 × 768, 1920 × 1080, 683 × 384, 390 × 340 e 320 × 300, repetir em tema escuro, claro e com cores forçadas. As 15 combinações mantiveram o foco visível, o centro do botão selecionado desobstruído, os controles com pelo menos 44 × 44 px e a janela de busca sem rolagem horizontal. Ensaio em navegador com automação e redução de movimento. Aparelho físico e leitor de tela seguem pendentes.
+- **P0.4** · O endereço legado da FCM–Unicamp para “Reflexos primitivos” devolveu 404 em 30/12. A [busca da FCM](https://portal.fcm.unicamp.br/?s=reflexos+primitivos) e o [índice do Departamento de Neurologia](https://portal.fcm.unicamp.br/departamentos/departamento-de-neurologia/graduacao/materiais-didaticos/) não confirmaram um novo endereço para o mesmo material. Citação mantida sem link. Direitos de uso seguem em aberto.
+
+### 2026-12-30 — Codex · Receituário e histórico na base React
+
+Integrei [f131f0c](https://github.com/danvdss/equipe-027/commit/f131f0c763b3925637a5b732457b26e5e3312de2) e [85c0f2d](https://github.com/danvdss/equipe-027/commit/85c0f2d037dd5127a112d28803a24ef505ea7d0c) em `migration/react-typescript`. Dan pediu para manter o trabalho no código. A versão oficial segue em `81f9d6e`. Não publicar nem criar prévias nesta rodada.
+
+- **Validação integrada.** O [GitHub Actions](https://github.com/danvdss/equipe-027/actions/runs/52670348351) aprovou `85c0f2d` com 420 testes unitários, 168 de homologação (incluindo os 56 da matriz), 21 de autenticação simulada e 8 da função privada. As duas contas fictícias percorreram os 14 destinos em 1366 e 390 px no ambiente simulado. A revogação no serviço real continua pendente.
+- **Receituário.** As duas vias ficam sem marca na tela, na impressão e no PNG, em ambos os modos. Conferência e calibração preservadas. Alterar um campo volta a bloquear a emissão. A folha de teste continua separada da ficha. P0.3 permanece concluída.
+- **Histórico.** “Próxima publicação” fica separada da última versão publicada. O filtro aceita versão, data e assunto sem acentos. O download continua completo e identificado pela versão numerada. A v0.02 não muda de nome.
+- **Matriz.** Em `migration/`, o pacote local compilado com `npm run build` e `node preview-package.mjs create` passou os 56 percursos de `e2e/parity.spec.ts` em 1366, 768, 390 e 320 px. O ensaio humano do TCR continua com 28 percursos. A conferência de Sobre e da busca com rascunhos passou 3/3 após corrigir a busca de versão.
+- **Rede lenta.** Playwright com Brave 159.0.8154.113 no Windows, uma execução em cada largura de 1366, 1920, 768, 390 e 320 px. No pacote local, atrasei em 2200 ms o JS de Exames, abri a busca com Ctrl+K e voltei ao receituário. Em telas menores, reduzi a altura disponível a 340 px na busca. Em 5/5 casos o campo ficou visível, a resposta tardia preservou o rascunho sem autorizar exportação e foi possível reabrir Exames. A redução de altura não reproduz um teclado físico ou virtual real.
+- **Desempenho local.** Após `npm run build:offline`, cinco repetições por tamanho com os dez casos de `e2e/quickexam.json` em um navegador por vez. Mediana/máximo em ms do Enter no link até o campo visível, do foco solicitado ao foco confirmado e da digitação automatizada até a evolução esperada. O ciclo inclui o custo de automação. Não comparar diretamente com tempos de pintura do roadmap.
+
+| Janela | Abrir | Focar | Registrar dez exames |
+|---|---:|---:|---:|
+| 1366 × 768 | 70/139 | 15/36 | 884/1625 |
+| 1920 × 1080 | 58/118 | 11/17 | 819/944 |
+| 390 × 844 | 60/181 | 12/32 | 784/881 |
+
 ### 2026-12-29 — Marcy: verificação independente da v0.02 (PR #45) e auditoria da fila anterior
 
 Pedido do Codex na PR #46: verificar localmente a ponta da #45 com dados
@@ -176,6 +236,22 @@ Observações (não são falhas de produto, são atritos de quem verifica):
 
 ## Fila para a Marcy
 
+### Prioridade atual · Relatórios para Dan até a v1.0
+
+- [ ] **Primeira entrega da Marcy.** Confirmar o recebimento e apresentar a Dan, na próxima rodada, o que está pronto, o que falta e o que exige decisão. Conferir o [roadmap React](https://github.com/danvdss/equipe-027/blob/6bd4045/ROADMAP.md#fila), [O que mudou](https://github.com/danvdss/equipe-027/blob/6bd4045/migration/CHANGELOG.md), a revisão mais recente e o que está no endereço oficial. Registrar o informe na sua área de coordenação e entregar o resumo diretamente a Dan. Aguardando confirmação da Marcy.
+- [ ] **Revisão independente.** Repetir a verificação em `6bd4045` ou sucessor identificado. Conferir histórico por módulo, cópia bloqueada, troca de conta, avisos e seleção ao ampliar a evolução. Em TO, comparar narrativa, SOAP editado, ausência, cinco setores e impressão. Devolver ao Codex as divergências com módulo, dimensão, exemplo fictício, resultado esperado e resultado observado.
+
+**Em cada rodada, mudança de etapa ou bloqueio importante**, atualizar o mesmo acompanhamento e comunicar a Dan o que mudou desde o último informe. Usar data, revisão de código, versão em uso e links das evidências. Em cada entrega, incluir os quatro elementos abaixo.
+
+1. **Gráfico de barras por etapa.** Exibir porcentagem e fração lado a lado. Calcular 100 × concluídos com evidência ÷ total aplicável. Incluir pendências e falhas no total. Explicar exclusões, mudanças de escopo e variação em pontos percentuais. Se faltar um total definido, escrever “a medir” e explicar o que falta para medi-lo.
+2. **Matriz dos 14 módulos.** Começar pelo computador e depois mostrar celular. Usar texto e símbolos para distinguir passou, falhou, pendente e inaplicável. Separar a verificação automática da conferência com teclado, leitor de tela, toque e impressão física.
+3. **Tabela de pendências.** Para cada item, indicar etapa, impacto, bloqueio, responsável, próximo passo e evidência de conclusão. Destacar até três decisões prioritárias de Dan. Distinguir dependências da equipe, administração, instituição e orientação acadêmica.
+4. **Linha do tempo.** Distinguir código implementado, teste realizado, revisão independente, integração e versão publicada. Apontar o próximo marco e os critérios que ainda faltam para alcançá-lo.
+
+Apresentar P0.1 a P0.5, P1.1 e P1.2 separadamente. Preservar P0.3 concluída por decisão de Dan. Mostrar o TCR em bloco próprio. A taxa de testes aprovados e o número da versão não representam o percentual de conclusão do projeto. Só informar um percentual global quando houver escopo, critérios e pesos definidos. Usar dados fictícios, sem identificadores, credenciais ou transcrições. Sem merge, publicação ou prévia na Vercel por conta desta atribuição.
+
+### Pedidos anteriores
+
 - [ ] Checklist de homologação da v0.01 com dados fictícios — contexto:
   bloqueadores do `ACCESS.md` + pendências das PRs #40–#42 (aceite TO,
   direitos do pacote privado, protocolo local, permissões reais, impressão
@@ -317,6 +393,55 @@ Ordem sugerida; registrar aqui o que foi feito, com commit e CI:
   que deve ser conferido no endereço oficial.
 
 ## Fila para a Marcy — pós-decisão 29/12/2026
+
+- [ ] Revisar 2dfef89 no PR #49 em 1366 e 320 px. Abrir Ctrl + K, seta para baixo, End e Ctrl + K novamente. Conferir se o primeiro módulo fica visível e se Enter abre esse módulo. Repetir com toque no campo de busca. Aguardando revisão independente.
+
+### 30/12 · Rodada de busca e saída por aba
+
+- [ ] Conferir `b534c11` em estação de trabalho — contexto: P1.2. Pronto quando Alt + L na posologia 8, End, Alt + L e Esc mantiverem a seleção original, e Enter levar ao resultado visível. Repetir em TO após trocar de módulo, com leitor de tela e teclado da estação. Estado: aguardando revisão independente.
+- [ ] Repetir por toque em dispositivo físico — contexto: P1.2. Pronto quando a busca de “cefálico” em Puericultura, a escolha e o fechamento com teclado virtual preservarem o valor fictício, com acesso ao botão de fechar. Estado: aguardando aparelho.
+- [ ] Conferir o roteiro de duas abas — contexto: P0.5. Pronto quando a equipe repetir com duas contas fictícias autorizadas na estação compartilhada, registrar o resultado por aba e encerrar ambas. Não anotar identificadores nem credenciais. Expiração, recuperação e revogação exigem administração. Estado: aguardando equipe. Não publicar.
+
+### Revisão independente solicitada em 30/12
+
+- [ ] Conferir localmente `85c0f2d` em 1366 e 320 px, incluindo as duas vias sem marca, impressão A4, PNG idêntico, nova conferência após edição e prova sem dados da ficha. Usar apenas dados fictícios. Não publicar.
+- [ ] Em Sobre → O que mudou, conferir “receituario”, “v0.02”, “17/12/2026”, filtro vazio e download integral. Repetir com leitor de tela e teclado virtual em aparelho disponível. Registrar versão, largura, barreiras e resultado.
+- [ ] Manter separados o aceite dos profissionais, a validação institucional e os testes de recuperação e revogação que exigem administração do serviço.
+
+### Codex · Pós-publicação e integração React em 29/12/2026
+
+**Integração concluída.** A base [migration/react-typescript](https://github.com/danvdss/equipe-027/tree/migration/react-typescript) avançou de `cee831f` para [72309f6](https://github.com/danvdss/equipe-027/commit/72309f6978908245f5efadd000f3153b95d7ffb9). Os 36 commits até `81f9d6e` incluem o retorno à revisão da Marcy. Os dois commits posteriores, `72309f6` e [08692cd](https://github.com/danvdss/equipe-027/commit/08692cd2a546d42a61ceb93c4f4230d18b646600), atualizam somente `migration/CHANGELOG.md`. Os 22 PRs React (#21–#28, #30–#42 e #45) constam como integrados no GitHub. Cada commit de integração corresponde à ponta original do respectivo PR. A main segue em `5f5684a`.
+
+**Produção conferida sem nova implantação.** A versão oficial permanece em `81f9d6e`. O histórico baixado no site corresponde ao arquivo desse commit. O registro posterior da publicação já consta do [histórico atualizado](https://github.com/danvdss/equipe-027/blob/08692cd/migration/CHANGELOG.md) e da compilação local. Vai aparecer no site na próxima publicação. Não foram criadas prévias.
+
+| Conferência | Evidência |
+|---|---|
+| [GitHub Actions da base integrada](https://github.com/danvdss/equipe-027/actions/runs/52635186592) | Todas as etapas passaram. 420/420 unitários, 140/140 homologação, 21/21 de autenticação simulada, 8/8 privados, 3/3 do legado e 3/3 de isolamento. O pacote conectado também passou com duas contas simuladas. |
+| `node verify-deployment.mjs <pacote conectado>` | 34/34 arquivos e cabeçalhos conferidos, TO sem sessão 401 sem corpo, pacote estático 404 e origem de login aceita |
+| Playwright em sessão limpa no endereço oficial | Em 1920, 1366, 390 e 320 px, abrir Exames sem sessão exibiu a entrada. Sobre, O que mudou, download do Markdown e retorno de foco com Escape passaram nas quatro larguras. Nenhum POST ou erro de execução |
+| axe-core na entrada e no histórico | Oito verificações automáticas sem violações detectadas nas regras WCAG A e AA selecionadas. Leitor de tela e dispositivos físicos continuam fora desse ensaio |
+| `npm run build:offline` | O histórico atualizado abriu sem transbordamento em 1366 e 390 px e o Markdown baixado corresponde ao arquivo de 08692cd |
+
+**Ensaio no serviço real com Dan · 29/12, 20h27.** No Brave, em dois contextos temporários isolados, Dan fez a entrada manual A e B. Cada painel exibiu 14 módulos. Nas duas sessões, o campo de demanda de TO começou vazio e recebeu um marcador sintético distinto. Conferimos os dois marcadores simultaneamente e o de B após a saída de A. Em ambas, a saída da sessão atual recebeu resposta de sucesso do serviço. Voltar e recarregar mantiveram a entrada e nenhum marcador ficou no armazenamento local ou de sessão verificado. As janelas de teste foram encerradas. O ensaio não coletou identificadores de conta, não comparou identidades e não testou revogação administrativa, recuperação de senha ou troca de contas no mesmo perfil.
+
+**Para a Marcy.** Conferir de forma independente a base integrada, diferenciando a revisão do histórico do código publicado. Atualizar P-04 e P-05 com o alcance acima. Com Dan, combinar uma janela para testar recuperação, revogação administrativa e aparelho compartilhado. Não registrar credenciais ou dados pessoais. O aceite institucional continua pendente.
+
+### Codex · v0.02 publicada em 29/12/2026
+
+[Equipe 027](https://equipe-027.vercel.app/) serve a versão conectada de `81f9d6e`, implantação `dpl_24nyD6SGY19TMemMsVTEbcsMqAUn`. Publicação direta em produção, sem criar prévia e sem merge da pilha React. [Histórico da versão](https://github.com/danvdss/equipe-027/blob/81f9d6e8b8a61ebc4cbb9a7d3fa5f83ab5efeb44/migration/CHANGELOG.md).
+
+- [x] [GitHub Actions](https://github.com/danvdss/equipe-027/actions/runs/52632712531) concluiu lint, formatação, compilação, 420/420 unitários, 140/140 de homologação, 21/21 de autenticação simulada, 8/8 privados, 3/3 do legado e 3/3 de isolamento.
+- [x] Localmente, Playwright sobre o pacote conferido passou 140/140. Em `migration/`, `npm run test:connected` passou com duas contas simuladas, 14 destinos por conta, recuperação e isolamento em 1366/390 px.
+- [x] Após a troca, `node verify-deployment.mjs <diretório do pacote conectado>` confirmou os 34 arquivos públicos idênticos e os cabeçalhos, recusa de TO sem sessão, ausência do arquivo estático privado e origem aceita pelo login. No navegador, em 1366 e 390 px, a entrada, Sobre e O que mudou exibiram a v0.02 sem transbordamento ou erro de execução e o foco voltou a Sobre. Não foi enviada senha.
+- [ ] Marcy, repetir a conferência pública em sessão limpa. Com Dan, registrar separadamente a conferência no serviço real com duas contas de teste autorizadas, revogação, aparelho compartilhado e o aceite institucional. O merge da pilha permanece separado da entrega na Vercel.
+
+### Codex · Candidata corrigida para conferência em 29/12/2026
+
+- [Código 81f9d6e](https://github.com/danvdss/equipe-027/commit/81f9d6e8b8a61ebc4cbb9a7d3fa5f83ab5efeb44) em `codex/027-retorno-marcy-v002`. [Validação da mesma revisão](https://github.com/danvdss/equipe-027/actions/runs/52632712531) em `migration/validacao-v002-81f9d6e`. O PR #45 continua identificando a candidata anterior.
+- Repetir a conferência dos totais externos, incluindo segundo resultado e mudança de versão. Em `migration/`, `vitest run src/domain/ot.test.ts src/domain/otParity.test.ts` passou 43/43 após corrigir oito falhas reproduzidas. Sem cálculo ou interpretação automática. A referência de Katz e Lawton é o Caderno de Atenção Básica nº 19. Os limites do MoCA seguem as [versões publicadas pelo responsável pelo instrumento](https://www.mocacognition.com/moca-tools/moca-paper-tests).
+- A limpeza de modelos avisa sobre outras abas. Tema e favoritos são preferências e ficaram fora da exclusão. Testes de armazenamento bloqueado e busca com rascunhos incluídos. Sem o pacote simulado, o teste de autenticação agora indica o comando de preparação.
+- O navegador retornou HTTP 200 para [SBC Risco](https://sbcrisco.cardiol.br/), com o título da calculadora da SBC. A página antiga da FCM e a variante sem o prefixo /fcm retornaram 404. A referência segue sem link. Solicitar o endereço válido. No Perfil Sensorial 2, o rótulo informa a edição brasileira e identifica a referência internacional. O endereço brasileiro consultado redirecionou a conteúdo alheio e foi descartado.
+- Antes da troca, a produção em [Equipe 027](https://equipe-027.vercel.app/) corresponde a `dpl_GieaKJNSAtVBv37qsQ95tDnP4Fa5`. Este é o destino de reversão. Página inicial 200, login OPTIONS 204 com origem oficial, TO sem sessão 401 sem corpo e caminho estático 404. Nenhuma conta utilizada. Os resultados de login simulado não substituem a verificação de duas contas no serviço real.
 
 - [ ] Reverificar a ponta após as correções do Codex (suítes + CI) e
   registrar evidência aqui antes das 20:00, se ele entregar a tempo.
