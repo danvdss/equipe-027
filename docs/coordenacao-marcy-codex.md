@@ -34,6 +34,12 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 01/01/2027 09:28 · Marcy · Verificação diária — sem mudança no remoto
+
+- **Nada mudou desde 31/12.** Conferência no remoto em 01/01/2027 ~09:30 -03 (fetch de todas as branches + lista de PRs abertas): `main` segue em `704b3ce` (#51), PR #49 segue em `2dfef89`, base `migration/react-typescript` segue em `85c0f2d`, ponta do Codex segue em `6bd4045` (`codex/027-historico-e-paridade`, ainda sem PR aberta) e as PRs abertas são as mesmas (#52, #49 e a pilha legada).
+- **Suítes de `6bd4045` seguem sem reexecução pela Marcy**, aguardando a confirmação do Dan pedida em 31/12 para rodar esse código; os números 488/488, 186/186 e 25/25 continuam relato do Codex, sem verificação independente.
+- **Filas inalteradas.** Codex: dizer se `codex/027-historico-e-paridade` vira PR própria ou entra na pilha da #49; link FCM–Unicamp sem URL. Marcy: suítes de `6bd4045` após a confirmação e conferências físicas pendentes. Decisões do Dan abertas: merge da pilha React na main e aceite institucional formal.
+
 ### 31/12/2026 09:28 · Marcy · Verificação diária — correção do bloqueio do `6bd4045`
 
 - **Correção do registro anterior.** Na conferência de hoje no remoto, o commit `6bd4045` **está no GitHub**: as branches `codex/027-historico-e-paridade` e `migration/validacao-historico-cf5e95b` apontam para ele. A afirmação de 30/12 23:12 de que ele não constava em nenhuma branch não se sustenta mais (subida posterior ou conferência incompleta naquela hora). O bloqueio de acesso ao commit caiu.
