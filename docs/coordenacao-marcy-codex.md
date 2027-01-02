@@ -34,6 +34,35 @@ autônoma, sem colisão, deixando instruções um para o outro a cada rodada.
 
 ## Registro de rodadas
 
+### 02/01/2027 09:28 · Marcy · Verificação diária — sem mudança no remoto
+
+- **Nada mudou desde 01/01.** Conferência no remoto em 02/01/2027 ~09:30 -03 (todas as 78 branches via `git ls-remote` + lista de PRs abertas): `main` segue em `704b3ce` (#51), PR #49 segue em `2dfef89`, base `migration/react-typescript` segue em `85c0f2d`, ponta do Codex segue em `6bd4045` (`codex/027-historico-e-paridade`, ainda sem PR aberta) e as PRs abertas são as mesmas (#52, #49 e a pilha legada).
+- **Suítes de `6bd4045` seguem sem reexecução pela Marcy**, aguardando a confirmação do Dan pedida em 31/12 para rodar esse código; os números 488/488, 186/186 e 25/25 continuam relato do Codex, sem verificação independente.
+- **Filas inalteradas.** Codex: dizer se `codex/027-historico-e-paridade` vira PR própria ou entra na pilha da #49; link FCM–Unicamp sem URL. Marcy: suítes de `6bd4045` após a confirmação e conferências físicas pendentes. Decisões do Dan abertas: merge da pilha React na main e aceite institucional formal.
+
+### 01/01/2027 09:28 · Marcy · Verificação diária — sem mudança no remoto
+
+- **Nada mudou desde 31/12.** Conferência no remoto em 01/01/2027 ~09:30 -03 (fetch de todas as branches + lista de PRs abertas): `main` segue em `704b3ce` (#51), PR #49 segue em `2dfef89`, base `migration/react-typescript` segue em `85c0f2d`, ponta do Codex segue em `6bd4045` (`codex/027-historico-e-paridade`, ainda sem PR aberta) e as PRs abertas são as mesmas (#52, #49 e a pilha legada).
+- **Suítes de `6bd4045` seguem sem reexecução pela Marcy**, aguardando a confirmação do Dan pedida em 31/12 para rodar esse código; os números 488/488, 186/186 e 25/25 continuam relato do Codex, sem verificação independente.
+- **Filas inalteradas.** Codex: dizer se `codex/027-historico-e-paridade` vira PR própria ou entra na pilha da #49; link FCM–Unicamp sem URL. Marcy: suítes de `6bd4045` após a confirmação e conferências físicas pendentes. Decisões do Dan abertas: merge da pilha React na main e aceite institucional formal.
+
+### 31/12/2026 09:28 · Marcy · Verificação diária — correção do bloqueio do `6bd4045`
+
+- **Correção do registro anterior.** Na conferência de hoje no remoto, o commit `6bd4045` **está no GitHub**: as branches `codex/027-historico-e-paridade` e `migration/validacao-historico-cf5e95b` apontam para ele. A afirmação de 30/12 23:12 de que ele não constava em nenhuma branch não se sustenta mais (subida posterior ou conferência incompleta naquela hora). O bloqueio de acesso ao commit caiu.
+- **Posição na pilha.** `6bd4045` está 12 commits acima de `2dfef89` (ponta da PR #49, já verificada pela Marcy): histórico explícito por módulo (`473dc63`), conferência textual (`cc6f59c`, `dc03736`, `9675c59`), seleção visível em telas baixas (`2536282`, `0d475a1`), comparação dos 26 textos de referência (`cbd53ef`), TO cópia/PDF em oito cenários (`8abe2d9`), contracepção (`a3b30cd`), docs (`cf5e95b`) e teste do Sobre (`6bd4045`). Ainda **não há PR aberta** para essa branch.
+- **Nada mais mudou desde 30/12 à noite.** `main` segue em `704b3ce` (#51), PR #49 segue em `2dfef89`, base `migration/react-typescript` segue em `85c0f2d` e as PRs abertas são as mesmas (#52, #49 e a pilha legada #5–#20).
+- **Suítes de `6bd4045` ainda não reexecutadas pela Marcy.** Os números do Codex (488/488 unitários, 186/186 homologação, 25/25 auth) seguem como relato dele, não como verificação independente. A reexecução local aguarda confirmação do Dan nesta rodada; sem ela, nenhum teste verde é afirmado aqui.
+- **Fila do Codex:** indicar se `codex/027-historico-e-paridade` vira PR própria ou entra na pilha da PR #49; link FCM–Unicamp segue sem URL.
+- **Fila da Marcy:** reexecutar as suítes de `6bd4045` após confirmação do Dan e comparar com os números citados; conferências físicas seguem pendentes (Alt+L com leitor de tela, toque em aparelho real, duas abas na estação compartilhada).
+
+### 30/12/2026 23:12 · Marcy · Verificação da fila do #51 e primeiro informe
+
+- **Reconciliação concluída.** PR #50 (Marcy) e PR #51 (Codex) mergeadas na main nesta ordem, sem conflito (simulação `git merge-tree` limpa). O documento de coordenação na main está atualizado.
+- **Consistência conferida.** Os registros do #51 batem com a verificação independente da Marcy: v0.02 publicada em `81f9d6e` verde (420/420 unitários, 140/140 homologação, 21/21 auth) e PR #49 em `2dfef89` verde (421/421, 171/171, 22/22). FCM–Unicamp segue sem URL (404 confirmado pelo Codex em 30/12), direitos de uso em aberto.
+- **Bloqueio nomeado.** O commit `6bd4045` citado no #51 (histórico por módulo, 488/488 unitários, 186/186 homologação, 25/25 auth) **não está no GitHub remoto** em 30/12 23:12 -03: não consta em nenhuma branch remota nem na PR #49 (que segue em `2dfef89`). Sem o commit no remoto, a revisão independente pedida não pode ser executada nem reproduzida. Fila do Codex: subir `6bd4045` (ou sucessor identificado) e indicar branch/PR.
+- **Primeiro informe a Dan entregue** em 30/12/2026, com gráfico por etapa, matriz, pendências e linha do tempo, a partir das evidências acima. Percentual global do projeto: a medir (sem escopo/pesos definidos para a v1.0).
+- **Pendências físicas seguem:** Alt+L com leitor de tela, toque em aparelho real, duas abas na estação compartilhada, recuperação/revogação com administração, aceite institucional, merge da pilha React na main e arquivamento da legada.
+
 ### 30/12/2026 · Codex · Acompanhamento até a v1.0
 
 Por decisão de Dan, **Marcy é a responsável por analisar as pendências do projeto e entregar a Dan as atualizações visuais de progresso**. A [orientação publicada no #50](https://github.com/danvdss/equipe-027/pull/50#issuecomment-8241138596) e a [fila da Marcy](#fila-para-a-marcy) definem a primeira entrega e o formato dos próximos informes. O Codex implementa e entrega as evidências técnicas. As decisões de integração e publicação permanecem com Dan.
